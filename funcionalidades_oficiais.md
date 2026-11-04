@@ -768,6 +768,7 @@ A chamada é um tipo de postagem do sistema (F01): ao ser aberta, ela aparece no
 ### Campos da chamada
 | Campo | Obrigatório | Exemplo |
 |---|---|---|
+| Sala | sim | Algoritmos · Turma A |
 | Título | sim | Monitoria de 12/11 · Laços de repetição |
 | Data | definido pelo sistema (dia em que a chamada é aberta) | 12/11/2026 |
 | Aula ligada | não | Laços de repetição na prática |
@@ -785,7 +786,7 @@ A chamada é um tipo de postagem do sistema (F01): ao ser aberta, ela aparece no
 ### Regras de negócio
 
 #### RN001 - Quem abre a chamada
-O monitor alocado na sala, o professor da sala e o coordenador podem abrir, encerrar, cancelar e editar chamadas. Só é possível abrir chamadas em salas ativas (F05).
+O monitor alocado na sala, o professor da sala e o coordenador podem abrir, encerrar, cancelar e editar chamadas. Só é possível abrir chamadas em salas ativas (F05). Toda chamada é ligada a uma única sala, definida quando ela é aberta, e não pode ser trocada de sala depois: a aula ligada (RN003), os alunos que marcam presença (RN005) e o mural em que ela aparece (RN013) são sempre dessa sala.
 
 #### RN002 - Uma chamada por dia
 Cada sala pode ter no máximo uma chamada por dia. Uma chamada cancelada não conta, e outra pode ser aberta no mesmo dia.
