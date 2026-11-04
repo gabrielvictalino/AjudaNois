@@ -452,7 +452,7 @@ O autor exclui as próprias postagens. Professores e coordenadores excluem qualq
 Somente os participantes ativos da sala veem o mural. As postagens aparecem da mais recente para a mais antiga, com os comunicados fixados primeiro. O mural pode ser filtrado por tipo de postagem.
 
 #### RN014 - Chamada
-A chamada segue as regras da F12. Ela é publicada no mural quando é aberta, com o título, a data e a situação, e enquanto está aberta mostra aos alunos o botão "Estou presente". Uma chamada não é excluída pelo mural: quando aberta por engano, ela é cancelada (F12, RN008).
+A chamada segue as regras da F12. Ela é publicada no mural quando é aberta, com o título, a data e a situação, e, na chamada pelo link, mostra aos alunos o botão "Estou presente" enquanto está aberta. Na chamada manual, o botão não aparece, e só a equipe da sala marca presença (F12, RN014). Uma chamada não é excluída pelo mural: quando aberta por engano, ela é cancelada (F12, RN008).
 
 ### Comentários
 Os comentários em cada postagem estão especificados na F08.
@@ -759,7 +759,7 @@ Um professor só pode ser retirado de uma matéria se não estiver em nenhuma sa
 ---
 
 ## F12 - Registro de presença
-O monitor, o professor ou o coordenador abre uma chamada na sala, e o sistema gera um link de presença. O link pode ser enviado junto com a postagem da aula ou separadamente, durante a monitoria. O aluno abre o link já logado na própria conta, clica em "Estou presente" e a presença fica registrada. A presença também pode ser marcada ou retirada manualmente. Cada aluno tem um painel com o percentual de presença em cada sala.
+O monitor, o professor ou o coordenador abre uma chamada na sala e escolhe se ela é pelo link ou manual. Na chamada pelo link, o sistema gera um link de presença, que pode ser enviado junto com a postagem da aula ou separadamente, durante a monitoria: o aluno abre o link já logado na própria conta, clica em "Estou presente" e a presença fica registrada. Na chamada manual, não há link: só o monitor, o professor ou o coordenador marca a presença de cada aluno. Em qualquer chamada, a presença também pode ser marcada ou retirada manualmente. Cada aluno tem um painel com o percentual de presença em cada sala.
 
 A chamada é um tipo de postagem do sistema (F01): ao ser aberta, ela aparece no mural da sala. A aula continua funcionando como na F07: ela só tem o link externo. A chamada é uma postagem separada e pode ou não estar ligada a uma aula.
 
@@ -772,12 +772,13 @@ A chamada é um tipo de postagem do sistema (F01): ao ser aberta, ela aparece no
 | Título | sim | Monitoria de 12/11 · Laços de repetição |
 | Data | definido pelo sistema (dia em que a chamada é aberta) | 12/11/2026 |
 | Aula ligada | não | Laços de repetição na prática |
-| Encerramento | sim | manual ou tempo limite de 2 horas |
-| Link de presença | gerado pelo sistema | ajudanois.app/presenca/K7P2QX |
+| Forma de registro | sim | pelo link ou manual |
+| Encerramento | sim | quando alguém encerrar ou tempo limite de 2 horas |
+| Link de presença | gerado pelo sistema, só na chamada pelo link | ajudanois.app/presenca/K7P2QX |
 | Situação | definido pelo sistema | Aberta, Encerrada ou Cancelada |
 | Aberta por | definido pelo sistema | Lucas Costa |
 
-### Formas de enviar o link
+### Formas de enviar o link (chamada pelo link)
 | Forma | Como funciona |
 |---|---|
 | Junto com a aula | a chamada é ligada a uma aula da sala (F07), e o botão "Marcar presença" aparece no cartão da aula enquanto a chamada está aberta |
@@ -792,7 +793,7 @@ O monitor alocado na sala, o professor da sala e o coordenador podem abrir, ence
 Cada sala pode ter no máximo uma chamada por dia. Uma chamada cancelada não conta, e outra pode ser aberta no mesmo dia.
 
 #### RN003 - Link de presença
-Cada chamada tem um link único, gerado ao abrir a chamada. A chamada pode ser ligada a uma aula da sala, mostrando o botão "Marcar presença" no cartão da aula, ou ser avulsa, apenas com o link para copiar e enviar.
+Cada chamada pelo link tem um link único, gerado ao abrir a chamada. A chamada manual não tem link (RN014). A chamada pode ser ligada a uma aula da sala, mostrando o botão "Marcar presença" no cartão da aula, ou ser avulsa, apenas com o link para copiar e enviar.
 
 #### RN004 - Presença ligada à conta
 Ao abrir o link, a pessoa precisa estar logada. Se não estiver, ela faz o login (F10) e volta para a página da chamada. A página mostra a sala, o título e a data, e o botão "Estou presente". A presença registrada é sempre a da própria conta: ninguém marca presença por outra pessoa pelo link.
@@ -801,7 +802,7 @@ Ao abrir o link, a pessoa precisa estar logada. Se não estiver, ela faz o login
 Somente alunos ativos da sala marcam presença pelo link. Quem não participa da sala vê a mensagem "Você não faz parte desta sala". Cada aluno marca presença uma única vez por chamada, e o sistema guarda a data e a hora.
 
 #### RN006 - Encerramento
-Ao abrir a chamada, escolhe-se entre encerramento manual, em que alguém encerra a chamada quando quiser, e tempo limite, de 1 a 24 horas. Em qualquer caso, a chamada nunca fica aberta por mais de 24 horas: se ninguém encerrar, ela fecha sozinha. Depois de encerrada, o link não aceita mais presenças, e quem não marcou presença fica como ausente.
+Ao abrir a chamada, escolhe-se entre encerrar quando quiser, em que alguém encerra a chamada, e tempo limite, de 1 a 24 horas. Em qualquer caso, a chamada nunca fica aberta por mais de 24 horas: se ninguém encerrar, ela fecha sozinha. Depois de encerrada, a chamada não aceita mais presenças pelo link, e quem não tem presença registrada fica como ausente.
 
 #### RN007 - Presença manual
 O monitor, o professor ou o coordenador pode marcar ou retirar a presença de qualquer aluno da sala, com a chamada aberta ou encerrada. A presença manual fica identificada como manual, com quem a registrou e quando.
@@ -822,7 +823,10 @@ O monitor e o professor veem cada chamada com a lista de presentes e ausentes e 
 Numa sala arquivada (F05), nenhuma chamada nova pode ser aberta, e as chamadas abertas são encerradas automaticamente. O aluno que saiu da sala continua vendo, no painel, o histórico de presença dela.
 
 #### RN013 - Exibição no mural
-A chamada é um tipo de postagem do sistema (F01). Ao ser aberta, ela é publicada no mural da sala com a etiqueta e a cor do tipo "Chamada", o título, a data e a situação. Enquanto está aberta, o cartão mostra aos alunos o botão "Estou presente". Depois de encerrada ou cancelada, ela continua no mural com a situação atualizada.
+A chamada é um tipo de postagem do sistema (F01). Ao ser aberta, ela é publicada no mural da sala com a etiqueta e a cor do tipo "Chamada", o título, a data e a situação. Enquanto uma chamada pelo link está aberta, o cartão mostra aos alunos o botão "Estou presente". Na chamada manual, o botão não aparece (RN014). Depois de encerrada ou cancelada, ela continua no mural com a situação atualizada.
+
+#### RN014 - Chamada manual
+Ao abrir a chamada, escolhe-se a forma de registro: pelo link ou manual. Na chamada manual, nenhum link é gerado e o aluno não marca a própria presença: o botão "Estou presente" não aparece no mural nem no cartão da aula. Só o monitor, o professor ou o coordenador marca a presença de cada aluno (RN007). Ao encerrar, quem não foi marcado fica ausente. A forma de registro não pode ser trocada depois que a chamada é aberta.
 
 ---
 
