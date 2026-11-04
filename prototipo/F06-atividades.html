@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F06 · Atividades</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+.at-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.at-meta{font-size:12px;color:var(--text-secondary)}
+.at-b{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:500}
+.at-err{font-size:13px;color:var(--text-danger);margin:4px 0 0}
+.at-btns button{font-size:13px;padding:4px 10px;margin:4px 4px 0 0}
+.at-lbl{font-size:12px;color:var(--text-secondary);display:block;margin-top:8px}
+.at-pri{background:var(--fill-accent)!important;color:var(--on-accent)!important;border-color:transparent!important}
+.at-q{background:var(--surface-1);border-radius:var(--radius);padding:10px 12px;margin-top:8px}
+.at-ck{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:4px}
+.at-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:500;background:#1E6FD9;color:#fff}
+.at-rule{font-size:13px;background:var(--bg-warning);color:var(--text-warning);border-radius:var(--radius);padding:6px 10px;margin-top:8px}
+</style>
+</head>
+<body>
+<main class="pagina">
+<div style="padding:1rem 0">
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px;background:var(--surface-1);border-radius:12px;padding:10px 14px">
+<label class="at-meta">Perfil<br><select id="perfil" style="margin-top:4px"><option value="prof">Professor · Helena</option><option value="mon">Monitor · Lucas Costa</option><option value="ana">Aluno · Ana Souza</option><option value="bruno">Aluno · Bruno Lima</option><option value="carla">Aluno · Carla Dias</option></select></label>
+<label class="at-meta">Agora (simulado)<br><input type="datetime-local" id="agora" value="2026-11-05T10:00" style="margin-top:4px"></label>
+<span class="at-meta" style="padding-bottom:8px">Sala: Algoritmos · Turma A</span>
+</div>
+<div id="aviso" style="display:none;font-size:13px;padding:8px 12px;border-radius:var(--radius);margin-bottom:10px"></div>
+<div id="app"></div>
+</div>
+</main>
+<script src="comum.js"></script>
+<script>montarTopo('F06','Professor, Monitor e Aluno')</script>
+<script>
+const ALUNOS={ana:'Ana Souza',bruno:'Bruno Lima',carla:'Carla Dias'};
+const TIPOS={unica:'Múltipla escolha (uma opção)',multi:'Caixas de seleção (várias opções)',curto:'Texto curto',longo:'Texto longo',arquivo:'Envio de PDF (até 5 MB)'};
+const OBJ=t=>t==='unica'||t==='multi';let nid=4,qid=100;
+let AT=[
+{id:1,tit:'Lista 03 · Estruturas de repetição',instr:'A questão 3 deve explicar o raciocínio.',prazo:'2026-11-10T23:59',autor:'Lucas Costa',at:{aceita:true,pen:'dia',pct:10,max:8,fim:'2026-11-20T23:59'},qs:[{id:1,txt:'Qual laço executa pelo menos uma vez?',tipo:'unica',ops:['for','while','do-while'],gab:[2],pts:2},{id:2,txt:'Marque os laços que existem em Java.',tipo:'multi',ops:['for','foreach','loop','while'],gab:[0,1,3],pts:3},{id:3,txt:'Explique a diferença entre for e while.',tipo:'longo',ops:[],gab:[],pts:5}],
+ent:{bruno:{em:'2026-11-04T20:10',r:{1:2,2:[0,3],3:'O for é para quantidade conhecida; o while repete enquanto a condição for verdadeira.'},pts:{},com:'',corr:false},carla:{em:'2026-11-03T18:00',r:{1:2,2:[0,1,3],3:'for usa contador; while depende de condição.'},pts:{3:4},com:'Faltou um exemplo.',corr:true}}},
+{id:2,tit:'Quiz · Condicionais',instr:'Todas as questões são de marcar.',prazo:'2026-11-03T23:59',autor:'Helena',at:{aceita:true,pen:'max',pct:10,max:8,fim:''},qs:[{id:4,txt:'Qual operador compara igualdade em Java?',tipo:'unica',ops:['=','==','==='],gab:[1],pts:5},{id:5,txt:'Quais são operadores lógicos?',tipo:'multi',ops:['&&','||','<>','!'],gab:[0,1,3],pts:5}],
+ent:{ana:{em:'2026-11-02T09:00',r:{4:1,5:[0,1,3]},pts:{},com:'',corr:true},carla:{em:'2026-11-04T08:30',r:{4:1,5:[0,1,3]},pts:{},com:'',corr:true}}},
+{id:3,tit:'Exercício · Vetores',instr:'',prazo:'2026-11-04T23:59',autor:'Helena',at:{aceita:false,pen:'nenhuma',pct:10,max:8,fim:''},qs:[{id:6,txt:'Qual é o índice do primeiro elemento de um vetor em Java?',tipo:'unica',ops:['0','1'],gab:[0],pts:10}],ent:{}}];
+let S={sel:null,form:null,corr:null,filtro:'',err:{},prev:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const perfil=()=>$('perfil').value,agora=()=>$('agora').value,staff=()=>perfil()==='prof'||perfil()==='mon';
+const dt=s=>{const [d,t]=s.split('T');return d.split('-').reverse().join('/')+' às '+t};
+const nf=n=>n.toFixed(2).replace('.',',');const fp=n=>String(+(+n).toFixed(2)).replace('.',',');
+const total=a=>a.qs.reduce((s,q)=>s+q.pts,0);const soObj=a=>a.qs.every(q=>OBJ(q.tipo));
+const igual=(x,y)=>x.length===y.length&&x.every(v=>y.includes(v));
+const ptsObj=(q,r)=>q.tipo==='unica'?(r===q.gab[0]?q.pts:0):(igual(r||[],q.gab)?q.pts:0);
+const pontos=(a,e)=>a.qs.reduce((s,q)=>s+(OBJ(q.tipo)?ptsObj(q,e.r[q.id]):(e.pts[q.id]||0)),0);
+const base=(a,e)=>pontos(a,e)/total(a)*10;
+const diasAtraso=(a,em)=>em<=a.prazo?0:Math.ceil((new Date(em)-new Date(a.prazo))/864e5);
+function final(a,e){const b=base(a,e),d=diasAtraso(a,e.em);if(!d||a.at.pen==='nenhuma')return b;if(a.at.pen==='dia')return Math.max(0,b*(1-a.at.pct/100*d));return Math.min(b,a.at.max)}
+function explica(a,e){const b=base(a,e),d=diasAtraso(a,e.em),f=final(a,e);if(!d)return `Nota ${nf(f)}`;if(a.at.pen==='nenhuma')return `Nota ${nf(f)} (atraso sem penalidade)`;
+if(a.at.pen==='dia')return `${nf(b)} − ${Math.min(100,a.at.pct*d)}% (${d} dia${d>1?'s':''} de atraso × ${a.at.pct}%) = ${nf(f)}`;return f<b?`${nf(b)} limitada a ${nf(a.at.max)} por atraso = ${nf(f)}`:`${nf(b)} (abaixo do limite de ${nf(a.at.max)} para atrasos) = ${nf(f)}`}
+function regraTxt(a){const t=a.at;if(!t.aceita)return 'Não aceita entregas depois do prazo.';let s=t.pen==='nenhuma'?'Aceita atraso sem penalidade':t.pen==='dia'?`Aceita atraso com desconto de ${t.pct}% da nota por dia`:`Aceita atraso valendo no máximo ${nf(t.max)}`;return s+(t.fim?`, até ${dt(t.fim)}.`:', sem prazo final.')}
+const podeEntregar=a=>agora()<=a.prazo?'':!a.at.aceita?'O prazo terminou e esta atividade não aceita entregas atrasadas.':a.at.fim&&agora()>a.at.fim?`O prazo final para atrasos terminou em ${dt(a.at.fim)}.`:'';
+const temAtrasada=a=>Object.values(a.ent).some(e=>e.em>a.prazo);
+function sit(a,k){const e=a.ent[k];if(!e)return agora()>a.prazo?'Não entregue':'Pendente';return e.corr?'Corrigida':'Aguardando correção'}
+const COR={'Pendente':['var(--bg-accent)','var(--text-accent)'],'Não entregue':['var(--surface-1)','var(--text-secondary)'],'Aguardando correção':['var(--bg-warning)','var(--text-warning)'],'Corrigida':['var(--bg-success)','var(--text-success)'],'Atrasada':['var(--bg-danger)','var(--text-danger)'],'Entregue':['var(--bg-warning)','var(--text-warning)']};
+const badge=s=>`<span class="at-b" style="background:${COR[s][0]};color:${COR[s][1]}">${s}</span>`;
+function aviso(m,e){const a=$('aviso');a.style.display='block';const c=e===1?['var(--bg-danger)','var(--text-danger)']:e===2?['var(--bg-warning)','var(--text-warning)']:['var(--bg-success)','var(--text-success)'];a.style.background=c[0];a.style.color=c[1];a.textContent=m;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',6000)}
+const voltar=`<div class="at-btns" style="margin-bottom:8px"><button data-a="voltar"><i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar</button></div>`;
+function render(){$('app').innerHTML=staff()?(S.form?vForm():S.corr?vCorr():S.sel?vDet():vLista()):(S.sel?vAlunoDet():vAlunoLista())}
+function stats(a){const ks=Object.keys(ALUNOS),c=ks.filter(k=>a.ent[k]&&a.ent[k].corr);return {ent:Object.keys(a.ent).length,ag:ks.filter(k=>sit(a,k)==='Aguardando correção').length,ne:ks.filter(k=>sit(a,k)==='Não entregue').length,media:c.length?c.reduce((s,k)=>s+final(a,a.ent[k]),0)/c.length:null}}
+function vLista(){let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><span class="at-meta">Atividades da sala</span><button class="at-pri" data-a="nova"><i class="ti ti-plus" aria-hidden="true"></i> Nova atividade</button></div>`;
+AT.forEach(a=>{const s=stats(a);h+=`<div class="at-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><span class="at-tag">Atividade</span> <span style="font-weight:500;margin-left:6px">${esc(a.tit)}</span></span><span class="at-meta">Prazo ${dt(a.prazo)}</span></div><div class="at-meta" style="margin-top:4px">${a.qs.length} questões · ${fp(total(a))} pontos · ${soObj(a)?'correção automática':'correção manual'} · ${s.ent}/3 entregaram · ${s.ag} aguardando correção · média ${s.media!=null?nf(s.media):'—'}</div><div class="at-rule"><i class="ti ti-clock-exclamation" aria-hidden="true"></i> ${regraTxt(a)}</div><div class="at-btns"><button data-a="abrir" data-id="${a.id}">Ver entregas</button><button data-a="editar" data-id="${a.id}">Editar</button>${Object.keys(a.ent).length?'':`<button data-a="excluir" data-id="${a.id}" style="color:var(--text-danger)">Excluir</button>`}</div></div>`});return h}
+function vForm(){const f=S.form,e=S.err,orig=AT.find(a=>a.id===f.id),trava=orig&&Object.keys(orig.ent).length>0,travaAt=orig&&temAtrasada(orig),t=f.at;
+let h=voltar+`<div class="at-card"><p style="margin:0 0 4px;font-weight:500">${f.id?'Editar atividade':'Nova atividade'}</p><label class="at-lbl">Título</label><input id="fTit" value="${esc(f.tit)}" style="width:100%"><p class="at-err">${e.tit||''}</p><label class="at-lbl">Instruções (opcional)</label><textarea id="fInstr" rows="2" style="width:100%">${esc(f.instr)}</textarea><label class="at-lbl">Prazo</label><input id="fPrazo" type="datetime-local" value="${f.prazo}"><p class="at-err">${e.prazo||''}</p></div>
+<div class="at-card"><span style="font-weight:500">Entregas atrasadas</span>${travaAt?'<p class="at-meta" style="margin:4px 0 0"><i class="ti ti-lock" aria-hidden="true"></i> Já existe entrega atrasada: as regras ficam bloqueadas. Só o prazo final pode ser prorrogado.</p>':''}
+<label class="at-ck"><input type="radio" name="aceita" value="nao" ${!t.aceita?'checked':''} ${travaAt?'disabled':''}> Não aceitar entregas depois do prazo</label><label class="at-ck"><input type="radio" name="aceita" value="sim" ${t.aceita?'checked':''} ${travaAt?'disabled':''}> Aceitar entregas atrasadas</label>
+${t.aceita?`<div style="margin-left:24px"><label class="at-lbl">Penalidade</label><label class="at-ck"><input type="radio" name="pen" value="nenhuma" ${t.pen==='nenhuma'?'checked':''} ${travaAt?'disabled':''}> Sem penalidade</label><label class="at-ck"><input type="radio" name="pen" value="dia" ${t.pen==='dia'?'checked':''} ${travaAt?'disabled':''}> Descontar <input id="fPct" type="number" min="1" max="100" step="1" value="${t.pct}" ${travaAt||t.pen!=='dia'?'disabled':''} style="width:70px"> % da nota por dia de atraso</label><label class="at-ck"><input type="radio" name="pen" value="max" ${t.pen==='max'?'checked':''} ${travaAt?'disabled':''}> Nota máxima de <input id="fMax" type="number" min="0" max="10" step="0.5" value="${t.max}" ${travaAt||t.pen!=='max'?'disabled':''} style="width:70px"> para quem atrasar</label><p class="at-err">${e.pen||''}</p>
+<label class="at-lbl">Prazo final para atrasos (opcional)</label><input id="fFim" type="datetime-local" value="${t.fim}"><p class="at-meta" style="margin:4px 0 0">Vazio: aceita atrasos a qualquer momento.</p><p class="at-err">${e.fim||''}</p></div>`:''}</div>
+<div class="at-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-weight:500">Questões · total ${fp(f.qs.reduce((s,q)=>s+(+q.pts||0),0))} pontos</span>${trava?'':'<button data-a="addq"><i class="ti ti-plus" aria-hidden="true"></i> Adicionar questão</button>'}</div>`;
+if(trava)h+=`<p class="at-meta" style="margin:6px 0 0"><i class="ti ti-lock" aria-hidden="true"></i> Já há entregas: questões, pontos e gabarito estão bloqueados.</p>`;
+f.qs.forEach((q,ix)=>{if(trava){h+=`<div class="at-q"><span style="font-size:14px">${ix+1}. ${esc(q.txt)}</span> <span class="at-meta">· ${fp(q.pts)} pts · ${TIPOS[q.tipo]}</span></div>`;return}
+let gab='';if(OBJ(q.tipo))gab=`<label class="at-lbl">Opções e gabarito (marque ${q.tipo==='unica'?'a correta':'as corretas'})</label>`+q.ops.map((o,k)=>`<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="${q.tipo==='unica'?'radio':'checkbox'}" name="g${ix}" data-g="${ix}" data-k="${k}" ${q.gab.includes(k)?'checked':''} aria-label="Correta"><input data-op="${ix}" data-k="${k}" value="${esc(o)}" style="flex:1"></div>`).join('')+`<div class="at-btns"><button data-a="addop" data-qi="${ix}" style="font-size:12px">Adicionar opção</button></div>`;
+h+=`<div class="at-q"><div style="display:flex;gap:8px;align-items:center"><span class="at-meta">${ix+1}.</span><input data-qf="txt" data-qi="${ix}" value="${esc(q.txt)}" placeholder="Enunciado" style="flex:1"></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><select data-qf="tipo" data-qi="${ix}">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}" ${q.tipo===k?'selected':''}>${v}</option>`).join('')}</select><label class="at-meta" style="display:flex;gap:6px;align-items:center">Pontos <input data-qf="pts" data-qi="${ix}" type="number" min="0" step="0.5" value="${q.pts}" style="width:80px"></label><span style="flex:1"></span><button data-a="delq" data-qi="${ix}" aria-label="Remover questão" style="color:var(--text-danger)"><i class="ti ti-trash" aria-hidden="true"></i></button></div>${gab}<p class="at-err">${(e.q||{})[ix]||''}</p></div>`});
+return h+`<p class="at-meta" style="margin:8px 0 0">${f.qs.length&&f.qs.every(q=>OBJ(q.tipo))?'Todas as questões são de marcar: a nota sai automaticamente na entrega.':'Há questões escritas ou de PDF: toda a nota depende da correção do professor ou do monitor.'}</p><p class="at-err">${e.qs||''}</p></div><div class="at-btns"><button data-a="voltar">Cancelar</button><button class="at-pri" data-a="salvar">${f.id?'Salvar':'Publicar atividade'}</button></div>`}
+function vDet(){const a=AT.find(x=>x.id===S.sel),s=stats(a);const ks=Object.keys(ALUNOS).filter(k=>!S.filtro||sit(a,k)===S.filtro||(S.filtro==='Atrasada'&&a.ent[k]&&a.ent[k].em>a.prazo));
+let h=voltar+`<div class="at-card"><span class="at-tag">Atividade</span> <span style="font-weight:500;margin-left:6px">${esc(a.tit)}</span><div class="at-meta" style="margin-top:4px">Prazo ${dt(a.prazo)} · ${fp(total(a))} pontos</div><div class="at-rule">${regraTxt(a)}</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px">${[['Entregaram',s.ent+'/3'],['Aguardando correção',s.ag],['Não entregaram',s.ne],['Média (com penalidades)',s.media!=null?nf(s.media):'—']].map(([l,v])=>`<div style="background:var(--surface-1);border-radius:var(--radius);padding:8px 12px"><div class="at-meta">${l}</div><div style="font-size:20px;font-weight:500">${v}</div></div>`).join('')}</div>`;
+const objs=a.qs.filter(q=>OBJ(q.tipo)),ents=Object.values(a.ent);if(objs.length&&ents.length)h+=`<div class="at-meta" style="margin-top:10px">Acerto nas questões de marcar: ${objs.map(q=>`Q${a.qs.indexOf(q)+1} ${Math.round(ents.filter(e=>ptsObj(q,e.r[q.id])===q.pts).length/ents.length*100)}%`).join(' · ')}</div>`;
+h+=`</div><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><span class="at-meta">Filtrar:</span><select id="filtro"><option value="">Todos os alunos</option>${['Aguardando correção','Corrigida','Atrasada','Pendente','Não entregue'].map(o=>`<option ${S.filtro===o?'selected':''}>${o}</option>`).join('')}</select></div>`;
+ks.forEach(k=>{const e=a.ent[k],st=sit(a,k),d=e?diasAtraso(a,e.em):0;h+=`<div class="at-card" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><span style="font-weight:500">${ALUNOS[k]}</span> ${badge(st)} ${d?badge('Atrasada'):''}<div class="at-meta">${e?'Entregue em '+dt(e.em)+(d?` · ${d} dia${d>1?'s':''} de atraso`:''):st==='Não entregue'?'Sem nota':'Ainda dentro do prazo'}</div>${e&&e.corr?`<div style="font-size:13px;margin-top:2px">${explica(a,e)}</div>`:''}</div>${e?`<div class="at-btns"><button ${e.corr?'':'class="at-pri"'} data-a="corrigir" data-k="${k}">${e.corr?'Revisar correção':'Corrigir'}</button></div>`:''}</div>`});
+if(!ks.length)h+=`<p class="at-meta">Nenhum aluno neste filtro.</p>`;return h}
+function respTxt(q,v){if(OBJ(q.tipo)){const arr=q.tipo==='unica'?[v]:(v||[]);return q.ops.map((o,k)=>`<div style="font-size:13px;${q.gab.includes(k)?'color:var(--text-success);':''}">${arr.includes(k)?'<i class="ti ti-square-check" aria-hidden="true"></i>':'<i class="ti ti-square" aria-hidden="true"></i>'} ${esc(o)}${q.gab.includes(k)?' <span class="at-meta">(gabarito)</span>':''}</div>`).join('')}
+if(q.tipo==='arquivo'){if(!v)return'—';const k='p'+q.id;return `<i class="ti ti-file-type-pdf" aria-hidden="true"></i> ${esc(v.nome)} <button data-a="ver" data-k="${k}" style="font-size:12px;padding:2px 8px">${S.prev===k?'Fechar':'Visualizar'}</button>${S.prev===k&&v.url?`<iframe src="${v.url}" title="${esc(v.nome)}" style="width:100%;height:300px;border:0.5px solid var(--border);border-radius:var(--radius);margin-top:6px"></iframe>`:''}`}
+return `<div style="font-size:14px;white-space:pre-wrap">${esc(v)}</div>`}
+function vCorr(){const a=AT.find(x=>x.id===S.sel),k=S.corr,e=a.ent[k],d=diasAtraso(a,e.em);let h=`<div class="at-btns" style="margin-bottom:8px"><button data-a="fecharcorr"><i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar às entregas</button></div><div class="at-card"><span style="font-weight:500">${ALUNOS[k]} · ${esc(a.tit)}</span> ${d?badge('Atrasada'):''}<div class="at-meta">Entregue em ${dt(e.em)}${d?` · ${d} dia${d>1?'s':''} de atraso · ${regraTxt(a)}`:''}</div></div>`;
+a.qs.forEach((q,ix)=>{const auto=OBJ(q.tipo);h+=`<div class="at-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-size:14px">${ix+1}. ${esc(q.txt)}</span><span class="at-meta">vale ${fp(q.pts)}</span></div><div style="margin-top:6px">${respTxt(q,e.r[q.id])}</div><div style="margin-top:8px">${auto?`<span class="at-meta">Pontos pelo gabarito:</span> <b style="font-weight:500">${fp(ptsObj(q,e.r[q.id]))}</b>`:`<label class="at-meta">Pontos (0 a ${fp(q.pts)}) <input type="number" min="0" max="${q.pts}" step="0.25" data-cp="${q.id}" value="${e.pts[q.id]??''}" style="width:90px;margin-left:6px"></label>`}</div><p class="at-err">${(S.err.c||{})[q.id]||''}</p></div>`});
+h+=`<div class="at-card"><label class="at-lbl" style="margin:0">Comentário da correção (opcional)</label><textarea id="com" rows="2" style="width:100%;margin-top:4px">${esc(e.com)}</textarea>${d?'<p class="at-meta" style="margin:6px 0 0">A penalidade por atraso é aplicada automaticamente depois que você der os pontos.</p>':''}</div><div class="at-btns"><button class="at-pri" data-a="salvarcorr">${e.corr?'Salvar revisão':'Concluir correção e liberar nota'}</button></div>`;return h}
+function vAlunoLista(){const k=perfil();let h=`<p class="at-meta" style="margin:0 0 8px">Atividades da sala Algoritmos · Turma A</p>`;
+AT.forEach(a=>{const e=a.ent[k],st=sit(a,k),bl=!e&&podeEntregar(a);h+=`<div class="at-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><span class="at-tag">Atividade</span> <span style="font-weight:500;margin-left:6px">${esc(a.tit)}</span></span><span>${badge(st==='Aguardando correção'?'Entregue':st)} ${e&&e.em>a.prazo?badge('Atrasada'):''}</span></div><div class="at-meta" style="margin-top:4px">Prazo ${dt(a.prazo)} · ${fp(total(a))} pontos${e&&e.corr?' · sua nota: '+nf(final(a,e)):''}</div><div class="at-rule">${regraTxt(a)}</div>${bl?`<p style="font-size:13px;color:var(--text-danger);margin:6px 0 0">${bl}</p>`:''}<div class="at-btns">${e?`<button data-a="abrir" data-id="${a.id}">Ver minha entrega</button>`:bl?'':`<button class="at-pri" data-a="abrir" data-id="${a.id}">${agora()>a.prazo?'Entregar com atraso':'Responder'}</button>`}</div></div>`});return h}
+function campo(q){const n='r'+q.id;if(q.tipo==='curto')return `<input id="${n}" style="width:100%;margin-top:4px">`;if(q.tipo==='longo')return `<textarea id="${n}" rows="3" style="width:100%;margin-top:4px"></textarea>`;if(q.tipo==='arquivo')return `<input type="file" id="${n}" accept="application/pdf,.pdf" style="margin-top:6px;font-size:13px"><div class="at-meta">Somente PDF, até 5 MB.</div>`;
+return q.ops.map((o,k)=>`<label class="at-ck"><input type="${q.tipo==='unica'?'radio':'checkbox'}" name="${n}" value="${k}"> ${esc(o)}</label>`).join('')}
+function vAlunoDet(){const k=perfil(),a=AT.find(x=>x.id===S.sel),e=a.ent[k];let h=voltar+`<div class="at-card"><span class="at-tag">Atividade</span> <span style="font-weight:500;margin-left:6px">${esc(a.tit)}</span><div class="at-meta" style="margin-top:4px">Prazo ${dt(a.prazo)} · ${fp(total(a))} pontos · entrega única</div>${a.instr?`<p style="margin:6px 0 0;font-size:14px">${esc(a.instr)}</p>`:''}<div class="at-rule">${regraTxt(a)}</div></div>`;
+if(e){const d=diasAtraso(a,e.em);h+=`<div class="at-card">${e.corr?`<div style="font-size:14px">Sua nota: <b style="font-size:20px;font-weight:500">${nf(final(a,e))}</b></div><div class="at-meta" style="margin-top:2px">${explica(a,e)}</div>${e.com?`<p style="margin:6px 0 0;font-size:14px"><i class="ti ti-message" aria-hidden="true"></i> ${esc(e.com)}</p>`:''}`:`<span class="at-meta">Entregue em ${dt(e.em)}${d?` com ${d} dia${d>1?'s':''} de atraso`:''}. A nota aparece quando a correção terminar.</span>`}</div>`;return h}
+const bl=podeEntregar(a);if(bl)return h+`<p style="font-size:13px;color:var(--text-danger)">${bl}</p>`;
+if(agora()>a.prazo){const d=diasAtraso(a,agora());h+=`<p style="font-size:13px;color:var(--text-danger);margin:0 0 8px">Se entregar agora, serão ${d} dia${d>1?'s':''} de atraso. ${a.at.pen==='dia'?`Desconto de ${Math.min(100,a.at.pct*d)}% na nota.`:a.at.pen==='max'?`Sua nota será no máximo ${nf(a.at.max)}.`:'Sem penalidade.'}</p>`}
+h+=a.qs.map((q,ix)=>`<div class="at-card"><span style="font-size:14px">${ix+1}. ${esc(q.txt)}</span> <span class="at-meta">· ${fp(q.pts)} pts</span>${campo(q)}<p class="at-err">${(S.err.r||{})[q.id]||''}</p></div>`).join('')+`<p class="at-meta">Você só pode entregar uma vez.</p><div class="at-btns"><button class="at-pri" data-a="entregar">Entregar atividade</button></div>`;return h}
+function lerForm(){const f=S.form;f.tit=$('fTit').value.trim();f.instr=$('fInstr').value.trim();f.prazo=$('fPrazo').value;const t=f.at;if($('fPct'))t.pct=$('fPct').value;if($('fMax'))t.max=$('fMax').value;if($('fFim'))t.fim=$('fFim').value}
+$('app').addEventListener('input',e=>{const t=e.target;if(!S.form)return;if(t.dataset.qf==='txt')S.form.qs[+t.dataset.qi].txt=t.value;if(t.dataset.qf==='pts')S.form.qs[+t.dataset.qi].pts=t.value;if(t.dataset.op!=null)S.form.qs[+t.dataset.op].ops[+t.dataset.k]=t.value});
+$('app').addEventListener('change',e=>{const t=e.target;if(t.id==='filtro'){S.filtro=t.value;render();return}if(!S.form)return;
+if(t.name==='aceita'){lerForm();S.form.at.aceita=t.value==='sim';render();return}if(t.name==='pen'){lerForm();S.form.at.pen=t.value;render();return}
+if(t.dataset.qf==='tipo'){lerForm();const q=S.form.qs[+t.dataset.qi];q.tipo=t.value;q.gab=[];if(OBJ(q.tipo)&&q.ops.length<2)q.ops=['Opção 1','Opção 2'];render()}
+if(t.dataset.g!=null){const q=S.form.qs[+t.dataset.g],k=+t.dataset.k;if(q.tipo==='unica')q.gab=[k];else q.gab=t.checked?[...q.gab,k]:q.gab.filter(x=>x!==k)}});
+$('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,at=AT.find(x=>x.id===+b.dataset.id);
+if(a==='voltar'){S.sel=null;S.form=null;S.corr=null;S.err={};S.prev=null}
+if(a==='abrir'){S.sel=at.id;S.err={};S.prev=null}
+if(a==='nova'){S.err={};S.form={id:null,tit:'',instr:'',prazo:'',at:{aceita:true,pen:'nenhuma',pct:10,max:8,fim:''},qs:[{id:qid++,txt:'',tipo:'unica',ops:['Opção 1','Opção 2'],gab:[],pts:''}]}}
+if(a==='editar'){S.err={};S.form=JSON.parse(JSON.stringify(at))}
+if(a==='excluir'){AT=AT.filter(x=>x!==at);aviso('Atividade excluída.')}
+if(a==='addq'){lerForm();S.form.qs.push({id:qid++,txt:'',tipo:'longo',ops:[],gab:[],pts:''})}
+if(a==='delq'){lerForm();S.form.qs.splice(+b.dataset.qi,1)}
+if(a==='addop'){lerForm();S.form.qs[+b.dataset.qi].ops.push('')}
+if(a==='salvar'){lerForm();const f=S.form,er={q:{}},orig=AT.find(x=>x.id===f.id),trava=orig&&Object.keys(orig.ent).length,t=f.at;
+if(!f.tit)er.tit='Informe o título.';if(!f.prazo)er.prazo='Informe o prazo.';if(!f.qs.length)er.qs='Adicione pelo menos uma questão.';
+if(t.aceita){if(t.pen==='dia'){const p=Number(t.pct);if(!Number.isInteger(p)||p<1||p>100)er.pen='O percentual por dia deve ser um número inteiro de 1 a 100.';else t.pct=p}if(t.pen==='max'){const m=Number(t.max);if(isNaN(m)||m<0||m>10)er.pen='A nota máxima deve estar entre 0 e 10.';else t.max=m}if(t.fim&&f.prazo&&t.fim<=f.prazo)er.fim='O prazo final para atrasos precisa ser depois do prazo normal.'}
+if(!trava)f.qs.forEach((q,ix)=>{q.pts=Number(q.pts);q.ops=q.ops.map(o=>o.trim());if(!q.txt.trim())er.q[ix]='Escreva o enunciado.';else if(!(q.pts>0))er.q[ix]='Informe quantos pontos a questão vale.';else if(OBJ(q.tipo)&&(q.ops.length<2||q.ops.some(o=>!o)))er.q[ix]='Informe pelo menos duas opções.';else if(OBJ(q.tipo)&&!q.gab.length)er.q[ix]='Marque o gabarito.'});
+S.err=er;if(er.tit||er.prazo||er.qs||er.pen||er.fim||Object.keys(er.q).length){render();return}
+if(orig){const travaAt=temAtrasada(orig);const novoAt=travaAt?{...orig.at,fim:t.fim}:t;if(trava)Object.assign(orig,{tit:f.tit,instr:f.instr,prazo:f.prazo,at:novoAt});else Object.assign(orig,f);aviso('Atividade salva.')}else{AT.unshift({...f,id:nid++,autor:perfil()==='mon'?'Lucas Costa':'Helena',ent:{}});aviso('Atividade publicada.')}S.form=null}
+if(a==='corrigir'){S.corr=b.dataset.k;S.err={};S.prev=null}
+if(a==='fecharcorr'){S.corr=null;S.err={}}
+if(a==='ver')S.prev=S.prev===b.dataset.k?null:b.dataset.k;
+if(a==='salvarcorr'){const at2=AT.find(x=>x.id===S.sel),en=at2.ent[S.corr],er={},pts={};at2.qs.filter(q=>!OBJ(q.tipo)).forEach(q=>{const v=document.querySelector(`[data-cp="${q.id}"]`).value,n=Number(v);if(v===''||isNaN(n))er[q.id]='Dê os pontos desta questão.';else if(n<0||n>q.pts)er[q.id]=`Os pontos vão de 0 a ${fp(q.pts)}.`;else pts[q.id]=n});
+if(Object.keys(er).length){S.err={c:er};render();return}en.pts=pts;en.com=$('com').value.trim();en.corr=true;const nome=ALUNOS[S.corr];S.corr=null;S.err={};aviso(`Correção salva. ${nome}: ${explica(at2,en)}.`)}
+if(a==='entregar'){const at2=AT.find(x=>x.id===S.sel),k=perfil(),bl=podeEntregar(at2);if(bl){aviso(bl,1);render();return}const r={},er={};
+for(const q of at2.qs){const n='r'+q.id;let v;if(q.tipo==='unica'){const c=document.querySelector(`input[name="${n}"]:checked`);v=c?+c.value:null}else if(q.tipo==='multi'){v=[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(c=>+c.value);if(!v.length)v=null}else if(q.tipo==='arquivo'){const fl=$(n).files[0];if(fl){if(fl.type!=='application/pdf'&&!/\.pdf$/i.test(fl.name)){er[q.id]='Envie um arquivo PDF.';continue}if(fl.size>5242880){er[q.id]='O arquivo passa de 5 MB.';continue}v={nome:fl.name,url:URL.createObjectURL(fl)}}else v=null}else v=$(n).value.trim()||null;
+if(v==null&&!er[q.id])er[q.id]='Responda esta questão.';r[q.id]=v}
+if(Object.keys(er).length){S.err={r:er};render();aviso('Responda todas as questões.',1);return}
+const obj=soObj(at2);at2.ent[k]={em:agora(),r,pts:{},com:'',corr:obj};S.err={};aviso(obj?`Entregue. ${explica(at2,at2.ent[k])}.`:'Entregue. A nota aparece quando a correção terminar.')}
+render()});
+['perfil','agora'].forEach(k=>$(k).addEventListener('change',()=>{S={sel:null,form:null,corr:null,filtro:'',err:{},prev:null};render()}));
+render();
+</script>
+</body>
+</html>

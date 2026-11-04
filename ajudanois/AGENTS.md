@@ -29,7 +29,10 @@
 - D5 1.0.0-SNAPSHOT
 
 ## Subdomínios
-- ajudanois
+- administrativo
+- pedagogico
+- comunicacao
+- recomendacao
 
 ## Maven
 - groupId: br.com.ajudanois

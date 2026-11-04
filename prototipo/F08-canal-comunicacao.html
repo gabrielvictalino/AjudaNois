@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F08 · Canal de comunicação</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+.cc-grid{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:12px}
+@media (max-width:560px){.cc-grid{grid-template-columns:minmax(0,1fr)}}
+.cc-box{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px}
+.cc-meta{font-size:12px;color:var(--text-secondary)}
+.cc-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:#fff;flex-shrink:0;border:none;padding:0;cursor:pointer}
+.cc-conv{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border:none;border-radius:var(--radius);background:none;font-size:13px;cursor:pointer}
+.cc-conv.on{background:var(--surface-1);font-weight:500}
+.cc-badge{background:var(--fill-accent);color:var(--on-accent);border-radius:999px;font-size:11px;padding:1px 7px;margin-left:auto}
+.cc-sec{font-size:11px;color:var(--text-muted);padding:10px 10px 4px}
+.cc-msg{display:flex;gap:8px;margin:10px 0;align-items:flex-end}
+.cc-msg.me{flex-direction:row-reverse}
+.cc-bub{max-width:78%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.5;background:var(--surface-1)}
+.cc-msg.me .cc-bub{background:var(--bg-accent);color:var(--text-accent)}
+.cc-q{border-left:3px solid var(--border-stronger);border-radius:0;padding:2px 8px;margin-bottom:6px;font-size:12px;color:var(--text-secondary);cursor:pointer}
+.cc-acts{display:flex;gap:2px;opacity:.75}
+.cc-acts button{font-size:12px;padding:2px 6px;border:none;background:none;color:var(--text-secondary)}
+.cc-hl .cc-bub{outline:2px solid var(--border-accent)}
+.cc-file{display:flex;align-items:center;gap:8px;border:0.5px solid var(--border);border-radius:var(--radius);padding:6px 8px;margin-top:6px;font-size:13px;background:var(--surface-2);color:var(--text-primary)}
+</style>
+</head>
+<body>
+<main class="pagina">
+<div style="padding:1rem 0">
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px">
+<label class="cc-meta">Ver como<br><select id="perfil" style="margin-top:4px"><option value="ana">Aluno · Ana Souza</option><option value="bruno">Aluno · Bruno Lima</option><option value="lucas">Monitor · Lucas Costa</option><option value="helena">Professor · Helena</option></select></label>
+<label class="cc-meta" style="display:flex;gap:6px;align-items:center;padding-bottom:8px"><input type="checkbox" id="arq"> Simular sala arquivada</label>
+</div>
+<div class="cc-box" style="padding:10px 12px;margin-bottom:12px"><div class="cc-meta" style="margin-bottom:6px">Participantes de Algoritmos · Turma A · clique em alguém para conversar em particular</div><div id="pessoas" style="display:flex;gap:14px;flex-wrap:wrap"></div></div>
+<div id="aviso" style="display:none;font-size:13px;padding:8px 12px;border-radius:var(--radius);margin-bottom:10px"></div>
+<div class="cc-grid"><div class="cc-box" style="padding:4px" id="lista"></div><div class="cc-box" style="display:flex;flex-direction:column;min-height:420px" id="painel"></div></div>
+</div>
+</main>
+<script src="comum.js"></script>
+<script>montarTopo('F08','Aluno, Monitor e Professor')</script>
+<script>
+const P={helena:{nome:'Profa. Helena',papel:'Professora',cor:'#147d65',grupo:'Professores'},lucas:{nome:'Lucas Costa',papel:'Monitor',cor:'#1E6FD9',grupo:'Monitores'},ana:{nome:'Ana Souza',papel:'Aluna',cor:'#D4537E',grupo:'Alunos'},bruno:{nome:'Bruno Lima',papel:'Aluno',cor:'#E07A1F',grupo:'Alunos'},carla:{nome:'Carla Dias',papel:'Aluna',cor:'#7B4FD1',grupo:'Alunos'}};
+const TODOS=Object.keys(P);
+let CONV=[{id:'sala',tipo:'sala',nome:'Chat geral da sala',membros:TODOS},{id:'p1',tipo:'post',nome:'Lista 03 · Estruturas de repetição',cor:'#1E6FD9',membros:TODOS},{id:'p2',tipo:'post',nome:'Bruno, falta sua entrega da Lista 02',cor:'#E0A800',membros:['helena','lucas','bruno']},{id:'ana|lucas',tipo:'ind',membros:['ana','lucas']}];
+let nid=20,relogio=14*60+5;
+let M=[
+{id:1,c:'sala',a:'helena',t:'Boa tarde, turma! Lembrem que a monitoria de quinta será no Lab 04.',em:'14:00',lidos:['lucas','ana','carla']},
+{id:2,c:'sala',a:'carla',t:'Obrigada, professora! Vai ter revisão de vetores?',em:'14:02',lidos:['helena','lucas']},
+{id:3,c:'sala',a:'lucas',t:'Vai sim, Carla. Preparei uns exercícios.',resp:2,em:'14:03',lidos:['carla']},
+{id:4,c:'p1',a:'bruno',t:'Na questão 2, "foreach" conta como laço do Java?',em:'13:40',lidos:['lucas']},
+{id:5,c:'p1',a:'lucas',t:'Conta sim! É o for aprimorado.',resp:4,em:'13:45',lidos:['bruno','ana']},
+{id:6,c:'p2',a:'bruno',t:'Vou entregar até sexta, pode ser?',em:'12:10',lidos:['lucas']},
+{id:7,c:'ana|lucas',a:'ana',t:'Lucas, você pode olhar meu exercício antes de eu entregar?',em:'13:20',lidos:['lucas'],anexo:{nome:'exercicio-ana.pdf',tam:'184 KB'}},
+{id:8,c:'ana|lucas',a:'lucas',t:'Claro! Olhei e está quase certo, só falta tratar o vetor vazio.',resp:7,em:'13:31',lidos:[]}];
+let S={conv:'sala',resp:null,edit:null,anexo:null,hl:null,err:''};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eu=()=>$('perfil').value,arq=()=>$('arq').checked,staff=()=>eu()==='helena';
+const ini=n=>n.replace('Profa. ','').split(' ').map(w=>w[0]).slice(0,2).join('');
+const av=(k,sz)=>`<span class="cc-av" style="background:${P[k].cor};${sz?`width:${sz}px;height:${sz}px;font-size:11px`:''}">${ini(P[k].nome)}</span>`;
+const minhas=()=>CONV.filter(c=>c.membros.includes(eu()));
+const nome=c=>c.tipo==='ind'?P[c.membros.find(m=>m!==eu())].nome:c.nome;
+const naoLidas=c=>M.filter(m=>m.c===c.id&&m.a!==eu()&&!m.apagada&&!m.lidos.includes(eu())).length;
+const somenteLeitura=c=>arq()?(c.tipo==='ind'?'A sala está arquivada e vocês não têm outra sala ativa em comum: a conversa fica somente para leitura.':'Sala arquivada: esta conversa está somente para leitura.'):'';
+function aviso(m,e){const a=$('aviso');a.style.display='block';a.style.background=e?'var(--bg-danger)':'var(--bg-success)';a.style.color=e?'var(--text-danger)':'var(--text-success)';a.textContent=m;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',4000)}
+function hora(){relogio++;return `${String(Math.floor(relogio/60)).padStart(2,'0')}:${String(relogio%60).padStart(2,'0')}`}
+function abrir(id){S={conv:id,resp:null,edit:null,anexo:null,hl:null,err:''};M.forEach(m=>{if(m.c===id&&m.a!==eu()&&!m.lidos.includes(eu()))m.lidos.push(eu())});render()}
+function renderPessoas(){const g={};TODOS.forEach(k=>{(g[P[k].grupo]=g[P[k].grupo]||[]).push(k)});$('pessoas').innerHTML=['Professores','Monitores','Alunos'].map(gr=>`<div><div class="cc-meta" style="font-size:11px">${gr}</div><div style="display:flex;gap:6px;margin-top:4px">${g[gr].map(k=>`<button class="cc-av" data-p="${k}" title="${P[k].nome}${k===eu()?' (você)':''}" aria-label="Conversar com ${P[k].nome}" style="background:${P[k].cor};${k===eu()?'outline:2px solid var(--border-stronger);outline-offset:2px':''}">${ini(P[k].nome)}</button>`).join('')}</div></div>`).join('')}
+function renderLista(){const ms=minhas();const sec=(t,arr)=>arr.length?`<div class="cc-sec">${t}</div>`+arr.map(c=>{const n=naoLidas(c);const ic=c.tipo==='sala'?'<i class="ti ti-users" aria-hidden="true" style="font-size:18px"></i>':c.tipo==='post'?`<span style="width:10px;height:10px;border-radius:50%;background:${c.cor};flex-shrink:0"></span>`:av(c.membros.find(m=>m!==eu()),24);return `<button class="cc-conv ${S.conv===c.id?'on':''}" data-c="${c.id}">${ic}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nome(c))}</span>${n?`<span class="cc-badge">${n}</span>`:''}</button>`}).join(''):'';
+$('lista').innerHTML=sec('Sala',ms.filter(c=>c.tipo==='sala'))+sec('Comentários das postagens',ms.filter(c=>c.tipo==='post'))+sec('Conversas individuais',ms.filter(c=>c.tipo==='ind'))}
+function trecho(id){const o=M.find(m=>m.id===id);if(!o)return'';const t=o.apagada?'Mensagem apagada':o.oculta?'Mensagem ocultada pela moderação':(o.t||'Anexo: '+o.anexo.nome);return `<div class="cc-q" data-ir="${id}"><b style="font-weight:500">${P[o.a].nome}</b> · ${esc(t.length>70?t.slice(0,70)+'…':t)}</div>`}
+function leituras(c,m){if(m.a!==eu()||m.apagada)return'';const outros=c.membros.filter(x=>x!==eu());const l=m.lidos.filter(x=>outros.includes(x));if(c.tipo==='ind')return l.length?'<i class="ti ti-checks" aria-hidden="true"></i> Lida':'<i class="ti ti-check" aria-hidden="true"></i> Enviada';return `<span title="${l.map(x=>P[x].nome).join(', ')}"><i class="ti ti-eye" aria-hidden="true"></i> lida por ${l.length}${l.length?': '+l.map(x=>P[x].nome.split(' ')[0].replace('Profa.','Helena')).join(', '):''}</span>`}
+function renderPainel(){const c=CONV.find(x=>x.id===S.conv);if(!c||!c.membros.includes(eu())){S.conv='sala';return renderPainel()}const ro=somenteLeitura(c);
+const head=c.tipo==='ind'?`<div style="display:flex;gap:10px;align-items:center">${av(c.membros.find(m=>m!==eu()))}<div><div style="font-weight:500;font-size:14px">${esc(nome(c))}</div><div class="cc-meta">${P[c.membros.find(m=>m!==eu())].papel} · conversa individual</div></div></div>`:`<div><div style="font-weight:500;font-size:14px">${esc(nome(c))}</div><div class="cc-meta">${c.tipo==='sala'?'Chat geral · ':'Comentários da postagem · '}${c.membros.length} participantes${c.id==='p2'?' (comunicado só para o Bruno)':''}</div></div>`;
+const ms=M.filter(m=>m.c===c.id);
+const corpo=ms.map(m=>{const me=m.a===eu();let conteudo;
+if(m.apagada)conteudo=`<span class="cc-meta"><i class="ti ti-trash" aria-hidden="true"></i> Mensagem apagada</span>`;else if(m.oculta)conteudo=`<span class="cc-meta"><i class="ti ti-eye-off" aria-hidden="true"></i> Mensagem ocultada pela moderação</span>`;
+else conteudo=(m.resp?trecho(m.resp):'')+(m.t?`<div style="white-space:pre-wrap">${esc(m.t)}</div>`:'')+(m.anexo?`<div class="cc-file"><i class="ti ti-paperclip" aria-hidden="true"></i><span style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(m.anexo.nome)}</span><span class="cc-meta">${m.anexo.tam}</span>${m.anexo.url?`<button data-a="prev" data-id="${m.id}" style="font-size:11px;padding:1px 6px">Prévia</button>`:''}</div>${S.prev===m.id?(m.anexo.img?`<img src="${m.anexo.url}" alt="${esc(m.anexo.nome)}" style="max-width:100%;max-height:200px;margin-top:6px;border-radius:var(--radius)">`:m.anexo.pdf?`<iframe src="${m.anexo.url}" title="${esc(m.anexo.nome)}" style="width:100%;height:220px;border:0;margin-top:6px"></iframe>`:''):''}`:'');
+let acts='';if(!m.apagada&&!m.oculta&&!ro){acts+=`<button data-a="resp" data-id="${m.id}" title="Responder" aria-label="Responder"><i class="ti ti-arrow-back-up" aria-hidden="true"></i></button>`;if(me)acts+=`<button data-a="edit" data-id="${m.id}" title="Editar" aria-label="Editar"><i class="ti ti-pencil" aria-hidden="true"></i></button><button data-a="del" data-id="${m.id}" title="Excluir" aria-label="Excluir"><i class="ti ti-trash" aria-hidden="true"></i></button>`;if(staff()&&c.tipo!=='ind'&&!me)acts+=`<button data-a="ocultar" data-id="${m.id}" title="Ocultar" aria-label="Ocultar pela moderação"><i class="ti ti-eye-off" aria-hidden="true"></i></button>`}
+return `<div class="cc-msg ${me?'me':''} ${S.hl===m.id?'cc-hl':''}" id="m${m.id}">${me?'':av(m.a,28)}<div style="display:flex;flex-direction:column;${me?'align-items:flex-end':''};min-width:0;max-width:100%"><div class="cc-meta" style="margin-bottom:2px">${me?'Você':P[m.a].nome} · ${m.em}${m.editada?' · editada':''}</div><div class="cc-bub">${conteudo}</div><div style="display:flex;gap:8px;align-items:center;${me?'flex-direction:row-reverse':''}"><span class="cc-meta" style="font-size:11px">${leituras(c,m)}</span><span class="cc-acts">${acts}</span></div></div></div>`}).join('')||'<p class="cc-meta" style="text-align:center;margin-top:40px">Nenhuma mensagem ainda. Comece a conversa.</p>';
+let comp='';if(ro)comp=`<div style="padding:10px 12px;border-top:0.5px solid var(--border)" class="cc-meta"><i class="ti ti-lock" aria-hidden="true"></i> ${ro}</div>`;
+else comp=`<div style="padding:10px 12px;border-top:0.5px solid var(--border)">${S.resp?`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="flex:1">${trecho(S.resp)}</div><button data-a="cancresp" aria-label="Cancelar resposta" style="font-size:12px;padding:2px 6px"><i class="ti ti-x" aria-hidden="true"></i></button></div>`:''}${S.edit?`<div class="cc-meta" style="margin-bottom:4px"><i class="ti ti-pencil" aria-hidden="true"></i> Editando mensagem · quem já leu vai precisar ler de novo <button data-a="cancedit" style="font-size:11px;padding:1px 6px;margin-left:6px">Cancelar</button></div>`:''}${S.anexo?`<div class="cc-file" style="margin:0 0 6px"><i class="ti ti-paperclip" aria-hidden="true"></i><span style="flex:1">${esc(S.anexo.nome)}</span><span class="cc-meta">${S.anexo.tam}</span><button data-a="tiraanexo" aria-label="Remover anexo" style="font-size:11px;padding:1px 6px"><i class="ti ti-x" aria-hidden="true"></i></button></div>`:''}<div style="display:flex;gap:8px;align-items:flex-end"><label style="cursor:pointer;padding:6px" title="Anexar arquivo (até 10 MB)"><i class="ti ti-paperclip" aria-hidden="true" style="font-size:20px;color:var(--text-secondary)"></i><input type="file" id="arqIn" style="display:none"></label><textarea id="txt" rows="2" maxlength="2000" placeholder="Escreva uma mensagem" style="flex:1;resize:none"></textarea><button data-a="enviar" style="background:var(--fill-accent);color:var(--on-accent);border-color:transparent"><i class="ti ti-send" aria-hidden="true"></i> ${S.edit?'Salvar':'Enviar'}</button></div><p style="font-size:13px;color:var(--text-danger);margin:4px 0 0">${S.err}</p></div>`;
+$('painel').innerHTML=`<div style="padding:10px 12px;border-bottom:0.5px solid var(--border)">${head}</div><div id="msgs" style="flex:1;padding:4px 12px;overflow:auto;max-height:420px">${corpo}</div>${comp}`;
+if(S.edit){const m=M.find(x=>x.id===S.edit);$('txt').value=m.t||''}
+const box=$('msgs');if(S.hl)document.getElementById('m'+S.hl)?.scrollIntoView({block:'center'});else box.scrollTop=box.scrollHeight}
+function render(){renderPessoas();renderLista();renderPainel()}
+document.addEventListener('click',e=>{if(!document.querySelector('main').contains(e.target))return;const q=e.target.closest('[data-ir]');if(q){S.hl=+q.dataset.ir;renderPainel();setTimeout(()=>{S.hl=null;renderPainel()},1500);return}
+const b=e.target.closest('button');if(!b)return;
+if(b.dataset.p){const k=b.dataset.p;if(k===eu()){aviso('Esta é você. Escolha outra pessoa para conversar.',1);return}const id=[eu(),k].sort().join('|');if(!CONV.find(c=>c.id===id))CONV.push({id,tipo:'ind',membros:[eu(),k]});abrir(id);return}
+if(b.dataset.c){abrir(b.dataset.c);return}
+const a=b.dataset.a,m=M.find(x=>x.id===+b.dataset.id);
+if(a==='resp'){S.resp=m.id;S.edit=null;renderPainel();$('txt').focus()}
+if(a==='cancresp'){S.resp=null;renderPainel()}
+if(a==='edit'){S.edit=m.id;S.resp=null;S.anexo=m.anexo?{...m.anexo}:null;S.err='';renderPainel()}
+if(a==='cancedit'){S.edit=null;S.anexo=null;S.err='';renderPainel()}
+if(a==='tiraanexo'){S.anexo=null;renderPainel()}
+if(a==='prev'){S.prev=S.prev===m.id?null:m.id;renderPainel()}
+if(a==='del'){m.apagada=true;aviso('Mensagem apagada.');render()}
+if(a==='ocultar'){m.oculta=true;aviso('Mensagem ocultada pela moderação.');render()}
+if(a==='enviar'){const t=$('txt').value.trim();if(!t&&!S.anexo){S.err='Escreva uma mensagem ou anexe um arquivo.';renderPainel();return}
+if(S.edit){Object.assign(M.find(x=>x.id===S.edit),{t,anexo:S.anexo,editada:true,lidos:[]});S.edit=null;S.anexo=null;S.err='';aviso('Mensagem editada. As leituras foram zeradas.');render();return}
+M.push({id:nid++,c:S.conv,a:eu(),t,anexo:S.anexo,resp:S.resp,em:hora(),lidos:[]});const c=CONV.find(x=>x.id===S.conv);if(c.tipo==='ind')aviso(`${nome(c)} foi notificado da nova mensagem.`);else if(S.resp){const o=M.find(x=>x.id===S.resp);if(o.a!==eu())aviso(`${P[o.a].nome} foi notificado da sua resposta.`)}S.resp=null;S.anexo=null;S.err='';render()}});
+document.addEventListener('change',e=>{if(e.target.id==='arqIn'){const f=e.target.files[0];if(!f)return;if(f.size>10485760){S.err='O arquivo passa de 10 MB.';renderPainel();return}S.anexo={nome:f.name,tam:f.size>1048576?(f.size/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(f.size/1024))+' KB',url:URL.createObjectURL(f),img:f.type.startsWith('image/'),pdf:f.type==='application/pdf'};S.err='';renderPainel()}});
+$('perfil').addEventListener('change',()=>{abrir(minhas().find(c=>c.id===S.conv)?S.conv:'sala')});
+$('arq').addEventListener('change',()=>{S.resp=null;S.edit=null;S.anexo=null;render()});
+abrir('sala');
+</script>
+</body>
+</html>

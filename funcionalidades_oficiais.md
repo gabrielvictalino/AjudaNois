@@ -94,7 +94,7 @@ Um processo sem inscritos pode ser excluído. Um processo com inscritos só pode
 Somente alunos se inscrevem, e só enquanto as inscrições estão abertas. Cada aluno se inscreve uma única vez em cada processo. Um aluno que já é monitor ativo da matéria não pode se inscrever. O aluno precisa ter enviado o histórico acadêmico do semestre atual e ter sido aprovado na matéria do processo (F04). Se o processo tiver nota mínima, a média do aluno na matéria precisa ser igual ou maior que ela. Para concluir a inscrição, o aluno responde ao formulário do processo (F03).
 
 #### RN007 - Cancelamento da inscrição
-O aluno pode cancelar a própria inscrição enquanto as inscrições estão abertas. Depois de cancelar, ele pode se inscrever de novo, desde que as inscrições ainda estejam abertas.
+O aluno pode cancelar a própria inscrição enquanto o processo não estiver finalizado nem cancelado, inclusive durante a avaliação, desde que ainda não tenha sido aprovado ou reprovado. Depois de cancelar, ele pode se inscrever de novo, desde que as inscrições ainda estejam abertas.
 
 #### RN008 - Avaliação dos candidatos
 O professor só aprova ou reprova candidatos quando o processo está "Em avaliação". Ao avaliar, ele vê as respostas do formulário e o histórico do candidato. O número de aprovados não pode passar do número de vagas.
@@ -203,10 +203,6 @@ O aluno pode reenviar o histórico dentro do mesmo semestre. O novo envio substi
 
 #### RN007 - Requisito para inscrição
 O aluno só pode se inscrever num processo seletivo se o código da matéria do processo estiver entre as disciplinas aprovadas do seu histórico do semestre atual. Se o processo tiver nota mínima, a média do aluno nessa disciplina precisa ser igual ou maior que ela.
-
-#### RN008 - Visualização pelo professor
-Ao avaliar um candidato, o professor ou coordenador vê as disciplinas aprovadas e as médias do histórico do candidato, e pode abrir o PDF original.
-
 ---
 
 ## F05 - Gerenciamento de salas
@@ -629,7 +625,7 @@ O monitor é notificado quando o certificado é aprovado, recusado, reemitido ou
 ---
 
 ## F10 - Gerenciamento de usuários
-Só entra na plataforma quem tem o e-mail autorizado pela coordenação. O coordenador cadastra os e-mails permitidos, define o papel de cada um (aluno, professor ou coordenador) e o sistema envia um convite. A pessoa entra com o e-mail autorizado e uma senha criada por ela. O coordenador também altera papéis e remove usuários.
+Só entra na plataforma quem tem o e-mail autorizado pela coordenação. O coordenador cadastra os e-mails permitidos, define o papel de cada um (aluno, professor ou coordenador) e o sistema envia um convite. O papel cadastrado é sempre o mesmo e não pode ser alterado. A pessoa entra com o e-mail autorizado e uma senha criada por ela. O coordenador também remove usuários.
 
 **Complexidade:** Difícil.
 
@@ -663,7 +659,7 @@ Só entra na plataforma quem tem o e-mail autorizado pela coordenação. O coord
 Só entra na plataforma quem tem o e-mail na lista de e-mails autorizados e não foi removido. Qualquer outra tentativa de login é recusada com a mensagem "Seu e-mail não tem acesso. Fale com a coordenação."
 
 #### RN002 - Autorizar e-mails
-Somente o coordenador autoriza e-mails. Ele pode informar vários e-mails de uma vez, separados por vírgula ou um por linha, todos com o mesmo papel. Cada e-mail precisa ser válido e não pode já estar autorizado. O sistema informa quais e-mails foram aceitos e quais foram recusados, com o motivo.
+Somente o coordenador autoriza e-mails. Ele pode informar vários e-mails de uma vez, separados por vírgula ou um por linha, todos com o mesmo papel. Ao autorizar um professor, o coordenador informa pelo menos uma matéria ativa que ele leciona (F11). Cada e-mail precisa ser válido e não pode já estar autorizado. O sistema informa quais e-mails foram aceitos e quais foram recusados, com o motivo. O papel definido na autorização é permanente: nenhum usuário tem o papel alterado depois.
 
 #### RN003 - Convite
 Ao autorizar um e-mail, o sistema envia um convite com o link de primeiro acesso. O link vale por 7 dias. Enquanto o convite estiver pendente, o coordenador pode reenviá-lo, o que gera um novo prazo de 7 dias, ou cancelá-lo, o que retira o e-mail da lista de autorizados.
@@ -674,23 +670,20 @@ A pessoa entra com o e-mail autorizado e a senha. No primeiro acesso, ela cria a
 #### RN005 - Primeiro acesso
 No primeiro acesso, a pessoa informa o nome, cria a senha e aceita receber notificações por e-mail, o que é obrigatório para criar a conta (EX01). O aluno também informa a matrícula, que só tem números, é única no sistema e é usada para conferir o histórico acadêmico (F04, RN003).
 
-#### RN006 - Alterar papel
-O coordenador pode mudar o papel de qualquer usuário a qualquer momento, e a mudança vale a partir do próximo acesso da pessoa. Ao tornar alguém professor, o coordenador informa pelo menos uma matéria ativa que ele leciona (F11). Um professor não pode virar aluno enquanto for o único professor de alguma sala ativa (F05, RN004).
-
-#### RN007 - Remover usuário
+#### RN006 - Remover usuário
 O coordenador remove o acesso de um usuário, com confirmação. A pessoa não consegue mais entrar e sai de todas as salas. Todo o histórico dela é mantido: mensagens, entregas, notas, inscrições, certificados, postagens e atividades continuam no sistema com o nome dela. Se o mesmo e-mail for autorizado de novo, a pessoa recupera esse histórico.
 
-#### RN008 - Sempre um coordenador
-O sistema precisa ter sempre pelo menos um coordenador ativo. O último coordenador ativo não pode ser removido nem ter o papel alterado. Nenhum coordenador remove a si mesmo nem altera o próprio papel.
+#### RN007 - Sempre um coordenador
+O sistema precisa ter sempre pelo menos um coordenador ativo. O último coordenador ativo não pode ser removido. Nenhum coordenador remove a si mesmo.
 
-#### RN009 - Primeiro coordenador
+#### RN008 - Primeiro coordenador
 Ao criar o site, o sistema cadastra automaticamente o e-mail vagnermontenegro20@gmail.com como primeiro coordenador, sem convite. Ele cria a senha pela opção "esqueci minha senha". A partir dele, os demais usuários são cadastrados pela tela.
 
-#### RN010 - Busca e filtros
+#### RN009 - Busca e filtros
 A lista de usuários pode ser buscada por nome, e-mail ou matrícula e filtrada por papel e por situação.
 
-#### RN011 - Histórico de alterações
-Cada usuário tem um histórico de alterações: autorização, mudanças de papel e de matérias, remoção e nova autorização, com a data e o responsável.
+#### RN010 - Histórico de alterações
+Cada usuário tem um histórico de alterações: autorização, mudanças de matérias, remoção e nova autorização, com a data e o responsável.
 
 ---
 
@@ -739,7 +732,7 @@ Arquivar uma matéria não arquiva nem altera as salas que já a usam. Elas cont
 O coordenador pode desarquivar a matéria a qualquer momento. Ela volta a poder ser usada em novas salas e processos seletivos e volta a ficar ativa para os professores que a lecionavam.
 
 #### RN008 - Matérias do professor
-Na conta do professor aparecem as salas ativas de que ele participa, com a matéria de cada uma, e as matérias que ele leciona de forma ativa. Quando uma matéria é arquivada, ela deixa de estar ativa para o professor: ele não pode criar salas nem processos seletivos com ela, e ela não pode ser atribuída a professores (F10, RN006). A matéria continua ligada às salas que já existem.
+Na conta do professor aparecem as salas ativas de que ele participa, com a matéria de cada uma, e as matérias que ele leciona de forma ativa. Quando uma matéria é arquivada, ela deixa de estar ativa para o professor: ele não pode criar salas nem processos seletivos com ela, e ela não pode ser atribuída a professores (F10, RN002). A matéria continua ligada às salas que já existem.
 
 #### RN009 - Exclusão
 Uma matéria que nunca foi usada, ou seja, sem salas, professores e processos seletivos, pode ser excluída. As demais só podem ser arquivadas.

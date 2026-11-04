@@ -1,0 +1,344 @@
+import "../compartilhado/projeto.cml"
+import "../administrativo/projeto.cml"
+
+ContextMap {
+	contains pedagogico, administrativo, compartilhado
+
+	pedagogico Downstream-Upstream compartilhado
+	pedagogico Downstream-Upstream administrativo
+}
+
+BoundedContext pedagogico implements pedagogico {
+    Module pedagogico {
+    	// Funcionalidades 1, 3, 5: núcleo ao qual aulas, atividades e certificados se ligam.
+    	Aggregate Monitoria {
+    		Entity Monitoria {
+    			aggregateRoot
+
+    			-MonitoriaIdentificador identificador key
+    			-DisciplinaCodigo disciplina
+    			-Matricula monitor
+    			-Matricula professor
+    			-Periodo periodo
+    			int cargaHorariaExigida
+    			double frequenciaMinima
+    			-Collection<HorarioSemanal> horarios
+    			-Collection<Matricula> alunosInscritos
+    			-SituacaoMonitoria situacao
+    			-Matricula coordenadorAprovador nullable
+
+    			def void inscrever(@Matricula aluno);
+    			def void cancelarInscricao(@Matricula aluno);
+    			def boolean conflitaCom(@HorarioSemanal horario);
+    			def void encerrar();
+    			def void aprovarConclusao(@Matricula coordenador);
+
+	    		Repository MonitoriaRepository {
+	    			@Monitoria incluir(@Monitoria agregado);
+	    			boolean existePorIdentificador(@MonitoriaIdentificador identificador);
+	    			@Monitoria buscarPorIdentificador(@MonitoriaIdentificador identificador);
+	    			void alterar(@Monitoria agregado);
+	    			void excluir(@MonitoriaIdentificador identificador);
+	    			// Detecção de conflitos de horários entre monitorias do mesmo participante.
+	    			boolean existeConflitoDeHorario(@Matricula participante, @HorarioSemanal horario, @Periodo periodo);
+				}
+    		}
+
+    		// artificial
+    		ValueObject MonitoriaIdentificador {
+    			String valor
+    		}
+
+    		enum SituacaoMonitoria {
+    			PLANEJADA, EM_ANDAMENTO, ENCERRADA, CONCLUSAO_APROVADA
+    		}
+
+    		Service MonitoriaServico {
+    			@Monitoria incluir(@Monitoria agregado);
+    			@Monitoria buscar(@MonitoriaIdentificador identificador);
+    			void alterar(@Monitoria agregado);
+    			void excluir(@MonitoriaIdentificador identificador);
+    			void inscrever(@MonitoriaIdentificador monitoria, @Matricula aluno);
+    			void encerrar(@MonitoriaIdentificador monitoria);
+    			void aprovarConclusao(@MonitoriaIdentificador monitoria, @Matricula coordenador);
+    			// Sugere horários livres para monitor, professor e alunos inscritos.
+    			List<@HorarioSemanal> sugerirHorarios(@MonitoriaIdentificador monitoria);
+    		}
+    	}
+
+    	// Funcionalidade 1: cada encontro da monitoria com suas presenças.
+    	Aggregate Aula {
+    		Entity Aula {
+    			aggregateRoot
+
+    			-AulaIdentificador identificador key
+    			-MonitoriaIdentificador monitoria
+    			DateTime inicio
+    			DateTime fim
+    			boolean monitorPresente
+    			-Collection<Presenca> presencas
+
+    			def void registrarPresenca(@Matricula aluno, boolean presente);
+    			def int duracaoEmMinutos();
+    			def boolean alunoPresente(@Matricula aluno);
+
+	    		Repository AulaRepository {
+	    			@Aula incluir(@Aula agregado);
+	    			boolean existePorIdentificador(@AulaIdentificador identificador);
+	    			@Aula buscarPorIdentificador(@AulaIdentificador identificador);
+	    			void alterar(@Aula agregado);
+	    			void excluir(@AulaIdentificador identificador);
+	    			boolean existeSobreposicao(@MonitoriaIdentificador monitoria, DateTime inicio, DateTime fim);
+				}
+    		}
+
+    		// artificial
+    		ValueObject AulaIdentificador {
+    			String valor
+    		}
+
+    		// Registro de frequência de um aluno em uma aula.
+    		ValueObject Presenca {
+    			-Matricula aluno
+    			boolean presente
+    			DateTime registradaEm
+    		}
+
+    		Service AulaServico {
+    			@Aula incluir(@Aula agregado);
+    			@Aula buscar(@AulaIdentificador identificador);
+    			void alterar(@Aula agregado);
+    			void excluir(@AulaIdentificador identificador);
+    			void registrarPresenca(@AulaIdentificador aula, @Matricula aluno, boolean presente);
+    			double calcularFrequencia(@MonitoriaIdentificador monitoria, @Matricula aluno);
+    			int calcularCargaHorariaMonitor(@MonitoriaIdentificador monitoria);
+    		}
+    	}
+
+    	// Funcionalidade 1: atendimentos fora das aulas, que também contam como carga horária.
+    	Aggregate Interacao {
+    		Entity Interacao {
+    			aggregateRoot
+
+    			-InteracaoIdentificador identificador key
+    			-MonitoriaIdentificador monitoria
+    			-Matricula aluno
+    			DateTime inicio
+    			DateTime fim
+    			String descricao
+
+    			def int duracaoEmMinutos();
+
+	    		Repository InteracaoRepository {
+	    			@Interacao incluir(@Interacao agregado);
+	    			boolean existePorIdentificador(@InteracaoIdentificador identificador);
+	    			@Interacao buscarPorIdentificador(@InteracaoIdentificador identificador);
+	    			void alterar(@Interacao agregado);
+	    			void excluir(@InteracaoIdentificador identificador);
+				}
+    		}
+
+    		// artificial
+    		ValueObject InteracaoIdentificador {
+    			String valor
+    		}
+
+    		Service InteracaoServico {
+    			@Interacao incluir(@Interacao agregado);
+    			@Interacao buscar(@InteracaoIdentificador identificador);
+    			void alterar(@Interacao agregado);
+    			void excluir(@InteracaoIdentificador identificador);
+    		}
+    	}
+
+    	// Funcionalidades 2 e 8: questões, alternativas e gabarito ficam dentro da
+    	// atividade, pois só existem e só mudam junto com ela.
+    	Aggregate Atividade {
+    		Entity Atividade {
+    			aggregateRoot
+
+    			-AtividadeIdentificador identificador key
+    			-MonitoriaIdentificador monitoria
+    			String titulo
+    			-NivelDificuldade nivel
+    			DateTime prazo
+    			int tentativasPermitidas
+    			boolean publicada
+    			-List<Questao> questoes
+
+    			def void adicionarQuestao(@Questao questao);
+    			def void publicar();
+    			def boolean dentroDoPrazo(DateTime momento);
+    			def double pontuacaoMaxima();
+    			def double corrigir(List<@RespostaQuestao> respostas);
+
+	    		Repository AtividadeRepository {
+	    			@Atividade incluir(@Atividade agregado);
+	    			boolean existePorIdentificador(@AtividadeIdentificador identificador);
+	    			@Atividade buscarPorIdentificador(@AtividadeIdentificador identificador);
+	    			void alterar(@Atividade agregado);
+	    			void excluir(@AtividadeIdentificador identificador);
+				}
+    		}
+
+    		// artificial
+    		ValueObject AtividadeIdentificador {
+    			String valor
+    		}
+
+    		enum NivelDificuldade {
+    			FACIL, MEDIO, DIFICIL
+    		}
+
+    		// O gabarito é o índice da alternativa correta.
+    		ValueObject Questao {
+    			String enunciado
+    			-List<Alternativa> alternativas
+    			int gabarito
+    			double pontuacao
+    			String assunto
+
+    			def boolean correta(int alternativaEscolhida);
+    		}
+
+    		ValueObject Alternativa {
+    			String texto
+    		}
+
+    		Service AtividadeServico {
+    			@Atividade incluir(@Atividade agregado);
+    			@Atividade buscar(@AtividadeIdentificador identificador);
+    			void alterar(@Atividade agregado);
+    			void excluir(@AtividadeIdentificador identificador);
+    			void publicar(@AtividadeIdentificador atividade);
+    		}
+    	}
+
+    	// Funcionalidades 2 e 8: uma tentativa de um aluno em uma atividade, já corrigida.
+    	Aggregate Resposta {
+    		Entity Resposta {
+    			aggregateRoot
+
+    			-RespostaIdentificador identificador key
+    			-AtividadeIdentificador atividade
+    			-Matricula aluno
+    			int tentativa
+    			DateTime enviadaEm
+    			-List<RespostaQuestao> respostas
+    			double nota nullable
+
+    			def void registrarNota(double nota);
+    			def int quantidadeAcertos();
+
+	    		Repository RespostaRepository {
+	    			@Resposta incluir(@Resposta agregado);
+	    			boolean existePorIdentificador(@RespostaIdentificador identificador);
+	    			@Resposta buscarPorIdentificador(@RespostaIdentificador identificador);
+	    			void alterar(@Resposta agregado);
+	    			void excluir(@RespostaIdentificador identificador);
+	    			int contarTentativas(@AtividadeIdentificador atividade, @Matricula aluno);
+				}
+    		}
+
+    		// artificial
+    		ValueObject RespostaIdentificador {
+    			String valor
+    		}
+
+    		ValueObject RespostaQuestao {
+    			int questao
+    			int alternativaEscolhida
+    			boolean correta
+    		}
+
+    		Service RespostaServico {
+    			// Valida prazo, tentativas e inscrição; corrige pela Atividade e grava a nota.
+    			@Resposta enviar(@Resposta agregado);
+    			@Resposta buscar(@RespostaIdentificador identificador);
+    		}
+    	}
+
+    	// Funcionalidade 3.
+    	Aggregate Certificado {
+    		Entity Certificado {
+    			aggregateRoot
+
+    			// Código público de verificação de autenticidade.
+    			-CertificadoCodigo codigo key
+    			-MonitoriaIdentificador monitoria
+    			-Matricula monitor
+    			-Periodo periodo
+    			int cargaHorariaCumprida
+    			DateTime emitidoEm
+    			-Assinatura assinatura
+    			boolean revogado
+
+    			def boolean valido();
+    			def void revogar();
+
+	    		Repository CertificadoRepository {
+	    			@Certificado incluir(@Certificado agregado);
+	    			boolean existePorIdentificador(@CertificadoCodigo identificador);
+	    			@Certificado buscarPorIdentificador(@CertificadoCodigo identificador);
+	    			void alterar(@Certificado agregado);
+	    			void excluir(@CertificadoCodigo identificador);
+	    			// Prevenção de duplicidade.
+	    			boolean existePorMonitoriaEMonitor(@MonitoriaIdentificador monitoria, @Matricula monitor);
+				}
+    		}
+
+    		// natural
+    		ValueObject CertificadoCodigo {
+    			String valor
+    		}
+
+    		ValueObject Assinatura {
+    			-Matricula coordenador
+    			DateTime assinadaEm
+    			String hash
+    		}
+
+    		Service CertificadoServico {
+    			// Exige monitoria com conclusão aprovada e carga horária cumprida >= exigida.
+    			@Certificado emitir(@MonitoriaIdentificador monitoria);
+    			@Certificado verificar(@CertificadoCodigo codigo);
+    			void revogar(@CertificadoCodigo codigo);
+    		}
+    	}
+
+    	// Funcionalidade 4: avaliação que o aluno faz do monitor.
+    	Aggregate AvaliacaoMonitor {
+    		Entity AvaliacaoMonitor {
+    			aggregateRoot
+
+    			-AvaliacaoMonitorIdentificador identificador key
+    			-MonitoriaIdentificador monitoria
+    			-Matricula aluno
+    			int nota
+    			String comentario nullable
+    			DateTime avaliadaEm
+
+	    		Repository AvaliacaoMonitorRepository {
+	    			@AvaliacaoMonitor incluir(@AvaliacaoMonitor agregado);
+	    			boolean existePorIdentificador(@AvaliacaoMonitorIdentificador identificador);
+	    			@AvaliacaoMonitor buscarPorIdentificador(@AvaliacaoMonitorIdentificador identificador);
+	    			void alterar(@AvaliacaoMonitor agregado);
+	    			void excluir(@AvaliacaoMonitorIdentificador identificador);
+	    			boolean existePorMonitoriaEAluno(@MonitoriaIdentificador monitoria, @Matricula aluno);
+				}
+    		}
+
+    		// artificial
+    		ValueObject AvaliacaoMonitorIdentificador {
+    			String valor
+    		}
+
+    		Service AvaliacaoMonitorServico {
+    			@AvaliacaoMonitor incluir(@AvaliacaoMonitor agregado);
+    			@AvaliacaoMonitor buscar(@AvaliacaoMonitorIdentificador identificador);
+    			void alterar(@AvaliacaoMonitor agregado);
+    			void excluir(@AvaliacaoMonitorIdentificador identificador);
+    		}
+    	}
+    }
+}

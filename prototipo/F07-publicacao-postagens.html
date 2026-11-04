@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F07 · Publicação de postagens</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+.mp-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.mp-meta{font-size:12px;color:var(--text-secondary)}
+.mp-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500}
+.mp-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;border:0.5px solid var(--border-strong);background:var(--surface-2);cursor:pointer}
+.mp-chip.on{border-width:2px}
+.mp-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.mp-lbl{font-size:12px;color:var(--text-secondary);display:block;margin-top:10px}
+.mp-err{font-size:13px;color:var(--text-danger);margin:4px 0 0}
+.mp-pri{background:var(--fill-accent)!important;color:var(--on-accent)!important;border-color:transparent!important}
+.mp-info{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--text-secondary)}
+.mp-info i{font-size:15px;vertical-align:-2px;margin-right:4px}
+.mp-file{display:inline-flex;align-items:center;gap:8px;border:0.5px solid var(--border);border-radius:var(--radius);padding:6px 10px;font-size:13px;margin-top:10px;margin-right:6px}
+.mp-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mp-act button{font-size:13px;padding:5px 12px}
+.mp-req{font-size:12px;color:var(--text-muted)}
+</style>
+</head>
+<body>
+<main class="pagina">
+<div style="padding:1rem 0">
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:14px">
+<label class="mp-meta">Ver como<br><select id="perfil" style="margin-top:4px"><option value="Helena">Professor · Helena</option><option value="Lucas">Monitor · Lucas Costa</option><option value="Marina">Coordenação · Marina</option><option value="Ana">Aluno · Ana Souza</option><option value="Bruno">Aluno · Bruno Lima</option></select></label>
+</div>
+<div style="background:#147d65;border-radius:12px;padding:22px 20px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden">
+<div style="font-size:12px;opacity:.85">00008 · Algoritmos e estrutura de dados</div>
+<div style="font-size:22px;font-weight:500;margin-top:2px">Algoritmos · Turma A</div>
+<div style="font-size:13px;opacity:.85;margin-top:6px">Professora Helena · Monitor Lucas Costa · 24 alunos</div>
+<i class="ti ti-code" aria-hidden="true" style="position:absolute;right:18px;top:14px;font-size:56px;opacity:.18"></i>
+</div>
+<div id="aviso" style="display:none;font-size:13px;padding:8px 12px;border-radius:var(--radius);margin-bottom:12px"></div>
+<div id="composer"></div>
+<div id="filtros" style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px"></div>
+<div id="feed"></div>
+</div>
+</main>
+<script src="comum.js"></script>
+<script>montarTopo('F07','Coordenação, Professor, Monitor e Aluno')</script>
+<script>
+const TIPOS={
+aula:{nome:'Aula',cor:'#D32F2F',ic:'ti-video',sis:true,desc:'Encontro ao vivo por link externo'},
+atividade:{nome:'Atividade',cor:'#1E6FD9',ic:'ti-clipboard-check',sis:true,desc:'Questões com prazo e nota'},
+comunicado:{nome:'Comunicado',cor:'#E0A800',ic:'ti-speakerphone',sis:true,desc:'Aviso para a turma ou alunos'},
+material:{nome:'Material didático',cor:'#2E9D5B',ic:'ti-book',sis:true,desc:'Arquivos e links de estudo'},
+extra:{nome:'Extra',cor:'#5F5E5A',ic:'ti-sparkles',sis:true,desc:'Postagem genérica'},
+evento:{nome:'Evento',cor:'#7B4FD1',ic:'ti-calendar-event',sis:false,desc:'Tipo personalizado'},
+dica:{nome:'Dica da semana',cor:'#E07A1F',ic:'ti-bulb',sis:false,desc:'Tipo personalizado'}};
+const PESSOAS={Helena:{nome:'Profa. Helena',papel:'Professora',cor:'#147d65'},Lucas:{nome:'Lucas Costa',papel:'Monitor',cor:'#1E6FD9'},Marina:{nome:'Marina Oliveira',papel:'Coordenação',cor:'#7B4FD1'},Ana:{nome:'Ana Souza',papel:'Aluna'},Bruno:{nome:'Bruno Lima',papel:'Aluno'}};
+const ALUNOS=['Ana','Bruno','Carla'];
+let nid=10,tipoSel=null,filtro='',err={},editando=null;
+let POSTS=[
+{id:1,tipo:'comunicado',autor:'Helena',em:'2026-11-05T09:12',tit:'Monitoria de quinta mudou para o Lab 04',txt:'Por causa da manutenção do Lab 03, a monitoria desta quinta será no Lab 04, mesmo horário.',dest:'todos',urg:true,fix:true,lidos:['Ana']},
+{id:2,tipo:'aula',autor:'Lucas',em:'2026-11-04T18:40',tit:'Laços de repetição na prática',txt:'Vamos resolver exercícios de for e while juntos. Tragam dúvidas da Lista 03.',data:'2026-11-12',hora:'14:00',link:'https://meet.google.com/abc-defg-hij'},
+{id:3,tipo:'atividade',autor:'Lucas',em:'2026-11-03T20:00',tit:'Lista 03 · Estruturas de repetição',txt:'Três questões: duas de marcar e uma escrita.',prazo:'2026-11-10T23:59',pts:10,nq:3,atraso:'Aceita atraso com 10% de desconto por dia, até 20/11'},
+{id:4,tipo:'material',autor:'Helena',em:'2026-11-02T11:30',tit:'Guia de estruturas de repetição',txt:'Resumo com exemplos resolvidos. Leia antes da aula de quarta.',unid:'Unidade 02 · Estruturas de controle',arq:{nome:'guia-repeticao.pdf',tam:'320 KB'},link:''},
+{id:5,tipo:'extra',autor:'Lucas',em:'2026-11-01T16:05',tit:'Vídeo recomendado: recursão explicada',txt:'Encontrei esse vídeo curto que explica recursão com desenhos. Vale muito a pena.',link:'https://youtube.com/watch?v=recursao'},
+{id:6,tipo:'evento',autor:'Marina',em:'2026-10-30T10:00',tit:'Semana acadêmica de computação',txt:'De 17 a 21/11, com palestras e maratona de programação.',link:''},
+{id:7,tipo:'comunicado',autor:'Lucas',em:'2026-10-29T14:20',tit:'Bruno, falta sua entrega da Lista 02',txt:'Vi que a Lista 02 ainda não foi entregue. Posso te ajudar na próxima monitoria.',dest:['Bruno'],urg:false,fix:false,lidos:[]}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eu=()=>$('perfil').value,staff=()=>['Helena','Lucas','Marina'].includes(eu());
+function txtCor(hex){const n=parseInt(hex.slice(1),16),L=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)},l=.2126*L(n>>16&255)+.7152*L(n>>8&255)+.0722*L(n&255);return 1.05/(l+.05)>=(l+.05)/.05?'#ffffff':'#1a1a1a'}
+const tag=k=>{const t=TIPOS[k];return `<span class="mp-tag" style="background:${t.cor};color:${txtCor(t.cor)}"><i class="ti ${t.ic}" aria-hidden="true"></i>${t.nome}</span>`};
+const quando=s=>{const [d,h]=s.split('T'),[y,m,dd]=d.split('-');return `${dd}/${m} às ${h}`};
+const dataBr=d=>d.split('-').reverse().join('/');
+const ini=n=>n.split(' ').filter(w=>w[0]===w[0].toUpperCase()).slice(0,2).map(w=>w[0]).join('');
+function aviso(m,e){const a=$('aviso');a.style.display='block';a.style.background=e?'var(--bg-danger)':'var(--bg-success)';a.style.color=e?'var(--text-danger)':'var(--text-success)';a.textContent=m;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',4500)}
+const visivel=p=>staff()||p.tipo!=='comunicado'||p.dest==='todos'||p.dest.includes(eu());
+function campos(k){const r='<span style="color:var(--text-danger)">*</span>';let h=`<label class="mp-lbl">Título ${r}</label><input id="fTit" style="width:100%" maxlength="120">`;
+if(k==='aula')h+=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"><div><label class="mp-lbl">Data ${r}</label><input id="fData" type="date" style="width:100%"></div><div><label class="mp-lbl">Início ${r}</label><input id="fHora" type="time" style="width:100%"></div></div><label class="mp-lbl">Link da aula (Google Meet ou similar) ${r}</label><input id="fLink" placeholder="https://meet.google.com/..." style="width:100%"><label class="mp-lbl">Conteúdo da aula</label><textarea id="fTxt" rows="2" style="width:100%"></textarea>`;
+if(k==='atividade')h+=`<div class="mp-meta" style="margin-top:10px;padding:8px 10px;background:var(--bg-accent);color:var(--text-accent);border-radius:var(--radius)"><i class="ti ti-star" aria-hidden="true"></i> Atividade é um tipo especial de postagem: as questões, os pontos, o gabarito e as regras de atraso têm uma funcionalidade só deles. Aqui você define o que aparece no mural.</div><label class="mp-lbl">Prazo ${r}</label><input id="fPrazo" type="datetime-local"><label class="mp-lbl">Instruções</label><textarea id="fTxt" rows="2" style="width:100%"></textarea>`;
+if(k==='comunicado')h+=`<label class="mp-lbl">Mensagem ${r}</label><textarea id="fTxt" rows="3" style="width:100%"></textarea><label class="mp-lbl">Para quem ${r}</label><label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:4px"><input type="radio" name="dest" value="todos" checked> Toda a sala</label><label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:4px"><input type="radio" name="dest" value="alguns"> Alunos específicos:</label><div style="display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 0 24px">${ALUNOS.map(a=>`<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" data-al="${a}"> ${a}</label>`).join('')}</div><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="fUrg"> Urgente</label><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="fFix"> Fixar no topo do mural</label></div>`;
+if(k==='material')h+=`<label class="mp-lbl">Unidade ou assunto ${r}</label><input id="fUnid" placeholder="Unidade 03 · Vetores" style="width:100%"><label class="mp-lbl">Arquivo (até 10 MB) ou link ${r}</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="fArq" style="font-size:13px"><input id="fLink" placeholder="https://..." style="flex:1;min-width:180px"></div><label class="mp-lbl">Descrição</label><textarea id="fTxt" rows="2" style="width:100%"></textarea>`;
+if(k==='extra'||!TIPOS[k].sis)h+=`<label class="mp-lbl">Texto ${r}</label><textarea id="fTxt" rows="3" style="width:100%"></textarea><label class="mp-lbl">Link (opcional)</label><input id="fLink" placeholder="https://..." style="width:100%"><label class="mp-lbl">Anexo (opcional, até 10 MB)</label><input type="file" id="fArq" style="font-size:13px">`;
+return h}
+function renderComposer(){const c=$('composer');if(!staff()){c.innerHTML='';return}const p=PESSOAS[eu()];
+let h=`<div class="mp-card"><div style="display:flex;gap:10px;align-items:center"><div class="mp-av" style="background:${p.cor};color:#fff">${ini(p.nome)}</div><div style="flex:1;font-size:14px;color:var(--text-secondary)">${tipoSel?'Nova postagem · '+TIPOS[tipoSel].nome:'Escolha o tipo da postagem'}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${Object.entries(TIPOS).map(([k,t])=>`<button class="mp-chip ${tipoSel===k?'on':''}" data-tipo="${k}" style="${tipoSel===k?`border-color:${t.cor};`:''}"><i class="ti ${t.ic}" aria-hidden="true" style="color:${t.cor};font-size:16px"></i>${t.nome}</button>`).join('')}</div>`;
+if(tipoSel){h+=`<div style="margin-top:6px" class="mp-req">${TIPOS[tipoSel].desc}${TIPOS[tipoSel].sis?'':' · funciona como Extra'} · campos com * são obrigatórios</div>${campos(tipoSel)}<p class="mp-err">${err.msg||''}</p><div class="mp-act" style="justify-content:flex-end"><button data-a="cancelar">Cancelar</button><button class="mp-pri" data-a="publicar"><i class="ti ti-send" aria-hidden="true"></i> Publicar</button></div>`}
+c.innerHTML=h+`</div>`}
+function corpo(p){const t=TIPOS[p.tipo];let h='';
+if(editando===p.id)return `<label class="mp-lbl">Título</label><input id="eTit" value="${esc(p.tit)}" style="width:100%"><label class="mp-lbl">Texto</label><textarea id="eTxt" rows="3" style="width:100%">${esc(p.txt)}</textarea><p class="mp-meta" style="margin:4px 0 0">O tipo da postagem não pode ser alterado.${p.tipo==='comunicado'?' Ao salvar, as leituras do comunicado são zeradas.':''}</p><div class="mp-act"><button data-a="canced">Cancelar</button><button class="mp-pri" data-a="salvared" data-id="${p.id}">Salvar edição</button></div>`;
+if(p.txt)h+=`<p style="margin:8px 0 0;font-size:14px;line-height:1.6">${esc(p.txt)}</p>`;
+if(p.tipo==='aula')h+=`<div class="mp-info"><span><i class="ti ti-calendar" aria-hidden="true"></i>${dataBr(p.data)}</span><span><i class="ti ti-clock" aria-hidden="true"></i>${p.hora}</span><span><i class="ti ti-external-link" aria-hidden="true"></i>Link externo</span></div><div class="mp-act"><button class="mp-pri" data-a="link" data-url="${esc(p.link)}"><i class="ti ti-video" aria-hidden="true"></i> Entrar na aula</button></div>`;
+if(p.tipo==='atividade')h+=`<div class="mp-info"><span><i class="ti ti-calendar-due" aria-hidden="true"></i>Prazo ${quando(p.prazo)}</span>${p.nq?`<span><i class="ti ti-list-numbers" aria-hidden="true"></i>${p.nq} questões · ${p.pts} pontos</span>`:''}</div><div class="mp-meta" style="margin-top:6px"><i class="ti ti-clock-exclamation" aria-hidden="true"></i> ${esc(p.atraso)}</div>`;
+if(p.tipo==='comunicado'){const d=p.dest==='todos'?'Toda a sala':'Para: '+p.dest.join(', ');h+=`<div class="mp-info"><span><i class="ti ti-users" aria-hidden="true"></i>${d}</span>${staff()?`<span><i class="ti ti-eye" aria-hidden="true"></i>${p.lidos.length} leitura(s)</span>`:''}</div>${!staff()?`<div class="mp-act">${p.lidos.includes(eu())?'<span class="mp-meta"><i class="ti ti-checks" aria-hidden="true"></i> Lido</span>':`<button data-a="lido" data-id="${p.id}"><i class="ti ti-check" aria-hidden="true"></i> Marcar como lido</button>`}</div>`:''}`}
+if(p.tipo==='material')h+=`<div class="mp-meta" style="margin-top:8px"><i class="ti ti-bookmark" aria-hidden="true"></i> ${esc(p.unid)}</div>${p.arq?`<span class="mp-file"><i class="ti ti-file-text" aria-hidden="true" style="color:${t.cor};font-size:18px"></i>${esc(p.arq.nome)} <span class="mp-meta">${p.arq.tam}</span><i class="ti ti-download" aria-hidden="true"></i></span>`:''}${p.link?`<span class="mp-file"><i class="ti ti-link" aria-hidden="true" style="color:${t.cor}"></i>${esc(p.link)}</span>`:''}`;
+if(p.tipo==='extra'||!t.sis)h+=`${p.link?`<span class="mp-file"><i class="ti ti-link" aria-hidden="true" style="color:${t.cor}"></i>${esc(p.link)}</span>`:''}${p.arq?`<span class="mp-file"><i class="ti ti-paperclip" aria-hidden="true"></i>${esc(p.arq.nome)} <span class="mp-meta">${p.arq.tam}</span></span>`:''}`;
+return h}
+function renderFeed(){const vis=POSTS.filter(visivel);const usados=[...new Set(vis.map(p=>p.tipo))];
+$('filtros').innerHTML=`<button class="mp-chip ${!filtro?'on':''}" data-f="" style="${!filtro?'border-color:var(--text-primary)':''}">Todas (${vis.length})</button>`+usados.map(k=>`<button class="mp-chip ${filtro===k?'on':''}" data-f="${k}" style="${filtro===k?`border-color:${TIPOS[k].cor}`:''}"><span style="width:9px;height:9px;border-radius:50%;background:${TIPOS[k].cor};display:inline-block"></span>${TIPOS[k].nome}</button>`).join('');
+const ls=vis.filter(p=>!filtro||p.tipo===filtro).sort((a,b)=>(b.fix?1:0)-(a.fix?1:0)||b.em.localeCompare(a.em));
+$('feed').innerHTML=ls.length?ls.map(p=>{const t=TIPOS[p.tipo],a=PESSOAS[p.autor],podeEx=staff()&&(p.autor===eu()||eu()!=='Lucas'),podeEd=p.autor===eu();
+return `<div class="mp-card" style="border-left:4px solid ${t.cor};border-radius:0 12px 12px 0">${p.fix?`<div class="mp-meta" style="margin-bottom:6px"><i class="ti ti-pin" aria-hidden="true"></i> Fixado no topo</div>`:''}<div style="display:flex;gap:10px;align-items:flex-start"><div class="mp-av" style="background:${a.cor};color:#fff">${ini(a.nome)}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:13px"><b style="font-weight:500">${a.nome}</b> <span class="mp-meta">· ${a.papel} · ${quando(p.em)}${p.editada?' · editada em '+quando(p.editada):''}</span></span><span style="display:flex;gap:6px;align-items:center">${p.urg?'<span class="mp-tag" style="background:var(--bg-danger);color:var(--text-danger)"><i class="ti ti-alert-triangle" aria-hidden="true"></i>Urgente</span>':''}${tag(p.tipo)}</span></div>${editando===p.id?'':`<div style="font-size:16px;font-weight:500;margin-top:6px">${esc(p.tit)}</div>`}${corpo(p)}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:0.5px solid var(--border)"><span></span><span>${podeEd&&editando!==p.id?`<button data-a="editar" data-id="${p.id}" style="font-size:12px;padding:3px 10px"><i class="ti ti-pencil" aria-hidden="true"></i> Editar</button> `:''}${podeEx?`<button data-a="excluir" data-id="${p.id}" style="font-size:12px;padding:3px 10px;color:var(--text-danger)"><i class="ti ti-trash" aria-hidden="true"></i> Excluir</button>`:''}</span></div></div></div></div>`}).join(''):`<div class="mp-card"><span class="mp-meta">Nenhuma postagem deste tipo.</span></div>`}
+function render(){renderComposer();renderFeed()}
+const val=id=>($(id)?.value||'').trim();const url=s=>/^https?:\/\/\S+\.\S+/.test(s);
+const agoraStr=()=>'2026-11-05T'+new Date().toTimeString().slice(0,5);
+function publicar(){const k=tipoSel,p={id:nid++,tipo:k,autor:eu(),em:agoraStr(),tit:val('fTit'),txt:val('fTxt')};const falta=[];
+if(!p.tit)falta.push('título');
+if(k==='atividade'){p.prazo=val('fPrazo');if(!p.prazo)falta.push('prazo');p.pts=10;p.nq=0;p.atraso='Questões e regras de atraso ainda a configurar'}
+if(k==='aula'){p.data=val('fData');p.hora=val('fHora');p.link=val('fLink');if(!p.data)falta.push('data');if(!p.hora)falta.push('início');if(!url(p.link))falta.push('link válido da aula')}
+if(k==='comunicado'){if(!p.txt)falta.push('mensagem');const modo=document.querySelector('input[name="dest"]:checked').value;if(modo==='todos')p.dest='todos';else{p.dest=[...document.querySelectorAll('[data-al]:checked')].map(c=>c.dataset.al);if(!p.dest.length)falta.push('pelo menos um aluno')}p.urg=$('fUrg').checked;p.fix=$('fFix').checked;p.lidos=[]}
+if(k==='material'){p.unid=val('fUnid');p.link=val('fLink');const f=$('fArq').files[0];if(f){if(f.size>10485760){err.msg='O arquivo passa de 10 MB.';renderComposer();return}p.arq={nome:f.name,tam:f.size>1048576?(f.size/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(f.size/1024))+' KB'}}if(!p.unid)falta.push('unidade ou assunto');if(!p.arq&&!p.link)falta.push('um arquivo ou um link');if(p.link&&!url(p.link))falta.push('link válido')}
+if(k==='extra'||!TIPOS[k].sis){p.link=val('fLink');const f=$('fArq').files[0];if(f){if(f.size>10485760){err.msg='O anexo passa de 10 MB.';renderComposer();return}p.arq={nome:f.name,tam:Math.max(1,Math.round(f.size/1024))+' KB'}}if(!p.txt)falta.push('texto');if(p.link&&!url(p.link))falta.push('link válido')}
+if(falta.length){err.msg='Falta preencher: '+falta.join(', ')+'.';renderComposer();return}
+POSTS.unshift(p);tipoSel=null;err={};filtro='';aviso(`${TIPOS[k].nome} publicada no mural.`);render()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!document.querySelector('main').contains(b))return;
+if(b.dataset.tipo){tipoSel=b.dataset.tipo;err={};renderComposer();return}
+if(b.dataset.f!==undefined){filtro=b.dataset.f;renderFeed();return}
+const a=b.dataset.a,p=POSTS.find(x=>x.id===+b.dataset.id);if(a==='cancelar'){tipoSel=null;err={};renderComposer()}
+if(a==='publicar')publicar();
+if(a==='excluir'){POSTS=POSTS.filter(x=>x!==p);aviso(`"${p.tit}" excluída.`);renderFeed()}
+if(a==='editar'){editando=p.id;renderFeed()}
+if(a==='canced'){editando=null;renderFeed()}
+if(a==='salvared'){const t=val('eTit');if(!t){aviso('O título não pode ficar vazio.',1);return}p.tit=t;p.txt=val('eTxt');p.editada=agoraStr();if(p.tipo==='comunicado')p.lidos=[];editando=null;aviso(p.tipo==='comunicado'?'Comunicado editado. As leituras foram zeradas.':'Postagem editada.');renderFeed()}
+if(a==='lido'){p.lidos.push(eu());renderFeed()}
+if(a==='link')aviso('No sistema real, abre '+b.dataset.url+' numa nova aba. A aula acontece fora da aplicação.')});
+$('perfil').addEventListener('change',()=>{tipoSel=null;err={};filtro='';editando=null;render()});
+render();
+</script>
+</body>
+</html>

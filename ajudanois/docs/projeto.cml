@@ -1,0 +1,5 @@
+import "compartilhado/projeto.cml"
+import "administrativo/projeto.cml"
+import "pedagogico/projeto.cml"
+import "comunicacao/projeto.cml"
+import "recomendacao/projeto.cml"

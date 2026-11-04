@@ -1,0 +1,152 @@
+import "../compartilhado/projeto.cml"
+import "../administrativo/projeto.cml"
+import "../pedagogico/projeto.cml"
+
+ContextMap {
+	contains comunicacao, pedagogico, administrativo, compartilhado
+
+	comunicacao Downstream-Upstream compartilhado
+	comunicacao Downstream-Upstream administrativo
+	comunicacao Downstream-Upstream pedagogico
+}
+
+BoundedContext comunicacao implements comunicacao {
+    Module comunicacao {
+    	Aggregate Mensagem {
+    		Entity Mensagem {
+    			aggregateRoot
+
+    			-MensagemIdentificador identificador key
+    			-MonitoriaIdentificador monitoria
+    			-Matricula autor
+    			String texto
+    			DateTime enviadaEm
+    			boolean ocultada
+
+    			def void ocultar();
+
+	    		Repository MensagemRepository {
+	    			@Mensagem incluir(@Mensagem agregado);
+	    			boolean existePorIdentificador(@MensagemIdentificador identificador);
+	    			@Mensagem buscarPorIdentificador(@MensagemIdentificador identificador);
+	    			void alterar(@Mensagem agregado);
+	    			void excluir(@MensagemIdentificador identificador);
+				}
+    		}
+
+    		// artificial
+    		ValueObject MensagemIdentificador {
+    			String valor
+    		}
+
+    		Service MensagemServico {
+    			@Mensagem enviar(@Mensagem agregado);
+    			@Mensagem buscar(@MensagemIdentificador identificador);
+    			void excluir(@MensagemIdentificador identificador);
+    		}
+    	}
+
+    	Aggregate Material {
+    		Entity Material {
+    			aggregateRoot
+
+    			-MaterialIdentificador identificador key
+    			-MonitoriaIdentificador monitoria
+    			-Matricula autor
+    			String titulo
+    			String arquivo
+    			DateTime publicadoEm
+    			boolean ocultado
+
+    			def void ocultar();
+
+	    		Repository MaterialRepository {
+	    			@Material incluir(@Material agregado);
+	    			boolean existePorIdentificador(@MaterialIdentificador identificador);
+	    			@Material buscarPorIdentificador(@MaterialIdentificador identificador);
+	    			void alterar(@Material agregado);
+	    			void excluir(@MaterialIdentificador identificador);
+				}
+    		}
+
+    		// artificial
+    		ValueObject MaterialIdentificador {
+    			String valor
+    		}
+
+    		Service MaterialServico {
+    			@Material incluir(@Material agregado);
+    			@Material buscar(@MaterialIdentificador identificador);
+    			void alterar(@Material agregado);
+    			void excluir(@MaterialIdentificador identificador);
+    		}
+    	}
+
+    	// Funcionalidade 7. O histórico de ocorrências fica dentro da denúncia (auditoria).
+    	Aggregate Denuncia {
+    		Entity Denuncia {
+    			aggregateRoot
+
+    			-DenunciaIdentificador identificador key
+    			-Matricula denunciante
+    			-AlvoDenuncia alvo
+    			String motivo
+    			DateTime abertaEm
+    			-SituacaoDenuncia situacao
+    			-List<Ocorrencia> historico
+
+    			def void iniciarAnalise(@Matricula coordenador);
+    			def void solicitarEsclarecimento(@Matricula coordenador, String pergunta);
+    			def void registrarEsclarecimento(@Matricula autor, String resposta);
+    			def void decidir(@Matricula coordenador, boolean procedente, String justificativa);
+
+	    		Repository DenunciaRepository {
+	    			@Denuncia incluir(@Denuncia agregado);
+	    			boolean existePorIdentificador(@DenunciaIdentificador identificador);
+	    			@Denuncia buscarPorIdentificador(@DenunciaIdentificador identificador);
+	    			void alterar(@Denuncia agregado);
+	    			void excluir(@DenunciaIdentificador identificador);
+	    			// Tratamento de denúncias duplicadas.
+	    			boolean existeAbertaPorDenuncianteEAlvo(@Matricula denunciante, @AlvoDenuncia alvo);
+				}
+    		}
+
+    		// artificial
+    		ValueObject DenunciaIdentificador {
+    			String valor
+    		}
+
+    		enum TipoAlvo {
+    			MENSAGEM, MATERIAL, COMPORTAMENTO
+    		}
+
+    		// Regra: MENSAGEM e MATERIAL exigem item; COMPORTAMENTO exige pessoa denunciada.
+    		ValueObject AlvoDenuncia {
+    			-TipoAlvo tipo
+    			String item nullable
+    			-Matricula denunciado nullable
+    		}
+
+    		enum SituacaoDenuncia {
+    			ABERTA, EM_ANALISE, AGUARDANDO_ESCLARECIMENTO, PROCEDENTE, IMPROCEDENTE
+    		}
+
+    		ValueObject Ocorrencia {
+    			DateTime registradaEm
+    			-Matricula responsavel
+    			-SituacaoDenuncia situacao
+    			String descricao
+    		}
+
+    		Service DenunciaServico {
+    			@Denuncia abrir(@Denuncia agregado);
+    			@Denuncia buscar(@DenunciaIdentificador identificador);
+    			void iniciarAnalise(@DenunciaIdentificador denuncia, @Matricula coordenador);
+    			void solicitarEsclarecimento(@DenunciaIdentificador denuncia, @Matricula coordenador, String pergunta);
+    			void registrarEsclarecimento(@DenunciaIdentificador denuncia, @Matricula autor, String resposta);
+    			// Se procedente, oculta a mensagem ou o material denunciado.
+    			void decidir(@DenunciaIdentificador denuncia, @Matricula coordenador, boolean procedente, String justificativa);
+    		}
+    	}
+    }
+}

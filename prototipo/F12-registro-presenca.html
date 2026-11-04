@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F12 · Registro de presença</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+.pr-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.pr-meta{font-size:12px;color:var(--text-secondary)}
+.pr-b{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:500}
+.pr-btns button{font-size:13px;padding:4px 10px;margin:4px 4px 0 0}
+.pr-pri{background:var(--fill-accent)!important;color:var(--on-accent)!important;border-color:transparent!important}
+.pr-err{font-size:13px;color:var(--text-danger);margin:4px 0 0}
+.pr-lbl{font-size:12px;color:var(--text-secondary);display:block;margin-top:8px}
+.pr-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--border);font-size:14px}
+.pr-bar{height:8px;border-radius:999px;background:var(--surface-1);overflow:hidden;margin-top:6px}
+.pr-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:500;background:#D32F2F;color:#fff}
+</style>
+</head>
+<body>
+<main class="pagina">
+<div style="padding:1rem 0">
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px;background:var(--surface-1);border-radius:12px;padding:10px 14px">
+<label class="pr-meta">Perfil<br><select id="perfil" style="margin-top:4px"><option value="lucas">Monitor · Lucas Costa</option><option value="helena">Professor · Helena</option><option value="ana">Aluno · Ana Souza</option><option value="bruno">Aluno · Bruno Lima</option><option value="carla">Aluno · Carla Dias (entrou em 10/11)</option><option value="diego">Diego Ramos (não é da sala)</option></select></label>
+<label class="pr-meta">Agora (simulado)<br><input type="datetime-local" id="agora" value="2026-11-12T14:00" style="margin-top:4px"></label>
+<span class="pr-meta" style="padding-bottom:8px">Sala: Algoritmos · Turma A</span>
+</div>
+<div id="aviso" style="display:none;font-size:13px;padding:8px 12px;border-radius:var(--radius);margin-bottom:10px"></div>
+<div id="app"></div>
+</div>
+</main>
+<script src="comum.js"></script>
+<script>montarTopo('F12','Monitor, Professor e Aluno')</script>
+<script>
+const ALUNOS={ana:{nome:'Ana Souza',entrou:'2026-10-01'},bruno:{nome:'Bruno Lima',entrou:'2026-10-01'},carla:{nome:'Carla Dias',entrou:'2026-11-10'}};
+const STAFF={lucas:'Lucas Costa',helena:'Profa. Helena'};
+const AULAS=[{id:1,tit:'Laços de repetição na prática',data:'2026-11-12',hora:'14:00'},{id:2,tit:'Vetores na prática',data:'2026-11-05',hora:'14:00'}];
+let CH=[
+{id:1,tit:'Monitoria · Condicionais',data:'2026-11-03',aula:null,abre:'2026-11-03T14:00',fecha:'2026-11-04T14:00',encerrada:'2026-11-03T16:00',cod:'C4ND1X',por:'lucas',pres:{ana:{via:'link',em:'03/11 14:10'},bruno:{via:'manual',em:'03/11 16:05',quem:'Lucas Costa'}}},
+{id:2,tit:'Vetores na prática',data:'2026-11-05',aula:2,abre:'2026-11-05T14:00',fecha:'2026-11-05T16:00',encerrada:null,cod:'V3T0R5',por:'lucas',pres:{ana:{via:'link',em:'05/11 14:22'}}},
+{id:3,tit:'Monitoria · Revisão',data:'2026-11-10',aula:null,abre:'2026-11-10T10:00',fecha:'2026-11-11T10:00',encerrada:'2026-11-10T12:00',cod:'R3V1S4',por:'helena',pres:{carla:{via:'link',em:'10/11 10:15'},bruno:{via:'link',em:'10/11 10:40'}}}];
+let nid=4,S={ver:null,form:false,err:'',link:''};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eu=()=>$('perfil').value,agora=()=>$('agora').value,staff=()=>!!STAFF[eu()];
+const dBr=d=>d.split('-').reverse().slice(0,2).join('/');const dtBr=s=>{const[d,t]=s.split('T');return dBr(d)+' às '+t};
+const add=(s,min)=>{const d=new Date(s);d.setMinutes(d.getMinutes()+min);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+function sit(c){if(c.cancelada)return'Cancelada';if(c.encerrada&&c.encerrada<=agora())return'Encerrada';if(agora()>=c.fecha)return'Encerrada';return'Aberta'}
+const fimReal=c=>c.encerrada&&c.encerrada<c.fecha?c.encerrada:c.fecha;
+const conta=(c,a)=>sit(c)==='Encerrada'&&c.data>=ALUNOS[a].entrou;
+function pct(a){const cs=CH.filter(c=>conta(c,a));const p=cs.filter(c=>c.pres[a]).length;return{cs,p,v:cs.length?p/cs.length*100:null}}
+const COR={'Aberta':['var(--bg-success)','var(--text-success)'],'Encerrada':['var(--surface-1)','var(--text-secondary)'],'Cancelada':['var(--bg-danger)','var(--text-danger)'],'Presente':['var(--bg-success)','var(--text-success)'],'Ausente':['var(--bg-danger)','var(--text-danger)'],'Aguardando':['var(--bg-warning)','var(--text-warning)']};
+const badge=s=>`<span class="pr-b" style="background:${COR[s][0]};color:${COR[s][1]}">${s}</span>`;
+function aviso(m,e){const a=$('aviso');a.style.display='block';const c=e?['var(--bg-danger)','var(--text-danger)']:['var(--bg-success)','var(--text-success)'];a.style.background=c[0];a.style.color=c[1];a.textContent=m;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',5000)}
+function render(){$('app').innerHTML=staff()?vStaff():vAluno()}
+function vStaff(){const hoje=agora().slice(0,10),jaHoje=CH.find(c=>c.data===hoje&&!c.cancelada);
+let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><span class="pr-meta">${jaHoje?'Já existe uma chamada hoje nesta sala.':'Nenhuma chamada hoje ainda.'}</span><button class="pr-pri" data-a="nova">Abrir chamada de hoje</button></div>`;
+if(S.form)h+=`<div class="pr-card"><span style="font-weight:500">Nova chamada · ${dBr(hoje)}</span><label class="pr-lbl">Título</label><input id="fT" value="Monitoria de ${dBr(hoje)}" style="width:100%"><label class="pr-lbl">Ligar a uma aula da sala (opcional)</label><select id="fA" style="width:100%"><option value="">Chamada avulsa (só o link)</option>${AULAS.map(a=>`<option value="${a.id}">${esc(a.tit)} · ${dBr(a.data)}</option>`).join('')}</select><label class="pr-lbl">Encerramento</label><label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:4px"><input type="radio" name="enc" value="manual" checked> Manual (fecha sozinha 24 h depois, se ninguém encerrar)</label><label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:4px;flex-wrap:wrap"><input type="radio" name="enc" value="tempo"> Tempo limite de <input id="fH" type="number" min="1" max="24" step="1" value="2" style="width:60px"> hora(s), no máximo 24</label><p class="pr-err">${S.err}</p><div class="pr-btns"><button data-a="cancform">Cancelar</button><button class="pr-pri" data-a="abrir">Abrir chamada e gerar link</button></div></div>`;
+h+=`<p style="margin:1rem 0 6px;font-weight:500;font-size:15px">Chamadas da sala</p>`;
+CH.slice().reverse().forEach(c=>{const s=sit(c),n=Object.keys(c.pres).length,elig=Object.keys(ALUNOS).filter(a=>c.data>=ALUNOS[a].entrou);let b='';
+if(s==='Aberta')b=`<button data-a="copiar" data-id="${c.id}"><i class="ti ti-copy" aria-hidden="true"></i> Copiar link</button><button data-a="encerrar" data-id="${c.id}">Encerrar agora</button><button data-a="cancelar" data-id="${c.id}" style="color:var(--text-danger)">Cancelar chamada</button>`;
+if(s!=='Cancelada')b+=`<button data-a="ver" data-id="${c.id}">${S.ver===c.id?'Fechar lista':'Ver presenças'}</button>`;
+let lista='';if(S.ver===c.id)lista=`<div style="margin-top:8px">${elig.map(a=>{const p=c.pres[a];const st=p?'Presente':s==='Aberta'?'Aguardando':'Ausente';return `<div class="pr-row"><span>${ALUNOS[a].nome} ${badge(st)} <span class="pr-meta">${p?(p.via==='manual'?`manual · ${p.quem} · ${p.em}`:`pelo link · ${p.em}`):''}</span></span><button data-a="${p?'tirar':'marcar'}" data-id="${c.id}" data-al="${a}" style="font-size:12px;padding:2px 8px">${p?'Retirar presença':'Marcar manualmente'}</button></div>`}).join('')}<div class="pr-meta" style="margin-top:4px">Alunos que entraram na sala depois desta data não aparecem.</div></div>`;
+h+=`<div class="pr-card" style="${s==='Cancelada'?'opacity:.6':''}"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-weight:500">${esc(c.tit)}</span>${badge(s)}</div><div class="pr-meta" style="margin-top:4px">${dBr(c.data)} · ${c.aula?'ligada à aula "'+esc(AULAS.find(a=>a.id===c.aula).tit)+'"':'chamada avulsa'} · aberta por ${STAFF[c.por]}</div><div class="pr-meta">${s==='Aberta'?'Fecha automaticamente em '+dtBr(c.fecha):s==='Encerrada'?'Encerrada em '+dtBr(fimReal(c)):'Não conta no percentual de ninguém'} · ${n} presente(s)</div>${s==='Aberta'?`<div style="font-family:var(--font-mono);font-size:13px;margin-top:6px;padding:6px 8px;background:var(--surface-1);border-radius:var(--radius)">ajudanois.app/presenca/${c.cod}</div>`:''}<div class="pr-btns">${b}</div>${lista}</div>`});
+h+=`<p style="margin:1rem 0 6px;font-weight:500;font-size:15px">Presença por aluno</p><div class="pr-card">${Object.keys(ALUNOS).map(a=>{const r=pct(a);return `<div class="pr-row"><span>${ALUNOS[a].nome}</span><span class="pr-meta">${r.v==null?'sem chamadas encerradas':`${r.p} de ${r.cs.length} · <b style="font-weight:500;color:var(--text-primary)">${Math.round(r.v)}%</b>`}</span></div>`}).join('')}</div>`;return h}
+function vAluno(){const a=eu(),membro=!!ALUNOS[a];let h=`<div class="pr-card"><span style="font-weight:500">Abrir um link de presença</span><p class="pr-meta" style="margin:2px 0 0">Simula o aluno clicando no link recebido no mural, no chat ou no Meet.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><select id="lk" style="flex:1;min-width:200px">${CH.slice().reverse().map(c=>`<option value="${c.cod}" ${S.link===c.cod?'selected':''}>ajudanois.app/presenca/${c.cod} · ${esc(c.tit)}</option>`).join('')}</select><button data-a="abrirlink">Abrir link</button></div></div>`;
+if(S.link){const c=CH.find(x=>x.cod===S.link),s=sit(c);h+=`<div class="pr-card" style="text-align:center;padding:22px 14px"><div class="pr-meta">Algoritmos · Turma A</div><div style="font-size:18px;font-weight:500;margin-top:4px">${esc(c.tit)}</div><div class="pr-meta">${dBr(c.data)}</div><div style="margin-top:14px">`;
+if(!membro)h+=`<p style="color:var(--text-danger);font-size:14px;margin:0">Você não faz parte desta sala.</p>`;
+else if(s==='Cancelada')h+=`<p style="color:var(--text-danger);font-size:14px;margin:0">Esta chamada foi cancelada.</p>`;
+else if(c.pres[a])h+=`<p style="color:var(--text-success);font-size:15px;margin:0"><i class="ti ti-circle-check" aria-hidden="true"></i> Presença registrada ${c.pres[a].via==='manual'?'pelo monitor':'em '+c.pres[a].em}.</p>`;
+else if(c.data<ALUNOS[a].entrou)h+=`<p class="pr-meta" style="margin:0">Esta chamada é de antes da sua entrada na sala.</p>`;
+else if(s==='Encerrada')h+=`<p style="color:var(--text-danger);font-size:14px;margin:0">A chamada já foi encerrada. Fale com o monitor se você estava presente.</p>`;
+else h+=`<button class="pr-pri" data-a="presente" style="font-size:16px;padding:10px 28px">Estou presente</button><div class="pr-meta" style="margin-top:8px">Registrado na conta de ${ALUNOS[a].nome}. Fecha em ${dtBr(c.fecha)}.</div>`;h+=`</div></div>`}
+if(!membro)return h;const r=pct(a);
+h+=`<p style="margin:1rem 0 6px;font-weight:500;font-size:15px">Minha presença</p><div class="pr-card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-weight:500">Algoritmos · Turma A</span><span style="font-size:24px;font-weight:500">${r.v==null?'—':Math.round(r.v)+'%'}</span></div><div class="pr-bar"><div style="height:100%;width:${r.v||0}%;background:var(--fill-accent)"></div></div><div class="pr-meta" style="margin-top:4px">${r.p} presença(s) em ${r.cs.length} chamada(s) encerrada(s) desde que você entrou (${dBr(ALUNOS[a].entrou)})</div>${r.cs.slice().reverse().map(c=>`<div class="pr-row"><span>${dBr(c.data)} · ${esc(c.tit)}</span>${badge(c.pres[a]?'Presente':'Ausente')}</div>`).join('')}</div>`;return h}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!document.querySelector('main').contains(b))return;const a=b.dataset.a,c=CH.find(x=>x.id===+b.dataset.id);
+if(a==='nova'){const hoje=agora().slice(0,10);if(CH.some(x=>x.data===hoje&&!x.cancelada)){aviso('Já existe uma chamada hoje nesta sala. É permitida no máximo uma por dia.',1);return}S.form=true;S.err=''}
+if(a==='cancform')S.form=false;
+if(a==='abrir'){const t=$('fT').value.trim(),enc=document.querySelector('input[name="enc"]:checked').value,hh=Number($('fH').value);if(!t){S.err='Informe o título.';render();return}if(enc==='tempo'&&(!Number.isInteger(hh)||hh<1||hh>24)){S.err='O tempo limite vai de 1 a 24 horas.';render();return}
+const cod=Math.random().toString(36).slice(2,8).toUpperCase(),abre=agora();CH.push({id:nid++,tit:t,data:abre.slice(0,10),aula:+$('fA').value||null,abre,fecha:add(abre,(enc==='tempo'?hh:24)*60),encerrada:null,cod,por:eu(),pres:{}});S.form=false;aviso(`Chamada aberta. Link: ajudanois.app/presenca/${cod}`)}
+if(a==='copiar')aviso(`Link copiado: ajudanois.app/presenca/${c.cod}`);
+if(a==='encerrar'){c.encerrada=agora();aviso('Chamada encerrada. Quem não marcou ficou ausente.')}
+if(a==='cancelar'){c.cancelada=true;aviso('Chamada cancelada. Ela não conta no percentual, e uma nova chamada pode ser aberta hoje.')}
+if(a==='ver')S.ver=S.ver===c.id?null:c.id;
+if(a==='marcar'){const[d,t]=agora().split('T');c.pres[b.dataset.al]={via:'manual',em:dBr(d)+' '+t,quem:STAFF[eu()]};aviso(`Presença de ${ALUNOS[b.dataset.al].nome} marcada manualmente.`)}
+if(a==='tirar'){delete c.pres[b.dataset.al];aviso(`Presença de ${ALUNOS[b.dataset.al].nome} retirada.`)}
+if(a==='abrirlink')S.link=$('lk').value;
+if(a==='presente'){const ch=CH.find(x=>x.cod===S.link);if(sit(ch)!=='Aberta'){aviso('A chamada não está mais aberta.',1);render();return}const[d,t]=agora().split('T');ch.pres[eu()]={via:'link',em:dBr(d)+' '+t};aviso('Presença registrada.')}
+render()});
+['perfil','agora'].forEach(k=>$(k).addEventListener('change',()=>{S={ver:null,form:false,err:'',link:''};render()}));
+render();
+</script>
+</body>
+</html>

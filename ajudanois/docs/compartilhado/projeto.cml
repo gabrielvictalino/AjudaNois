@@ -1,0 +1,56 @@
+Domain ajudanois {
+    // Cadastro de pessoas (usuários e seus papéis), disciplinas e histórico acadêmico.
+    Subdomain administrativo {
+        type = SUPPORTING_DOMAIN
+    }
+
+    // Monitorias, aulas, frequência, atividades, correção e certificados.
+    Subdomain pedagogico {
+        type = CORE_DOMAIN
+    }
+
+    // Mensagens, materiais e denúncias/moderação.
+    Subdomain comunicacao {
+        type = SUPPORTING_DOMAIN
+    }
+
+    // Recomendação de monitores e de atividades adaptativas.
+    Subdomain recomendacao {
+        type = CORE_DOMAIN
+    }
+}
+
+BoundedContext compartilhado {
+    Module compartilhado {
+    	Aggregate compartilhado {
+    		// Papéis globais. Ser monitor não é um papel global: um aluno é monitor
+    		// apenas das monitorias em que foi designado (ver Monitoria.monitor).
+    		enum Autorizacao {
+    			ADMINISTRADOR, COORDENADOR, PROFESSOR, ALUNO
+    		}
+
+    		enum DiaSemana {
+    			SEGUNDA, TERCA, QUARTA, QUINTA, SEXTA, SABADO, DOMINGO
+    		}
+
+    		// Faixa semanal recorrente, usada em disponibilidades e na grade das monitorias.
+    		// Regras: inicio < fim; conflitaCom = mesmo dia e intervalos sobrepostos.
+    		ValueObject HorarioSemanal {
+    			-DiaSemana dia
+    			String inicio
+    			String fim
+
+    			def boolean conflitaCom(@HorarioSemanal outro);
+    			def int duracaoEmMinutos();
+    		}
+
+    		// Regra: inicio <= fim.
+    		ValueObject Periodo {
+    			Date inicio
+    			Date fim
+
+    			def boolean contem(Date data);
+    		}
+    	}
+    }
+}

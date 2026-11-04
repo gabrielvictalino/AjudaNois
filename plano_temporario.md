@@ -108,16 +108,16 @@ As mensagens podem ser trocadas de **três formas**, e o **Chat** representa cad
 |---|---|---|---|---|
 | 3 | Canal de comunicação entre pessoas | Difícil | ✅ | **Chat** (individual, da postagem e geral da sala) e **Mensagem** (leitura, edição e exclusão pelo próprio autor, confirmação de leitura) |
 | 6 | Ambiente virtual com os materiais da disciplina | Difícil | ✅ | **SalaClassroom**, **MaterialDidatico** (unidade, arquivo, prévia, download, edição e exclusão) |
-| 8 | Entrada do aluno na sala da monitoria | Média | ✅ | **SalaClassroom**: convite por e-mail, QR Code ou código digitado, saída com histórico preservado |
+<!-- | 8 | Entrada do aluno na sala da monitoria | Média | ✅ | **SalaClassroom**: convite por e-mail, QR Code ou código digitado, saída com histórico preservado | -->
 | 9 | Registro de presença a partir das interações do aluno | Média | ✅ | **Presenca** (gerada por interação e com evidência), **Aula** (ao encerrar, registra ausência de quem não interagiu), **Atividade** (entrega durante a aula é a interação) |
-| 10 | Resposta a atividades propostas pelos monitores | Difícil | ✅ | **Atividade**: proposta pelo monitor, durante a aula ou extraclasse; entregas, revisão até o prazo, bloqueio após a correção e consulta da nota e do comentário |
-| 12 | Gerenciamento de aulas | Média | ✅ | **Aula**: cadastro, edição, exclusão com restrições, iniciar e encerrar, link externo |
-| 13 | Acompanhamento das atividades dos alunos | Média | ✅ | **Atividade** (entregas, nota, comentário). As listagens com filtros (atividade, situação, nome do aluno, pendências) são **consultas** da camada de aplicação, sem agregado novo |
+<!-- | 10 | Resposta a atividades propostas pelos monitores | Difícil | ✅ | **Atividade**: proposta pelo monitor, durante a aula ou extraclasse; entregas, revisão até o prazo, bloqueio após a correção e consulta da nota e do comentário | -->
+<!-- | 12 | Gerenciamento de aulas | Média | ✅ | **Aula**: cadastro, edição, exclusão com restrições, iniciar e encerrar, link externo | -->
+<!-- | 13 | Acompanhamento das atividades dos alunos | Média | ✅ | **Atividade** (entregas, nota, comentário). As listagens com filtros (atividade, situação, nome do aluno, pendências) são **consultas** da camada de aplicação, sem agregado novo | -->
 | 14 | Gerenciamento dos certificados do monitor | Média | ✅ | **Certificado**: situação, versões e histórico, visualização e download do PDF |
 | 15 | Notificação dos alunos pelo monitor | Média | ✅ | **Comunicado** (para a sala toda ou alunos específicos, com leituras, e edição que zera as leituras) e **Notificacao** (alerta gerado para cada destinatário) |
 | 16 | Cadastro da assinatura dos certificados | Difícil | ✅ | **Assinatura** (nome, cargo, imagem opcional, prévia, alteração, remoção da imagem, exclusão); o certificado guarda uma cópia dela |
 | 17 | Emissão automática dos certificados de monitoria | Difícil | ✅ | **Certificado**, **Aula**, **Monitor**: gerado automaticamente com as horas somadas, e só emitido de fato **com o aval da Coordenação** |
-| 22 | Gerenciamento de processo seletivo | Média | ✅ | **ProcessoSeletivo**: criação, consulta, alteração, exclusão, busca e filtro pela Coordenação |
+<!-- | 22 | Gerenciamento de processo seletivo | Média | ✅ | **ProcessoSeletivo**: criação, consulta, alteração, exclusão, busca e filtro pela Coordenação | -->
 
 ## 7. Decisões tomadas
 1. **Emissão automática (17):** o certificado é gerado automaticamente com as horas somadas, mas **continua precisando do aval da Coordenação** antes de ser emitido.

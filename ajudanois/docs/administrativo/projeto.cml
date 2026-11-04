@@ -1,0 +1,105 @@
+import "../compartilhado/projeto.cml"
+
+ContextMap {
+	contains administrativo, compartilhado
+
+	administrativo Downstream-Upstream compartilhado
+}
+
+BoundedContext administrativo implements administrativo {
+    Module administrativo {
+    	// Aluno, monitor, professor e coordenador são a mesma pessoa vista por papéis.
+    	// Um único agregado evita duplicar cadastro e permite referenciar qualquer
+    	// participante (autor de mensagem, denunciante etc.) pela mesma Matricula.
+    	Aggregate Usuario {
+    		Entity Usuario {
+    			aggregateRoot
+
+    			-Matricula matricula key
+    			String nome
+    			-Email email
+    			Collection<@Autorizacao> papeis
+    			boolean ativo
+
+    			// Usados pela detecção de conflitos e pela recomendação de monitores.
+    			-Collection<HorarioSemanal> disponibilidade
+    			-Collection<ItemHistorico> historico
+
+    			def boolean possuiPapel(@Autorizacao papel);
+    			def boolean disponivelEm(@HorarioSemanal horario);
+    			def boolean cursou(@DisciplinaCodigo disciplina);
+    			def double coeficienteRendimento();
+
+	    		Repository UsuarioRepository {
+	    			@Usuario incluir(@Usuario agregado);
+	    			boolean existePorIdentificador(@Matricula identificador);
+	    			@Usuario buscarPorIdentificador(@Matricula identificador);
+	    			void alterar(@Usuario agregado);
+	    			void excluir(@Matricula identificador);
+	    			boolean existePorEmail(@Email email);
+				}
+    		}
+
+    		// natural
+    		ValueObject Matricula {
+    			String valor
+    		}
+
+    		// Regra: formato de e-mail válido. Chave candidata (única), mas não é
+    		// identificador por ser dado pessoal e poder mudar.
+    		ValueObject Email {
+    			String valor
+    		}
+
+    		enum SituacaoDisciplina {
+    			APROVADO, REPROVADO, CURSANDO
+    		}
+
+    		// Histórico acadêmico. Regra: nota entre 0 e 10, nula enquanto CURSANDO.
+    		ValueObject ItemHistorico {
+    			-DisciplinaCodigo disciplina
+    			String semestre
+    			double nota nullable
+    			-SituacaoDisciplina situacao
+    		}
+
+    		Service UsuarioServico {
+    			@Usuario incluir(@Usuario agregado);
+    			@Usuario buscar(@Matricula identificador);
+    			void alterar(@Usuario agregado);
+    			void excluir(@Matricula identificador);
+    			void atualizarDisponibilidade(@Matricula identificador, Collection<@HorarioSemanal> disponibilidade);
+    		}
+    	}
+
+    	Aggregate Disciplina {
+    		Entity Disciplina {
+    			aggregateRoot
+
+    			-DisciplinaCodigo codigo key
+    			String nome
+    			int cargaHoraria
+
+	    		Repository DisciplinaRepository {
+	    			@Disciplina incluir(@Disciplina agregado);
+	    			boolean existePorIdentificador(@DisciplinaCodigo identificador);
+	    			@Disciplina buscarPorIdentificador(@DisciplinaCodigo identificador);
+	    			void alterar(@Disciplina agregado);
+	    			void excluir(@DisciplinaCodigo identificador);
+				}
+    		}
+
+    		// natural
+    		ValueObject DisciplinaCodigo {
+    			String valor
+    		}
+
+    		Service DisciplinaServico {
+    			@Disciplina incluir(@Disciplina agregado);
+    			@Disciplina buscar(@DisciplinaCodigo identificador);
+    			void alterar(@Disciplina agregado);
+    			void excluir(@DisciplinaCodigo identificador);
+    		}
+    	}
+    }
+}

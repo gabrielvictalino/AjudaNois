@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F09 · Certificados de monitoria</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+.cf-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.cf-meta{font-size:12px;color:var(--text-secondary)}
+.cf-b{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:500}
+.cf-btns button{font-size:13px;padding:4px 10px;margin:4px 4px 0 0}
+.cf-pri{background:var(--fill-accent)!important;color:var(--on-accent)!important;border-color:transparent!important}
+.cf-tab{font-size:13px;padding:6px 12px;border:none;border-bottom:2px solid transparent;background:none;border-radius:0}
+.cf-tab.on{border-bottom-color:var(--text-primary);font-weight:500}
+.cf-err{font-size:13px;color:var(--text-danger);margin:4px 0 0}
+.cf-lbl{font-size:12px;color:var(--text-secondary);display:block;margin-top:8px}
+.cf-cert{background:#fffdf7;color:#2b2b2b;border:6px double #147d65;border-radius:6px;padding:22px 26px;text-align:center;margin-top:10px;font-family:Georgia,serif}
+</style>
+</head>
+<body>
+<main class="pagina">
+<div style="padding:1rem 0">
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px;background:var(--surface-1);border-radius:12px;padding:10px 14px">
+<label class="cf-meta">Perfil<br><select id="perfil" style="margin-top:4px"><option value="coord">Coordenação · Marina</option><option value="prof">Professor · Helena (Algoritmos)</option><option value="lucas">Monitor · Lucas Costa</option><option value="ana">Monitor · Ana Souza</option><option value="publico">Público · verificar certificado</option></select></label>
+</div>
+<div id="aviso" style="display:none;font-size:13px;padding:8px 12px;border-radius:var(--radius);margin-bottom:10px"></div>
+<div id="app"></div>
+</div>
+</main>
+<script src="comum.js"></script>
+<script>montarTopo('F09','Coordenação, Professor, Monitor e Público')</script>
+<script>
+const MAT={alg:{nome:'Algoritmos e estrutura de dados',cod:'00008',prof:'Helena'},bd:{nome:'Modelagem e projeto de BD',cod:'00019',prof:'Ricardo'},poo:{nome:'Programação orientada a objetos',cod:'00118',prof:'Ricardo'}};
+const MON={lucas:'Lucas Costa',ana:'Ana Souza',carla:'Carla Dias'};
+let CFG={horas:10,limite:2},ASS={nome:'Marina Oliveira',cargo:'Coordenadora de monitorias',img:''},seq=4,nid=10;
+let C=[
+{id:1,mon:'lucas',mat:'alg',sem:'2026.1',salas:['Algoritmos · Turma A'],st:'Disponível',horas:10,cod:'AN-2026-001',data:'05/08/2026',ass:{nome:'Marina Oliveira',cargo:'Coordenadora de monitorias',img:''},por:'Marina',ver:1,hist:[{d:'05/08/2026',t:'Aprovado por Marina · 10h'}]},
+{id:2,mon:'lucas',mat:'bd',sem:'2026.2',salas:['Banco de dados · Turma A'],st:'Aguardando aval',hist:[{d:'31/12/2026',t:'Gerado automaticamente no fim do semestre'}]},
+{id:3,mon:'lucas',mat:'poo',sem:'2026.2',salas:['POO · Turma A'],st:'Aguardando aval',hist:[{d:'31/12/2026',t:'Gerado automaticamente no fim do semestre'}]},
+{id:4,mon:'ana',mat:'alg',sem:'2026.2',salas:['Algoritmos · Turma A','Algoritmos · Turma B'],st:'Aguardando aval',hist:[{d:'31/12/2026',t:'Gerado automaticamente no fim do semestre'}]},
+{id:5,mon:'carla',mat:'alg',sem:'2026.2',salas:['Algoritmos · Turma B'],st:'Recusado',just:'A monitora deixou a monitoria em outubro.',hist:[{d:'31/12/2026',t:'Gerado automaticamente'},{d:'02/01/2027',t:'Recusado por Helena: A monitora deixou a monitoria em outubro.'}]}];
+let S={aba:'pend',ver:null,decidir:null,err:{},cod:'',res:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const perfil=()=>$('perfil').value,coord=()=>perfil()==='coord',prof=()=>perfil()==='prof';
+const HOJE='05/01/2027',quem=()=>coord()?'Marina':'Helena';
+const podeDecidir=c=>coord()||(prof()&&MAT[c.mat].prof==='Helena');
+const usadas=(m,ex)=>C.filter(c=>c.mon===m&&c.st==='Disponível'&&c.horas>0&&c!==ex).length;
+const COR={'Aguardando aval':['var(--bg-warning)','var(--text-warning)'],'Disponível':['var(--bg-success)','var(--text-success)'],'Recusado':['var(--bg-danger)','var(--text-danger)'],'Cancelado':['var(--surface-1)','var(--text-secondary)'],'Válido':['var(--bg-success)','var(--text-success)'],'Inexistente':['var(--bg-danger)','var(--text-danger)']};
+const badge=s=>`<span class="cf-b" style="background:${COR[s][0]};color:${COR[s][1]}">${s}</span>`;
+function aviso(m,e){const a=$('aviso');a.style.display='block';const c=e===1?['var(--bg-danger)','var(--text-danger)']:e===2?['var(--bg-warning)','var(--text-warning)']:['var(--bg-success)','var(--text-success)'];a.style.background=c[0];a.style.color=c[1];a.textContent=m;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',5500)}
+const horasTxt=c=>c.horas>0?`${c.horas} horas complementares`:'Sem horas complementares (limite de monitorias atingido)';
+function certHTML(c){const a=c.ass;return `<div class="cf-cert"><div style="font-size:11px;letter-spacing:3px;color:#147d65">AJUDANOIS · MEU MONITOR, MINHA VIDA</div><div style="font-size:26px;margin:8px 0 4px">Certificado de monitoria</div><div style="font-size:14px;line-height:1.7">Certificamos que <b>${MON[c.mon]}</b> atuou como monitor(a) de<br><b>${MAT[c.mat].cod} · ${MAT[c.mat].nome}</b>, no semestre <b>${c.sem}</b>,<br>nas salas ${c.salas.join(' e ')}.</div><div style="font-size:15px;margin-top:10px;color:#147d65"><b>${horasTxt(c)}</b></div><div style="margin-top:18px">${a.img?`<img src="${a.img}" alt="Assinatura" style="max-height:48px">`:`<div style="font-family:'Brush Script MT',cursive;font-size:26px">${esc(a.nome)}</div>`}<div style="border-top:1px solid #999;width:220px;margin:2px auto 0;font-size:12px;padding-top:4px">${esc(a.nome)}<br>${esc(a.cargo)}</div></div><div style="font-size:11px;color:#666;margin-top:12px">Emitido em ${c.data} · versão ${c.ver} · código ${c.cod} · verifique em ajudanois.app/verificar</div></div>`}
+function render(){const p=perfil();$('app').innerHTML=p==='publico'?vPub():(p==='lucas'||p==='ana')?vMon():vGestao()}
+function vGestao(){const abas=coord()?[['pend','Aguardando aval'],['emit','Emitidos e recusados'],['ass','Assinatura'],['cfg','Configuração de horas']]:[['pend','Aguardando aval'],['emit','Emitidos e recusados']];if(!abas.some(a=>a[0]===S.aba))S.aba='pend';
+let h=`<div style="display:flex;gap:4px;border-bottom:0.5px solid var(--border);margin-bottom:12px;flex-wrap:wrap">${abas.map(([k,t])=>`<button class="cf-tab ${S.aba===k?'on':''}" data-aba="${k}">${t}${k==='pend'?` (${C.filter(c=>c.st==='Aguardando aval'&&podeDecidir(c)).length})`:''}</button>`).join('')}</div>`;
+if(prof())h+=`<p class="cf-meta" style="margin:0 0 8px">Você vê os certificados das matérias que leciona.</p>`;
+if(S.aba==='cfg')return h+vCfg();if(S.aba==='ass')return h+vAss();
+const ls=C.filter(c=>(S.aba==='pend'?c.st==='Aguardando aval':c.st!=='Aguardando aval')&&(coord()||MAT[c.mat].prof==='Helena'));
+if(!ASS&&S.aba==='pend')h+=`<div class="cf-card" style="background:var(--bg-danger);color:var(--text-danger);font-size:13px"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Nenhuma assinatura cadastrada: os certificados não podem ser aprovados.</div>`;
+if(!ls.length)h+=`<p class="cf-meta">Nada aqui.</p>`;
+ls.forEach(c=>{const u=usadas(c.mon,c),prev=u<CFG.limite?CFG.horas:0;let b='';
+if(c.st==='Aguardando aval'&&podeDecidir(c))b=`<button class="cf-pri" data-a="aprovar" data-id="${c.id}">Aprovar</button><button data-a="recusar" data-id="${c.id}">Recusar</button>`;
+if(c.st==='Disponível')b=`<button data-a="ver" data-id="${c.id}">${S.ver===c.id?'Fechar':'Visualizar'}</button>`+(coord()?`<button data-a="reemitir" data-id="${c.id}">Reemitir</button><button data-a="cancelar" data-id="${c.id}" style="color:var(--text-danger)">Cancelar</button>`:'');
+if(c.st==='Recusado'&&podeDecidir(c))b=`<button data-a="reabrir" data-id="${c.id}">Reabrir para nova análise</button>`;
+let dec='';if(S.decidir&&S.decidir.id===c.id){const ap=S.decidir.tipo==='aprovar';dec=`<div style="margin-top:8px;padding-top:8px;border-top:0.5px solid var(--border)"><label class="cf-lbl" style="margin:0">${ap?'Observação (opcional)':'Justificativa da recusa (obrigatória)'}</label><textarea id="just" rows="2" style="width:100%;margin-top:4px"></textarea><p class="cf-err">${S.err.just||''}</p><div class="cf-btns"><button data-a="voltardec">Voltar</button><button class="cf-pri" data-a="confirmar" data-id="${c.id}">${ap?'Confirmar aprovação':'Confirmar recusa'}</button></div></div>`}
+h+=`<div class="cf-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-weight:500">${MON[c.mon]} · ${MAT[c.mat].nome}</span><span>${badge(c.st)}${c.ver>1?` <span class="cf-meta">v${c.ver}</span>`:''}</span></div><div class="cf-meta" style="margin-top:4px">${MAT[c.mat].cod} · semestre ${c.sem} · salas: ${c.salas.join(', ')}</div>${c.st==='Aguardando aval'?`<div class="cf-meta">Se aprovado agora: <b style="font-weight:500">${prev?prev+' horas':'sem horas'}</b> · ${MON[c.mon]} já usou ${u} de ${CFG.limite} monitorias com horas</div>`:''}${c.st==='Disponível'?`<div class="cf-meta">${c.cod} · ${horasTxt(c)} · aprovado por ${c.por} em ${c.data}</div>`:''}${c.st==='Recusado'?`<div class="cf-meta" style="color:var(--text-danger)">Justificativa: ${esc(c.just)}</div>`:''}<details style="margin-top:6px"><summary class="cf-meta" style="cursor:pointer">Histórico</summary>${c.hist.map(x=>`<div class="cf-meta">${x.d} · ${esc(x.t)}</div>`).join('')}</details><div class="cf-btns">${b}</div>${dec}${S.ver===c.id?certHTML(c):''}</div>`});return h}
+function vCfg(){return `<div class="cf-card"><span style="font-weight:500">Horas complementares por monitoria</span><p class="cf-meta" style="margin:4px 0 0">Valem para os próximos certificados aprovados. Certificados já emitidos não mudam.</p><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px"><label class="cf-meta">Horas por monitoria<br><input id="cH" type="number" min="1" step="1" value="${CFG.horas}" style="width:120px;margin-top:4px"></label><label class="cf-meta">Monitorias que rendem horas (por aluno)<br><input id="cL" type="number" min="1" step="1" value="${CFG.limite}" style="width:120px;margin-top:4px"></label></div><p class="cf-err">${S.err.cfg||''}</p><div style="font-size:13px;margin-top:8px;padding:8px 10px;background:var(--surface-1);border-radius:var(--radius)">Exemplo: com <b style="font-weight:500">${CFG.horas}h</b> e limite <b style="font-weight:500">${CFG.limite}</b>, um aluno que faz ${CFG.limite+1} monitorias ganha ${CFG.horas*CFG.limite}h no total. A ${CFG.limite+1}ª monitoria recebe certificado sem horas.</div><div class="cf-btns"><button class="cf-pri" data-a="salvarcfg">Salvar configuração</button></div></div>`}
+function vAss(){const a=ASS;return `<div class="cf-card"><span style="font-weight:500">Assinatura dos certificados</span>${a?'':'<p class="cf-meta" style="color:var(--text-danger)">Nenhuma assinatura cadastrada.</p>'}<label class="cf-lbl">Nome</label><input id="aN" value="${esc(a?.nome||'')}" style="width:100%"><label class="cf-lbl">Cargo</label><input id="aC" value="${esc(a?.cargo||'')}" style="width:100%"><label class="cf-lbl">Imagem da assinatura (PNG ou JPG, até 500 KB, opcional)</label><input type="file" id="aI" accept="image/png,image/jpeg" style="font-size:13px">${a?.img?`<div style="margin-top:6px"><img src="${a.img}" alt="Assinatura atual" style="max-height:50px;background:#fff;padding:4px;border-radius:4px"> <button data-a="tiraimg" style="font-size:12px;padding:2px 8px">Remover imagem</button></div>`:''}<p class="cf-err">${S.err.ass||''}</p><div class="cf-btns"><button class="cf-pri" data-a="salvarass">Salvar assinatura</button>${a?'<button data-a="excluirass" style="color:var(--text-danger)">Excluir assinatura</button>':''}</div>${a?`<div class="cf-meta" style="margin-top:10px">Prévia no certificado:</div><div style="background:#fffdf7;color:#2b2b2b;border-radius:6px;padding:14px;text-align:center;margin-top:4px">${a.img?`<img src="${a.img}" alt="Assinatura" style="max-height:48px">`:`<div style="font-family:'Brush Script MT',cursive;font-size:26px">${esc(a.nome)}</div>`}<div style="border-top:1px solid #999;width:220px;margin:2px auto 0;font-size:12px;padding-top:4px">${esc(a.nome)}<br>${esc(a.cargo)}</div></div>`:''}</div>`}
+function vMon(){const m=perfil(),ls=C.filter(c=>c.mon===m);let h=`<div class="cf-card" style="display:flex;gap:16px;flex-wrap:wrap"><div><div class="cf-meta">Monitorias com horas</div><div style="font-size:22px;font-weight:500">${usadas(m)} de ${CFG.limite}</div></div><div><div class="cf-meta">Horas complementares obtidas</div><div style="font-size:22px;font-weight:500">${C.filter(c=>c.mon===m&&c.st==='Disponível').reduce((s,c)=>s+c.horas,0)}h</div></div></div>`;
+if(!ls.length)h+=`<p class="cf-meta">Você ainda não tem certificados.</p>`;
+ls.forEach(c=>{let det='';if(c.st==='Aguardando aval')det='Em análise pela coordenação ou pelo professor. O download fica disponível depois do aval.';if(c.st==='Recusado')det='Motivo: '+esc(c.just);if(c.st==='Cancelado')det='Esta versão foi cancelada. O download está bloqueado.';
+h+=`<div class="cf-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-weight:500">${MAT[c.mat].nome} · ${c.sem}</span>${badge(c.st)}</div><div class="cf-meta" style="margin-top:4px">${c.st==='Disponível'?`${c.cod} · ${horasTxt(c)}`:det}</div><div class="cf-btns">${c.st==='Disponível'?`<button data-a="ver" data-id="${c.id}">${S.ver===c.id?'Fechar':'Visualizar'}</button><button class="cf-pri" data-a="baixar" data-id="${c.id}"><i class="ti ti-download" aria-hidden="true"></i> Baixar PDF</button>`:''}</div>${S.ver===c.id?certHTML(c):''}</div>`});return h}
+function vPub(){let h=`<div class="cf-card"><span style="font-weight:500">Verificar autenticidade de um certificado</span><p class="cf-meta" style="margin:4px 0 0">Não precisa de login. Teste com AN-2026-001.</p><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="vc" value="${esc(S.cod)}" placeholder="AN-2026-001" style="flex:1;min-width:160px;text-transform:uppercase"><button class="cf-pri" data-a="verificar">Verificar</button></div></div>`;
+if(S.res){const r=S.res;if(!r.c)h+=`<div class="cf-card">${badge('Inexistente')} <span style="font-size:14px;margin-left:6px">Nenhum certificado com o código ${esc(r.cod)}.</span></div>`;else{const c=r.c;h+=`<div class="cf-card">${badge(c.st==='Disponível'?'Válido':'Cancelado')}<div style="font-size:14px;margin-top:8px;line-height:1.7">${MON[c.mon]}<br>${MAT[c.mat].nome} · ${c.sem}<br>${horasTxt(c)}<br>Emitido em ${c.data}</div>${c.st!=='Disponível'?'<p class="cf-meta" style="color:var(--text-danger)">Este certificado foi cancelado e não tem mais validade.</p>':''}</div>`}}return h}
+function aprovar(c,obs,reem){const u=usadas(c.mon,reem?c:null);c.horas=u<CFG.limite?CFG.horas:0;c.st='Disponível';c.ass={...ASS};c.data=HOJE;c.por=quem();c.cod=c.cod&&!reem?c.cod:'AN-2027-'+String(seq++).padStart(3,'0');c.ver=c.ver||1;c.hist.push({d:HOJE,t:`Aprovado por ${quem()} · ${c.horas?c.horas+'h':'sem horas'}${obs?' · '+obs:''}`})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!document.querySelector('main').contains(b))return;const a=b.dataset.a,c=C.find(x=>x.id===+b.dataset.id);
+if(b.dataset.aba){S.aba=b.dataset.aba;S.err={};S.decidir=null;S.ver=null;render();return}
+if(a==='aprovar'||a==='recusar'){if(a==='aprovar'&&!ASS){aviso('A coordenação precisa cadastrar a assinatura antes de qualquer aprovação.',1);return}S.decidir={id:c.id,tipo:a};S.err={}}
+if(a==='voltardec')S.decidir=null;
+if(a==='confirmar'){const j=$('just').value.trim();if(S.decidir.tipo==='recusar'){if(!j){S.err={just:'Escreva a justificativa da recusa.'};render();return}c.st='Recusado';c.just=j;c.hist.push({d:HOJE,t:`Recusado por ${quem()}: ${j}`});aviso(`Certificado recusado. ${MON[c.mon]} foi notificado com a justificativa.`)}else{if(!ASS){aviso('Sem assinatura cadastrada.',1);return}aprovar(c,j);aviso(`Aprovado com ${c.horas?c.horas+' horas':'sem horas (limite atingido)'}. ${MON[c.mon]} foi notificado.`)}S.decidir=null}
+if(a==='reabrir'){c.st='Aguardando aval';c.hist.push({d:HOJE,t:`Reaberto por ${quem()} para nova análise`});aviso('Certificado voltou para "Aguardando aval".')}
+if(a==='ver')S.ver=S.ver===c.id?null:c.id;
+if(a==='baixar')aviso(`No sistema real, o PDF ${c.cod}.pdf é baixado.`);
+if(a==='cancelar'){c.st='Cancelado';c.hist.push({d:HOJE,t:'Cancelado por Marina'});aviso(`Certificado ${c.cod} cancelado. A vaga de monitoria com horas de ${MON[c.mon]} foi liberada.`,2)}
+if(a==='reemitir'){if(!ASS){aviso('Cadastre uma assinatura antes de reemitir.',1);return}const nova={...c,id:nid++,hist:[...c.hist,{d:HOJE,t:`Versão ${c.ver+1} criada por reemissão`}],ver:c.ver+1};c.st='Cancelado';c.hist.push({d:HOJE,t:`Substituído pela versão ${c.ver+1}`});C.push(nova);aprovar(nova,'reemissão',true);aviso(`Nova versão ${nova.cod} emitida com a assinatura e as horas atuais. A anterior foi cancelada.`)}
+if(a==='salvarcfg'){const hh=Number($('cH').value),l=Number($('cL').value);if(!Number.isInteger(hh)||hh<1||!Number.isInteger(l)||l<1){S.err={cfg:'Use números inteiros maiores que zero.'};render();return}CFG={horas:hh,limite:l};S.err={};aviso('Configuração salva. Vale para os próximos certificados aprovados.')}
+if(a==='salvarass'){const n=$('aN').value.trim(),cg=$('aC').value.trim(),f=$('aI').files[0];if(!n||!cg){S.err={ass:'Informe o nome e o cargo.'};render();return}const fim=img=>{ASS={nome:n,cargo:cg,img};S.err={};aviso('Assinatura salva. Certificados já emitidos mantêm a assinatura antiga.');render()};
+if(f){if(!['image/png','image/jpeg'].includes(f.type)||f.size>500000){S.err={ass:'Use PNG ou JPG de até 500 KB.'};render();return}const r=new FileReader();r.onload=()=>fim(r.result);r.readAsDataURL(f);return}fim(ASS?.img||'');return}
+if(a==='tiraimg'){ASS.img='';aviso('Imagem removida. O certificado mostrará o nome escrito.')}
+if(a==='excluirass'){ASS=null;aviso('Assinatura excluída. Aprovações e reemissões ficam bloqueadas até cadastrar outra.',2)}
+if(a==='verificar'){const cod=$('vc').value.trim().toUpperCase();S.cod=cod;const v=C.filter(x=>x.cod===cod);S.res={cod,c:v.find(x=>x.st==='Disponível')||v[0]}}
+render()});
+$('perfil').addEventListener('change',()=>{S={aba:'pend',ver:null,decidir:null,err:{},cod:'',res:null};render()});
+render();
+</script>
+</body>
+</html>

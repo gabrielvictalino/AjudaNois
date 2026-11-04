@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F05 · Gerenciamento de salas</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+.sl-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.sl-meta{font-size:12px;color:var(--text-secondary)}
+.sl-b{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:500}
+.sl-err{font-size:13px;color:var(--text-danger);margin:4px 0 0}
+.sl-btns button{font-size:13px;padding:4px 10px;margin:4px 4px 0 0}
+.sl-lbl{font-size:12px;color:var(--text-secondary);display:block;margin-top:8px}
+.sl-pri{background:var(--fill-accent)!important;color:var(--on-accent)!important;border-color:transparent!important}
+.sl-tab{font-size:13px;padding:6px 12px;border:none;border-bottom:2px solid transparent;background:none;border-radius:0}
+.sl-tab.on{border-bottom-color:var(--text-primary);font-weight:500}
+.sl-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--border);font-size:14px}
+.sl-ck{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:4px}
+</style>
+</head>
+<body>
+<main class="pagina">
+<div style="padding:1rem 0">
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px;background:var(--surface-1);border-radius:12px;padding:10px 14px">
+<label class="sl-meta">Perfil<br><select id="perfil" style="margin-top:4px"><option value="coord">Coordenação · Marina</option><option value="Helena">Professor · Helena</option><option value="ana">Aluno · Ana Souza</option><option value="bruno">Aluno · Bruno Lima</option></select></label>
+<label class="sl-meta">Hoje (simulado)<br><input type="date" id="hoje" value="2026-11-05" style="margin-top:4px"></label>
+</div>
+<div id="aviso" style="display:none;font-size:13px;padding:8px 12px;border-radius:var(--radius);margin-bottom:10px"></div>
+<div id="app"></div>
+</div>
+</main>
+<script src="comum.js"></script>
+<script>montarTopo('F05','Coordenação, Professor e Aluno')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const MAT={alg:{nome:'Algoritmos e estrutura de dados',cod:'00008'},bd:{nome:'Modelagem e projeto de BD',cod:'00019'}};
+const PROFS={Helena:['alg'],Marcos:['alg'],Ricardo:['bd']};
+const AL={ana:{nome:'Ana Souza',email:'ana@aluno.edu'},bruno:{nome:'Bruno Lima',email:'bruno@aluno.edu'},carla:{nome:'Carla Dias',email:'carla@aluno.edu'}};
+let nid=6,antigos={};
+let SL=[
+{id:1,nome:'Algoritmos · Turma A',mat:'alg',desc:'Monitoria às terças e quintas.',profs:['Helena'],max:2,mon:['Lucas Costa'],al:[{a:'ana',ativo:true}],cod:'ALG-7K2Q',st:'ativa',proc:'Seleção de monitores · 2027.1',conv:[],por:'Helena'},
+{id:2,nome:'Algoritmos · Turma B',mat:'alg',desc:'',profs:['Marcos'],max:1,mon:[],al:[],cod:'ALG-3M8P',st:'ativa',proc:null,conv:[],por:'Marcos'},
+{id:3,nome:'Banco de dados · Turma A',mat:'bd',desc:'',profs:['Ricardo'],max:2,mon:[],al:[{a:'bruno',ativo:true}],cod:'BD-9X4T',st:'ativa',proc:null,conv:[],por:'Ricardo'},
+{id:4,nome:'Algoritmos · 2026.1',mat:'alg',desc:'Turma do semestre passado.',profs:['Helena'],max:1,mon:[],al:[{a:'bruno',ativo:true}],cod:'ALG-1A2B',st:'arquivada',proc:null,conv:[],por:'Helena'},
+{id:5,nome:'Turma teste',mat:'bd',desc:'Criada por engano.',profs:['Ricardo'],max:1,mon:[],al:[],cod:'BD-0T0T',st:'excluida',ant:'ativa',exc:'2026-10-10',proc:null,conv:[],por:'Ricardo'}];
+let S={aba:'ativa',det:null,form:null,err:{},busca:''};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const perfil=()=>$('perfil').value,hoje=()=>$('hoje').value;
+const isCoord=()=>perfil()==='coord',isAluno=()=>!!AL[perfil()];
+const dias=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const br=d=>d.split('-').reverse().join('/');
+const novoCod=m=>(m==='alg'?'ALG':'BD')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+const participa=s=>isCoord()||s.profs.includes(perfil());
+function aviso(m,e){const a=$('aviso');a.style.display='block';const c=e===1?['var(--bg-danger)','var(--text-danger)']:e===2?['var(--bg-warning)','var(--text-warning)']:['var(--bg-success)','var(--text-success)'];a.style.background=c[0];a.style.color=c[1];a.textContent=m;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',5500)}
+const badge=(t,k)=>{const c={ok:['var(--bg-success)','var(--text-success)'],wa:['var(--bg-warning)','var(--text-warning)'],no:['var(--bg-danger)','var(--text-danger)'],ac:['var(--bg-accent)','var(--text-accent)'],ne:['var(--surface-1)','var(--text-secondary)']}[k];return `<span class="sl-b" style="background:${c[0]};color:${c[1]}">${t}</span>`};
+function expirarConvites(){SL.forEach(s=>s.conv.forEach(c=>{if(c.st==='Pendente'&&dias(c.data,hoje())>7)c.st='Expirado'}))}
+function purgar(){const antes=SL.length;SL=SL.filter(s=>!(s.st==='excluida'&&dias(s.exc,hoje())>30));return antes-SL.length}
+function render(){expirarConvites();const n=purgar();if(n)aviso(`${n} sala(s) passaram de 30 dias na lixeira e foram excluídas definitivamente.`,2);$('app').innerHTML=isAluno()?vAluno():S.form?vForm():S.det?vDet():vLista();const q=$('qr');if(q&&window.QRCode){q.innerHTML='';new QRCode(q,{text:'https://ajudanois.app/entrar?codigo='+q.dataset.cod,width:120,height:120})}}
+function vLista(){const vis=SL.filter(s=>isCoord()||s.profs.includes(perfil()));const cont=k=>vis.filter(s=>s.st===k).length;
+let h=`<div style="display:flex;gap:4px;border-bottom:0.5px solid var(--border);margin-bottom:12px;flex-wrap:wrap"><button class="sl-tab ${S.aba==='ativa'?'on':''}" data-a="aba" data-k="ativa">Ativas (${cont('ativa')})</button><button class="sl-tab ${S.aba==='arquivada'?'on':''}" data-a="aba" data-k="arquivada">Arquivadas (${cont('arquivada')})</button>${isCoord()?`<button class="sl-tab ${S.aba==='excluida'?'on':''}" data-a="aba" data-k="excluida">Excluídas recentemente (${cont('excluida')})</button>`:''}</div>`;
+h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input id="busca" placeholder="Buscar por nome ou matéria" value="${esc(S.busca)}" style="flex:1;min-width:160px">${S.aba==='ativa'?'<button class="sl-pri" data-a="nova"><i class="ti ti-plus" aria-hidden="true"></i> Nova sala</button>':''}</div>`;
+if(S.aba==='excluida')h+=`<p class="sl-meta" style="margin:0 0 8px">Salas excluídas podem ser restauradas em até 30 dias. Depois disso, são apagadas definitivamente.</p>`;
+const ls=vis.filter(s=>s.st===S.aba&&(!S.busca||(s.nome+' '+MAT[s.mat].nome+' '+MAT[s.mat].cod).toLowerCase().includes(S.busca.toLowerCase())));
+if(!ls.length)h+=`<p class="sl-meta">Nenhuma sala aqui.</p>`;
+ls.forEach(s=>{let b='';
+if(s.st==='ativa'){b=`<button data-a="abrir" data-id="${s.id}">Abrir</button><button data-a="editar" data-id="${s.id}">Editar</button><button data-a="arquivar" data-id="${s.id}">Arquivar</button>`+(isCoord()?`<button data-a="excluir" data-id="${s.id}" style="color:var(--text-danger)">Excluir</button>`:'')}
+if(s.st==='arquivada'){b=`<button data-a="abrir" data-id="${s.id}">Abrir (somente leitura)</button><button data-a="desarquivar" data-id="${s.id}">Desarquivar</button>`+(isCoord()?`<button data-a="excluir" data-id="${s.id}" style="color:var(--text-danger)">Excluir</button>`:'')}
+if(s.st==='excluida'){const r=30-dias(s.exc,hoje());b=`<button class="sl-pri" data-a="restaurar" data-id="${s.id}">Restaurar</button><span class="sl-meta" style="margin-left:6px">Excluída em ${br(s.exc)} · ${r} dia${r===1?'':'s'} para restaurar · volta como ${s.ant==='arquivada'?'arquivada':'ativa'}</span>`}
+h+=`<div class="sl-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-weight:500">${esc(s.nome)}</span>${s.st==='arquivada'?badge('Arquivada','ne'):s.st==='excluida'?badge('Excluída','no'):badge('Ativa','ok')}</div><div class="sl-meta" style="margin-top:4px">${MAT[s.mat].cod} · ${MAT[s.mat].nome} · professores: ${s.profs.join(', ')}</div><div class="sl-meta">${s.al.filter(x=>x.ativo).length} aluno(s) · ${s.mon.length} de no máximo ${s.max} monitor(es)${s.proc?' · vinculada a "'+esc(s.proc)+'"':''}</div><div class="sl-btns">${b}</div></div>`});return h}
+function vForm(){const f=S.form,e=S.err,orig=SL.find(s=>s.id===f.id),trava=orig&&(orig.mon.length||orig.proc);const mats=Object.keys(MAT).filter(k=>isCoord()||PROFS[perfil()].includes(k));
+return `<div class="sl-card"><p style="margin:0 0 4px;font-weight:500">${f.id?'Editar sala':'Nova sala'}</p>
+<label class="sl-lbl">Nome</label><input id="fNome" maxlength="60" value="${esc(f.nome)}" placeholder="Algoritmos · Turma C" style="width:100%"><p class="sl-err">${e.nome||''}</p>
+<label class="sl-lbl">Matéria</label><select id="fMat" ${trava?'disabled':''} style="width:100%">${mats.map(k=>`<option value="${k}" ${f.mat===k?'selected':''}>${MAT[k].cod} · ${MAT[k].nome}</option>`).join('')}</select>${trava?'<p class="sl-meta" style="margin:4px 0 0">Bloqueada: a sala tem monitores ou está vinculada a um processo seletivo.</p>':''}
+<label class="sl-lbl">Descrição (opcional)</label><input id="fDesc" value="${esc(f.desc)}" style="width:100%">
+<label class="sl-lbl">Professores da sala</label>${Object.keys(PROFS).map(p=>`<label class="sl-ck"><input type="checkbox" data-fp="${p}" ${f.profs.includes(p)?'checked':''}> ${p}</label>`).join('')}<p class="sl-err">${e.profs||''}</p>
+<label class="sl-lbl">Máximo de monitores</label><input id="fMax" type="number" min="1" step="1" value="${f.max}" style="width:110px"><p class="sl-meta" style="margin:4px 0 0">A sala começa com zero monitores. Não existe número mínimo.</p><p class="sl-err">${e.lim||''}</p>
+<div class="sl-btns" style="margin-top:10px"><button data-a="voltar">Cancelar</button><button class="sl-pri" data-a="salvar">Salvar</button></div></div>`}
+function vDet(){const s=SL.find(x=>x.id===S.det),ro=s.st!=='ativa';const ativos=s.al.filter(x=>x.ativo),sairam=s.al.filter(x=>!x.ativo);
+let h=`<div class="sl-btns" style="margin-bottom:8px"><button data-a="voltar"><i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar</button></div><div class="sl-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-weight:500;font-size:16px">${esc(s.nome)}</span>${ro?badge('Arquivada · somente leitura','ne'):badge('Ativa','ok')}</div><div class="sl-meta" style="margin-top:4px">${MAT[s.mat].cod} · ${MAT[s.mat].nome} · criada por ${s.por}</div>${s.desc?`<p style="margin:6px 0 0;font-size:14px">${esc(s.desc)}</p>`:''}</div>`;
+h+=`<div class="sl-card"><span style="font-weight:500">Participantes</span><div class="sl-meta" style="margin-top:6px">Professores</div>${s.profs.map(p=>`<div class="sl-row">${p}</div>`).join('')}<div class="sl-meta" style="margin-top:8px">Monitores (${s.mon.length} de no máximo ${s.max})</div>${s.mon.length?s.mon.map(m=>`<div class="sl-row">${m}</div>`).join(''):'<div class="sl-meta">Nenhum monitor alocado.</div>'}<div class="sl-meta" style="margin-top:8px">Alunos (${ativos.length})</div>${ativos.length?ativos.map(x=>`<div class="sl-row">${AL[x.a].nome} <span>${ro?'':`<button data-a="remover" data-al="${x.a}" style="font-size:12px;padding:2px 8px">Remover</button>`}</span></div>`).join(''):'<div class="sl-meta">Nenhum aluno ainda.</div>'}${sairam.length?`<div class="sl-meta" style="margin-top:6px">Saíram (histórico preservado): ${sairam.map(x=>AL[x.a].nome).join(', ')}</div>`:''}</div>`;
+if(ro)return h+`<p class="sl-meta">Sala arquivada: não aceita novos alunos, convites nem alterações. Desarquive para voltar a usar.</p>`;
+h+=`<div class="sl-card"><span style="font-weight:500">Entrada de alunos</span><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center"><div id="qr" data-cod="${s.cod}" style="background:#fff;padding:8px;border-radius:var(--radius);width:136px;height:136px"></div><div><div class="sl-meta">Código de convite</div><div style="font-size:22px;font-weight:500;font-family:var(--font-mono);letter-spacing:1px">${s.cod}</div><div class="sl-meta" style="max-width:260px">O QR Code leva ao mesmo código. Gerar um novo invalida o código e o QR Code anteriores.</div><div class="sl-btns"><button data-a="novocod"><i class="ti ti-refresh" aria-hidden="true"></i> Gerar novo código</button></div></div></div>
+<label class="sl-lbl" style="margin-top:12px">Convidar por e-mail (separe por vírgula)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="emails" placeholder="carla@aluno.edu, bruno@aluno.edu" style="flex:1;min-width:200px"><button data-a="convidar">Enviar convites</button></div><p class="sl-err">${S.err.conv||''}</p>
+${s.conv.length?`<div class="sl-meta" style="margin-top:6px">Convites</div>`+s.conv.map(c=>`<div class="sl-row"><span>${esc(c.email)} <span class="sl-meta">· enviado em ${br(c.data)}</span></span>${badge(c.st,c.st==='Aceito'?'ok':c.st==='Pendente'?'ac':c.st==='Recusado'?'no':'ne')}</div>`).join(''):''}</div>`;return h}
+function vAluno(){const me=perfil();const minhas=SL.filter(s=>s.st!=='excluida'&&s.al.some(x=>x.a===me&&x.ativo));const conv=[];SL.forEach(s=>s.conv.forEach(c=>{if(c.email===AL[me].email&&c.st==='Pendente'&&s.st==='ativa')conv.push([s,c])}));
+let h=`<div class="sl-card"><span style="font-weight:500">Entrar numa sala</span><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="codigo" placeholder="ALG-7K2Q" style="flex:1;min-width:140px;text-transform:uppercase"><button class="sl-pri" data-a="entrar">Entrar com código</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><span class="sl-meta">Simular leitura do QR Code de:</span><select id="qrsim">${SL.map(s=>`<option value="${s.cod}">${esc(s.nome)} (código atual)</option>`).join('')}${Object.entries(antigos).map(([c,n])=>`<option value="${c}">${esc(n)} (código antigo ${c})</option>`).join('')}</select><button data-a="lerqr"><i class="ti ti-qrcode" aria-hidden="true"></i> Ler QR Code</button></div><p class="sl-err">${S.err.ent||''}</p></div>`;
+if(conv.length)h+=`<p style="margin:1rem 0 6px;font-weight:500;font-size:15px">Convites recebidos</p>`+conv.map(([s,c])=>`<div class="sl-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span>${esc(s.nome)} <span class="sl-meta">· ${MAT[s.mat].cod}</span></span><span class="sl-btns"><button class="sl-pri" data-a="aceitar" data-id="${s.id}">Aceitar</button><button data-a="recusar" data-id="${s.id}">Recusar</button></span></div><div class="sl-meta">Expira em ${7-dias(c.data,hoje())} dia(s).</div></div>`).join('');
+h+=`<p style="margin:1rem 0 6px;font-weight:500;font-size:15px">Minhas salas</p>`;if(!minhas.length)h+=`<p class="sl-meta">Você ainda não participa de nenhuma sala.</p>`;
+minhas.forEach(s=>{h+=`<div class="sl-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-weight:500">${esc(s.nome)}</span>${s.st==='arquivada'?badge('Arquivada · somente leitura','ne'):badge('Ativa','ok')}</div><div class="sl-meta" style="margin-top:4px">${MAT[s.mat].cod} · ${MAT[s.mat].nome} · professores: ${s.profs.join(', ')}</div><div class="sl-btns">${s.st==='ativa'?`<button data-a="sair" data-id="${s.id}" style="color:var(--text-danger)">Sair da sala</button>`:''}</div></div>`});return h}
+function entrarPorCodigo(c){c=c.trim().toUpperCase();const me=perfil();if(!c){S.err.ent='Digite o código da sala.';return}
+if(antigos[c]){S.err.ent='Este código não é mais válido. Peça o código atual ao professor.';return}
+const s=SL.find(x=>x.cod===c);if(!s||s.st==='excluida'){S.err.ent='Código não encontrado.';return}
+if(s.st==='arquivada'){S.err.ent='Esta sala está arquivada e não aceita novos alunos.';return}
+const r=s.al.find(x=>x.a===me);if(r&&r.ativo){S.err.ent=`Você já participa de "${s.nome}".`;return}
+if(r){r.ativo=true;aviso(`Você voltou para "${s.nome}". Seu histórico foi preservado.`)}else{s.al.push({a:me,ativo:true});aviso(`Você entrou em "${s.nome}".`)}
+s.conv.forEach(cv=>{if(cv.email===AL[me].email&&cv.st==='Pendente')cv.st='Aceito'});S.err={}}
+$('app').addEventListener('input',e=>{if(e.target.id==='busca'){S.busca=e.target.value;const p=e.target.selectionStart;render();const b=$('busca');b.focus();b.setSelectionRange(p,p)}});
+$('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,s=SL.find(x=>x.id===+b.dataset.id);
+if(a==='aba'){S.aba=b.dataset.k}
+if(a==='nova'){S.err={};S.form={id:null,nome:'',mat:isCoord()?'alg':PROFS[perfil()][0],desc:'',profs:isCoord()?[]:[perfil()],max:1}}
+if(a==='editar'){if(!participa(s)){aviso('Você só edita salas de que participa.',1);return}S.err={};S.form=JSON.parse(JSON.stringify(s))}
+if(a==='voltar'){S.form=null;S.det=null;S.err={}}
+if(a==='abrir'){S.det=s.id;S.err={}}
+if(a==='salvar'){const f=S.form,er={};f.nome=$('fNome').value.trim();if(!$('fMat').disabled)f.mat=$('fMat').value;f.desc=$('fDesc').value.trim();f.profs=[...document.querySelectorAll('[data-fp]:checked')].map(c=>c.dataset.fp);
+const mx=Number($('fMax').value);
+if(!f.nome)er.nome='Informe o nome da sala.';if(!f.profs.length)er.profs='A sala precisa de pelo menos um professor.';
+if(!Number.isInteger(mx)||mx<1)er.lim='O máximo deve ser um número inteiro maior que zero.';
+S.err=er;if(Object.keys(er).length){render();return}f.max=mx;
+if(f.id){const o=SL.find(x=>x.id===f.id);Object.assign(o,f);aviso(o.mon.length>mx?`Sala atualizada. Ela tem ${o.mon.length} monitores, acima do novo máximo: ninguém é removido, mas novas alocações ficam bloqueadas.`:'Sala atualizada.',o.mon.length>mx?2:0)}else{const cod=novoCod(f.mat);SL.unshift({...f,id:nid++,mon:[],al:[],cod,st:'ativa',proc:null,conv:[],por:isCoord()?'Marina':perfil()});aviso(`Sala "${f.nome}" criada com zero monitores. Código de convite: ${cod}.`)}S.form=null}
+if(a==='arquivar'){if(s.proc){aviso(`Não é possível arquivar: a sala está vinculada a "${s.proc}", que está em andamento.`,1);return}s.st='arquivada';aviso(`"${s.nome}" foi para Arquivadas.`)}
+if(a==='desarquivar'){s.st='ativa';aviso(`"${s.nome}" voltou para Ativas.`)}
+if(a==='excluir'){if(s.proc){aviso(`Não é possível excluir: a sala está vinculada a "${s.proc}", que está em andamento.`,1);return}s.ant=s.st;s.st='excluida';s.exc=hoje();aviso(`"${s.nome}" foi para Excluídas recentemente. Você pode restaurá-la em até 30 dias.`,2)}
+if(a==='restaurar'){s.st=s.ant||'ativa';delete s.exc;aviso(`"${s.nome}" restaurada como ${s.st==='arquivada'?'arquivada':'ativa'}.`)}
+if(a==='novocod'){const x=SL.find(y=>y.id===S.det);antigos[x.cod]=x.nome;x.cod=novoCod(x.mat);aviso(`Novo código: ${x.cod}. O código e o QR Code anteriores não funcionam mais.`)}
+if(a==='remover'){const x=SL.find(y=>y.id===S.det);x.al.find(y=>y.a===b.dataset.al).ativo=false;aviso(`${AL[b.dataset.al].nome} foi removido da sala. O histórico dele foi preservado.`)}
+if(a==='convidar'){const x=SL.find(y=>y.id===S.det),lista=$('emails').value.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean);S.err={};
+if(!lista.length){S.err.conv='Digite pelo menos um e-mail.';render();return}const ok=[],er=[];
+lista.forEach(em=>{const k=Object.keys(AL).find(k=>AL[k].email===em);if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))er.push(`${em}: e-mail inválido`);else if(!k)er.push(`${em}: não há aluno cadastrado`);else if(x.al.some(y=>y.a===k&&y.ativo))er.push(`${em}: já participa`);else if(x.conv.some(c=>c.email===em&&c.st==='Pendente'))er.push(`${em}: convite pendente`);else{x.conv.push({email:em,data:hoje(),st:'Pendente'});ok.push(em)}});
+S.err.conv=er.join(' · ');if(ok.length)aviso(`${ok.length} convite(s) enviado(s). Expiram em 7 dias.`)}
+if(a==='entrar'){S.err={};entrarPorCodigo($('codigo').value)}
+if(a==='lerqr'){S.err={};entrarPorCodigo($('qrsim').value)}
+if(a==='aceitar'){const c=s.conv.find(c=>c.email===AL[perfil()].email&&c.st==='Pendente');c.st='Aceito';const r=s.al.find(x=>x.a===perfil());if(r)r.ativo=true;else s.al.push({a:perfil(),ativo:true});aviso(`Você entrou em "${s.nome}".`)}
+if(a==='recusar'){s.conv.find(c=>c.email===AL[perfil()].email&&c.st==='Pendente').st='Recusado';aviso('Convite recusado.')}
+if(a==='sair'){s.al.find(x=>x.a===perfil()).ativo=false;aviso(`Você saiu de "${s.nome}". Seu histórico fica guardado se você voltar.`)}
+render()});
+['perfil','hoje'].forEach(k=>$(k).addEventListener('change',()=>{S={aba:'ativa',det:null,form:null,err:{},busca:''};render()}));
+render();
+</script>
+</body>
+</html>
