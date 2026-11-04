@@ -5,7 +5,7 @@ O coordenador cadastra os tipos de postagem que professores e monitores podem us
 
 Existem dois grupos de tipos:
 
-- **Tipos do sistema**: Aula, Atividade, Comunicado, Material didático e Extra. Eles já vêm cadastrados. Aula, Atividade, Comunicado e Material didático têm comportamento próprio (a aula pode ter uma chamada de presença ligada, a atividade recebe entregas, o comunicado controla leituras). O Extra é a postagem genérica, com título, texto e anexos, para o que não se encaixa nos outros tipos.
+- **Tipos do sistema**: Aula, Atividade, Comunicado, Material didático, Chamada e Extra. Eles já vêm cadastrados. Aula, Atividade, Comunicado, Material didático e Chamada têm comportamento próprio (a aula pode ter uma chamada de presença ligada, a atividade recebe entregas, o comunicado controla leituras, a chamada registra presenças pela F12). O Extra é a postagem genérica, com título, texto e anexos, para o que não se encaixa nos outros tipos.
 - **Tipos personalizados**: criados pelo coordenador, como "Evento", "Dica da semana", "Vídeo" ou "Enquete". Funcionam como a postagem Extra, com título, texto e anexos, mas com nome e cor próprios.
 
 **Complexidade:** Média.
@@ -34,7 +34,7 @@ A cor é obrigatória e pode ser escolhida numa paleta ou num seletor livre. Ela
 A cor do texto sobre a etiqueta do tipo (preto ou branco) é escolhida automaticamente pelo contraste com a cor de fundo, para que o nome continue legível.
 
 #### RN005 - Tipos do sistema
-Aula, Atividade, Comunicado, Material didático e Extra já vêm cadastrados, cada um com uma cor padrão. O coordenador pode alterar o nome exibido e a cor desses tipos, mas não pode desativá-los nem excluí-los.
+Aula, Atividade, Comunicado, Material didático, Chamada e Extra já vêm cadastrados, cada um com uma cor padrão. O coordenador pode alterar o nome exibido e a cor desses tipos, mas não pode desativá-los nem excluí-los.
 
 #### RN006 - Exclusão
 O coordenador pode excluir qualquer tipo personalizado, mesmo que ele tenha postagens. A exclusão pede confirmação e informa quantas postagens usam o tipo. As postagens já publicadas continuam na sala, exibindo o último nome e a última cor do tipo, com a indicação "tipo excluído". Depois da exclusão, não é mais possível criar postagens desse tipo, e o nome excluído continua reservado: nenhum tipo novo nem renomeado pode usá-lo.
@@ -243,7 +243,7 @@ O nome é obrigatório, tem no máximo 60 caracteres e não precisa ser único: 
 Toda sala pertence a uma matéria, identificada pelo código (ex.: 00008) e escolhida entre as matérias ativas cadastradas na F11. O professor só cria salas das matérias que leciona de forma ativa (F10), e o coordenador, de qualquer matéria ativa. Se a matéria for arquivada depois, a sala continua ligada a ela e funcionando (F11, RN006). A matéria não pode mais ser alterada depois que a sala tiver monitores alocados ou estiver vinculada a um processo seletivo.
 
 #### RN004 - Professores da sala
-Quem cria a sala entra nela automaticamente como professor. Outros professores, de qualquer matéria, podem ser adicionados ou removidos depois, mas a sala sempre precisa ter pelo menos um professor.
+Quem cria a sala entra nela automaticamente como professor. Na criação ou depois, só podem ser adicionados à sala professores que lecionam a matéria dela (F11, RN011). Os professores podem ser removidos depois, mas a sala sempre precisa ter pelo menos um professor.
 
 #### RN005 - Máximo de monitores
 Toda sala começa com zero monitores, e não existe número mínimo: uma sala pode funcionar sem monitores. O professor define o máximo de monitores da sala, um número inteiro igual ou maior que zero, e pode alterá-lo a qualquer momento. Com máximo zero, a sala não recebe monitores. Se o máximo for reduzido para menos que o número atual de monitores, nenhum monitor é removido, mas novas alocações ficam bloqueadas até a sala voltar ao limite. O máximo e a ocupação são visíveis apenas para professores e coordenadores.
@@ -370,7 +370,7 @@ Se a atividade tiver pelo menos uma questão escrita ou de envio de PDF, não ex
 O professor ou o monitor pode revisar a correção depois de concluída. Quando a nota muda, o aluno é notificado.
 
 #### RN009 - Edição da atividade
-Depois da primeira entrega, as questões, os pontos e o gabarito não podem mais ser alterados. O título, as instruções e o prazo continuam editáveis, e o prazo pode ser prorrogado. As regras de atraso seguem a RN017.
+Depois da primeira entrega, as questões, os pontos e o gabarito não podem mais ser alterados. O título, as instruções e o prazo continuam editáveis. A mudança de prazo segue a RN018, e as regras de atraso seguem a RN017.
 
 #### RN010 - Quem não entregou
 Depois do prazo, quem não entregou fica com a situação "Não entregue" e sem nota, o que é diferente de nota zero. Esses alunos não entram na média da turma. Se a atividade aceitar entregas atrasadas e o aluno entregar dentro do prazo final, quando houver, ele passa a ter nota, com a penalidade de atraso aplicada.
@@ -386,6 +386,9 @@ Cada aluno vê apenas a própria entrega, a própria nota, os pontos de cada que
 
 #### RN014 - Exibição no mural
 A atividade aparece no mural da sala com a etiqueta e a cor do tipo "Atividade" (F01), junto com o prazo e a situação da entrega do aluno.
+
+#### RN018 - Alteração do prazo
+O professor ou o monitor pode mudar o prazo da atividade, antecipando ou prorrogando, antes ou depois de o prazo passar. O novo prazo precisa ser sempre pelo menos 1 hora depois do horário atual. Se o prazo já tiver passado e for prorrogado, as entregas atrasadas passam a valer como entregas no prazo, sem penalidade, e quem ainda não entregou volta a poder entregar normalmente até o novo prazo. Quando houver prazo final para atrasos (RN016), ele precisa continuar depois do novo prazo.
 
 ### Presença
 Responder uma atividade não registra presença. A presença dos alunos é registrada pela chamada da F12.
@@ -447,6 +450,9 @@ O autor exclui as próprias postagens. Professores e coordenadores excluem qualq
 
 #### RN013 - Visualização do mural
 Somente os participantes ativos da sala veem o mural. As postagens aparecem da mais recente para a mais antiga, com os comunicados fixados primeiro. O mural pode ser filtrado por tipo de postagem.
+
+#### RN014 - Chamada
+A chamada segue as regras da F12. Ela é publicada no mural quando é aberta, com o título, a data e a situação, e enquanto está aberta mostra aos alunos o botão "Estou presente". Uma chamada não é excluída pelo mural: quando aberta por engano, ela é cancelada (F12, RN008).
 
 ### Comentários
 Os comentários em cada postagem estão especificados na F08.
@@ -648,7 +654,7 @@ Só entra na plataforma quem tem o e-mail autorizado pela coordenação. O coord
 |---|---|---|---|
 | E-mail | sim | coordenador | ana@aluno.edu |
 | Papel | sim | coordenador | Aluno |
-| Matérias que leciona | sim, para professor | coordenador | 00008 · Algoritmos e estrutura de dados |
+| Matérias que leciona | não, só para professor | coordenador | 00008 · Algoritmos e estrutura de dados |
 | Nome | sim | a própria pessoa, no primeiro acesso | Ana Souza |
 | Matrícula | sim, para aluno | o aluno, no primeiro acesso | 2024100011 |
 | Senha | sim | a própria pessoa, no primeiro acesso | — |
@@ -659,7 +665,7 @@ Só entra na plataforma quem tem o e-mail autorizado pela coordenação. O coord
 Só entra na plataforma quem tem o e-mail na lista de e-mails autorizados e não foi removido. Qualquer outra tentativa de login é recusada com a mensagem "Seu e-mail não tem acesso. Fale com a coordenação."
 
 #### RN002 - Autorizar e-mails
-Somente o coordenador autoriza e-mails. Ele pode informar vários e-mails de uma vez, separados por vírgula ou um por linha, todos com o mesmo papel. Ao autorizar um professor, o coordenador informa pelo menos uma matéria ativa que ele leciona (F11). Cada e-mail precisa ser válido e não pode já estar autorizado. O sistema informa quais e-mails foram aceitos e quais foram recusados, com o motivo. O papel definido na autorização é permanente: nenhum usuário tem o papel alterado depois.
+Somente o coordenador autoriza e-mails. Ele pode informar vários e-mails de uma vez, separados por vírgula ou um por linha, todos com o mesmo papel. Ao autorizar um professor, o coordenador pode informar as matérias ativas que ele leciona, mas isso não é obrigatório: o professor pode ficar sem matéria até ser alocado numa matéria (RN011 e F11, RN011). Cada e-mail precisa ser válido e não pode já estar autorizado. O sistema informa quais e-mails foram aceitos e quais foram recusados, com o motivo. O papel definido na autorização é permanente: nenhum usuário tem o papel alterado depois.
 
 #### RN003 - Convite
 Ao autorizar um e-mail, o sistema envia um convite com o link de primeiro acesso. O link vale por 7 dias. Enquanto o convite estiver pendente, o coordenador pode reenviá-lo, o que gera um novo prazo de 7 dias, ou cancelá-lo, o que retira o e-mail da lista de autorizados.
@@ -671,7 +677,7 @@ A pessoa entra com o e-mail autorizado e a senha. No primeiro acesso, ela cria a
 No primeiro acesso, a pessoa informa o nome, cria a senha e aceita receber notificações por e-mail, o que é obrigatório para criar a conta (EX01). O aluno também informa a matrícula, que só tem números, é única no sistema e é usada para conferir o histórico acadêmico (F04, RN003).
 
 #### RN006 - Remover usuário
-O coordenador remove o acesso de um usuário, com confirmação. A pessoa não consegue mais entrar e sai de todas as salas. Todo o histórico dela é mantido: mensagens, entregas, notas, inscrições, certificados, postagens e atividades continuam no sistema com o nome dela. Se o mesmo e-mail for autorizado de novo, a pessoa recupera esse histórico.
+O coordenador remove o acesso de um usuário, com confirmação. A pessoa não consegue mais entrar e sai de todas as salas. Todo o histórico dela é mantido: mensagens, entregas, notas, inscrições, certificados, postagens e atividades continuam no sistema com o nome dela. Se o mesmo e-mail for autorizado de novo, a pessoa recupera esse histórico. Um professor que é o único professor de alguma matéria não pode ser removido até outro professor ser alocado nela (F11, RN011).
 
 #### RN007 - Sempre um coordenador
 O sistema precisa ter sempre pelo menos um coordenador ativo. O último coordenador ativo não pode ser removido. Nenhum coordenador remove a si mesmo.
@@ -685,10 +691,13 @@ A lista de usuários pode ser buscada por nome, e-mail ou matrícula e filtrada 
 #### RN010 - Histórico de alterações
 Cada usuário tem um histórico de alterações: autorização, mudanças de matérias, remoção e nova autorização, com a data e o responsável.
 
+#### RN011 - Matérias do professor
+O coordenador gerencia as matérias que cada professor leciona, adicionando ou retirando matérias a qualquer momento. Só podem ser adicionadas matérias ativas. A retirada segue as regras da F11: a matéria precisa continuar com pelo menos um professor (F11, RN011), e o professor não pode estar em nenhuma sala ativa dessa matéria (F11, RN012). Um professor sem matéria não cria salas nem processos seletivos.
+
 ---
 
 ## F11 - Gerenciamento de matérias
-A coordenação cadastra as matérias usadas em todo o sistema: nas salas (F05), nos processos seletivos (F02), no histórico acadêmico (F04) e nas matérias que cada professor leciona (F10). Uma matéria que não é mais oferecida pode ser arquivada: as salas que já existem continuam ligadas a ela e funcionando, mas não é possível criar novas salas nem novos processos seletivos com ela.
+A coordenação cadastra as matérias usadas em todo o sistema: nas salas (F05), nos processos seletivos (F02), no histórico acadêmico (F04) e nas matérias que cada professor leciona (F10). Uma matéria que não é mais oferecida pode ser arquivada: as salas que já existem continuam ligadas a ela e funcionando, mas não é possível criar novas salas nem novos processos seletivos com ela. Ao criar ou editar uma matéria, o coordenador escolhe os professores que a lecionam, e toda matéria tem sempre pelo menos um professor.
 
 **Complexidade:** Média.
 
@@ -698,6 +707,7 @@ A coordenação cadastra as matérias usadas em todo o sistema: nas salas (F05),
 | Código | sim | 00008 |
 | Nome | sim | Algoritmos e estrutura de dados |
 | Descrição | não | Disciplina do 3º período |
+| Professores | sim, pelo menos um | Helena Martins, Ricardo Alves |
 | Situação | definido pelo sistema | Ativa ou Arquivada |
 
 ### Abas
@@ -720,7 +730,7 @@ O código é obrigatório, tem só números e segue o formato do histórico acad
 O nome é obrigatório e tem no máximo 120 caracteres.
 
 #### RN004 - Edição
-O nome e a descrição podem ser alterados a qualquer momento. O código só pode ser alterado enquanto a matéria não estiver em uso por nenhuma sala, processo seletivo ou professor.
+O nome e a descrição podem ser alterados a qualquer momento. O código só pode ser alterado enquanto a matéria não estiver em uso por nenhuma sala nem processo seletivo. Os professores da matéria seguem a RN011 e a RN012.
 
 #### RN005 - Arquivamento
 O coordenador pode arquivar uma matéria. A matéria arquivada vai para a aba Arquivadas e não pode ser escolhida na criação de novas salas (F05) nem de novos processos seletivos (F02).
@@ -732,20 +742,26 @@ Arquivar uma matéria não arquiva nem altera as salas que já a usam. Elas cont
 O coordenador pode desarquivar a matéria a qualquer momento. Ela volta a poder ser usada em novas salas e processos seletivos e volta a ficar ativa para os professores que a lecionavam.
 
 #### RN008 - Matérias do professor
-Na conta do professor aparecem as salas ativas de que ele participa, com a matéria de cada uma, e as matérias que ele leciona de forma ativa. Quando uma matéria é arquivada, ela deixa de estar ativa para o professor: ele não pode criar salas nem processos seletivos com ela, e ela não pode ser atribuída a professores (F10, RN002). A matéria continua ligada às salas que já existem.
+Na conta do professor aparecem as salas ativas de que ele participa, com a matéria de cada uma, e as matérias que ele leciona de forma ativa. Quando uma matéria é arquivada, ela deixa de estar ativa para o professor: ele não pode criar salas nem processos seletivos com ela, e ela não pode ser atribuída a professores (F10, RN002 e RN011). A matéria continua ligada às salas que já existem.
 
 #### RN009 - Exclusão
-Uma matéria que nunca foi usada, ou seja, sem salas, professores e processos seletivos, pode ser excluída. As demais só podem ser arquivadas.
+Uma matéria que nunca foi usada, ou seja, sem salas e sem processos seletivos, pode ser excluída. As demais só podem ser arquivadas.
 
 #### RN010 - Busca e filtros
 As matérias podem ser buscadas por código ou nome dentro de cada aba.
+
+#### RN011 - Professores da matéria
+Ao criar ou editar uma matéria, o coordenador escolhe os professores que a lecionam, entre os professores que não foram removidos (F10). Toda matéria precisa ter sempre pelo menos um professor: ela não é salva sem professor, e o último professor de uma matéria não pode ser retirado dela. Essa escolha é a mesma das matérias que o professor leciona (F10, RN011): o que muda num lugar muda no outro.
+
+#### RN012 - Retirada de professor
+Um professor só pode ser retirado de uma matéria se não estiver em nenhuma sala ativa dessa matéria. Se estiver, ele precisa ser removido dessas salas primeiro (F05, RN004). O sistema informa quais salas impedem a retirada.
 
 ---
 
 ## F12 - Registro de presença
 O monitor, o professor ou o coordenador abre uma chamada na sala, e o sistema gera um link de presença. O link pode ser enviado junto com a postagem da aula ou separadamente, durante a monitoria. O aluno abre o link já logado na própria conta, clica em "Estou presente" e a presença fica registrada. A presença também pode ser marcada ou retirada manualmente. Cada aluno tem um painel com o percentual de presença em cada sala.
 
-A aula continua funcionando como na F07: ela só tem o link externo. A chamada é separada e pode ou não estar ligada a uma aula.
+A chamada é um tipo de postagem do sistema (F01): ao ser aberta, ela aparece no mural da sala. A aula continua funcionando como na F07: ela só tem o link externo. A chamada é uma postagem separada e pode ou não estar ligada a uma aula.
 
 **Complexidade:** Média.
 
@@ -803,6 +819,9 @@ O monitor e o professor veem cada chamada com a lista de presentes e ausentes e 
 
 #### RN012 - Sala arquivada e aluno que saiu
 Numa sala arquivada (F05), nenhuma chamada nova pode ser aberta, e as chamadas abertas são encerradas automaticamente. O aluno que saiu da sala continua vendo, no painel, o histórico de presença dela.
+
+#### RN013 - Exibição no mural
+A chamada é um tipo de postagem do sistema (F01). Ao ser aberta, ela é publicada no mural da sala com a etiqueta e a cor do tipo "Chamada", o título, a data e a situação. Enquanto está aberta, o cartão mostra aos alunos o botão "Estou presente". Depois de encerrada ou cancelada, ela continua no mural com a situação atualizada.
 
 ---
 

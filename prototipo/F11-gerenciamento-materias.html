@@ -16,6 +16,7 @@
 .um-tab.on{border-bottom-color:var(--text-primary);font-weight:500}
 .um-err{font-size:13px;color:var(--text-danger);margin:4px 0 0}
 .um-lbl{font-size:12px;color:var(--text-secondary);display:block;margin-top:8px}
+.um-ck{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -34,7 +35,8 @@
 let MAT=[{cod:'00008',nome:'Algoritmos e estrutura de dados',desc:'',st:'ativa'},{cod:'00019',nome:'Modelagem e projeto de BD',desc:'',st:'ativa'},{cod:'00118',nome:'Programação orientada a objetos',desc:'',st:'ativa'},{cod:'00030',nome:'Compiladores',desc:'Não é mais oferecida.',st:'arquivada'},{cod:'00042',nome:'Cálculo I',desc:'Cadastrada por engano.',st:'ativa'}];
 const SALAS=[{nome:'Algoritmos · Turma A',mat:'00008',profs:['helena']},{nome:'POO · Turma A',mat:'00118',profs:['helena']},{nome:'Banco de dados · Turma A',mat:'00019',profs:['ricardo']},{nome:'Compiladores · 2025.2',mat:'00030',profs:['ricardo']}];
 const PROCS={'00008':2,'00019':1};
-const PROFS={helena:{nome:'Helena Martins',mats:['00008','00118']},ricardo:{nome:'Ricardo Alves',mats:['00019','00030']}};
+const PROFS={helena:{nome:'Helena Martins',mats:['00008','00118']},ricardo:{nome:'Ricardo Alves',mats:['00019','00030']},marcos:{nome:'Marcos Lima',mats:['00008','00042']}};
+const profsDe=c=>Object.keys(PROFS).filter(k=>PROFS[k].mats.includes(c));
 let S={aba:'ativa',busca:'',mform:null,err:''};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -42,14 +44,14 @@ const coord=()=>$('perfil').value==='coord';
 const nomeMat=c=>{const m=MAT.find(x=>x.cod===c);return m?`${m.cod} · ${m.nome}`:c};
 const ativa=c=>MAT.find(x=>x.cod===c)?.st==='ativa';
 const usos=c=>({salas:SALAS.filter(s=>s.mat===c).length,profs:Object.values(PROFS).filter(p=>p.mats.includes(c)).length,procs:PROCS[c]||0});
-const emUso=c=>{const u=usos(c);return u.salas+u.profs+u.procs>0};
+const emUso=c=>{const u=usos(c);return u.salas+u.procs>0};
 const badge=(t,ok)=>`<span class="um-b" style="background:${ok?'var(--bg-success)':'var(--surface-1)'};color:${ok?'var(--text-success)':'var(--text-secondary)'}">${t}</span>`;
 function aviso(m,e){const a=$('aviso');a.style.display='block';const c=e===1?['var(--bg-danger)','var(--text-danger)']:e===2?['var(--bg-warning)','var(--text-warning)']:['var(--bg-success)','var(--text-success)'];a.style.background=c[0];a.style.color=c[1];a.textContent=m;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',6500)}
 function tabs(arr){return `<div style="display:flex;gap:4px;border-bottom:0.5px solid var(--border);margin-bottom:12px;flex-wrap:wrap">${arr.map(([k,t])=>`<button class="um-tab ${S.aba===k?'on':''}" data-aba="${k}">${t}</button>`).join('')}</div>`}
 function render(){$('app').innerHTML=coord()?vCoord():vProf()}
 function vCoord(){let h=tabs([['ativa',`Ativas (${MAT.filter(m=>m.st==='ativa').length})`],['arquivada',`Arquivadas (${MAT.filter(m=>m.st==='arquivada').length})`]]);
 h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="busca" placeholder="Buscar por código ou nome" value="${esc(S.busca)}" style="flex:1;min-width:160px">${S.aba==='ativa'?'<button class="um-pri" data-a="nova"><i class="ti ti-plus" aria-hidden="true"></i> Nova matéria</button>':''}</div>`;
-if(S.mform){const f=S.mform,orig=MAT.find(m=>m.cod===f.orig),trava=orig&&emUso(orig.cod);h+=`<div class="um-card"><span style="font-weight:500">${f.orig?'Editar matéria':'Nova matéria'}</span><label class="um-lbl">Código</label><input id="mC" value="${esc(f.cod)}" placeholder="00008" ${trava?'disabled':''} style="width:140px">${trava?'<div class="um-meta">Código bloqueado: a matéria já está em uso.</div>':''}<label class="um-lbl">Nome</label><input id="mN" maxlength="120" value="${esc(f.nome)}" style="width:100%"><label class="um-lbl">Descrição (opcional)</label><input id="mD" value="${esc(f.desc)}" style="width:100%"><p class="um-err">${S.err}</p><div class="um-btns"><button data-a="cancmat">Cancelar</button><button class="um-pri" data-a="salvar">Salvar</button></div></div>`}
+if(S.mform){const f=S.mform,orig=MAT.find(m=>m.cod===f.orig),trava=orig&&emUso(orig.cod);h+=`<div class="um-card"><span style="font-weight:500">${f.orig?'Editar matéria':'Nova matéria'}</span><label class="um-lbl">Código</label><input id="mC" value="${esc(f.cod)}" placeholder="00008" ${trava?'disabled':''} style="width:140px">${trava?'<div class="um-meta">Código bloqueado: a matéria já está em uso.</div>':''}<label class="um-lbl">Nome</label><input id="mN" maxlength="120" value="${esc(f.nome)}" style="width:100%"><label class="um-lbl">Descrição (opcional)</label><input id="mD" value="${esc(f.desc)}" style="width:100%"><label class="um-lbl">Professores que lecionam (pelo menos um)</label>${Object.keys(PROFS).map(k=>`<label class="um-ck"><input type="checkbox" data-pf="${k}" ${f.profs.includes(k)?'checked':''}> ${esc(PROFS[k].nome)}</label>`).join('')}<p class="um-err">${S.err}</p><div class="um-btns"><button data-a="cancmat">Cancelar</button><button class="um-pri" data-a="salvar">Salvar</button></div></div>`}
 const q=S.busca.toLowerCase();const ls=MAT.filter(m=>m.st===S.aba&&(!q||(m.cod+m.nome).toLowerCase().includes(q)));if(!ls.length)h+=`<p class="um-meta">Nenhuma matéria aqui.</p>`;
 ls.forEach(m=>{const u=usos(m.cod);let b=`<button data-a="editar" data-c="${m.cod}">Editar</button>`+(m.st==='ativa'?`<button data-a="arquivar" data-c="${m.cod}">Arquivar</button>`:`<button data-a="desarquivar" data-c="${m.cod}">Desarquivar</button>`)+(emUso(m.cod)?'':`<button data-a="excluir" data-c="${m.cod}" style="color:var(--text-danger)">Excluir</button>`);
 h+=`<div class="um-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><span class="um-meta" style="font-family:var(--font-mono)">${m.cod}</span> <span style="font-weight:500">${esc(m.nome)}</span></span>${badge(m.st==='ativa'?'Ativa':'Arquivada',m.st==='ativa')}</div>${m.desc?`<div class="um-meta" style="margin-top:2px">${esc(m.desc)}</div>`:''}<div class="um-meta" style="margin-top:4px">${u.salas} sala(s) · ${u.profs} professor(es) · ${u.procs} processo(s) seletivo(s)${emUso(m.cod)?'':' · nunca usada'}</div><div class="um-btns">${b}</div></div>`});return h}
@@ -61,15 +63,19 @@ document.addEventListener('input',e=>{if(e.target.id==='busca'){S.busca=e.target
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!document.querySelector('main').contains(b))return;
 if(b.dataset.aba){S.aba=b.dataset.aba;S.mform=null;S.err='';render();return}
 const a=b.dataset.a,m=MAT.find(x=>x.cod===b.dataset.c);
-if(a==='nova'){S.mform={orig:null,cod:'',nome:'',desc:''};S.err=''}
+if(a==='nova'){S.mform={orig:null,cod:'',nome:'',desc:'',profs:[]};S.err=''}
 if(a==='cancmat')S.mform=null;
-if(a==='editar'){S.mform={orig:m.cod,cod:m.cod,nome:m.nome,desc:m.desc};S.err='';S.aba=m.st}
+if(a==='editar'){S.mform={orig:m.cod,cod:m.cod,nome:m.nome,desc:m.desc,profs:profsDe(m.cod)};S.err='';S.aba=m.st}
 if(a==='salvar'){const f=S.mform,orig=MAT.find(x=>x.cod===f.orig),cod=$('mC').disabled?f.orig:$('mC').value.trim(),nome=$('mN').value.trim();
 if(!/^\d+$/.test(cod)){S.err='O código deve ter só números, como no histórico (ex.: 00008).';render();return}if(MAT.some(x=>x.cod===cod&&x!==orig)){S.err='Já existe uma matéria com esse código, contando as arquivadas.';render();return}if(!nome){S.err='Informe o nome.';render();return}
-if(orig){Object.assign(orig,{cod,nome,desc:$('mD').value.trim()});aviso('Matéria atualizada.')}else{MAT.push({cod,nome,desc:$('mD').value.trim(),st:'ativa'});aviso('Matéria cadastrada.')}S.mform=null}
+const sel=[...document.querySelectorAll('[data-pf]:checked')].map(c=>c.dataset.pf);f.cod=cod;f.nome=nome;f.desc=$('mD').value.trim();f.profs=sel;
+if(!sel.length){S.err='Escolha pelo menos um professor: toda matéria precisa ter um professor.';render();return}
+if(orig){const bloq=profsDe(orig.cod).filter(k=>!sel.includes(k)).map(k=>({k,salas:SALAS.filter(s=>s.mat===orig.cod&&s.profs.includes(k)).map(s=>s.nome)})).filter(x=>x.salas.length);if(bloq.length){S.err=bloq.map(x=>`Não é possível retirar ${PROFS[x.k].nome}: ainda participa de ${x.salas.join(', ')}. Remova da sala primeiro.`).join(' ');render();return}}
+const antigo=orig?orig.cod:null;Object.keys(PROFS).forEach(k=>{const p=PROFS[k];p.mats=p.mats.filter(c=>c!==antigo&&c!==cod);if(sel.includes(k))p.mats.push(cod)});
+if(orig){Object.assign(orig,{cod,nome,desc:f.desc});aviso('Matéria atualizada.')}else{MAT.push({cod,nome,desc:f.desc,st:'ativa'});aviso('Matéria cadastrada.')}S.mform=null}
 if(a==='arquivar'){m.st='arquivada';const ps=Object.values(PROFS).filter(p=>p.mats.includes(m.cod)).map(p=>p.nome);aviso(`${m.nome} arquivada.${ps.length?' Deixou de estar ativa para: '+ps.join(', ')+'.':''} As salas existentes continuam ligadas a ela.`,2)}
 if(a==='desarquivar'){m.st='ativa';aviso(`${m.nome} voltou a ficar ativa, inclusive para os professores que a lecionavam.`)}
-if(a==='excluir'){MAT=MAT.filter(x=>x!==m);aviso(`${m.nome} excluída.`)}
+if(a==='excluir'){MAT=MAT.filter(x=>x!==m);Object.values(PROFS).forEach(p=>p.mats=p.mats.filter(c=>c!==m.cod));aviso(`${m.nome} excluída.`)}
 render()});
 $('perfil').addEventListener('change',()=>{S={aba:'ativa',busca:'',mform:null,err:''};render()});
 render();
