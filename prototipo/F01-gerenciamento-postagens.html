@@ -56,6 +56,7 @@ let tipos=[
 {id:5,nome:'Extra',cor:'#5F5E5A',desc:'Postagem genérica',sis:true,ativo:true},
 {id:6,nome:'Evento',cor:'#7B4FD1',desc:'Palestras e encontros',sis:false,ativo:true},
 {id:7,nome:'Dica da semana',cor:'#E07A1F',desc:'',sis:false,ativo:false}];
+let excluidos=[];
 let posts=[{t:1,tit:'Laços de repetição na prática'},{t:2,tit:'Lista 03 · Estruturas de repetição'},{t:3,tit:'Material novo para a próxima aula'},{t:4,tit:'Guia de estruturas de repetição'},{t:5,tit:'Vídeo recomendado: recursão explicada'},{t:6,tit:'Palestra: carreira em tecnologia'},{t:7,tit:'Use o depurador passo a passo'}];
 let edit=null,corSel=null,nid=8,confirmar=null;
 const $=id=>document.getElementById(id);
@@ -83,6 +84,7 @@ $('pal').onclick=e=>{const c=e.target.dataset.c;if(c){corSel=c;pal();prev();$('e
 $('btnSalvar').onclick=()=>{const nome=$('fNome').value.trim();let ok=true;
 if(!nome){$('eNome').textContent='Informe o nome do tipo.';ok=false}
 else if(tipos.some(t=>t!==edit&&norm(t.nome)===norm(nome))){$('eNome').textContent='Já existe um tipo com esse nome.';ok=false}
+else if(excluidos.some(n=>norm(n)===norm(nome))){$('eNome').textContent='Esse nome pertence a um tipo excluído e não pode ser usado de novo.';ok=false}
 if(!corSel){$('eCor').textContent='Escolha uma cor.';ok=false}
 if(!ok)return;
 if(edit){Object.assign(edit,{nome,cor:corSel,desc:$('fDesc').value.trim()});aviso(`Tipo "${nome}" atualizado. As postagens antigas já usam a nova aparência.`)}
@@ -94,7 +96,7 @@ if(a==='de'){t.ativo=false;aviso(`"${t.nome}" desativado. Ele não aparece mais 
 if(a==='re'){t.ativo=true;aviso(`"${t.nome}" reativado.`);render()}
 if(a==='ex'){confirmar=t.id;fechar();render()}
 if(a==='no'){confirmar=null;render()}
-if(a==='ok'){const u=uso(t.id);posts.forEach(p=>{if(p.t===t.id){p.snap={nome:t.nome,cor:t.cor};p.t=-t.id}});tipos=tipos.filter(x=>x!==t);confirmar=null;aviso(`"${t.nome}" excluído. ${u?`${u} postage${u===1?'m continua':'ns continuam'} no mural.`:''}`);render()}};
+if(a==='ok'){const u=uso(t.id);posts.forEach(p=>{if(p.t===t.id){p.snap={nome:t.nome,cor:t.cor};p.t=-t.id}});excluidos.push(t.nome);tipos=tipos.filter(x=>x!==t);confirmar=null;aviso(`"${t.nome}" excluído. ${u?`${u} postage${u===1?'m continua':'ns continuam'} no mural.`:''}`);render()}};
 render();
 </script>
 </body>

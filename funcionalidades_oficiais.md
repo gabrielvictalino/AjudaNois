@@ -25,7 +25,7 @@ Existem dois grupos de tipos:
 Somente o coordenador cria, altera, desativa e exclui tipos de postagem. Professores e monitores apenas escolhem um tipo ao publicar.
 
 #### RN002 - Nome
-O nome é obrigatório, tem no máximo 40 caracteres e não pode se repetir. A comparação ignora diferenças de maiúsculas e minúsculas, acentos e espaços nas pontas: "Aula" e " aula " são o mesmo nome.
+O nome é obrigatório, tem no máximo 40 caracteres e não pode se repetir, nem com o nome de um tipo já excluído. A comparação ignora diferenças de maiúsculas e minúsculas, acentos e espaços nas pontas: "Aula" e " aula " são o mesmo nome.
 
 #### RN003 - Cor
 A cor é obrigatória e pode ser escolhida numa paleta ou num seletor livre. Ela é guardada em hexadecimal, no formato `#RRGGBB`. Tipos diferentes podem ter a mesma cor.
@@ -37,7 +37,7 @@ A cor do texto sobre a etiqueta do tipo (preto ou branco) é escolhida automatic
 Aula, Atividade, Comunicado, Material didático e Extra já vêm cadastrados, cada um com uma cor padrão. O coordenador pode alterar o nome exibido e a cor desses tipos, mas não pode desativá-los nem excluí-los.
 
 #### RN006 - Exclusão
-O coordenador pode excluir qualquer tipo personalizado, mesmo que ele tenha postagens. A exclusão pede confirmação e informa quantas postagens usam o tipo. As postagens já publicadas continuam na sala, exibindo o último nome e a última cor do tipo, com a indicação "tipo excluído". Depois da exclusão, não é mais possível criar postagens desse tipo, e o nome excluído pode ser usado por um novo tipo.
+O coordenador pode excluir qualquer tipo personalizado, mesmo que ele tenha postagens. A exclusão pede confirmação e informa quantas postagens usam o tipo. As postagens já publicadas continuam na sala, exibindo o último nome e a última cor do tipo, com a indicação "tipo excluído". Depois da exclusão, não é mais possível criar postagens desse tipo, e o nome excluído continua reservado: nenhum tipo novo nem renomeado pode usá-lo.
 
 #### RN007 - Desativação
 Um tipo personalizado pode ser desativado e reativado a qualquer momento. Um tipo desativado deixa de aparecer na hora de criar uma postagem, mas continua na lista de tipos. As postagens já publicadas continuam com o tipo, o nome e a cor dele.
