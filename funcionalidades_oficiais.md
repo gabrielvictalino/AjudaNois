@@ -246,7 +246,7 @@ Toda sala pertence a uma matéria, identificada pelo código (ex.: 00008) e esco
 Quem cria a sala entra nela automaticamente como professor. Outros professores, de qualquer matéria, podem ser adicionados ou removidos depois, mas a sala sempre precisa ter pelo menos um professor.
 
 #### RN005 - Máximo de monitores
-Toda sala começa com zero monitores, e não existe número mínimo: uma sala pode funcionar sem monitores. O professor define o máximo de monitores da sala, um número inteiro maior que zero, e pode alterá-lo a qualquer momento. Se o máximo for reduzido para menos que o número atual de monitores, nenhum monitor é removido, mas novas alocações ficam bloqueadas até a sala voltar ao limite. O máximo e a ocupação são visíveis apenas para professores e coordenadores.
+Toda sala começa com zero monitores, e não existe número mínimo: uma sala pode funcionar sem monitores. O professor define o máximo de monitores da sala, um número inteiro igual ou maior que zero, e pode alterá-lo a qualquer momento. Com máximo zero, a sala não recebe monitores. Se o máximo for reduzido para menos que o número atual de monitores, nenhum monitor é removido, mas novas alocações ficam bloqueadas até a sala voltar ao limite. O máximo e a ocupação são visíveis apenas para professores e coordenadores.
 
 #### RN006 - Código de convite
 Ao criar a sala, o sistema gera um código de convite único. O professor pode gerar um código novo, o que invalida o código e o QR Code anteriores.
