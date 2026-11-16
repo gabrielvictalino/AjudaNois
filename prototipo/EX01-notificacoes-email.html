@@ -34,12 +34,12 @@
 const EVENTOS=[
 {f:'F02',t:'Resultado do processo seletivo',a:'Você foi aprovada na Seleção de monitores · 2027.1 e alocada em Algoritmos · Turma A.',l:'Ver resultado'},
 {f:'F02',t:'Processo seletivo cancelado',a:'A Seleção complementar BD · 2026.2 foi cancelada pela coordenação.',l:'Ver processo'},
-{f:'F06',t:'Nota revisada',a:'Sua nota na Lista 03 foi revisada para 8,40.',l:'Ver correção'},
-{f:'F07',t:'Novo comunicado',a:'Monitoria de quinta mudou para o Lab 04.',l:'Abrir comunicado'},
-{f:'F08',t:'Nova mensagem individual',a:'Lucas Costa: "Olhei seu exercício, está quase certo."',l:'Abrir conversa'},
-{f:'F08',t:'Resposta à sua mensagem',a:'Profa. Helena respondeu sua mensagem no chat da sala.',l:'Abrir conversa'},
-{f:'F09',t:'Certificado aprovado',a:'Seu certificado de Algoritmos · 2026.2 foi aprovado com 10 horas complementares.',l:'Baixar certificado'}];
-const sempre=[{f:'F10',t:'Convite de acesso',a:'Você foi convidada para o AjudaNois. Crie sua senha pelo link.',l:'Criar senha'}];
+{f:'F05',t:'Nota revisada',a:'Sua nota na Lista 03 foi revisada para 8,40.',l:'Ver correção'},
+{f:'F06',t:'Novo comunicado',a:'Monitoria de quinta mudou para o Lab 04.',l:'Abrir comunicado'},
+{f:'F07',t:'Nova mensagem individual',a:'Lucas Costa: "Olhei seu exercício, está quase certo."',l:'Abrir conversa'},
+{f:'F07',t:'Resposta à sua mensagem',a:'Profa. Helena respondeu sua mensagem no chat da sala.',l:'Abrir conversa'},
+{f:'F08',t:'Certificado aprovado',a:'Seu certificado de Algoritmos · 2026.2 foi aprovado com 10 horas complementares.',l:'Baixar certificado'}];
+const sempre=[{f:'F09',t:'Convite de acesso',a:'Você foi convidada para o AjudaNois. Crie sua senha pelo link.',l:'Criar senha'}];
 let caixa=[...sempre];
 const $=id=>document.getElementById(id);
 function render(){$('eventos').innerHTML=EVENTOS.map((e,i)=>`<button data-i="${i}">${e.t}</button>`).join('');
