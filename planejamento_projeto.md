@@ -267,7 +267,8 @@ Abra `http://localhost:4200`. Até a F09, os usuários são de teste, todos com 
 | 0 | Módulos por subdomínio | feito (`.cml` de cada subdomínio refeito junto com a primeira funcionalidade dele) |
 | 0 | Layout do site: menu por papel, Início, página da sala com abas e páginas "em construção" | feito |
 | 0 | Usuários de teste em memória | feito (substituídos pelo banco na F09) |
-| 1 | F09, F10, F04 | a fazer |
+| 1 | F09 Gerenciamento de usuários | feito: agregado `Usuario` (identificado pelo `Email`), autorização de e-mails em lote, convite simulado (link na página do usuário), primeiro acesso fora do login, remoção, matérias do professor (códigos em texto até a F10), histórico, busca e filtros; login pelo banco com os usuários de teste carregados ao iniciar |
+| 1 | F10, F04 | a fazer |
 | 2 | F02, F03 | a fazer |
 | 3 | F01, F06 | a fazer |
 | 4 | F05, F11, F12, F13 | a fazer |

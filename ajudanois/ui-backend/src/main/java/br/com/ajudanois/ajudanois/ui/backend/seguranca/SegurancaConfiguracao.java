@@ -5,13 +5,18 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 
-import br.com.ajudanois.ajudanois.dominio.Autorizacao;
+import br.com.ajudanois.ajudanois.dominio.Email;
+import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.SituacaoUsuario;
+import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioServico;
+import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.spi.ICodificadorSenha;
+import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.spi.IUsuarioRepositorio;
+import br.com.ajudanois.ajudanois.ui.backend.administrativo.usuario.PrimeiroAcessoControlador;
 
+import dev.sauloaraujo.d5.framework.ui.Backend;
 import dev.sauloaraujo.d5.framework.ui.seguranca.SegurancaConfiguracaoAbstrata;
 
 @Configuration
@@ -19,29 +24,39 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 	@Override
 	protected void autorizar(
 			AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorizacao) {
+		// Primeiro acesso pelo link do convite: a pessoa ainda não tem senha (F09, RN004).
+		autorizacao.requestMatchers("/" + Backend.PREFIXO + PrimeiroAcessoControlador.CAMINHO + "/**").permitAll();
 		autorizacao.requestMatchers(BACKEND).authenticated();
 	}
 
-	/** Senha de todos os usuários de teste, até a F09 trazer o cadastro de usuários no banco. */
-	static final String SENHA_TESTE = "ajudanois";
-
 	/**
-	 * Usuários de teste usados até a F09 (Gerenciamento de usuários) substituir este cadastro em
-	 * memória pelo cadastro no banco de dados. Os e-mails seguem os dados fictícios do protótipo.
+	 * Login pelo cadastro de usuários da F09: só entra quem está ativo, ou seja, tem o e-mail
+	 * autorizado, não foi removido e já criou a senha no primeiro acesso (RN001 e RN004).
 	 */
 	@Bean
-	UserDetailsService usuarios(PasswordEncoder codificadorSenha) {
-		var senha = codificadorSenha.encode(SENHA_TESTE);
-		return new InMemoryUserDetailsManager(
-				usuario("coordenacao@ajudanois.edu", senha, Autorizacao.COORDENADOR),
-				usuario("helena@ajudanois.edu", senha, Autorizacao.PROFESSOR),
-				usuario("ricardo@ajudanois.edu", senha, Autorizacao.PROFESSOR),
-				usuario("lucas@aluno.edu", senha, Autorizacao.ALUNO),
-				usuario("ana@aluno.edu", senha, Autorizacao.ALUNO),
-				usuario("bruno@aluno.edu", senha, Autorizacao.ALUNO));
+	UserDetailsService usuarios(IUsuarioRepositorio repositorio) {
+		return nome -> {
+			Email email;
+			try {
+				email = new Email(nome);
+			} catch (IllegalArgumentException excecao) {
+				throw new UsernameNotFoundException(UsuarioServico.SEM_ACESSO, excecao);
+			}
+			if (!repositorio.existePorIdentificador(email)) {
+				throw new UsernameNotFoundException(UsuarioServico.SEM_ACESSO);
+			}
+			var usuario = repositorio.buscarPorIdentificador(email);
+			var senha = repositorio.buscarSenhaCodificada(email);
+			if (usuario.getSituacao() != SituacaoUsuario.ATIVO || senha.isEmpty()) {
+				throw new UsernameNotFoundException(UsuarioServico.SEM_ACESSO);
+			}
+			return User.withUsername(email.toString()).password(senha.get())
+					.authorities(usuario.getPapel().name()).build();
+		};
 	}
 
-	private static UserDetails usuario(String email, String senha, Autorizacao autorizacao) {
-		return User.withUsername(email).password(senha).authorities(autorizacao.name()).build();
+	@Bean
+	ICodificadorSenha codificadorSenhaUsuario(PasswordEncoder codificadorSenha) {
+		return codificadorSenha::encode;
 	}
 }

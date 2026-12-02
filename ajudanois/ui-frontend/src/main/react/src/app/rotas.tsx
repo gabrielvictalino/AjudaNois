@@ -4,6 +4,7 @@ import { ErroRota } from '../d5/bootstrap/ErroRota';
 import { App } from './App';
 import { EmConstrucao } from './em-construcao/EmConstrucao';
 import { paginasEmConstrucao } from './navegacao';
+import { rotaPrimeiroAcesso, rotasUsuario } from './usuario/rotas';
 
 /**
  * Uma rota por página do menu e das abas da sala (ver `navegacao.ts`). Ao programar uma
@@ -26,6 +27,7 @@ export const rotas: RouteObject[] = [
         path: 'login',
         lazy: async () => ({ Component: (await import('./login/Login')).Login }),
       },
+      rotaPrimeiroAcesso,
       {
         Component: RotaProtegida,
         // Erros dos loaders das rotas filhas, exibidos dentro do layout, com o menu
@@ -43,6 +45,7 @@ export const rotas: RouteObject[] = [
               Component: (await import('./sala/SalaVisualizacao')).SalaVisualizacao,
             }),
           },
+          ...rotasUsuario,
           ...paginasPendentes,
         ],
       },
