@@ -1,12 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { clienteConsultas } from '../../d5';
 import { rotas } from '../rotas';
 import { corDoTexto } from './api';
-import { PARTES_TIPOS } from './TiposPostagem';
 
 function renderizar(caminho: string) {
   const roteador = createMemoryRouter(rotas, { initialEntries: [caminho] });
@@ -29,19 +28,30 @@ const AULA = {
   doSistema: true,
 };
 
+const EVENTO = {
+  identificador: '8',
+  nome: 'Evento',
+  cor: '#E0A800',
+  corTexto: '#000000',
+  descricao: null,
+  ativo: true,
+  sistema: null,
+  doSistema: false,
+};
+
 describe('F01 - Tipos de postagem', () => {
+  let fetchFalso: ReturnType<typeof vi.fn>;
+
   beforeEach(() => {
     // O roteador do navegador, criado quando `rotas.tsx` é importado, já consultou a sessão sem
     // o fetch falso; limpamos o cache para a consulta valer.
     clienteConsultas.clear();
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (caminho: string) =>
-        caminho.startsWith('/backend/sala/tipo-postagem/pesquisa')
-          ? Response.json({ resultado: { projecoes: [AULA], total: 1 } })
-          : Response.json({ usuario: 'coordenacao@ajudanois.edu', autorizacoes: ['COORDENADOR'] }),
-      ),
+    fetchFalso = vi.fn(async (caminho: string) =>
+      caminho.startsWith('/backend/sala/tipo-postagem/pesquisa')
+        ? Response.json({ resultado: { projecoes: [AULA, EVENTO], total: 2 } })
+        : Response.json({ usuario: 'coordenacao@ajudanois.edu', autorizacoes: ['COORDENADOR'] }),
     );
+    vi.stubGlobal('fetch', fetchFalso);
   });
 
   afterEach(() => {
@@ -49,29 +59,49 @@ describe('F01 - Tipos de postagem', () => {
     vi.unstubAllGlobals();
   });
 
-  it('mostra um botão para cada parte da funcionalidade', async () => {
+  it('lista os tipos com a etiqueta colorida e as ações de cada um', async () => {
     renderizar('/sala/tipo-postagem/pesquisa');
 
     expect(await screen.findByRole('heading', { name: 'Tipos de postagem' })).toBeInTheDocument();
-    for (const parte of PARTES_TIPOS) {
-      expect(screen.getByRole('link', { name: parte.rotulo })).toHaveAttribute('href', parte.caminho);
-    }
+    const [aula, evento] = await screen.findAllByTestId('etiqueta');
+    expect(aula).toHaveStyle({ backgroundColor: '#D32F2F', color: '#FFFFFF' });
+    expect(evento).toHaveStyle({ backgroundColor: '#E0A800', color: '#000000' });
+
+    // Tipo do sistema: pode editar, mas não desativar nem excluir (RN005)
+    const linhaAula = aula!.closest('tr')!;
+    expect(within(linhaAula).getByRole('link', { name: 'Editar' })).toBeInTheDocument();
+    expect(within(linhaAula).queryByRole('button', { name: 'Desativar' })).not.toBeInTheDocument();
+    expect(within(linhaAula).queryByRole('link', { name: 'Excluir' })).not.toBeInTheDocument();
+
+    const linhaEvento = evento!.closest('tr')!;
+    expect(within(linhaEvento).getByRole('button', { name: 'Desativar' })).toBeInTheDocument();
+    expect(within(linhaEvento).getByRole('link', { name: 'Excluir' })).toHaveAttribute(
+      'href',
+      '/sala/tipo-postagem/8/exclusao',
+    );
   });
 
-  it('leva o botão "Ver tipos ativos" à lista, com a etiqueta colorida', async () => {
+  it('filtra pelos desativados pela URL', async () => {
     const roteador = renderizar('/sala/tipo-postagem/pesquisa');
 
-    await userEvent.click(await screen.findByRole('link', { name: 'Ver tipos ativos' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Desativados' }));
 
-    expect(await screen.findByRole('heading', { name: 'Tipos ativos' })).toBeInTheDocument();
-    expect(roteador.state.location.pathname).toBe('/sala/tipo-postagem/ativos');
-    const etiqueta = await screen.findByTestId('etiqueta');
-    expect(etiqueta).toHaveTextContent('Aula');
-    expect(etiqueta).toHaveStyle({ backgroundColor: '#D32F2F', color: '#FFFFFF' });
-    // Tipo do sistema: pode editar, mas não desativar nem excluir (RN005)
-    expect(screen.getByRole('link', { name: 'Editar' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Desativar' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Excluir' })).not.toBeInTheDocument();
+    expect(roteador.state.location.search).toBe('?situacao=desativados');
+    await vi.waitFor(() =>
+      expect(fetchFalso).toHaveBeenCalledWith(
+        expect.stringContaining('ativo=false'),
+        expect.anything(),
+      ),
+    );
+  });
+
+  it('leva o botão "Novo tipo de postagem" à página de cadastro', async () => {
+    const roteador = renderizar('/sala/tipo-postagem/pesquisa');
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Novo tipo de postagem' }));
+
+    expect(await screen.findByRole('heading', { name: 'Novo tipo de postagem' })).toBeInTheDocument();
+    expect(roteador.state.location.pathname).toBe('/sala/tipo-postagem/inclusao');
   });
 
   it('escolhe texto preto ou branco pelo contraste (RN004)', () => {

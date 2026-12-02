@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { mensagemErro, useNotificacoes } from '../../d5';
 import { chaveTiposPostagem, consultaQuantidadePostagens, consultaTipo, excluirTipo } from './api';
 import { Etiqueta } from './Etiqueta';
-import { Voltar } from './Voltar';
+import { CAMINHO_TIPOS, Voltar } from './Voltar';
 
 /** Confirmação da exclusão, com a quantidade de postagens que usam o tipo (RN006). */
 export function ExclusaoTipo() {
@@ -18,9 +18,10 @@ export function ExclusaoTipo() {
   const excluir = useMutation({
     mutationFn: () => excluirTipo(id),
     onSuccess: async () => {
-      await clienteConsultas.invalidateQueries({ queryKey: chaveTiposPostagem });
       publicar('sucesso', `Tipo "${tipo.data?.nome}" excluído.`, 1);
-      navegar('/sala/tipo-postagem/todos');
+      navegar(CAMINHO_TIPOS);
+      clienteConsultas.removeQueries({ queryKey: [...chaveTiposPostagem, 'tipo', id] });
+      await clienteConsultas.invalidateQueries({ queryKey: chaveTiposPostagem });
     },
     onError: (erro) => publicar('erro', mensagemErro(erro)),
   });
@@ -29,6 +30,7 @@ export function ExclusaoTipo() {
 
   return (
     <div>
+      <Voltar />
       <h1 className="h3 mb-1">Excluir tipo de postagem</h1>
       <p className="text-secondary mb-4">
         As postagens já publicadas continuam na sala, com o último nome e a última cor do tipo e a
@@ -51,14 +53,13 @@ export function ExclusaoTipo() {
               <Button variant="danger" disabled={excluir.isPending} onClick={() => excluir.mutate()}>
                 Sim, excluir
               </Button>
-              <Link to="/sala/tipo-postagem/excluir" className="btn btn-outline-secondary">
-                Não, voltar
+              <Link to={CAMINHO_TIPOS} className="btn btn-outline-secondary">
+                Cancelar
               </Link>
             </div>
           </Card.Body>
         </Card>
       )}
-      <Voltar />
     </div>
   );
 }

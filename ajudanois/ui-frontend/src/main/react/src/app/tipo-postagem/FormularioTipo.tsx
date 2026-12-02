@@ -1,5 +1,7 @@
 import { Button, Card, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router';
+import { CAMINHO_TIPOS } from './Voltar';
 import { PALETA } from './api';
 import { Etiqueta } from './Etiqueta';
 
@@ -95,9 +97,14 @@ export function FormularioTipo({ inicial, rotuloSalvar, salvando, aoSalvar }: Pr
             Prévia da etiqueta: <Etiqueta nome={nome} cor={COR_VALIDA.test(cor) ? cor : '#FFFFFF'} />
           </p>
 
-          <Button type="submit" disabled={salvando}>
-            {rotuloSalvar}
-          </Button>
+          <div className="d-flex gap-2">
+            <Button type="submit" disabled={salvando}>
+              {rotuloSalvar}
+            </Button>
+            <Link to={CAMINHO_TIPOS} className="btn btn-outline-secondary">
+              Cancelar
+            </Link>
+          </div>
         </Form>
       </Card.Body>
     </Card>
