@@ -4,17 +4,11 @@ import type { RouteObject } from 'react-router';
 export const rotasUsuario: RouteObject[] = [
   {
     path: 'administrativo/usuario/pesquisa',
-    lazy: async () => ({
-      Component: (await import('./UsuarioFuncionalidade')).UsuarioFuncionalidade,
-    }),
+    lazy: async () => ({ Component: (await import('./UsuarioPesquisa')).UsuarioPesquisa }),
   },
   {
     path: 'administrativo/usuario/autorizar',
     lazy: async () => ({ Component: (await import('./AutorizarEmails')).AutorizarEmails }),
-  },
-  {
-    path: 'administrativo/usuario/lista',
-    lazy: async () => ({ Component: (await import('./ListaUsuarios')).ListaUsuarios }),
   },
   {
     path: 'administrativo/usuario/ver/:email',

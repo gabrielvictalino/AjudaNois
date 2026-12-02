@@ -60,17 +60,23 @@ export interface Filtros {
   termo?: string;
   papel?: string;
   situacao?: string;
+  indicePagina?: number;
 }
+
+export const TAMANHO_PAGINA = 20;
 
 function caminho(email: string, acao: string): string {
   return `${BASE}/${encodeURIComponent(email)}/${acao}`;
 }
 
 export function consultaUsuarios(filtros: Filtros) {
-  const parametros = new URLSearchParams({ ordenacao: 'IDENTIFICADOR', tamanhoPagina: '100' });
+  const parametros = new URLSearchParams({
+    ordenacao: 'IDENTIFICADOR',
+    tamanhoPagina: String(TAMANHO_PAGINA),
+  });
   for (const [chave, valor] of Object.entries(filtros)) {
     if (valor) {
-      parametros.set(chave, valor);
+      parametros.set(chave, String(valor));
     }
   }
   return queryOptions({

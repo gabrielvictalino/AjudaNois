@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { Button, Card, Form } from 'react-bootstrap';
+import { Alert, Button, Card, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { mensagemErro, useNotificacoes } from '../../d5';
@@ -53,28 +53,66 @@ export function PrimeiroAcesso() {
       <Card className="shadow-sm" style={{ width: '28rem' }}>
         <Card.Body>
           <h1 className="h4 mb-1 text-center">Primeiro acesso</h1>
-          <p className="text-secondary text-center mb-3">{email || 'Link de convite inválido'}</p>
+          <p className="text-secondary text-center mb-3">
+            Crie a sua conta no AjudaNois
+            {email && (
+              <>
+                {' '}
+                com o e-mail <strong>{email}</strong>
+              </>
+            )}
+            .
+          </p>
+          {(!email || !codigo) && (
+            <Alert variant="danger">
+              Link de convite inválido. Abra o link que veio no e-mail do convite.
+            </Alert>
+          )}
           <Form onSubmit={handleSubmit((campos) => mutate(campos))} noValidate>
             <Form.Group className="mb-3" controlId="nome">
               <Form.Label>Nome</Form.Label>
-              <Form.Control {...register('nome', { required: true })} isInvalid={!!errors.nome} />
+              <Form.Control
+                autoComplete="name"
+                {...register('nome', {
+                  validate: (valor) => valor.trim().length > 0 || 'Informe o seu nome',
+                })}
+                isInvalid={!!errors.nome}
+              />
+              <Form.Control.Feedback type="invalid">{errors.nome?.message}</Form.Control.Feedback>
             </Form.Group>
             <Form.Group className="mb-3" controlId="matricula">
-              <Form.Label>Matrícula (só para alunos, apenas números)</Form.Label>
-              <Form.Control inputMode="numeric" {...register('matricula')} />
+              <Form.Label>Matrícula</Form.Label>
+              <Form.Control
+                inputMode="numeric"
+                {...register('matricula', {
+                  pattern: { value: /^\d*$/, message: 'A matrícula só tem números' },
+                })}
+                isInvalid={!!errors.matricula}
+              />
+              <Form.Text>Obrigatória para alunos.</Form.Text>
+              <Form.Control.Feedback type="invalid">
+                {errors.matricula?.message}
+              </Form.Control.Feedback>
             </Form.Group>
             <Form.Group className="mb-3" controlId="senha">
-              <Form.Label>Senha (mínimo 8 caracteres)</Form.Label>
+              <Form.Label>Senha</Form.Label>
               <Form.Control
                 type="password"
-                {...register('senha', { required: true, minLength: 8 })}
+                autoComplete="new-password"
+                {...register('senha', {
+                  required: 'Crie uma senha',
+                  minLength: { value: 8, message: 'A senha tem no mínimo 8 caracteres' },
+                })}
                 isInvalid={!!errors.senha}
               />
+              <Form.Text>Mínimo de 8 caracteres.</Form.Text>
+              <Form.Control.Feedback type="invalid">{errors.senha?.message}</Form.Control.Feedback>
             </Form.Group>
             <Form.Group className="mb-3" controlId="confirmacao">
               <Form.Label>Repita a senha</Form.Label>
               <Form.Control
                 type="password"
+                autoComplete="new-password"
                 {...register('confirmacao', {
                   validate: (valor, campos) => valor === campos.senha || 'As senhas não conferem',
                 })}
@@ -87,11 +125,16 @@ export function PrimeiroAcesso() {
             <Form.Check
               className="mb-3"
               id="aceitaNotificacoes"
-              label="Aceito receber notificações por e-mail (obrigatório)"
-              {...register('aceitaNotificacoes')}
+              label="Aceito receber notificações da plataforma por e-mail"
+              feedback={errors.aceitaNotificacoes?.message}
+              feedbackType="invalid"
+              isInvalid={!!errors.aceitaNotificacoes}
+              {...register('aceitaNotificacoes', {
+                validate: (valor) => valor || 'É preciso aceitar para criar a conta',
+              })}
             />
             <Button type="submit" className="w-100" disabled={isPending || !email || !codigo}>
-              Criar conta
+              {isPending ? 'Criando conta...' : 'Criar conta'}
             </Button>
           </Form>
           <div className="text-center mt-3">

@@ -26,20 +26,40 @@ describe('F09 - Gerenciamento de usuários', () => {
     vi.unstubAllGlobals();
   });
 
-  it('mostra os botões da funcionalidade e leva cada um à sua parte', async () => {
+  it('lista os usuários e leva às páginas de cada parte', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        Response.json({ usuario: 'coordenacao@ajudanois.edu', autorizacoes: ['COORDENADOR'] }),
+      vi.fn(async (caminho: string) =>
+        caminho.includes('/pesquisa')
+          ? Response.json({
+              resultado: {
+                projecoes: [
+                  {
+                    identificador: 'ana@aluno.edu',
+                    nome: 'Ana Souza',
+                    papel: 'ALUNO',
+                    situacao: 'ATIVO',
+                    matricula: '2024100011',
+                  },
+                ],
+                total: 1,
+              },
+            })
+          : Response.json({ usuario: 'coordenacao@ajudanois.edu', autorizacoes: ['COORDENADOR'] }),
       ),
     );
 
     const roteador = renderizar('/administrativo/usuario/pesquisa');
 
     expect(await screen.findByRole('heading', { name: 'Usuários' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver usuários removidos' })).toHaveAttribute(
+    expect(await screen.findByText('Ana Souza')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Detalhes' })).toHaveAttribute(
       'href',
-      '/administrativo/usuario/lista?situacao=REMOVIDO',
+      '/administrativo/usuario/ver/ana%40aluno.edu',
+    );
+    expect(screen.getByRole('link', { name: 'Removidos' })).toHaveAttribute(
+      'href',
+      '/administrativo/usuario/pesquisa?situacao=REMOVIDO',
     );
 
     await userEvent.click(screen.getByRole('link', { name: 'Autorizar e-mails' }));
@@ -58,5 +78,6 @@ describe('F09 - Gerenciamento de usuários', () => {
 
     expect(await screen.findByRole('heading', { name: 'Primeiro acesso' })).toBeInTheDocument();
     expect(screen.getByText('nova@aluno.edu')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Criar conta' })).toBeEnabled();
   });
 });

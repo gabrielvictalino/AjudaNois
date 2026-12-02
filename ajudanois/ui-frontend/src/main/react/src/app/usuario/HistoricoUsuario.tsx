@@ -1,42 +1,52 @@
 import { useQuery } from '@tanstack/react-query';
-import { Table } from 'react-bootstrap';
+import { Alert, Card, Spinner, Table } from 'react-bootstrap';
 import { useParams } from 'react-router';
 import { mensagemErro } from '../../d5';
 import { consultaUsuario } from './api';
-import { VoltarUsuarios } from './UsuarioFuncionalidade';
+import { CabecalhoPagina, formatarData } from './componentes';
 
 /** F09, RN010: histórico de alterações do usuário, com data e responsável. */
 export function HistoricoUsuario() {
   const email = useParams()['email'] ?? '';
   const { data, isPending, isError, error } = useQuery(consultaUsuario(email));
+  const nome = data?.agregado.nome ?? email;
+  // Mais recentes primeiro.
+  const historico = data ? [...data.agregado.historico].reverse() : [];
 
   return (
-    <div>
-      <h1 className="h3 mb-1">Histórico de alterações</h1>
-      <p className="text-secondary mb-4">{email}</p>
-      {isPending && <p>Carregando...</p>}
-      {isError && <p className="text-danger">{mensagemErro(error)}</p>}
+    <div style={{ maxWidth: '56rem' }}>
+      <CabecalhoPagina
+        titulo="Histórico de alterações"
+        descricao={nome}
+        trilha={[
+          { rotulo: nome, caminho: `/administrativo/usuario/ver/${encodeURIComponent(email)}` },
+          { rotulo: 'Histórico' },
+        ]}
+      />
+      {isPending && <Spinner animation="border" size="sm" />}
+      {isError && <Alert variant="danger">{mensagemErro(error)}</Alert>}
       {data && (
-        <Table bordered size="sm" style={{ maxWidth: '50rem' }}>
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Alteração</th>
-              <th>Responsável</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.agregado.historico.map((alteracao, indice) => (
-              <tr key={indice}>
-                <td>{new Date(alteracao.data).toLocaleString('pt-BR')}</td>
-                <td>{alteracao.descricao}</td>
-                <td>{alteracao.responsavel}</td>
+        <Card className="shadow-sm">
+          <Table responsive className="mb-0">
+            <thead className="table-light">
+              <tr>
+                <th style={{ width: '10rem' }}>Data</th>
+                <th>Alteração</th>
+                <th>Responsável</th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
+            </thead>
+            <tbody>
+              {historico.map((alteracao, indice) => (
+                <tr key={indice}>
+                  <td className="text-nowrap">{formatarData(alteracao.data)}</td>
+                  <td>{alteracao.descricao}</td>
+                  <td className="text-secondary">{alteracao.responsavel}</td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </Card>
       )}
-      <VoltarUsuarios />
     </div>
   );
 }
