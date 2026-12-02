@@ -1,0 +1,247 @@
+# Planejamento do projeto AjudaNois
+
+Plano de construção do sistema AjudaNois (monitoria acadêmica) no código Java da pasta `ajudanois/`, do ambiente à entrega. A especificação oficial de cada funcionalidade está em [funcionalidades_oficiais.md](funcionalidades_oficiais.md), e o protótipo navegável, em [prototipo/](prototipo/).
+
+## 1. O que o professor exige
+
+Fonte: slides "Trabalho em grupo" (sma@cesar.school).
+
+| Exigência | Como o projeto atende | Onde fica |
+|---|---|---|
+| Sistema web que guarda dados em banco relacional | Spring Boot com JPA e banco H2, que já vem no framework D5 | `ajudanois/infraestrutura` |
+| Cada integrante: 2 funcionalidades altas, ou 1 média e 2 baixas, ou 4 baixas | Divisão da seção 3 | este arquivo |
+| Funcionalidade completa, que não seja só leitura | Toda funcionalidade tem inclusão, alteração ou ação, e não apenas consulta | seção 6 |
+| Repositório no GitHub, público ou acessível por `@profsauloaraujo` | github.com/gabrielvictalino/AjudaNois | — |
+| Java, com Spring Boot e JPA sugeridos | Java 25 com Spring Boot e Spring Data JPA, pelo framework D5. O frontend é React, o mesmo do D5 do professor, no lugar de Angular ou Vaadin | `ajudanois/` |
+| Descrição do domínio com a linguagem onipresente | Glossário da seção 2 e textos das funcionalidades | este arquivo e `funcionalidades_oficiais.md` |
+| Mapa da história do usuário | A fazer na fase 7 | `ajudanois/docs/mapa-historias.md` |
+| Protótipos de alta fidelidade | Já feitos | `prototipo/` e artefato publicado |
+| Modelo dos subdomínios no Context Mapper (CML) | Refazer pela numeração oficial, um arquivo por subdomínio | `ajudanois/docs/<subdomínio>/projeto.cml` |
+| Cenários de teste BDD | Um `.feature` por funcionalidade | `ajudanois/dominio-<subdomínio>/src/test/resources/features/` |
+| Automação dos cenários com Cucumber | Step definitions em Java | `ajudanois/dominio-<subdomínio>/src/test/java/` |
+| Níveis preliminar, estratégico, tático e operacional do DDD | Preliminar: domínio e glossário. Estratégico: subdomínios e mapa de contextos. Tático: agregados, entidades, objetos de valor, serviços e repositórios. Operacional: código | seções 2, 4 e 5 |
+| Arquitetura limpa | Camadas do D5: domínio, aplicação, infraestrutura e interface, com SPIs | seção 4 |
+| 4 ou mais padrões entre Iterator, Decorator, Observer, Proxy, Strategy e Template method | Seis padrões planejados na seção 7 | seção 7 |
+| Persistência com mapeamento objeto-relacional | Entidades `*Jpa` e repositórios Spring Data JPA | `ajudanois/infraestrutura` |
+| Camada de apresentação web | Frontend React com telas próprias para cada funcionalidade | `ajudanois/ui-frontend` |
+| IA: declaração de não uso ou entrega das interações | Registro de cada uso no [REGISTRO_IA.md](REGISTRO_IA.md), atualizado a cada commit | `REGISTRO_IA.md` |
+
+## 2. Domínio e linguagem onipresente
+
+O AjudaNois organiza a monitoria acadêmica de uma faculdade. A coordenação autoriza quem entra e cadastra as matérias. Professores criam as salas onde a monitoria acontece e escolhem os monitores por processos seletivos. Na sala, professor e monitor publicam aulas, atividades, comunicados e materiais, fazem chamadas, conversam com os alunos e são avaliados. No fim do semestre, o monitor recebe um certificado.
+
+| Termo | Significado |
+|---|---|
+| Coordenador | Usuário que administra o sistema: autoriza e-mails, cadastra matérias, tipos de postagem, horas e assinatura dos certificados |
+| Professor | Usuário que leciona matérias, cria salas e processos seletivos |
+| Aluno | Usuário que participa das salas e se inscreve nos processos seletivos |
+| Monitor | Aluno aprovado em um processo seletivo e alocado em uma sala. Não é um papel de login: é uma relação entre o aluno e a sala |
+| Matéria | Disciplina oferecida, com código e nome (F10) |
+| Sala | Turma do Classroom de uma matéria, com professores, monitores e alunos (F04) |
+| Processo seletivo | Seleção de monitores de uma matéria, com datas, vagas, formulário e salas (F02) |
+| Histórico acadêmico | Disciplinas aprovadas do aluno, extraídas do PDF que ele envia (F03) |
+| Inscrição | Candidatura do aluno a um processo seletivo, com as respostas do formulário (F03) |
+| Tipo de postagem | Categoria das postagens do mural, com nome e cor (F01) |
+| Postagem | Publicação no mural da sala: aula, atividade, comunicado, material, chamada, avaliação, extra ou tipo personalizado (F06) |
+| Atividade | Postagem com questões, pontos, prazo e entregas dos alunos (F05) |
+| Chamada | Registro de presença de uma monitoria, pelo link ou manual (F11) |
+| Mensagem | Texto trocado em conversa individual, comentário de postagem ou chat da sala (F07) |
+| Relatório de monitoria | Texto do monitor sobre a monitoria da sala, lido pelo professor e pela coordenação (F12) |
+| Avaliação | Opinião anônima: a avulsa, só texto, e a postada pelo professor, com estrelas (F13) |
+| Certificado | Documento de conclusão da monitoria, com horas e código público de verificação (F08) |
+
+## 3. Divisão das funcionalidades
+
+Com a permissão do professor e dos colegas, o Vagner programa o sistema conversando com os outros integrantes. A nota continua sendo dada por funcionalidade a cada estudante, conforme esta tabela.
+
+| Integrante | Funcionalidades | Complexidade combinada no grupo |
+|---|---|---|
+| Aline | F09 Gerenciamento de usuários, F10 Gerenciamento de matérias, F11 Registro de presença | baixa, média, média |
+| David | F04 Gerenciamento de salas, F07 Canal de comunicação, F08 Certificados de monitoria | média, difícil, média |
+| Carioca | F05 Atividades, F06 Publicação de postagens, F01 Gerenciamento de postagens | alta, média, fácil |
+| Vagner | F02 Gerenciar processo seletivo, F03 Executar processo seletivo | difícil, difícil |
+| A definir | F12 Relatório de monitoria, F13 Avaliação, EX01 Notificações por e-mail (extra) | fácil, fácil, — |
+
+Pendente: confirmar com o grupo quem fica com a F12 e a F13 (a Julia aparece no grupo sem funcionalidades) e alinhar as complexidades desta tabela com as do `funcionalidades_oficiais.md`, que em alguns casos estão diferentes (por exemplo, F04 e F09 estão como Difícil lá).
+
+## 4. Arquitetura
+
+### 4.1 Camadas (arquitetura limpa com o framework D5)
+
+| Módulo Maven | Camada | Conteúdo |
+|---|---|---|
+| `dominio-compartilhado` | Domínio | Papéis de autorização (`Autorizacao`: COORDENADOR, PROFESSOR, ALUNO) e objetos de valor comuns |
+| `dominio-<subdomínio>` | Domínio | Agregados, entidades, objetos de valor, serviços de domínio, interfaces de repositório (SPI) e testes Cucumber |
+| `aplicacao` | Aplicação | Projeções, consultas, ordenações e serviços de aplicação (CQRS: leitura separada da escrita) |
+| `infraestrutura` | Infraestrutura | Entidades `*Jpa`, interfaces Spring Data JPA, implementações dos repositórios, envio de e-mail e extração do PDF |
+| `ui-backend` | Interface | Controladores REST (`/backend/...`) e segurança |
+| `ui-frontend` | Interface | Aplicação React, com uma rota para cada tela |
+
+As dependências só apontam para dentro: interface → aplicação → domínio, e a infraestrutura implementa as SPIs do domínio e da aplicação.
+
+### 4.2 Subdomínios
+
+Hoje o projeto tem um único módulo `dominio-ajudanois`, e os `.cml` de `ajudanois/docs/` seguem uma numeração antiga (Monitoria, Aula, Recomendação). Eles serão refeitos assim:
+
+| Subdomínio | Tipo | Agregados | Funcionalidades |
+|---|---|---|---|
+| `administrativo` | Suporte | Usuario, Materia, Sala | F09, F10, F04 |
+| `selecao` | Núcleo | ProcessoSeletivo, HistoricoAcademico, Inscricao | F02, F03 |
+| `sala` | Núcleo | TipoPostagem, Postagem, Atividade, Entrega, Chamada, RelatorioMonitoria, AvaliacaoAvulsa, AvaliacaoPostada | F01, F06, F05, F11, F12, F13 |
+| `comunicacao` | Suporte | Conversa, Mensagem | F07, EX01 |
+| `certificacao` | Suporte | Certificado, Assinatura, ConfiguracaoHoras | F08 |
+
+Mapa de contextos: `selecao`, `sala`, `comunicacao` e `certificacao` são downstream de `administrativo`, porque usam usuário, matéria e sala. `certificacao` também é downstream de `sala` (presenças e horas) e de `selecao` (monitor aprovado). Os módulos Maven passam a ser `dominio-administrativo`, `dominio-selecao`, `dominio-sala`, `dominio-comunicacao` e `dominio-certificacao`, sem ciclo entre eles.
+
+### 4.3 Pacotes (convenção do AGENTS.md)
+
+Para o agregado **A** do subdomínio **S**:
+
+- domínio: `br.com.ajudanois.ajudanois.dominio.S.A`, e o repositório em `...A.spi`;
+- aplicação: `br.com.ajudanois.ajudanois.aplicacao.S.A`;
+- infraestrutura: `br.com.ajudanois.ajudanois.infraestrutura.S.A`;
+- controlador: `br.com.ajudanois.ajudanois.ui.backend.S.A`, com `@RequestMapping(Backend.PREFIXO + "S/a")`.
+
+## 5. Site integrado: navegação e telas
+
+O site é um sistema único. Não há uma página com a lista de funcionalidades: cada botão que a pessoa clica leva a uma página própria (uma rota do React Router com URL própria), nunca a um pop-up. Diálogos ficam só para confirmações curtas, como "Confirmar exclusão".
+
+### 5.1 Estrutura da tela
+
+- **Barra superior:** logo, nome da pessoa, papel e botão Sair.
+- **Menu lateral**, que muda conforme o papel. Cada item é uma página:
+
+| Item do menu | Para quem | Página | Funcionalidade |
+|---|---|---|---|
+| Início | todos | `/inicio`: salas da pessoa, pendências (avaliação para responder, atividade com prazo, inscrição em andamento) e atalhos | — |
+| Minhas salas | todos | `/administrativo/sala/pesquisa` | F04 |
+| Processos seletivos | professor, coordenador | `/selecao/processo-seletivo/pesquisa` | F02 |
+| Seleção de monitores | aluno | `/selecao/inscricao/pesquisa` (processos abertos e minhas inscrições) | F03 |
+| Histórico acadêmico | aluno | `/selecao/historico-academico/visualizacao` | F03 |
+| Mensagens | todos | `/comunicacao/conversa/pesquisa` | F07 |
+| Certificados | monitor, professor, coordenador | `/certificacao/certificado/pesquisa` | F08 |
+| Relatórios de monitoria | professor, coordenador | `/sala/relatorio-monitoria/pesquisa` (todas as salas) | F12 |
+| Avaliações | coordenador | `/sala/avaliacao/pesquisa` (avulsas e postadas de todas as salas) | F13 |
+| Usuários | coordenador | `/administrativo/usuario/pesquisa` | F09 |
+| Matérias | coordenador | `/administrativo/materia/pesquisa` | F10 |
+| Tipos de postagem | coordenador | `/sala/tipo-postagem/pesquisa` | F01 |
+| Configurações de certificado | coordenador | `/certificacao/configuracao/alteracao` | F08 |
+
+- **Página da sala** (`/administrativo/sala/:id/visualizacao`): cabeçalho com nome, matéria, professores e monitores, e uma barra de abas. Cada aba é uma página com URL própria:
+
+| Aba | Página | Funcionalidade |
+|---|---|---|
+| Mural | `/sala/postagem/pesquisa?sala=:id` | F06, F01 |
+| Atividades | `/sala/atividade/pesquisa?sala=:id` | F05 |
+| Presença | `/sala/chamada/pesquisa?sala=:id` | F11 |
+| Chat da sala | `/comunicacao/conversa/:id/visualizacao` | F07 |
+| Relatórios | `/sala/relatorio-monitoria/pesquisa?sala=:id` (monitor, professor e coordenação) | F12 |
+| Avaliar | `/sala/avaliacao-avulsa/inclusao?sala=:id` (aluno e monitor) | F13 |
+| Pessoas | `/administrativo/sala/:id/participantes` | F04 |
+
+- **Página de verificação pública de certificado** (`/verificacao/:codigo`), fora do login (F08).
+
+### 5.2 Padrão das rotas de cada agregado
+
+Segue a skill `desenvolver-frontend`: `/S/A/pesquisa`, `/S/A/inclusao`, `/S/A/:id/visualizacao`, `/S/A/:id/alteracao`, `/S/A/:id/exclusao`, e uma rota por ação extra (por exemplo, `/selecao/processo-seletivo/:id/formulario`). Cada rota tem um GET no backend com o mesmo caminho, prefixado por `/backend`, e cada ação, um POST.
+
+## 6. Agregados, telas e ações por funcionalidade
+
+Visão de cada funcionalidade. As regras completas estão no `funcionalidades_oficiais.md`.
+
+| Funcionalidade | Agregados | Telas (rotas) | Ações que alteram dados |
+|---|---|---|---|
+| F09 Usuários | Usuario, EmailAutorizado | pesquisa, autorização de e-mails em lote, primeiro acesso, login, matérias do professor | autorizar, convidar, criar senha, remover, editar matérias |
+| F10 Matérias | Materia | pesquisa, inclusão, alteração, professores da matéria | incluir, alterar, arquivar, desarquivar, excluir, retirar professor |
+| F04 Salas | Sala | pesquisa, inclusão, visualização, alteração, participantes, entrada por código ou QR Code, excluídas recentemente | criar, alterar, gerar código, convidar por e-mail, entrar, sair, remover aluno, arquivar, excluir, restaurar |
+| F02 Processo seletivo | ProcessoSeletivo (com Formulario versionado) | pesquisa, inclusão, alteração, formulário, inscrições, avaliação do candidato | incluir, alterar, cancelar, excluir, salvar formulário, aprovar, reprovar, alocar nas salas, finalizar |
+| F03 Execução | HistoricoAcademico, Inscricao | histórico (envio e conferência), processos abertos, inscrição (formulário), minhas inscrições | enviar histórico, confirmar extração, inscrever, cancelar inscrição |
+| F01 Tipos de postagem | TipoPostagem | pesquisa, inclusão, alteração | incluir, alterar, desativar, reativar, excluir |
+| F06 Postagens | Postagem | mural, inclusão (campos por tipo), visualização, alteração | publicar, alterar, fixar, excluir, marcar comunicado como lido |
+| F05 Atividades | Atividade, Entrega | pesquisa, inclusão, visualização, entrega, correção, acompanhamento | publicar, alterar, entregar, corrigir, revisar correção, excluir |
+| F11 Presença | Chamada | pesquisa, abertura, presença pelo link, lista de presenças, painel do aluno | abrir chamada, marcar presença, marcar ou retirar manualmente, encerrar, cancelar |
+| F07 Comunicação | Conversa, Mensagem | lista de conversas, conversa individual, chat da sala, comentários da postagem | enviar, responder, editar, excluir, ocultar (moderação), marcar como lida |
+| F08 Certificados | Certificado, Assinatura, ConfiguracaoHoras | pesquisa, visualização com PDF, aval, assinatura, configuração de horas, verificação pública | gerar, aprovar, recusar, reabrir, reemitir, cancelar, cadastrar assinatura, configurar horas |
+| F12 Relatório | RelatorioMonitoria | pesquisa, inclusão, alteração do rascunho, visualização | salvar rascunho, enviar, excluir |
+| F13 Avaliação | AvaliacaoAvulsa, AvaliacaoPostada | fazer avaliação, postar avaliação, responder, acompanhamento, pesquisa da coordenação | enviar avulsa, postar, responder |
+| EX01 Notificações | (serviço, sem agregado) | aceite no primeiro acesso | enviar e-mail quando um evento acontece |
+
+## 7. Padrões de projeto
+
+O professor pede pelo menos 4. O plano usa 6, cada um em um lugar onde faz sentido:
+
+| Padrão | Onde | Por quê |
+|---|---|---|
+| Template method | `AgregadoServicoAbstrato` do D5, estendido por todos os serviços (`validarInclusao`, `validarAlteracao`, `validarExclusao`) e pela geração do PDF do certificado | O roteiro da ação é fixo, e cada agregado preenche os passos |
+| Strategy | Correção da atividade (automática ou manual, F05), penalidade por atraso (F05), forma de registro da chamada (pelo link ou manual, F11) e extração do histórico por formato de PDF (F03) | Comportamentos que variam e são trocados sem `if` espalhado |
+| Observer | Eventos de domínio (resultado do processo, comunicado publicado, certificado aprovado, nova mensagem) publicados para ouvintes, entre eles o notificador de e-mail (EX01) | Quem gera o evento não conhece quem é avisado |
+| Proxy | Leitura das avaliações anônimas (F13): um proxy entrega a avaliação sem o autor a quem lê, e só o serviço de domínio vê o autor para o limite mensal | Protege o anonimato no próprio objeto |
+| Decorator | Notificador de e-mail com registro em log e com nova tentativa em caso de falha, empilhados sobre o envio simples (EX01) | Acrescenta comportamento sem mudar o notificador |
+| Iterator | Percurso das perguntas do formulário versionado do processo seletivo (F02 e F03) e das questões da atividade (F05) | Percorre a coleção sem expor a estrutura interna |
+
+## 8. Ordem de construção
+
+Cada fase só começa quando a anterior compila e os testes passam. Dentro de cada funcionalidade, o processo segue o `ajudanois/AGENTS.md`: especificar, escrever o `.feature`, modelar no `.cml`, programar o domínio, os testes Cucumber, o banco (DBML), a infraestrutura, o backend e o frontend.
+
+### Fase 0 - Ambiente e base do site
+1. JDK 25 e Maven instalados; projeto compilando com `mvn install` e rodando com `mvn spring-boot:test-run -pl ui-backend`, mais o frontend em modo de desenvolvimento.
+2. Módulos por subdomínio no lugar de `dominio-ajudanois`, e `.cml` refeitos pela numeração oficial.
+3. Layout do site: barra superior, menu lateral por papel, página Início e página da sala com as abas da seção 5. As páginas que ainda não existem mostram "Em construção" com o nome da funcionalidade.
+4. Usuários de teste (um coordenador, dois professores e três alunos) carregados ao iniciar.
+
+### Fase 1 - Fundamentos (todos dependem deles)
+1. **F09 Usuários**: login com e-mail e senha, papéis e autorização de e-mails.
+2. **F10 Matérias.**
+3. **F04 Salas**, com participantes, convites e arquivamento.
+
+### Fase 2 - Seleção de monitores
+4. **F02 Gerenciar processo seletivo.**
+5. **F03 Executar processo seletivo.** O aprovado passa a ser monitor da sala, o que libera as funcionalidades do monitor.
+
+### Fase 3 - Mural
+6. **F01 Tipos de postagem.**
+7. **F06 Publicação de postagens.**
+
+### Fase 4 - Dia a dia da sala
+8. **F05 Atividades.**
+9. **F11 Registro de presença.**
+10. **F12 Relatório de monitoria.**
+11. **F13 Avaliação** (usa o tipo de postagem Avaliação da F01).
+
+### Fase 5 - Comunicação
+12. **F07 Canal de comunicação.**
+13. **EX01 Notificações por e-mail**, ligadas aos eventos das fases anteriores (Observer e Decorator).
+
+### Fase 6 - Certificados
+14. **F08 Certificados de monitoria**, que usa monitoria concluída, presenças e configuração de horas.
+
+### Fase 7 - Entrega
+15. Mapa da história do usuário, `.cml` final com o mapa de contextos e conferência dos `.feature` contra as regras.
+16. README com como rodar o projeto, declaração de uso de IA a partir do `REGISTRO_IA.md` e revisão final contra a tabela da seção 1.
+
+## 9. Pronto de cada funcionalidade
+
+Uma funcionalidade só é marcada como pronta quando tem:
+
+- [ ] regras do `funcionalidades_oficiais.md` conferidas;
+- [ ] cenários `.feature` cobrindo as regras, todos passando no Cucumber;
+- [ ] modelo no `.cml` do subdomínio;
+- [ ] domínio, infraestrutura e backend seguindo as skills do D5;
+- [ ] telas próprias no frontend, acessadas por botões do menu ou da sala;
+- [ ] teste manual no navegador com os usuários de teste;
+- [ ] linha no `REGISTRO_IA.md` no commit.
+
+## 10. Acompanhamento
+
+| Fase | Item | Situação |
+|---|---|---|
+| 0 | Ambiente (JDK 25, Maven) | feito |
+| 0 | Módulos por subdomínio e `.cml` | a fazer |
+| 0 | Layout do site | a fazer |
+| 1 | F09, F10, F04 | a fazer |
+| 2 | F02, F03 | a fazer |
+| 3 | F01, F06 | a fazer |
+| 4 | F05, F11, F12, F13 | a fazer |
+| 5 | F07, EX01 | a fazer |
+| 6 | F08 | a fazer |
+| 7 | Entrega | a fazer |

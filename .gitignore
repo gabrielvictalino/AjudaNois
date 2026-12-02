@@ -1,0 +1,10 @@
+# Saída da compilação do Maven
+target/
+
+# Dependências e build do frontend
+node_modules/
+dist/
+
+# Banco H2 local
+*.mv.db
+*.trace.db
