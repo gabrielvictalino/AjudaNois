@@ -28,6 +28,17 @@ O protótipo HTML serviu só para mostrar o fluxo. O site é um sistema real, be
 - Chamadas ao backend com `chamarApi` (`src/d5/api.ts`), consultas com TanStack Query (`queryOptions`, `useSuspenseQuery` ou `useQuery`), ações com `useMutation`, erros com `publicar('erro', mensagemErro(erro))` de `useNotificacoes`. Formulários com React Hook Form. Componentes em arquivos `.tsx` com o nome do componente.
 - Um teste Vitest simples por funcionalidade (por exemplo, a página da funcionalidade mostra os botões e um botão leva à rota certa).
 
+### Modelo a copiar: F01 (`src/app/tipo-postagem/`)
+Antes de escrever o frontend, leia essa pasta inteira e repita a mesma estrutura, trocando os nomes:
+- `api.ts`: tipos do recurso, `queryOptions` de cada consulta e funções das ações (`chamarApi`).
+- `<Funcionalidade>.tsx` (página da pesquisa): título `h1.h3` com uma frase de explicação e o botão principal à direita (`Link` com `btn btn-primary`); `Card` com `Nav variant="pills"` para a situação e um formulário de busca; filtros guardados na URL com `useSearchParams`; tabela num componente próprio (`Tabela<X>.tsx`) com os links de cada linha.
+- `Inclusao<X>.tsx`, `Alteracao<X>.tsx`, `Detalhes<X>.tsx`, `Exclusao<X>.tsx` e uma página por ação extra: cada uma com o `Voltar` no topo (link "← <Funcionalidade>"), um `Card` e, ao concluir, `navigate` para a pesquisa ou os detalhes com a notificação de sucesso.
+- `Formulario<X>.tsx`: um formulário só, usado na inclusão e na alteração, com React Hook Form, `Form.Control.Feedback` para os erros e botões "Salvar" e "Cancelar".
+- Situação ou tipo mostrados com `Badge`; datas formatadas em pt-BR; carregamento com `Spinner`; lista vazia com uma frase clara, não uma tabela vazia.
+- Ação que muda a situação (desativar, arquivar, aprovar) é botão na página de detalhes ou na linha da tabela, com a confirmação curta antes; exclusão tem a página própria `/:id/exclusao`.
+- Textos para a pessoa em português, sem termos técnicos ("Salvar", "Arquivar matéria", nunca "submit" nem "agregado").
+- Antes do commit: `npx tsc -b`, `npx vitest run` e o teste no navegador com o usuário de teste do papel certo (`.claude/launch.json` tem "backend" e "frontend").
+
 ## Entrega
 - Atualize a linha da funcionalidade na seção 11 do `planejamento_projeto.md`.
 - Acrescente uma linha no `REGISTRO_IA.md` (raiz) no mesmo commit, no formato das que já estão lá.
