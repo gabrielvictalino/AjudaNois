@@ -4,6 +4,7 @@ import { ErroRota } from '../d5/bootstrap/ErroRota';
 import { App } from './App';
 import { EmConstrucao } from './em-construcao/EmConstrucao';
 import { paginasEmConstrucao } from './navegacao';
+import { rotasTiposPostagem } from './tipo-postagem/rotas';
 
 /**
  * Uma rota por página do menu e das abas da sala (ver `navegacao.ts`). Ao programar uma
@@ -43,6 +44,7 @@ export const rotas: RouteObject[] = [
               Component: (await import('./sala/SalaVisualizacao')).SalaVisualizacao,
             }),
           },
+          ...rotasTiposPostagem,
           ...paginasPendentes,
         ],
       },

@@ -269,7 +269,8 @@ Abra `http://localhost:4200`. Até a F09, os usuários são de teste, todos com 
 | 0 | Usuários de teste em memória | feito (substituídos pelo banco na F09) |
 | 1 | F09, F10, F04 | a fazer |
 | 2 | F02, F03 | a fazer |
-| 3 | F01, F06 | a fazer |
+| 3 | F01 | feito (tipos do sistema criados ao iniciar; exclusão guarda o tipo como excluído para reservar o nome; contagem de postagens responde 0 até a F06; `.cml` do `sala` ainda não refeito) |
+| 3 | F06 | a fazer |
 | 4 | F05, F11, F12, F13 | a fazer |
 | 5 | F07, EX01 | a fazer |
 | 6 | F08 | a fazer |
