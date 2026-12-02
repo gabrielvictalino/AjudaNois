@@ -19,10 +19,10 @@ Resumo do que vale para cada funcionalidade do AjudaNois. Regras completas: `fun
 - Não mexa em `AutenticacaoRecurso` nem em `AutenticacaoControlador`: o menu usa os papéis, não as autorizações por agregado.
 - Nada de `@Service`, `@Repository`, `@Component` nem `@Transactional` (o D5 registra e abre a transação).
 
-## Frontend: site "feio e cheio de botões"
-O Vagner quer um site simples, com muitos botões. Cada funcionalidade é independente e tem várias páginas próprias:
-- **Página da funcionalidade** (o caminho que já está no menu, em `src/app/navegacao.ts`): título, uma linha explicando a funcionalidade e uma lista grande de botões (`btn btn-primary` ou `btn-outline-primary`, um embaixo do outro ou em grade), cada um levando a uma **parte** da funcionalidade. Exemplo da F10: "Cadastrar matéria", "Ver matérias ativas", "Ver matérias arquivadas", "Buscar matéria por código"...
-- **Página de cada parte**: rota própria com URL própria (nunca pop-up nem modal, exceto a confirmação curta de "tem certeza?"), com formulário ou lista, mensagens de erro do backend e um botão "Voltar para <funcionalidade>".
+## Frontend: site real, com cada parte separada
+O protótipo HTML serviu só para mostrar o fluxo. O site é um sistema real, bem feito e funcionando, com os componentes do React Bootstrap usados de forma limpa (tabelas, cards, formulários com validação, mensagens de erro). Cada funcionalidade é independente e cada parte dela é uma página separada:
+- **Página da funcionalidade** (o caminho que já está no menu, em `src/app/navegacao.ts`): o ponto de entrada, por exemplo a lista com filtros, com botões ou links que levam às outras partes.
+- **Página de cada parte** (cadastro, edição, detalhes, ação específica): rota própria com URL própria, aberta por botão ou link. Nada de pop-up ou modal, exceto a confirmação curta de "tem certeza?". Cada página tem um caminho de volta para a página da funcionalidade.
 - Rotas da funcionalidade num arquivo próprio `src/app/<pasta-da-funcionalidade>/rotas.tsx`, exportando um `RouteObject[]`, importado e espalhado em `src/app/rotas.tsx` **antes** de `...paginasPendentes` (assim a página real substitui a "em construção"). Mexa em `rotas.tsx` só nessa linha de import e nessa linha de spread.
 - Se precisar de item novo no menu, acrescente em `MENU` de `navegacao.ts` só o item da sua funcionalidade.
 - Chamadas ao backend com `chamarApi` (`src/d5/api.ts`), consultas com TanStack Query (`queryOptions`, `useSuspenseQuery` ou `useQuery`), ações com `useMutation`, erros com `publicar('erro', mensagemErro(erro))` de `useNotificacoes`. Formulários com React Hook Form. Componentes em arquivos `.tsx` com o nome do componente.
