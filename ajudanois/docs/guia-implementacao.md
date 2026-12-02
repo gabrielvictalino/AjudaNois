@@ -1,0 +1,34 @@
+# Guia curto para implementar uma funcionalidade
+
+Resumo do que vale para cada funcionalidade do AjudaNois. Regras completas: `funcionalidades_oficiais.md` (raiz). Ordem e arquitetura: `planejamento_projeto.md` (raiz). Convenções do D5: `ajudanois/AGENTS.md` e as skills em `ajudanois/.agents/skills/desenvolver-*-d5/`. Exemplo de referência: `ajudanois/.agents/d5/exemplo` (agregado Municipio, com ação extra extinguir).
+
+## Ambiente
+- No Bash: `export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-25.0.5.10002-hotspot"; export PATH="$JAVA_HOME/bin:$HOME/tools/apache-maven-3.9.11/bin:$PATH"`.
+- Compilar e testar o backend: `mvn -B -q install -pl '!ui-frontend'` dentro de `ajudanois/`.
+- Frontend: `ui-frontend/src/main/react`, `npm install` uma vez, depois `npx tsc -b` e `npx vitest run`.
+- Usuários de teste (senha `ajudanois`): coordenacao@ajudanois.edu, helena@ajudanois.edu e ricardo@ajudanois.edu (professores), lucas@aluno.edu, ana@aluno.edu e bruno@aluno.edu (alunos).
+
+## Backend (padrão D5)
+- Pacotes: `br.com.ajudanois.ajudanois.{dominio|aplicacao|infraestrutura|ui.backend}.<subdominio>.<agregado>`, todos com `package-info.java` e `@NullMarked`.
+- Domínio no módulo `dominio-<subdominio>`: agregado (`IAgregado`), objetos de valor, `<A>Autorizacoes` quando há ação extra, `<A>Servico` (estende `AgregadoServicoAbstrato`, regras em `validarInclusao`, `validarAlteracao`, `validarInclusaoAlteracao`, `validarExclusao`; ação extra = método que chama `validarAutorizacao`, `validarExistencia` e o método da entidade), `spi/I<A>Repositorio`. Mensagens de erro como constantes públicas do serviço. Papéis: `Autorizacao.COORDENADOR|PROFESSOR|ALUNO`.
+- `Email` (em `dominio-compartilhado`) identifica usuários em todo o sistema.
+- Testes de domínio: `src/test/resources/features/<agregado>.feature` (`# language: pt`) e `<A>StepDefinitions` com o repositório e o `ISegurancaServico` em mock (Mockito), como `MunicipioStepDefinitions`.
+- Infraestrutura: `<A>Jpa`, `I<A>RepositorioJpa`, `<A>Repositorio`, `<A>AplicacaoRepositorio`. Identificador artificial = `Long` com `IDENTITY`.
+- Aplicação: `<A>Projecao`, `<A>Consulta`, `<A>Ordenacao`, `<A>AplicacaoServico`, `spi/I<A>AplicacaoRepositorio`.
+- Controlador: `@RequestMapping(Backend.PREFIXO + "<subdominio>/<agregado-com-hifen>")`, estende `AgregadoControladorAbstrato`; ação extra = `@PostMapping("{identificador}/<acao>")`.
+- Não mexa em `AutenticacaoRecurso` nem em `AutenticacaoControlador`: o menu usa os papéis, não as autorizações por agregado.
+- Nada de `@Service`, `@Repository`, `@Component` nem `@Transactional` (o D5 registra e abre a transação).
+
+## Frontend: site "feio e cheio de botões"
+O Vagner quer um site simples, com muitos botões. Cada funcionalidade é independente e tem várias páginas próprias:
+- **Página da funcionalidade** (o caminho que já está no menu, em `src/app/navegacao.ts`): título, uma linha explicando a funcionalidade e uma lista grande de botões (`btn btn-primary` ou `btn-outline-primary`, um embaixo do outro ou em grade), cada um levando a uma **parte** da funcionalidade. Exemplo da F10: "Cadastrar matéria", "Ver matérias ativas", "Ver matérias arquivadas", "Buscar matéria por código"...
+- **Página de cada parte**: rota própria com URL própria (nunca pop-up nem modal, exceto a confirmação curta de "tem certeza?"), com formulário ou lista, mensagens de erro do backend e um botão "Voltar para <funcionalidade>".
+- Rotas da funcionalidade num arquivo próprio `src/app/<pasta-da-funcionalidade>/rotas.tsx`, exportando um `RouteObject[]`, importado e espalhado em `src/app/rotas.tsx` **antes** de `...paginasPendentes` (assim a página real substitui a "em construção"). Mexa em `rotas.tsx` só nessa linha de import e nessa linha de spread.
+- Se precisar de item novo no menu, acrescente em `MENU` de `navegacao.ts` só o item da sua funcionalidade.
+- Chamadas ao backend com `chamarApi` (`src/d5/api.ts`), consultas com TanStack Query (`queryOptions`, `useSuspenseQuery` ou `useQuery`), ações com `useMutation`, erros com `publicar('erro', mensagemErro(erro))` de `useNotificacoes`. Formulários com React Hook Form. Componentes em arquivos `.tsx` com o nome do componente.
+- Um teste Vitest simples por funcionalidade (por exemplo, a página da funcionalidade mostra os botões e um botão leva à rota certa).
+
+## Entrega
+- Atualize a linha da funcionalidade na seção 11 do `planejamento_projeto.md`.
+- Acrescente uma linha no `REGISTRO_IA.md` (raiz) no mesmo commit, no formato das que já estão lá.
+- Commits só com o nome do Vagner, sem `Co-Authored-By` nem menção ao Claude.
