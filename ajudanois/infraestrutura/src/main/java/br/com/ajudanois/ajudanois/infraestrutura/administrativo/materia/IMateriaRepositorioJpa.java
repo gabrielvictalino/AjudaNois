@@ -1,0 +1,38 @@
+package br.com.ajudanois.ajudanois.infraestrutura.administrativo.materia;
+
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import br.com.ajudanois.ajudanois.aplicacao.administrativo.materia.MateriaProjecao;
+import br.com.ajudanois.ajudanois.dominio.Autorizacao;
+import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.SituacaoUsuario;
+
+public interface IMateriaRepositorioJpa extends JpaRepository<MateriaJpa, Long> {
+	@Query("""
+			select count(m) > 0
+			  from MateriaJpa m
+			 where m.codigo = :codigo
+			   and (:ignorado is null or m.identificador <> :ignorado)
+			""")
+	boolean existePorCodigo(String codigo, @Nullable Long ignorado);
+
+	@Query("""
+			select count(u) > 0
+			  from UsuarioJpa u
+			 where u.email = :email
+			   and u.papel = :papel
+			   and u.situacao <> :removido
+			""")
+	boolean existeUsuario(String email, Autorizacao papel, SituacaoUsuario removido);
+
+	@Query("""
+			select new br.com.ajudanois.ajudanois.aplicacao.administrativo.materia.MateriaProjecao(m.identificador, m.codigo, m.nome, m.arquivada, size(m.professores))
+			  from MateriaJpa m
+			 where (:termo is null or lower(m.nome) like :termo escape '\\' or m.codigo like :termo escape '\\')
+			   and (:arquivada is null or m.arquivada = :arquivada)
+			""")
+	Page<MateriaProjecao> pesquisar(@Nullable String termo, @Nullable Boolean arquivada, Pageable pageable);
+}
