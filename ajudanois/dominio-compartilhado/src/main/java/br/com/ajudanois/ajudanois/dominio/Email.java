@@ -2,6 +2,7 @@ package br.com.ajudanois.ajudanois.dominio;
 
 import java.util.Locale;
 
+import dev.sauloaraujo.d5.framework.dominio.IIdentificador;
 import dev.sauloaraujo.d5.framework.dominio.impl.ObjetoValorRegexAbstrato;
 
 /**
@@ -9,7 +10,7 @@ import dev.sauloaraujo.d5.framework.dominio.impl.ObjetoValorRegexAbstrato;
  * o sistema (F09). É guardado em minúsculas, para que "Ana@Aluno.edu" e "ana@aluno.edu" sejam o
  * mesmo e-mail.
  */
-public final class Email extends ObjetoValorRegexAbstrato {
+public final class Email extends ObjetoValorRegexAbstrato implements IIdentificador {
 	public static final int TAMANHO = 254;
 
 	private static final String FORMATO = "[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]+";
