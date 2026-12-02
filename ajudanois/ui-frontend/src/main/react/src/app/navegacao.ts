@@ -115,7 +115,7 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
     responsavel: 'a definir',
     fase: 4,
     resumo:
-      'Avaliações anônimas: a avulsa, só com texto, e a postada pelo professor no mural, com estrelas.',
+      'Alunos avaliam o monitor de forma anônima e podem editar, excluir e ocultar as próprias avaliações.',
   },
 };
 
@@ -162,6 +162,13 @@ export const MENU: SecaoMenu[] = [
         titulo: 'Relatórios de monitoria',
         funcionalidade: 'F12',
         papeis: ['COORDENADOR', 'PROFESSOR'],
+      },
+      {
+        rotulo: 'Ver avaliações anônimas',
+        caminho: '/sala/avaliacao/minhas',
+        titulo: 'Minhas avaliações anônimas',
+        funcionalidade: 'F13',
+        papeis: ['ALUNO'],
       },
       {
         rotulo: 'Certificados',

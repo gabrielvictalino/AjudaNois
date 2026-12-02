@@ -12,6 +12,7 @@
 .av-b{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:500}
 .av-btns button{font-size:13px;padding:4px 10px;margin:6px 4px 0 0}
 .av-pri{background:var(--fill-accent)!important;color:var(--on-accent)!important;border-color:transparent!important}
+.av-dng{color:var(--on-danger)!important;background:var(--fill-danger)!important;border-color:transparent!important}
 .av-err{font-size:13px;color:var(--text-danger);margin:4px 0 0}
 .av-lbl{font-size:12px;color:var(--text-secondary);display:block;margin-top:10px}
 .av-sec{margin:1.1rem 0 6px;font-weight:500;font-size:15px}
@@ -19,6 +20,7 @@
 .av-item{padding:8px 0;border-bottom:0.5px solid var(--border);font-size:14px}
 .av-item:last-child{border-bottom:none}
 .av-txt{white-space:pre-wrap;margin-top:2px}
+.av-exc{color:var(--text-danger);font-size:13.5px}
 .av-est{color:#E0A800;letter-spacing:1px}
 .av-star{font-size:22px;background:none;border:none;padding:0 2px;cursor:pointer;color:var(--text-secondary)}
 .av-star.on{color:#E0A800}
@@ -31,38 +33,38 @@
 <main class="pagina">
 <div style="padding:1rem 0">
 <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px;background:var(--surface-1);border-radius:12px;padding:10px 14px">
-<label class="av-meta">Perfil<br><select id="perfil" style="margin-top:4px"><option value="ana">Aluno · Ana Souza</option><option value="bruno">Aluno · Bruno Lima</option><option value="lucas">Monitor · Lucas Costa</option><option value="marina">Monitora · Marina Oliveira</option><option value="helena">Professor · Helena</option><option value="ricardo">Professor · Ricardo</option><option value="coord">Coordenação</option></select></label>
+<label class="av-meta">Perfil<br><select id="perfil" style="margin-top:4px"><option value="ana">Aluno · Ana Souza</option><option value="bruno">Aluno · Bruno Lima</option><option value="helena">Professor · Helena</option><option value="ricardo">Professor · Ricardo</option><option value="coord">Coordenação</option></select></label>
 <label class="av-meta" id="boxSala">Sala<br><select id="sala" style="margin-top:4px"></select></label>
 <label class="av-meta">Hoje (simulado)<br><input type="date" id="hoje" value="2026-11-12" style="margin-top:4px"></label>
-<span class="av-meta" style="padding-bottom:8px">Todas as avaliações são anônimas.</span>
+<span class="av-meta" style="padding-bottom:8px">Só alunos avaliam o monitor. Todas as avaliações são anônimas.</span>
 </div>
 <div id="aviso" style="display:none;font-size:13px;padding:8px 12px;border-radius:var(--radius);margin-bottom:10px"></div>
 <div id="app"></div>
 </div>
 </main>
 <script src="comum.js"></script>
-<script>montarTopo('F13','Aluno, Monitor, Professor e Coordenação')</script>
+<script>montarTopo('F13','Aluno, Professor e Coordenação')</script>
 <script>
 const SALAS={
  algA:{nome:'Algoritmos · Turma A',profs:['helena'],mon:['lucas'],alunos:['ana','bruno','carla']},
  bdA:{nome:'Banco de dados · Turma A',profs:['ricardo'],mon:['marina'],alunos:['bruno']}};
 const NOMES={ana:'Ana Souza',bruno:'Bruno Lima',carla:'Carla Dias',lucas:'Lucas Costa',marina:'Marina Oliveira',helena:'Profa. Helena Martins',ricardo:'Prof. Ricardo'};
-const PAPEL={ana:'aluno',bruno:'aluno',lucas:'mon',marina:'mon',helena:'prof',ricardo:'prof',coord:'coord'};
+const PAPEL={ana:'aluno',bruno:'aluno',helena:'prof',ricardo:'prof',coord:'coord'};
 const COR_AV='#D4537E';
-// Avaliações avulsas (RN002, RN003). O autor fica guardado só para o limite por mês (RN009).
+// Avaliações avulsas (RN002). O autor fica guardado só para o limite por mês e para o próprio aluno (RN008).
 let AVULSAS=[
- {sala:'algA',sobre:'monitor',autor:'ana',alvo:'lucas',em:'2026-11-03T19:12',texto:'O Lucas explica bem, mas às vezes começa a monitoria uns 15 minutos atrasado.'},
- {sala:'algA',sobre:'monitor',autor:'carla',alvo:'lucas',em:'2026-10-20T08:40',texto:'Gostei muito das listas resolvidas que ele manda depois da aula.'},
- {sala:'bdA',sobre:'monitor',autor:'bruno',alvo:'marina',em:'2026-11-05T21:03',texto:'A Marina responde rápido no chat. Poderia ter mais exemplos de normalização.'},
- {sala:'algA',sobre:'professor',autor:'lucas',alvo:'helena',em:'2026-10-28T17:30',texto:'A professora sempre dá retorno sobre os relatórios e me ajuda a preparar os exercícios. Só sinto falta de saber antes o conteúdo das provas para planejar a monitoria.'},
- {sala:'bdA',sobre:'professor',autor:'marina',alvo:'ricardo',em:'2026-11-08T14:15',texto:'O professor é acessível, mas as listas chegam em cima da hora para eu montar a monitoria.'}];
-// Avaliação postada pelo professor (RN005): no máximo uma por sala.
+ {id:1,sala:'algA',autor:'ana',alvo:'lucas',em:'2026-11-03T19:12',sit:'enviada',alt:null,oculta:false,texto:'O Lucas explica bem, mas às vezes começa a monitoria uns 15 minutos atrasado.'},
+ {id:2,sala:'algA',autor:'carla',alvo:'lucas',em:'2026-10-20T08:40',sit:'editada',alt:'2026-10-22T10:05',oculta:false,texto:'Gostei muito das listas resolvidas que ele manda depois da aula. Seria bom ter mais exemplos de vetores.'},
+ {id:3,sala:'bdA',autor:'bruno',alvo:'marina',em:'2026-11-05T21:03',sit:'enviada',alt:null,oculta:false,texto:'A Marina responde rápido no chat. Poderia ter mais exemplos de normalização.'},
+ {id:4,sala:'algA',autor:'bruno',alvo:'lucas',em:'2026-10-09T18:00',sit:'excluida',alt:'2026-10-10T09:30',oculta:false,texto:''},
+ {id:5,sala:'algA',autor:'ana',alvo:'lucas',em:'2026-10-02T16:45',sit:'enviada',alt:null,oculta:true,texto:'Primeira monitoria foi ótima, bem organizada.'}];
+// Avaliação postada pelo professor (RN004): no máximo uma por sala.
 let POSTADAS={
  bdA:{tit:'Avaliação do monitor · Banco de dados · Turma A',prazo:'2026-11-20',instr:'Avalie a monitoria deste semestre.',por:'ricardo',em:'2026-11-10T09:00',respostas:[]}};
 const MURAL={
  algA:[{tipo:'Aula',cor:'#D32F2F',tit:'Laços de repetição na prática',meta:'12/11 às 14:00'},{tipo:'Comunicado',cor:'#E0A800',tit:'Material novo para a próxima aula',meta:'10/11'}],
  bdA:[{tipo:'Material didático',cor:'#2E9D5B',tit:'Exercícios de normalização',meta:'09/11'}]};
-let S={tab:'mon',filtro:'',form:null,estrelas:0,err:''};
+let nid=100,S={aba:'sala',abaCoord:'avulsas',filtro:'',form:null,estrelas:0,err:'',edit:null,confirmar:null,confirmarOcultar:null};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const eu=()=>$('perfil').value,papel=()=>PAPEL[eu()],sala=()=>$('sala').value,hoje=()=>$('hoje').value;
@@ -73,67 +75,111 @@ const mes=d=>d.slice(0,7);
 const proxMes=d=>{let[y,m]=d.split('-').map(Number);m++;if(m>12){m=1;y++}return `01/${String(m).padStart(2,'0')}/${y}`};
 const estrelas=n=>`<span class="av-est" aria-label="${n} de 5 estrelas">${'★'.repeat(n)}${'☆'.repeat(5-n)}</span>`;
 const tagAv=`<span class="av-tag" style="background:${COR_AV}"><i class="ti ti-star" aria-hidden="true"></i>Avaliação</span>`;
+const SIT={enviada:['var(--bg-success)','var(--text-success)','Enviada'],editada:['var(--bg-warning)','var(--text-warning)','Editada'],excluida:['var(--bg-danger)','var(--text-danger)','Excluída']};
+const sitBadge=s=>`<span class="av-b" style="background:${SIT[s][0]};color:${SIT[s][1]}">${SIT[s][2]}</span>`;
 function aviso(m,e){const a=$('aviso');a.style.display='block';const c=e?['var(--bg-danger)','var(--text-danger)']:['var(--bg-success)','var(--text-success)'];a.style.background=c[0];a.style.color=c[1];a.textContent=m;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',5000)}
-function minhasSalas(){const p=eu(),pp=papel();return Object.keys(SALAS).filter(k=>pp==='aluno'?SALAS[k].alunos.includes(p):pp==='mon'?SALAS[k].mon.includes(p):SALAS[k].profs.includes(p))}
-function montarSalas(){const pp=papel();$('boxSala').style.display=pp==='coord'?'none':'';const ks=pp==='coord'?[]:minhasSalas();$('sala').innerHTML=ks.map(k=>`<option value="${k}">${SALAS[k].nome}</option>`).join('')}
+function minhasSalas(){const p=eu(),pp=papel();return Object.keys(SALAS).filter(k=>pp==='aluno'?SALAS[k].alunos.includes(p):SALAS[k].profs.includes(p))}
+function montarSalas(){const pp=papel();$('boxSala').style.display=pp==='coord'?'none':'';$('sala').innerHTML=(pp==='coord'?[]:minhasSalas()).map(k=>`<option value="${k}">${SALAS[k].nome}</option>`).join('')}
 const situacao=p=>hoje()<=p.prazo?'Aberta':'Encerrada';
 const badge=s=>`<span class="av-b" style="background:${s==='Aberta'?'var(--bg-success)':'var(--surface-1)'};color:${s==='Aberta'?'var(--text-success)':'var(--text-secondary)'}">${s}</span>`;
-// RN004: uma avulsa por mês, por pessoa, em cada sala.
+// RN003: uma avulsa por mês, por aluno, em cada sala; editar ou excluir não libera outra.
 const jaEnviouNoMes=(p,k)=>AVULSAS.find(a=>a.autor===p&&a.sala===k&&mes(a.em)===mes(hoje()));
-function render(){S.err=S.err||'';const pp=papel();$('app').innerHTML=pp==='aluno'?vAluno():pp==='mon'?vMonitor():pp==='prof'?vProfessor():vCoord();S.err=''}
-function blocoAvulsa(alvoTipo){const p=eu(),k=sala(),alvos=alvoTipo==='monitor'?SALAS[k].mon:SALAS[k].profs,ja=jaEnviouNoMes(p,k),max=alvoTipo==='monitor'?1000:2000;
- let h=`<p class="av-sec"><i class="ti ti-message-2" aria-hidden="true"></i> Fazer uma avaliação</p><div class="av-card"><p class="av-meta" style="margin:0">Avaliação avulsa e anônima ${alvoTipo==='monitor'?'sobre o monitor da sala. Vai para o professor da sala e para a coordenação.':'sobre o professor da sala. Vai só para a coordenação.'} Só texto, no máximo uma por mês nesta sala.</p>`;
+function render(){const pp=papel();$('app').innerHTML=pp==='aluno'?vAluno():pp==='prof'?vProfessor():vCoord();S.err=''}
+
+// ---------- Leitura (professor e coordenação) ----------
+function itemLeitura(meta,a,nota){
+ if(a.sit==='excluida')return `<div class="av-item"><div class="av-meta">${meta}</div><div class="av-exc"><i class="ti ti-trash" aria-hidden="true"></i> Avaliação excluída pelo aluno em ${dtBr(a.alt)}.</div></div>`;
+ return `<div class="av-item"><div class="av-meta">${meta}${nota?' · '+estrelas(a.nota):''}${a.sit==='editada'?` · <span style="color:var(--text-warning)">Avaliação editada em ${dtBr(a.alt)}</span>`:''}</div><div class="av-txt">${esc(a.texto)}</div></div>`}
+function listaAvulsas(lista){return lista.length?`<div class="av-card">${lista.slice().sort((a,b)=>b.em.localeCompare(a.em)).map(a=>itemLeitura(`Aluno anônimo · ${SALAS[a.sala].nome} · sobre ${NOMES[a.alvo]} · ${dtBr(a.em)}`,a,false)).join('')}</div>`:'<div class="av-card av-meta">Nenhuma avaliação ainda.</div>'}
+function acompanhamento(k){const P=POSTADAS[k];if(!P)return '';const validas=P.respostas.filter(r=>r.sit!=='excluida'),tot=SALAS[k].alunos.length,media=validas.length?validas.reduce((a,r)=>a+r.nota,0)/validas.length:null;
+ return `<div class="av-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${tagAv}<span style="font-weight:500">${esc(P.tit)}</span></span>${badge(situacao(P))}</div><div class="av-meta" style="margin-top:4px">${SALAS[k].nome} · prazo até ${dBr(P.prazo)} · ${validas.length} de ${tot} aluno(s) responderam</div><div style="margin-top:8px;font-size:14px">Média de ${NOMES[SALAS[k].mon[0]]}: ${media==null?'<span class="av-meta">sem respostas ainda</span>':`${estrelas(Math.round(media))} <b style="font-weight:500">${media.toFixed(1).replace('.',',')}</b>`}</div>${P.respostas.slice().reverse().map(r=>itemLeitura(`Aluno anônimo · ${dtBr(r.em)}`,r,true)).join('')}</div>`}
+
+// ---------- Aluno ----------
+function blocoAvulsa(){const p=eu(),k=sala(),ja=jaEnviouNoMes(p,k);
+ let h=`<p class="av-sec"><i class="ti ti-message-2" aria-hidden="true"></i> Fazer uma avaliação</p><div class="av-card"><p class="av-meta" style="margin:0">Avaliação avulsa e anônima sobre o monitor da sala. Vai para o professor da sala e para a coordenação. Só texto, no máximo uma por mês nesta sala. Você pode editar ou excluir depois, em "Ver avaliações anônimas".</p>`;
  if(ja)return h+`<p style="font-size:14px;margin:10px 0 0;color:var(--text-warning)"><i class="ti ti-clock" aria-hidden="true"></i> Você já enviou uma avaliação nesta sala em ${dBr(ja.em)}. Poderá enviar outra a partir de ${proxMes(hoje())}.</p></div>`;
- h+=`<label class="av-lbl">${alvoTipo==='monitor'?'Monitor':'Professor'} avaliado</label><select id="fAlvo" style="width:100%">${alvos.map(a=>`<option value="${a}">${NOMES[a]}</option>`).join('')}</select>`;
- h+=`<label class="av-lbl">O que você acha? <span id="cont">0</span>/${max}</label><textarea id="fTxt" maxlength="${max}" rows="4" style="width:100%;font:inherit" placeholder="${alvoTipo==='monitor'?'Como está sendo a monitoria, o que pode melhorar...':'Como é trabalhar com o professor, o que pode melhorar...'}"></textarea><p class="av-err">${S.err}</p>`;
- return h+`<div class="av-btns"><button class="av-pri" data-a="avulsa" data-sobre="${alvoTipo}">Enviar avaliação anônima</button></div></div>`}
-function cartaoPostada(k,pp){const P=POSTADAS[k];if(!P)return '';const s=situacao(P),resp=P.respostas.find(r=>r.autor===eu());
+ h+=`<label class="av-lbl">Monitor avaliado</label><select id="fAlvo" style="width:100%">${SALAS[k].mon.map(a=>`<option value="${a}">${NOMES[a]}</option>`).join('')}</select>`;
+ h+=`<label class="av-lbl">O que você acha? <span id="cont">0</span>/1000</label><textarea id="fTxt" maxlength="1000" rows="4" style="width:100%;font:inherit" placeholder="Como está sendo a monitoria, o que pode melhorar..."></textarea><p class="av-err">${S.form==='avulsa'?S.err:''}</p>`;
+ return h+`<div class="av-btns"><button class="av-pri" data-a="avulsa">Enviar avaliação anônima</button></div></div>`}
+function formEstrelas(){return `<label class="av-lbl">Nota</label><div>${[1,2,3,4,5].map(n=>`<button class="av-star ${n<=S.estrelas?'on':''}" data-a="estrela" data-n="${n}" aria-label="${n} estrela(s)">${n<=S.estrelas?'★':'☆'}</button>`).join('')}</div>`}
+function cartaoPostada(k){const P=POSTADAS[k];if(!P)return '';const s=situacao(P),resp=P.respostas.find(r=>r.autor===eu());
  let h=`<div class="av-card" style="border-color:${COR_AV}"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${tagAv}<span style="font-weight:500">${esc(P.tit)}</span></span>${badge(s)}</div><div class="av-meta" style="margin-top:4px">Postada por ${NOMES[P.por]} · prazo até ${dBr(P.prazo)}${P.instr?' · '+esc(P.instr):''}</div>`;
- if(pp==='aluno'){
-  if(resp)h+=`<p style="font-size:14px;margin:8px 0 0;color:var(--text-success)"><i class="ti ti-circle-check" aria-hidden="true"></i> Sua resposta anônima foi enviada.</p>`;
-  else if(s!=='Aberta')h+=`<p class="av-meta" style="margin:8px 0 0">A avaliação foi encerrada.</p>`;
-  else if(S.form===k){const mon=SALAS[k].mon[0];h+=`<div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border)"><span style="font-size:14px">Monitor: <b style="font-weight:500">${NOMES[mon]}</b></span><label class="av-lbl">Nota</label><div>${[1,2,3,4,5].map(n=>`<button class="av-star ${n<=S.estrelas?'on':''}" data-a="estrela" data-n="${n}" aria-label="${n} estrela(s)">${n<=S.estrelas?'★':'☆'}</button>`).join('')}</div><label class="av-lbl">O que você achou da monitoria? <span id="cont">0</span>/1000</label><textarea id="fTxt" maxlength="1000" rows="4" style="width:100%;font:inherit"></textarea><p class="av-err">${S.err}</p><div class="av-btns"><button data-a="fecharform">Cancelar</button><button class="av-pri" data-a="responder">Enviar resposta anônima</button></div></div>`}
-  else h+=`<div class="av-btns"><button class="av-pri" data-a="abrirform" data-k="${k}"><i class="ti ti-star" aria-hidden="true"></i> Avaliar monitor</button></div>`}
+ if(resp)h+=`<p style="font-size:14px;margin:8px 0 0;color:${resp.sit==='excluida'?'var(--text-danger)':'var(--text-success)'}"><i class="ti ti-${resp.sit==='excluida'?'trash':'circle-check'}" aria-hidden="true"></i> ${resp.sit==='excluida'?'Você excluiu a sua resposta e não pode responder de novo.':'Sua resposta anônima foi enviada. Para editar ou excluir, use "Ver avaliações anônimas".'}</p>`;
+ else if(s!=='Aberta')h+=`<p class="av-meta" style="margin:8px 0 0">A avaliação foi encerrada.</p>`;
+ else if(S.form===k){h+=`<div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border)"><span style="font-size:14px">Monitor: <b style="font-weight:500">${NOMES[SALAS[k].mon[0]]}</b></span>${formEstrelas()}<label class="av-lbl">O que você achou da monitoria? <span id="cont">0</span>/1000</label><textarea id="fTxt" maxlength="1000" rows="4" style="width:100%;font:inherit"></textarea><p class="av-err">${S.err}</p><div class="av-btns"><button data-a="fecharform">Cancelar</button><button class="av-pri" data-a="responder">Enviar resposta anônima</button></div></div>`}
+ else h+=`<div class="av-btns"><button class="av-pri" data-a="abrirform" data-k="${k}"><i class="ti ti-star" aria-hidden="true"></i> Avaliar monitor</button></div>`;
  return h+`</div>`}
-function mural(k,pp){const itens=MURAL[k].map(m=>`<div class="av-card"><span class="av-tag" style="background:${m.cor}">${m.tipo}</span><span style="font-weight:500">${esc(m.tit)}</span><div class="av-meta" style="margin-top:4px">${m.meta}</div></div>`).join('');
- return `<p class="av-sec"><i class="ti ti-layout-list" aria-hidden="true"></i> Mural da sala <span class="av-meta" style="font-weight:400">(trecho, F06)</span></p>${cartaoPostada(k,pp)}${itens}`}
-function vAluno(){return mural(sala(),'aluno')+blocoAvulsa('monitor')}
-function vMonitor(){const k=sala(),P=POSTADAS[k];
- return blocoAvulsa('professor')+`<p class="av-meta" style="margin-top:10px">Você não vê as avaliações feitas sobre você${P?', nem as respostas à avaliação postada nesta sala':''}.</p>`}
-function acompanhamento(k){const P=POSTADAS[k];if(!P)return '';const rs=P.respostas,tot=SALAS[k].alunos.length,media=rs.length?rs.reduce((a,r)=>a+r.nota,0)/rs.length:null;
- return `<div class="av-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${tagAv}<span style="font-weight:500">${esc(P.tit)}</span></span>${badge(situacao(P))}</div><div class="av-meta" style="margin-top:4px">${SALAS[k].nome} · prazo até ${dBr(P.prazo)} · ${rs.length} de ${tot} aluno(s) responderam</div><div style="margin-top:8px;font-size:14px">Média de ${NOMES[SALAS[k].mon[0]]}: ${media==null?'<span class="av-meta">sem respostas ainda</span>':`${estrelas(Math.round(media))} <b style="font-weight:500">${media.toFixed(1).replace('.',',')}</b>`}</div>${rs.slice().reverse().map(r=>`<div class="av-item"><div class="av-meta">Aluno anônimo · ${dtBr(r.em)} · ${estrelas(r.nota)}</div><div class="av-txt">${esc(r.texto)}</div></div>`).join('')}</div>`}
-function listaAvulsas(lista,quem){return lista.length?`<div class="av-card">${lista.slice().sort((a,b)=>b.em.localeCompare(a.em)).map(a=>`<div class="av-item"><div class="av-meta">${quem} · ${SALAS[a.sala].nome} · sobre ${NOMES[a.alvo]} · ${dtBr(a.em)}</div><div class="av-txt">${esc(a.texto)}</div></div>`).join('')}</div>`:'<div class="av-card av-meta">Nenhuma avaliação ainda.</div>'}
+function mural(k){return `<p class="av-sec"><i class="ti ti-layout-list" aria-hidden="true"></i> Mural da sala <span class="av-meta" style="font-weight:400">(trecho, F06)</span></p>${cartaoPostada(k)}${MURAL[k].map(m=>`<div class="av-card"><span class="av-tag" style="background:${m.cor}">${m.tipo}</span><span style="font-weight:500">${esc(m.tit)}</span><div class="av-meta" style="margin-top:4px">${m.meta}</div></div>`).join('')}`}
+// RN011: as avaliações do próprio aluno, avulsas e respostas.
+function minhasAvaliacoes(){const p=eu(),lista=[];
+ AVULSAS.filter(a=>a.autor===p).forEach(a=>lista.push({tipo:'avulsa',obj:a,sala:a.sala,alvo:a.alvo,podeEditar:true}));
+ Object.entries(POSTADAS).forEach(([k,P])=>P.respostas.filter(r=>r.autor===p).forEach(r=>lista.push({tipo:'resp',obj:r,sala:k,alvo:SALAS[k].mon[0],podeEditar:situacao(P)==='Aberta'})));
+ return lista.sort((a,b)=>b.obj.em.localeCompare(a.obj.em))}
+function vMinhas(){const todas=minhasAvaliacoes(),lista=todas.filter(x=>!x.obj.oculta);
+ let h=`<p class="av-meta" style="margin:0 0 8px">Só você vê esta lista. Professor e coordenação leem as avaliações sem o seu nome. Uma avaliação ocultada some desta lista de vez, mas continua para o professor e a coordenação.</p>`;
+ if(!lista.length)return h+`<div class="av-card av-meta">${todas.length?'Todas as suas avaliações estão ocultas.':'Você ainda não enviou nenhuma avaliação.'}</div>`;
+ return h+lista.map(x=>{const a=x.obj,chave=x.tipo+a.id,editando=S.edit===chave;
+  let c=`<div class="av-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-weight:500">${x.tipo==='avulsa'?'Avaliação avulsa':'Resposta à avaliação postada'}${x.tipo==='resp'&&a.sit!=='excluida'?' '+estrelas(a.nota):''}</span><span>${sitBadge(a.sit)}</span></div><div class="av-meta" style="margin-top:4px">${SALAS[x.sala].nome} · sobre ${NOMES[x.alvo]} · enviada em ${dtBr(a.em)}${a.sit!=='enviada'?` · ${a.sit==='editada'?'editada':'excluída'} em ${dtBr(a.alt)}`:''}</div>`;
+  if(a.sit==='excluida')c+=`<div class="av-exc" style="margin-top:6px">Avaliação excluída. Professor e coordenação veem só que ela foi excluída.</div>`;
+  else if(editando)c+=`<div style="margin-top:8px">${x.tipo==='resp'?formEstrelas():''}<label class="av-lbl">Texto <span id="cont">${a.texto.length}</span>/1000</label><textarea id="fEdit" maxlength="1000" rows="4" style="width:100%;font:inherit">${esc(a.texto)}</textarea><p class="av-err">${S.err}</p><div class="av-btns"><button data-a="canceledit">Cancelar</button><button class="av-pri" data-a="salvaredit" data-k="${chave}">Salvar edição</button></div></div>`;
+  else c+=`<div class="av-txt" style="font-size:14px;margin-top:6px">${esc(a.texto)}</div>`;
+  if(S.confirmarOcultar===chave)c+=`<div style="font-size:13px;color:var(--text-warning);margin-top:8px">Tem certeza de que quer ocultar esta avaliação? Ela vai sumir desta lista e você não vai mais conseguir vê-la. Professor e coordenação continuam vendo.</div>`;
+  if(S.confirmar===chave)c+=`<div style="font-size:13px;color:var(--text-danger);margin-top:8px">A avaliação será excluída e não dá para desfazer. Professor e coordenação vão ver só "Avaliação excluída pelo aluno".${x.tipo==='resp'?' Você não poderá responder de novo.':''}</div>`;
+  let b='';
+  if(a.sit!=='excluida'&&!editando){if(x.podeEditar)b+=`<button data-a="editar" data-k="${chave}">Editar</button>`;b+=S.confirmar===chave?`<button class="av-dng" data-a="okexc" data-k="${chave}">Confirmar exclusão</button><button data-a="noexc">Voltar</button>`:(x.podeEditar?`<button data-a="excluir" data-k="${chave}" style="color:var(--text-danger)">Excluir</button>`:'')}
+  if(!x.podeEditar&&a.sit!=='excluida')c+=`<div class="av-meta" style="margin-top:6px">A avaliação postada foi encerrada: a resposta não pode mais ser editada nem excluída.</div>`;
+  b+=S.confirmarOcultar===chave?`<button class="av-pri" data-a="okocultar" data-k="${chave}">Sim, ocultar</button><button data-a="nocultar">Voltar</button>`:`<button data-a="ocultar" data-k="${chave}">Ocultar</button>`;
+  return c+`<div class="av-btns">${b}</div></div>`}).join('')}
+function vAluno(){const abas=`<div class="av-tabs">${[['sala','Sala'],['minhas','Ver avaliações anônimas']].map(([t,n])=>`<button class="${S.aba===t?'on':''}" data-a="aba" data-t="${t}">${n}</button>`).join('')}</div>`;
+ $('boxSala').style.display=S.aba==='sala'?'':'none';
+ return abas+(S.aba==='sala'?mural(sala())+blocoAvulsa():vMinhas())}
+
+// ---------- Professor ----------
 function vProfessor(){const k=sala(),P=POSTADAS[k];let h='';
  if(!P){h+=`<p class="av-sec"><i class="ti ti-star" aria-hidden="true"></i> Avaliação do monitor postada pelo professor</p>`;
   if(S.form==='postar')h+=`<div class="av-card"><span style="font-weight:500">Postar avaliação do monitor</span><p class="av-meta" style="margin:2px 0 0">Vira uma postagem do tipo Avaliação no mural (F01, F06). Só pode ser postada uma vez nesta sala.</p><label class="av-lbl">Título</label><input id="fTit" value="Avaliação do monitor · ${SALAS[k].nome}" style="width:100%"><label class="av-lbl">Prazo para os alunos responderem</label><input type="date" id="fPrazo" style="margin-top:4px"><label class="av-lbl">Instruções (opcional)</label><input id="fInstr" placeholder="Avalie a monitoria deste semestre." style="width:100%"><p class="av-err">${S.err}</p><div class="av-btns"><button data-a="fecharform">Cancelar</button><button class="av-pri" data-a="postar">Postar no mural</button></div></div>`;
   else h+=`<div class="av-card"><p class="av-meta" style="margin:0">Não é obrigatório. Se você postar, os alunos da sala respondem com estrelas e texto, de forma anônima. Só é possível postar uma vez nesta sala.</p><div class="av-btns"><button class="av-pri" data-a="abrirpostar"><i class="ti ti-star" aria-hidden="true"></i> Postar avaliação do monitor</button></div></div>`}
  else h+=`<p class="av-sec"><i class="ti ti-star" aria-hidden="true"></i> Respostas à avaliação postada</p><p class="av-meta" style="margin:0 0 6px">Esta sala já teve sua avaliação postada. Não é possível postar outra.</p>`+acompanhamento(k);
- h+=`<p class="av-sec"><i class="ti ti-message-2" aria-hidden="true"></i> Avaliações avulsas sobre o monitor</p>`+listaAvulsas(AVULSAS.filter(a=>a.sala===k&&a.sobre==='monitor'),'Aluno anônimo');
- return h+`<p class="av-meta" style="margin-top:10px">As avaliações feitas pelo monitor sobre você vão só para a coordenação.</p>`}
+ return h+`<p class="av-sec"><i class="ti ti-message-2" aria-hidden="true"></i> Avaliações avulsas sobre o monitor</p>`+listaAvulsas(AVULSAS.filter(a=>a.sala===k))}
+
+// ---------- Coordenação ----------
 function vCoord(){const ks=Object.keys(SALAS),f=S.filtro,sel=a=>!f||a.sala===f;
- let h=`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;justify-content:space-between;margin-bottom:6px"><div class="av-tabs">${[['mon','Avulsas sobre monitores'],['prof','Avulsas sobre professores'],['post','Avaliações postadas']].map(([t,n])=>`<button class="${S.tab===t?'on':''}" data-a="tab" data-t="${t}">${n}</button>`).join('')}</div><label class="av-meta">Sala<br><select id="fSala" style="margin-top:4px"><option value="">Todas as salas</option>${ks.map(k=>`<option value="${k}" ${f===k?'selected':''}>${SALAS[k].nome}</option>`).join('')}</select></label></div>`;
- if(S.tab==='mon')h+=listaAvulsas(AVULSAS.filter(a=>a.sobre==='monitor'&&sel(a)),'Aluno anônimo');
- if(S.tab==='prof')h+=listaAvulsas(AVULSAS.filter(a=>a.sobre==='professor'&&sel(a)),'Monitor anônimo');
- if(S.tab==='post'){const ps=ks.filter(k=>POSTADAS[k]&&(!f||f===k));h+=ps.length?ps.map(acompanhamento).join(''):'<div class="av-card av-meta">Nenhuma avaliação postada.</div>'}
+ let h=`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;justify-content:space-between;margin-bottom:6px"><div class="av-tabs">${[['avulsas','Avaliações avulsas'],['post','Avaliações postadas']].map(([t,n])=>`<button class="${S.abaCoord===t?'on':''}" data-a="abacoord" data-t="${t}">${n}</button>`).join('')}</div><label class="av-meta">Sala<br><select id="fSala" style="margin-top:4px"><option value="">Todas as salas</option>${ks.map(k=>`<option value="${k}" ${f===k?'selected':''}>${SALAS[k].nome}</option>`).join('')}</select></label></div>`;
+ if(S.abaCoord==='avulsas')h+=listaAvulsas(AVULSAS.filter(sel));
+ else{const ps=ks.filter(k=>POSTADAS[k]&&(!f||f===k));h+=ps.length?ps.map(acompanhamento).join(''):'<div class="av-card av-meta">Nenhuma avaliação postada.</div>'}
  return h}
+
+function acharMinha(chave){const tipo=chave.startsWith('avulsa')?'avulsa':'resp',id=+chave.replace(/\D/g,'');
+ if(tipo==='avulsa')return AVULSAS.find(a=>a.id===id);for(const P of Object.values(POSTADAS)){const r=P.respostas.find(x=>x.id===id);if(r)return r}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!document.querySelector('main').contains(b))return;const a=b.dataset.a,k=sala();
- if(a==='avulsa'){const t=$('fTxt').value.trim();if(!t){S.err='Escreva a sua avaliação.';render();return}if(jaEnviouNoMes(eu(),k)){aviso('Você já enviou uma avaliação nesta sala neste mês.',1);render();return}
-  AVULSAS.push({sala:k,sobre:b.dataset.sobre,autor:eu(),alvo:$('fAlvo').value,em:agora(),texto:t});aviso(`Avaliação anônima enviada. ${b.dataset.sobre==='monitor'?'O professor da sala e a coordenação já podem':'A coordenação já pode'} ler, sem o seu nome.`)}
+ if(a==='aba'){S.aba=b.dataset.t;S.edit=null;S.confirmar=null}
+ if(a==='abacoord')S.abaCoord=b.dataset.t;
+ if(a==='avulsa'){const t=$('fTxt').value.trim();S.form='avulsa';if(!t){S.err='Escreva a sua avaliação.';render();return}if(jaEnviouNoMes(eu(),k)){aviso('Você já enviou uma avaliação nesta sala neste mês.',1);render();return}
+  AVULSAS.push({id:nid++,sala:k,autor:eu(),alvo:$('fAlvo').value,em:agora(),sit:'enviada',alt:null,oculta:false,texto:t});S.form=null;aviso('Avaliação anônima enviada. O professor da sala e a coordenação já podem ler, sem o seu nome.')}
  if(a==='abrirform'){S.form=b.dataset.k;S.estrelas=0}
  if(a==='fecharform')S.form=null;
- if(a==='estrela'){const t=$('fTxt').value;S.estrelas=+b.dataset.n;render();$('fTxt').value=t;$('cont').textContent=t.length;return}
+ if(a==='estrela'){const campo=$('fTxt')||$('fEdit'),t=campo?campo.value:'';S.estrelas=+b.dataset.n;render();const novo=$('fTxt')||$('fEdit');if(novo){novo.value=t;$('cont').textContent=t.length}return}
  if(a==='responder'){const t=$('fTxt').value.trim(),P=POSTADAS[k];if(!S.estrelas||!t){S.err=!S.estrelas?'Escolha de 1 a 5 estrelas.':'Escreva o que você achou.';const keep=$('fTxt').value;render();$('fTxt').value=keep;return}
   if(situacao(P)!=='Aberta'){aviso('A avaliação foi encerrada.',1);S.form=null;render();return}
-  P.respostas.push({autor:eu(),nota:S.estrelas,texto:t,em:agora()});S.form=null;aviso('Resposta anônima enviada. Obrigado!')}
+  P.respostas.push({id:nid++,autor:eu(),nota:S.estrelas,texto:t,em:agora(),sit:'enviada',alt:null,oculta:false});S.form=null;aviso('Resposta anônima enviada. Obrigado!')}
+ if(a==='editar'){const x=acharMinha(b.dataset.k);S.edit=b.dataset.k;S.confirmar=null;S.estrelas=x.nota||0}
+ if(a==='canceledit')S.edit=null;
+ if(a==='salvaredit'){const x=acharMinha(b.dataset.k),t=$('fEdit').value.trim(),resp=b.dataset.k.startsWith('resp');if(!t||(resp&&!S.estrelas)){S.err=!t?'O texto não pode ficar vazio.':'Escolha de 1 a 5 estrelas.';const keep=$('fEdit').value;render();$('fEdit').value=keep;return}
+  x.texto=t;if(resp)x.nota=S.estrelas;x.sit='editada';x.alt=agora();S.edit=null;aviso('Avaliação editada. Quem lê vê o texto novo com a marca "Avaliação editada".')}
+ if(a==='excluir'){S.confirmar=b.dataset.k;S.edit=null;S.confirmarOcultar=null}
+ if(a==='noexc')S.confirmar=null;
+ if(a==='okexc'){const x=acharMinha(b.dataset.k);x.sit='excluida';x.alt=agora();x.texto='';S.confirmar=null;aviso('Avaliação excluída. Quem lê vê só "Avaliação excluída pelo aluno".')}
+ if(a==='ocultar'){S.confirmarOcultar=b.dataset.k;S.confirmar=null;S.edit=null}
+ if(a==='nocultar')S.confirmarOcultar=null;
+ if(a==='okocultar'){acharMinha(b.dataset.k).oculta=true;S.confirmarOcultar=null;aviso('Avaliação ocultada. Ela não aparece mais na sua lista.')}
  if(a==='abrirpostar')S.form='postar';
  if(a==='postar'){const tit=$('fTit').value.trim(),pr=$('fPrazo').value;if(!tit||!pr){S.err='Informe o título e o prazo.';render();return}if(pr<hoje()){S.err='O prazo não pode estar no passado.';render();return}
   POSTADAS[k]={tit,prazo:pr,instr:$('fInstr').value.trim(),por:eu(),em:agora(),respostas:[]};S.form=null;aviso('Avaliação postada no mural. Os alunos já podem responder.')}
- if(a==='tab')S.tab=b.dataset.t;
  render()});
-document.addEventListener('input',e=>{if(e.target.id==='fTxt'&&$('cont'))$('cont').textContent=e.target.value.length});
+document.addEventListener('input',e=>{if((e.target.id==='fTxt'||e.target.id==='fEdit')&&$('cont'))$('cont').textContent=e.target.value.length});
 document.addEventListener('change',e=>{if(e.target.id==='fSala'){S.filtro=e.target.value;render()}});
-$('perfil').addEventListener('change',()=>{S={tab:'mon',filtro:'',form:null,estrelas:0,err:''};montarSalas();render()});
-['sala','hoje'].forEach(id=>$(id).addEventListener('change',()=>{S.form=null;render()}));
+$('perfil').addEventListener('change',()=>{S={aba:'sala',abaCoord:'avulsas',filtro:'',form:null,estrelas:0,err:'',edit:null,confirmar:null,confirmarOcultar:null};montarSalas();render()});
+['sala','hoje'].forEach(id=>$(id).addEventListener('change',()=>{S.form=null;S.edit=null;render()}));
 montarSalas();render();
 </script>
 </body>

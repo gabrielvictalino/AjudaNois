@@ -450,7 +450,7 @@ Somente os participantes ativos da sala veem o mural. As postagens aparecem da m
 A chamada segue as regras da F11. Ela é publicada no mural quando é aberta, com o título, a data e a situação, e, na chamada pelo link, mostra aos alunos o botão "Estou presente" enquanto está aberta. Na chamada manual, o botão não aparece, e só a equipe da sala marca presença (F11, RN014). Uma chamada não é excluída pelo mural: quando aberta por engano, ela é cancelada (F11, RN008).
 
 #### RN015 - Avaliação
-A avaliação segue as regras da F13. Só o professor da sala publica esse tipo, uma única vez por sala, e ele não aparece para coordenadores e monitores na hora de publicar. No mural, ela mostra o título, o prazo e a situação e, enquanto está aberta, mostra aos alunos o botão "Avaliar monitor" (F13, RN006). As respostas não aparecem no mural.
+A avaliação segue as regras da F13. Só o professor da sala publica esse tipo, uma única vez por sala, e ele não aparece para coordenadores e monitores na hora de publicar. No mural, ela mostra o título, o prazo e a situação e, enquanto está aberta, mostra aos alunos o botão "Avaliar monitor" (F13, RN005). As respostas não aparecem no mural.
 
 ### Comentários
 Os comentários em cada postagem estão especificados na F07.
@@ -877,9 +877,9 @@ Se a sala for arquivada (F04) ou o monitor deixar de ser monitor dela, os relat�
 ---
 
 ## F13 - Avaliação
-A avaliação é a forma de alunos e monitores dizerem o que acham de quem trabalha com eles na sala. Existem dois tipos, distintos e em lugares diferentes. A avaliação avulsa fica na área "Fazer uma avaliação" da sala: o aluno avalia o monitor, e o monitor avalia o professor, só com texto, no máximo uma vez por mês em cada sala. A avaliação postada pelo professor é uma postagem do tipo "Avaliação" no mural da sala: o professor pode postá-la uma única vez por sala, e os alunos respondem dando uma nota em estrelas e um texto sobre o monitor. Todas as avaliações são anônimas. As avaliações sobre o monitor vão para o professor da sala e para a coordenação, e as avaliações sobre o professor vão só para a coordenação.
+A avaliação é a forma de os alunos dizerem o que acham do monitor da sala. Existem dois tipos, distintos e em lugares diferentes. A avaliação avulsa fica na área "Fazer uma avaliação" da sala: o aluno avalia o monitor só com texto, no máximo uma vez por mês em cada sala. A avaliação postada pelo professor é uma postagem do tipo "Avaliação" no mural da sala: o professor pode postá-la uma única vez por sala, e os alunos respondem dando uma nota em estrelas e um texto sobre o monitor. Todas as avaliações são anônimas e vão para o professor da sala e para a coordenação. O aluno pode editar ou excluir as próprias avaliações, e quem lê vê que a avaliação foi editada ou excluída. Na aba "Ver avaliações anônimas", o aluno vê as avaliações que enviou e pode ocultá-las de vez, depois de confirmar.
 
-A avaliação é diferente do relatório de monitoria (F12): o relatório conta o que aconteceu na monitoria, e a avaliação é a opinião de uma pessoa sobre outra.
+A avaliação é diferente do relatório de monitoria (F12): o relatório conta o que aconteceu na monitoria, e a avaliação é a opinião do aluno sobre o monitor.
 
 **Complexidade:** Fácil.
 
@@ -887,9 +887,11 @@ A avaliação é diferente do relatório de monitoria (F12): o relatório conta 
 | Campo | Obrigatório | Exemplo |
 |---|---|---|
 | Sala | sim | Algoritmos · Turma A |
-| Avaliado | sim | Lucas Costa (monitor) ou Helena Martins (professora) |
+| Monitor avaliado | sim | Lucas Costa |
 | Texto | sim | O monitor explica bem, mas às vezes começa a monitoria atrasado. |
 | Enviada em | definido pelo sistema | 12/11/2026 às 15:20 |
+| Situação | definida pelo sistema | Enviada, Editada ou Excluída |
+| Editada em ou excluída em | definido pelo sistema | 14/11/2026 às 09:00 |
 
 ### Campos da avaliação postada pelo professor
 | Campo | Obrigatório | Exemplo |
@@ -905,44 +907,46 @@ A avaliação é diferente do relatório de monitoria (F12): o relatório conta 
 | Nota | sim | 4 estrelas (de 1 a 5) |
 | Texto | sim | As listas resolvidas ajudaram muito na prova. |
 | Enviada em | definido pelo sistema | 18/11/2026 às 10:05 |
+| Situação | definida pelo sistema | Enviada, Editada ou Excluída |
+| Editada em ou excluída em | definido pelo sistema | 19/11/2026 às 08:30 |
 
 ### Regras de negócio
 
 #### RN001 - Dois tipos de avaliação
-A avaliação avulsa e a avaliação postada pelo professor são distintas. A avulsa fica na área "Fazer uma avaliação" da sala e pode ser enviada a qualquer momento. A postada aparece no mural da sala, só existe quando o professor a posta e só recebe respostas dos alunos. Responder à avaliação postada não conta no limite da avaliação avulsa (RN004).
+A avaliação avulsa e a avaliação postada pelo professor são distintas. A avulsa fica na área "Fazer uma avaliação" da sala e pode ser enviada a qualquer momento. A postada aparece no mural da sala, só existe quando o professor a posta e só recebe respostas dos alunos. Responder à avaliação postada não conta no limite da avaliação avulsa (RN003). Só alunos avaliam: monitores, professores e coordenadores não enviam avaliações.
 
 #### RN002 - Avaliação avulsa do monitor
 O aluno ativo da sala pode avaliar o monitor da sala pela área "Fazer uma avaliação". Se a sala tiver mais de um monitor, o aluno escolhe qual avaliar. A avaliação é só texto, com até 1.000 caracteres, e não tem nota.
 
-#### RN003 - Avaliação avulsa do professor
-O monitor alocado na sala pode avaliar o professor da sala pela área "Fazer uma avaliação", dizendo o que acha dele. Se a sala tiver mais de um professor, o monitor escolhe qual avaliar. A avaliação é só texto, com até 2.000 caracteres, e não tem nota.
+#### RN003 - Uma avaliação avulsa por mês
+Cada aluno pode enviar no máximo uma avaliação avulsa por mês em cada sala. O limite é por aluno: dois alunos da mesma sala podem enviar uma avaliação cada um no mesmo mês. Editar ou excluir a avaliação não libera uma nova no mesmo mês. Se o aluno já enviou uma avaliação avulsa naquela sala no mês, o sistema informa a partir de que dia ele pode enviar outra.
 
-#### RN004 - Uma avaliação avulsa por mês
-Cada pessoa pode enviar no máximo uma avaliação avulsa por mês em cada sala. O limite é por pessoa: dois alunos da mesma sala podem enviar uma avaliação cada um no mesmo mês. Se a pessoa já enviou uma avaliação avulsa naquela sala no mês, o sistema informa a partir de que dia ela pode enviar outra.
-
-#### RN005 - Avaliação postada pelo professor
+#### RN004 - Avaliação postada pelo professor
 "Avaliação" é um tipo de postagem do sistema (F01). Só o professor da sala publica esse tipo: coordenadores, monitores e alunos não podem publicá-lo. O professor não é obrigado a postar a avaliação, mas, se postar, só pode fazê-lo uma única vez por sala. Como cada sala corresponde a um período, isso dá no máximo uma avaliação postada por período. Depois de postada, a opção de postar outra avaliação deixa de aparecer naquela sala.
 
-#### RN006 - Exibição no mural
+#### RN005 - Exibição no mural
 A avaliação postada aparece no mural da sala com a etiqueta e a cor do tipo "Avaliação", o título, o prazo e a situação. Enquanto ela está aberta, os alunos ativos da sala veem o botão "Avaliar monitor". Depois que o aluno responde, o cartão mostra que a resposta dele foi enviada. Quando o prazo termina, a avaliação fica "Encerrada" e não recebe mais respostas. As respostas não aparecem no mural.
 
-#### RN007 - Resposta à avaliação postada
-Para responder, o aluno dá uma nota de 1 a 5 estrelas e escreve um texto com até 1.000 caracteres, e os dois são obrigatórios. Se a sala tiver mais de um monitor, o aluno responde sobre cada um deles. Cada aluno responde uma única vez. Responder não é obrigatório: a avaliação fica disponível no mural para o aluno responder até o prazo.
+#### RN006 - Resposta à avaliação postada
+Para responder, o aluno dá uma nota de 1 a 5 estrelas e escreve um texto com até 1.000 caracteres, e os dois são obrigatórios. Se a sala tiver mais de um monitor, o aluno responde sobre cada um deles. Cada aluno responde uma única vez, e quem excluiu a própria resposta não pode responder de novo. Responder não é obrigatório: a avaliação fica disponível no mural para o aluno responder até o prazo.
 
-#### RN008 - Acompanhamento da avaliação postada
-O professor da sala e o coordenador veem quantos alunos ativos já responderam, a média das estrelas de cada monitor e os textos das respostas, sem o nome de quem respondeu.
+#### RN007 - Acompanhamento da avaliação postada
+O professor da sala e o coordenador veem quantos alunos ativos já responderam, a média das estrelas de cada monitor e os textos das respostas, sem o nome de quem respondeu. Respostas excluídas não contam no número de respostas nem na média; respostas editadas entram com a nota e o texto novos.
 
-#### RN009 - Anonimato
-Todas as avaliações são anônimas, tanto as avulsas quanto as respostas à avaliação postada. Quem lê vê apenas "Aluno anônimo" ou "Monitor anônimo", a sala, o avaliado e a data. O sistema guarda quem enviou só para aplicar o limite por mês (RN004) e impedir que um aluno responda duas vezes (RN007), e não mostra essa informação a ninguém.
+#### RN008 - Anonimato
+Todas as avaliações são anônimas, tanto as avulsas quanto as respostas à avaliação postada. Quem lê vê apenas "Aluno anônimo", a sala, o monitor avaliado e a data. O sistema guarda quem enviou só para aplicar o limite por mês (RN003), impedir que um aluno responda duas vezes (RN006) e permitir que o próprio aluno edite, exclua e veja as suas avaliações (RN010 e RN011), e não mostra essa informação a ninguém.
 
-#### RN010 - Quem lê
-As avaliações sobre o monitor, avulsas ou postadas, são lidas pelos professores da sala e pelo coordenador. As avaliações sobre o professor são lidas só pelo coordenador. Quem é avaliado não vê as avaliações sobre si, e os alunos não veem as avaliações dos outros alunos.
+#### RN009 - Quem lê
+As avaliações são lidas pelos professores da sala e pelo coordenador. O monitor avaliado não vê as avaliações sobre si, e os alunos não veem as avaliações dos outros alunos.
 
-#### RN011 - Depois do envio
-Nenhuma avaliação pode ser editada nem excluída depois de enviada.
+#### RN010 - Edição e exclusão pelo aluno
+O aluno pode editar ou excluir as próprias avaliações: a avulsa a qualquer momento e a resposta à avaliação postada enquanto ela estiver aberta. A exclusão pede confirmação e não pode ser desfeita. Uma avaliação editada aparece para quem lê com o texto novo (e, na resposta, a nota nova) e a marca "Avaliação editada em [data]". Uma avaliação excluída continua na lista de quem lê apenas como "Avaliação excluída pelo aluno em [data]", sem texto nem nota.
+
+#### RN011 - Ver avaliações anônimas
+O aluno tem a aba "Ver avaliações anônimas", onde vê as avaliações que ele mesmo enviou, avulsas e respostas, com a sala, o monitor, a data e a situação (Enviada, Editada ou Excluída). Por ali ele edita ou exclui cada avaliação (RN010). Cada avaliação tem o botão "Ocultar": o sistema pergunta se o aluno tem certeza de que quer ocultá-la e, se ele confirmar, a avaliação some da lista dele e não pode mais ser vista por ele. Ocultar não pode ser desfeito e não muda o que o professor e a coordenação veem.
 
 #### RN012 - Sala arquivada
-Se a sala for arquivada (F04), as avaliações já enviadas continuam disponíveis para leitura, mas nenhuma avaliação nova pode ser enviada, e uma avaliação postada que ainda estava aberta é encerrada.
+Se a sala for arquivada (F04), as avaliações já enviadas continuam disponíveis para leitura, mas nenhuma avaliação nova pode ser enviada nem editada, e uma avaliação postada que ainda estava aberta é encerrada.
 
 ---
 

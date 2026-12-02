@@ -47,7 +47,7 @@ O AjudaNois organiza a monitoria acadêmica de uma faculdade. A coordenação au
 | Chamada | Registro de presença de uma monitoria, pelo link ou manual (F11) |
 | Mensagem | Texto trocado em conversa individual, comentário de postagem ou chat da sala (F07) |
 | Relatório de monitoria | Texto do monitor sobre a monitoria da sala, lido pelo professor e pela coordenação (F12) |
-| Avaliação | Opinião anônima: a avulsa, só texto, e a postada pelo professor, com estrelas (F13) |
+| Avaliação | Opinião anônima do aluno sobre o monitor: a avulsa, só texto, e a resposta à avaliação postada pelo professor, com estrelas. O aluno pode editar, excluir e ocultar as próprias avaliações (F13) |
 | Certificado | Documento de conclusão da monitoria, com horas e código público de verificação (F08) |
 
 ## 3. Divisão das funcionalidades
@@ -122,6 +122,7 @@ O site é um sistema único. Não há uma página com a lista de funcionalidades
 | Certificados | monitor, professor, coordenador | `/certificacao/certificado/pesquisa` | F08 |
 | Relatórios de monitoria | professor, coordenador | `/sala/relatorio-monitoria/pesquisa` (todas as salas) | F12 |
 | Avaliações | coordenador | `/sala/avaliacao/pesquisa` (avulsas e postadas de todas as salas) | F13 |
+| Ver avaliações anônimas | aluno | `/sala/avaliacao/minhas` (as avaliações do próprio aluno, com editar, excluir e ocultar) | F13 |
 | Usuários | coordenador | `/administrativo/usuario/pesquisa` | F09 |
 | Matérias | coordenador | `/administrativo/materia/pesquisa` | F10 |
 | Tipos de postagem | coordenador | `/sala/tipo-postagem/pesquisa` | F01 |
@@ -136,7 +137,7 @@ O site é um sistema único. Não há uma página com a lista de funcionalidades
 | Presença | `/sala/chamada/pesquisa?sala=:id` | F11 |
 | Chat da sala | `/comunicacao/conversa/:id/visualizacao` | F07 |
 | Relatórios | `/sala/relatorio-monitoria/pesquisa?sala=:id` (monitor, professor e coordenação) | F12 |
-| Avaliar | `/sala/avaliacao-avulsa/inclusao?sala=:id` (aluno e monitor) | F13 |
+| Avaliar | `/sala/avaliacao-avulsa/inclusao?sala=:id` (só aluno) | F13 |
 | Pessoas | `/administrativo/sala/:id/participantes` | F04 |
 
 - **Página de verificação pública de certificado** (`/verificacao/:codigo`), fora do login (F08).
@@ -163,7 +164,7 @@ Visão de cada funcionalidade. As regras completas estão no `funcionalidades_of
 | F07 Comunicação | Conversa, Mensagem | lista de conversas, conversa individual, chat da sala, comentários da postagem | enviar, responder, editar, excluir, ocultar (moderação), marcar como lida |
 | F08 Certificados | Certificado, Assinatura, ConfiguracaoHoras | pesquisa, visualização com PDF, aval, assinatura, configuração de horas, verificação pública | gerar, aprovar, recusar, reabrir, reemitir, cancelar, cadastrar assinatura, configurar horas |
 | F12 Relatório | RelatorioMonitoria | pesquisa, inclusão, alteração do rascunho, visualização | salvar rascunho, enviar, excluir |
-| F13 Avaliação | AvaliacaoAvulsa, AvaliacaoPostada | fazer avaliação, postar avaliação, responder, acompanhamento, pesquisa da coordenação | enviar avulsa, postar, responder |
+| F13 Avaliação | AvaliacaoAvulsa, AvaliacaoPostada | fazer avaliação, postar avaliação, responder, acompanhamento, ver avaliações anônimas, pesquisa da coordenação | enviar avulsa, postar, responder, editar, excluir, ocultar |
 | EX01 Notificações | (serviço, sem agregado) | aceite no primeiro acesso | enviar e-mail quando um evento acontece |
 
 ## 7. Padrões de projeto
@@ -175,7 +176,7 @@ O professor pede pelo menos 4. O plano usa 6, cada um em um lugar onde faz senti
 | Template method | `AgregadoServicoAbstrato` do D5, estendido por todos os serviços (`validarInclusao`, `validarAlteracao`, `validarExclusao`) e pela geração do PDF do certificado | O roteiro da ação é fixo, e cada agregado preenche os passos |
 | Strategy | Correção da atividade (automática ou manual, F05), penalidade por atraso (F05), forma de registro da chamada (pelo link ou manual, F11) e extração do histórico por formato de PDF (F03) | Comportamentos que variam e são trocados sem `if` espalhado |
 | Observer | Eventos de domínio (resultado do processo, comunicado publicado, certificado aprovado, nova mensagem) publicados para ouvintes, entre eles o notificador de e-mail (EX01) | Quem gera o evento não conhece quem é avisado |
-| Proxy | Leitura das avaliações anônimas (F13): um proxy entrega a avaliação sem o autor a quem lê, e só o serviço de domínio vê o autor para o limite mensal | Protege o anonimato no próprio objeto |
+| Proxy | Leitura das avaliações anônimas (F13): um proxy entrega a avaliação sem o autor a quem lê, e só o serviço de domínio vê o autor, para o limite mensal e para o próprio aluno editar, excluir e ver as suas | Protege o anonimato no próprio objeto |
 | Decorator | Notificador de e-mail com registro em log e com nova tentativa em caso de falha, empilhados sobre o envio simples (EX01) | Acrescenta comportamento sem mudar o notificador |
 | Iterator | Percurso das perguntas do formulário versionado do processo seletivo (F02 e F03) e das questões da atividade (F05) | Percorre a coleção sem expor a estrutura interna |
 

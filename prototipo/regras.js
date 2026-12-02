@@ -631,7 +631,7 @@ const REGRAS = {
     "cod": "RN015",
     "tit": "Avaliação",
     "linhas": [
-     "A avaliação segue as regras da F13. Só o professor da sala publica esse tipo, uma única vez por sala, e ele não aparece para coordenadores e monitores na hora de publicar. No mural, ela mostra o título, o prazo e a situação e, enquanto está aberta, mostra aos alunos o botão \"Avaliar monitor\" (F13, RN006). As respostas não aparecem no mural."
+     "A avaliação segue as regras da F13. Só o professor da sala publica esse tipo, uma única vez por sala, e ele não aparece para coordenadores e monitores na hora de publicar. No mural, ela mostra o título, o prazo e a situação e, enquanto está aberta, mostra aos alunos o botão \"Avaliar monitor\" (F13, RN005). As respostas não aparecem no mural."
     ]
    }
   ]
@@ -1219,7 +1219,7 @@ const REGRAS = {
     "cod": "RN001",
     "tit": "Dois tipos de avaliação",
     "linhas": [
-     "A avaliação avulsa e a avaliação postada pelo professor são distintas. A avulsa fica na área \"Fazer uma avaliação\" da sala e pode ser enviada a qualquer momento. A postada aparece no mural da sala, só existe quando o professor a posta e só recebe respostas dos alunos. Responder à avaliação postada não conta no limite da avaliação avulsa (RN004)."
+     "A avaliação avulsa e a avaliação postada pelo professor são distintas. A avulsa fica na área \"Fazer uma avaliação\" da sala e pode ser enviada a qualquer momento. A postada aparece no mural da sala, só existe quando o professor a posta e só recebe respostas dos alunos. Responder à avaliação postada não conta no limite da avaliação avulsa (RN003). Só alunos avaliam: monitores, professores e coordenadores não enviam avaliações."
     ]
    },
    {
@@ -1231,72 +1231,72 @@ const REGRAS = {
    },
    {
     "cod": "RN003",
-    "tit": "Avaliação avulsa do professor",
+    "tit": "Uma avaliação avulsa por mês",
     "linhas": [
-     "O monitor alocado na sala pode avaliar o professor da sala pela área \"Fazer uma avaliação\", dizendo o que acha dele. Se a sala tiver mais de um professor, o monitor escolhe qual avaliar. A avaliação é só texto, com até 2.000 caracteres, e não tem nota."
+     "Cada aluno pode enviar no máximo uma avaliação avulsa por mês em cada sala. O limite é por aluno: dois alunos da mesma sala podem enviar uma avaliação cada um no mesmo mês. Editar ou excluir a avaliação não libera uma nova no mesmo mês. Se o aluno já enviou uma avaliação avulsa naquela sala no mês, o sistema informa a partir de que dia ele pode enviar outra."
     ]
    },
    {
     "cod": "RN004",
-    "tit": "Uma avaliação avulsa por mês",
-    "linhas": [
-     "Cada pessoa pode enviar no máximo uma avaliação avulsa por mês em cada sala. O limite é por pessoa: dois alunos da mesma sala podem enviar uma avaliação cada um no mesmo mês. Se a pessoa já enviou uma avaliação avulsa naquela sala no mês, o sistema informa a partir de que dia ela pode enviar outra."
-    ]
-   },
-   {
-    "cod": "RN005",
     "tit": "Avaliação postada pelo professor",
     "linhas": [
      "\"Avaliação\" é um tipo de postagem do sistema (F01). Só o professor da sala publica esse tipo: coordenadores, monitores e alunos não podem publicá-lo. O professor não é obrigado a postar a avaliação, mas, se postar, só pode fazê-lo uma única vez por sala. Como cada sala corresponde a um período, isso dá no máximo uma avaliação postada por período. Depois de postada, a opção de postar outra avaliação deixa de aparecer naquela sala."
     ]
    },
    {
-    "cod": "RN006",
+    "cod": "RN005",
     "tit": "Exibição no mural",
     "linhas": [
      "A avaliação postada aparece no mural da sala com a etiqueta e a cor do tipo \"Avaliação\", o título, o prazo e a situação. Enquanto ela está aberta, os alunos ativos da sala veem o botão \"Avaliar monitor\". Depois que o aluno responde, o cartão mostra que a resposta dele foi enviada. Quando o prazo termina, a avaliação fica \"Encerrada\" e não recebe mais respostas. As respostas não aparecem no mural."
     ]
    },
    {
-    "cod": "RN007",
+    "cod": "RN006",
     "tit": "Resposta à avaliação postada",
     "linhas": [
-     "Para responder, o aluno dá uma nota de 1 a 5 estrelas e escreve um texto com até 1.000 caracteres, e os dois são obrigatórios. Se a sala tiver mais de um monitor, o aluno responde sobre cada um deles. Cada aluno responde uma única vez. Responder não é obrigatório: a avaliação fica disponível no mural para o aluno responder até o prazo."
+     "Para responder, o aluno dá uma nota de 1 a 5 estrelas e escreve um texto com até 1.000 caracteres, e os dois são obrigatórios. Se a sala tiver mais de um monitor, o aluno responde sobre cada um deles. Cada aluno responde uma única vez, e quem excluiu a própria resposta não pode responder de novo. Responder não é obrigatório: a avaliação fica disponível no mural para o aluno responder até o prazo."
+    ]
+   },
+   {
+    "cod": "RN007",
+    "tit": "Acompanhamento da avaliação postada",
+    "linhas": [
+     "O professor da sala e o coordenador veem quantos alunos ativos já responderam, a média das estrelas de cada monitor e os textos das respostas, sem o nome de quem respondeu. Respostas excluídas não contam no número de respostas nem na média; respostas editadas entram com a nota e o texto novos."
     ]
    },
    {
     "cod": "RN008",
-    "tit": "Acompanhamento da avaliação postada",
+    "tit": "Anonimato",
     "linhas": [
-     "O professor da sala e o coordenador veem quantos alunos ativos já responderam, a média das estrelas de cada monitor e os textos das respostas, sem o nome de quem respondeu."
+     "Todas as avaliações são anônimas, tanto as avulsas quanto as respostas à avaliação postada. Quem lê vê apenas \"Aluno anônimo\", a sala, o monitor avaliado e a data. O sistema guarda quem enviou só para aplicar o limite por mês (RN003), impedir que um aluno responda duas vezes (RN006) e permitir que o próprio aluno edite, exclua e veja as suas avaliações (RN010 e RN011), e não mostra essa informação a ninguém."
     ]
    },
    {
     "cod": "RN009",
-    "tit": "Anonimato",
+    "tit": "Quem lê",
     "linhas": [
-     "Todas as avaliações são anônimas, tanto as avulsas quanto as respostas à avaliação postada. Quem lê vê apenas \"Aluno anônimo\" ou \"Monitor anônimo\", a sala, o avaliado e a data. O sistema guarda quem enviou só para aplicar o limite por mês (RN004) e impedir que um aluno responda duas vezes (RN007), e não mostra essa informação a ninguém."
+     "As avaliações são lidas pelos professores da sala e pelo coordenador. O monitor avaliado não vê as avaliações sobre si, e os alunos não veem as avaliações dos outros alunos."
     ]
    },
    {
     "cod": "RN010",
-    "tit": "Quem lê",
+    "tit": "Edição e exclusão pelo aluno",
     "linhas": [
-     "As avaliações sobre o monitor, avulsas ou postadas, são lidas pelos professores da sala e pelo coordenador. As avaliações sobre o professor são lidas só pelo coordenador. Quem é avaliado não vê as avaliações sobre si, e os alunos não veem as avaliações dos outros alunos."
+     "O aluno pode editar ou excluir as próprias avaliações: a avulsa a qualquer momento e a resposta à avaliação postada enquanto ela estiver aberta. A exclusão pede confirmação e não pode ser desfeita. Uma avaliação editada aparece para quem lê com o texto novo (e, na resposta, a nota nova) e a marca \"Avaliação editada em [data]\". Uma avaliação excluída continua na lista de quem lê apenas como \"Avaliação excluída pelo aluno em [data]\", sem texto nem nota."
     ]
    },
    {
     "cod": "RN011",
-    "tit": "Depois do envio",
+    "tit": "Ver avaliações anônimas",
     "linhas": [
-     "Nenhuma avaliação pode ser editada nem excluída depois de enviada."
+     "O aluno tem a aba \"Ver avaliações anônimas\", onde vê as avaliações que ele mesmo enviou, avulsas e respostas, com a sala, o monitor, a data e a situação (Enviada, Editada ou Excluída). Por ali ele edita ou exclui cada avaliação (RN010). Cada avaliação tem o botão \"Ocultar\": o sistema pergunta se o aluno tem certeza de que quer ocultá-la e, se ele confirmar, a avaliação some da lista dele e não pode mais ser vista por ele. Ocultar não pode ser desfeito e não muda o que o professor e a coordenação veem."
     ]
    },
    {
     "cod": "RN012",
     "tit": "Sala arquivada",
     "linhas": [
-     "Se a sala for arquivada (F04), as avaliações já enviadas continuam disponíveis para leitura, mas nenhuma avaliação nova pode ser enviada, e uma avaliação postada que ainda estava aberta é encerrada."
+     "Se a sala for arquivada (F04), as avaliações já enviadas continuam disponíveis para leitura, mas nenhuma avaliação nova pode ser enviada nem editada, e uma avaliação postada que ainda estava aberta é encerrada."
     ]
    }
   ]
