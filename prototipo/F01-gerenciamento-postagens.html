@@ -54,12 +54,13 @@ let tipos=[
 {id:3,nome:'Comunicado',cor:'#E0A800',desc:'Avisos para a turma',sis:true,ativo:true},
 {id:4,nome:'Material didático',cor:'#2E9D5B',desc:'Arquivos e links de estudo',sis:true,ativo:true},
 {id:8,nome:'Chamada',cor:'#0F8A8A',desc:'Lista de presença da monitoria',sis:true,ativo:true},
+{id:9,nome:'Avaliação',cor:'#D4537E',desc:'Avaliação do monitor postada pelo professor (F13)',sis:true,ativo:true},
 {id:5,nome:'Extra',cor:'#5F5E5A',desc:'Postagem genérica',sis:true,ativo:true},
 {id:6,nome:'Evento',cor:'#7B4FD1',desc:'Palestras e encontros',sis:false,ativo:true},
 {id:7,nome:'Dica da semana',cor:'#E07A1F',desc:'',sis:false,ativo:false}];
 let excluidos=[];
-let posts=[{t:1,tit:'Laços de repetição na prática'},{t:2,tit:'Lista 03 · Estruturas de repetição'},{t:3,tit:'Material novo para a próxima aula'},{t:4,tit:'Guia de estruturas de repetição'},{t:5,tit:'Vídeo recomendado: recursão explicada'},{t:6,tit:'Palestra: carreira em tecnologia'},{t:7,tit:'Use o depurador passo a passo'},{t:8,tit:'Monitoria de 05/11 · Laços de repetição'}];
-let edit=null,corSel=null,nid=9,confirmar=null;
+let posts=[{t:1,tit:'Laços de repetição na prática'},{t:2,tit:'Lista 03 · Estruturas de repetição'},{t:3,tit:'Material novo para a próxima aula'},{t:4,tit:'Guia de estruturas de repetição'},{t:5,tit:'Vídeo recomendado: recursão explicada'},{t:6,tit:'Palestra: carreira em tecnologia'},{t:7,tit:'Use o depurador passo a passo'},{t:8,tit:'Monitoria de 05/11 · Laços de repetição'},{t:9,tit:'Avaliação do monitor · Banco de dados · Turma A'}];
+let edit=null,corSel=null,nid=10,confirmar=null;
 const $=id=>document.getElementById(id);
 const norm=s=>s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function txt(hex){const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;const L=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};const l=.2126*L(r)+.7152*L(g)+.0722*L(b);return (1.05)/(l+.05)>=(l+.05)/.05?'#ffffff':'#1a1a1a'}

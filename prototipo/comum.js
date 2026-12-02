@@ -22,12 +22,16 @@ const FUNCIONALIDADES = [
     passos: ['Arquive a matéria 00008 e veja a conta da Helena.', 'Exclua "Cálculo I", a única matéria que nunca foi usada.', 'Tente cadastrar o código 00030, que já existe arquivado.', 'Edite 00008 e tire a Helena: ela ainda participa de uma sala da matéria.'] },
   { cod: 'F11', nome: 'Registro de presença', arq: 'F11-registro-presenca.html', desc: 'Chamada por link, presença manual e painel de presença do aluno.',
     passos: ['Como Monitor, abra a chamada de hoje com tempo limite de 2 horas.', 'Como Ana, abra o link e clique em "Estou presente".', 'Mude "Agora" para 16:01 e veja a chamada encerrar sozinha.'] },
+  { cod: 'F12', nome: 'Relatório de monitoria', arq: 'F12-relatorio-monitoria.html', desc: 'O monitor escreve relatórios sobre a monitoria da sala, e o professor da sala e a coordenação leem.',
+    passos: ['Como Lucas, crie um relatório e tente pôr o fim do período no futuro: ele é recusado.', 'Ainda como Lucas, envie o rascunho "Relatório de novembro (parcial)" e veja-o como Helena.', 'Como Lucas, exclua o "Relatório de setembro" e veja como Coordenação: só aparece que ele foi excluído.', 'Como Ricardo, veja que só aparecem os relatórios de Banco de dados · Turma A.'] },
+  { cod: 'F13', nome: 'Avaliação', arq: 'F13-avaliacao.html', desc: 'Avaliações anônimas: a avulsa, só com texto, e a postada pelo professor no mural, com estrelas.',
+    passos: ['Como Ana, tente fazer uma avaliação avulsa: ela já enviou uma neste mês. Mude "Hoje" para dezembro e envie.', 'Como Bruno, na sala Banco de dados, abra "Avaliar monitor" no mural e responda com estrelas e texto.', 'Como Helena, poste a avaliação do monitor: depois disso, o botão de postar some.', 'Como Coordenação, veja as avaliações avulsas sobre professores, que o professor não vê.'] },
   { cod: 'EX01', nome: 'Notificações por e-mail', arq: 'EX01-notificacoes-email.html', desc: 'E-mails enviados quando acontece algo que a pessoa precisa saber.',
     passos: ['Clique nos eventos e acompanhe a caixa de entrada.', 'Cada e-mail traz um link direto para o item no sistema.'] }
 ];
 
 const GRUPOS = [
-  { nome: 'Sala de aula', itens: ['F04', 'F06', 'F05', 'F11', 'F07'] },
+  { nome: 'Sala de aula', itens: ['F04', 'F06', 'F05', 'F11', 'F07', 'F12', 'F13'] },
   { nome: 'Seleção de monitores', itens: ['F02', 'F03'] },
   { nome: 'Certificados', itens: ['F08'] },
   { nome: 'Administração', itens: ['F09', 'F10', 'F01'] },

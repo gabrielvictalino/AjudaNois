@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F12 · Relatório de monitoria</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+.rl-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.rl-meta{font-size:12px;color:var(--text-secondary)}
+.rl-b{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:500}
+.rl-btns button{font-size:13px;padding:4px 10px;margin:6px 4px 0 0}
+.rl-pri{background:var(--fill-accent)!important;color:var(--on-accent)!important;border-color:transparent!important}
+.rl-dng{color:var(--on-danger)!important;background:var(--fill-danger)!important;border-color:transparent!important}
+.rl-err{font-size:13px;color:var(--text-danger);margin:4px 0 0}
+.rl-lbl{font-size:12px;color:var(--text-secondary);display:block;margin-top:10px}
+.rl-texto{white-space:pre-wrap;font-size:14px;line-height:1.55;margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border)}
+.rl-anexo{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:3px 8px;border-radius:var(--radius);background:var(--surface-1);margin:6px 6px 0 0}
+.rl-exc{border-style:dashed;opacity:.75}
+</style>
+</head>
+<body>
+<main class="pagina">
+<div style="padding:1rem 0">
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px;background:var(--surface-1);border-radius:12px;padding:10px 14px">
+<label class="rl-meta">Perfil<br><select id="perfil" style="margin-top:4px"><option value="lucas">Monitor · Lucas Costa</option><option value="marina">Monitora · Marina Oliveira</option><option value="helena">Professor · Helena</option><option value="ricardo">Professor · Ricardo</option><option value="coord">Coordenação</option></select></label>
+<span class="rl-meta" style="padding-bottom:8px">Hoje (simulado): 12/11/2026 · Alunos não têm esta tela.</span>
+</div>
+<div id="aviso" style="display:none;font-size:13px;padding:8px 12px;border-radius:var(--radius);margin-bottom:10px"></div>
+<div id="app"></div>
+</div>
+</main>
+<script src="comum.js"></script>
+<script>montarTopo('F12','Monitor, Professor e Coordenação')</script>
+<script>
+const HOJE='2026-11-12';
+const SALAS={
+ algA:{nome:'Algoritmos · Turma A',profs:['helena'],mon:['lucas'],arq:false},
+ alg261:{nome:'Algoritmos · 2026.1',profs:['helena'],mon:['lucas'],arq:true},
+ bdA:{nome:'Banco de dados · Turma A',profs:['ricardo'],mon:['marina'],arq:false},
+ algB:{nome:'Algoritmos · Turma B',profs:['marcos'],mon:[],arq:false}};
+const PESSOAS={lucas:'Lucas Costa',marina:'Marina Oliveira',helena:'Profa. Helena Martins',ricardo:'Prof. Ricardo',coord:'Coordenação'};
+const PAPEL={lucas:'mon',marina:'mon',helena:'prof',ricardo:'prof',coord:'coord'};
+let REL=[
+ {id:1,sala:'algA',autor:'lucas',tit:'Relatório de setembro',ini:'2026-09-01',fim:'2026-09-30',sit:'enviado',env:'2026-10-02T10:15',anexos:['lista-01-resolvida.pdf'],
+  texto:'Foram 8 encontros, com média de 11 alunos por encontro.\n\nTrabalhamos variáveis, entrada e saída e condicionais. A maior dificuldade foi com condicionais encadeadas: muitos alunos esquecem o caso do "senão".\n\nSugestão: dedicar a primeira aula de outubro a exercícios de condicionais antes de começar laços.'},
+ {id:2,sala:'algA',autor:'lucas',tit:'Relatório de outubro',ini:'2026-10-01',fim:'2026-10-31',sit:'enviado',env:'2026-11-03T14:30',anexos:[],
+  texto:'Foram 9 encontros. A presença caiu na semana de provas (5 alunos), mas voltou ao normal depois.\n\nConteúdo: laços de repetição (para, enquanto) e vetores. A turma teve dificuldade em laços aninhados, principalmente em entender a ordem de execução. Usei o depurador passo a passo e ajudou bastante.\n\nO Bruno e a Carla pediram atendimento extra; marquei dois horários individuais.'},
+ {id:3,sala:'algA',autor:'lucas',tit:'Relatório de novembro (parcial)',ini:'2026-11-01',fim:'2026-11-12',sit:'rascunho',env:null,anexos:[],
+  texto:'Até agora: 4 encontros sobre vetores e matrizes.\n\n(continuar depois da monitoria de quinta)'},
+ {id:4,sala:'alg261',autor:'lucas',tit:'Relatório final 2026.1',ini:'2026-03-02',fim:'2026-07-03',sit:'enviado',env:'2026-07-06T09:00',anexos:['frequencia-2026-1.pdf','resumo-notas.png'],
+  texto:'Resumo do semestre: 31 encontros e 9 atendimentos individuais.\n\nOs alunos que frequentaram a monitoria com regularidade tiveram média final 1,8 ponto acima dos que não frequentaram.\n\nPara o próximo semestre, sugiro começar as listas de exercícios já na segunda semana.'},
+ {id:5,sala:'bdA',autor:'marina',tit:'Relatório de setembro',ini:'2026-09-01',fim:'2026-09-30',sit:'excluido',env:'2026-10-01T18:40',exc:'2026-10-15T09:10',anexos:['modelo-er.pdf'],texto:'(conteúdo excluído)'},
+ {id:6,sala:'bdA',autor:'marina',tit:'Relatório de setembro e outubro',ini:'2026-09-01',fim:'2026-10-31',sit:'enviado',env:'2026-11-04T16:20',anexos:[],
+  texto:'Este relatório substitui o de setembro, que enviei com o período errado.\n\nForam 14 encontros. Conteúdo: modelo entidade-relacionamento e normalização. A turma entendeu bem a 1FN e a 2FN; a 3FN ainda gera dúvida.\n\nSugestão: uma aula só de exercícios de normalização antes da prova.'}];
+let nid=7,S={abrir:null,form:null,err:{},confirmar:null,fSala:'',fMon:''};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eu=()=>$('perfil').value,papel=()=>PAPEL[eu()];
+const dBr=d=>d.split('-').reverse().join('/');
+const dtBr=s=>{const[d,t]=s.split('T');return dBr(d)+' às '+t};
+const agoraIso=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${HOJE}T${p(d.getHours())}:${p(d.getMinutes())}`};
+const COR={rascunho:['var(--bg-warning)','var(--text-warning)','Rascunho'],enviado:['var(--bg-success)','var(--text-success)','Enviado'],excluido:['var(--bg-danger)','var(--text-danger)','Excluído']};
+const badge=s=>`<span class="rl-b" style="background:${COR[s][0]};color:${COR[s][1]}">${COR[s][2]}</span>`;
+function aviso(m,e){const a=$('aviso');a.style.display='block';const c=e?['var(--bg-danger)','var(--text-danger)']:['var(--bg-success)','var(--text-success)'];a.style.background=c[0];a.style.color=c[1];a.textContent=m;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',5000)}
+// RN001: salas em que a pessoa é monitora e que ainda estão ativas (RN009).
+const salasMonitor=p=>Object.keys(SALAS).filter(k=>SALAS[k].mon.includes(p));
+const podeCriar=k=>!SALAS[k].arq&&SALAS[k].mon.includes(eu());
+// RN002: quem vê cada relatório.
+function visiveis(){const p=eu(),pp=papel();
+ if(pp==='mon')return REL.filter(r=>r.autor===p);
+ if(pp==='prof')return REL.filter(r=>r.sit!=='rascunho'&&SALAS[r.sala].profs.includes(p));
+ return REL.filter(r=>r.sit!=='rascunho')}
+function render(){$('app').innerHTML=papel()==='mon'?vMonitor():vLeitor()}
+function cartao(r){
+ // RN008: o relatório excluído só mostra que foi excluído.
+ if(r.sit==='excluido')return `<div class="rl-card rl-exc"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:14px;color:var(--text-danger)"><i class="ti ti-trash" aria-hidden="true"></i> Relatório excluído pelo monitor em ${dtBr(r.exc)}</span>${badge('excluido')}</div></div>`;
+ const exc=r.sit==='excluido',aberto=S.abrir===r.id&&!exc,autor=r.autor===eu();
+ let h=`<div class="rl-card ${exc?'rl-exc':''}"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:start"><span style="font-weight:500">${exc?'<i class="ti ti-trash" aria-hidden="true"></i> ':''}${esc(r.tit)}</span>${badge(r.sit)}</div>`;
+ h+=`<div class="rl-meta" style="margin-top:4px">${esc(SALAS[r.sala].nome)}${SALAS[r.sala].arq?' (arquivada)':''} · ${papel()==='mon'?'':'por '+PESSOAS[r.autor]+' · '}período de ${dBr(r.ini)} a ${dBr(r.fim)}</div>`;
+ if(exc)h+=`<div style="font-size:13.5px;margin-top:6px;color:var(--text-danger)">Relatório excluído pelo monitor em ${dtBr(r.exc)}. Enviado em ${dtBr(r.env)}. O texto e os anexos não são mais exibidos.</div>`;
+ else h+=`<div class="rl-meta">${r.sit==='rascunho'?'Rascunho: só você vê.':'Enviado em '+dtBr(r.env)}${r.anexos.length?' · '+r.anexos.length+' anexo(s)':''}</div>`;
+ if(aberto)h+=`<div class="rl-texto">${esc(r.texto)}</div>${r.anexos.map(a=>`<span class="rl-anexo"><i class="ti ti-paperclip" aria-hidden="true"></i>${esc(a)}</span>`).join('')}`;
+ let b='';
+ if(!exc)b+=`<button data-a="abrir" data-id="${r.id}">${aberto?'Fechar':'Ler relatório'}</button>`;
+ if(autor&&r.sit==='rascunho'){b+=`<button data-a="editar" data-id="${r.id}">Editar</button>`;b+=podeCriar(r.sala)?`<button class="rl-pri" data-a="enviar" data-id="${r.id}">Enviar</button>`:'';}
+ if(autor&&!exc)b+=S.confirmar===r.id?`<button class="rl-dng" data-a="okexc" data-id="${r.id}">Confirmar exclusão</button><button data-a="noexc">Voltar</button>`:`<button data-a="excluir" data-id="${r.id}" style="color:var(--text-danger)">Excluir</button>`;
+ if(S.confirmar===r.id)h+=`<div style="font-size:13px;color:var(--text-danger);margin-top:8px">${r.sit==='rascunho'?'O rascunho será apagado e não deixa registro.':'O relatório continuará na lista do professor e da coordenação apenas como "Relatório excluído pelo monitor", sem título, sala, período, texto nem anexos. Não dá para desfazer.'}</div>`;
+ return h+(b?`<div class="rl-btns">${b}</div>`:'')+`</div>`}
+function form(){const f=S.form,e=S.err,salas=salasMonitor(eu()).filter(podeCriar);
+ return `<div class="rl-card"><span style="font-weight:500">${f.id?'Editar rascunho':'Novo relatório'}</span>
+ <label class="rl-lbl">Sala</label><select id="fS" style="width:100%" ${f.id?'disabled':''}>${(f.id?[f.sala]:salas).map(k=>`<option value="${k}" ${f.sala===k?'selected':''}>${esc(SALAS[k].nome)}</option>`).join('')}</select>${f.id?'<p class="rl-meta" style="margin:2px 0 0">A sala não pode ser trocada depois de criado o relatório.</p>':''}
+ <label class="rl-lbl">Título</label><input id="fT" maxlength="100" value="${esc(f.tit)}" placeholder="Relatório de novembro" style="width:100%"><p class="rl-err">${e.tit||''}</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><label class="rl-lbl">Período: início<br><input type="date" id="fI" value="${f.ini}" style="margin-top:4px"></label><label class="rl-lbl">Período: fim<br><input type="date" id="fF" value="${f.fim}" style="margin-top:4px"></label></div><p class="rl-err">${e.per||''}</p>
+ <label class="rl-lbl">Texto <span id="cont">${f.texto.length}</span>/5000</label><textarea id="fX" maxlength="5000" rows="8" style="width:100%;font:inherit" placeholder="O que foi trabalhado, dificuldades da turma, participação dos alunos, sugestões...">${esc(f.texto)}</textarea><p class="rl-err">${e.tex||''}</p>
+ <label class="rl-lbl">Anexos (opcional, até 3 PDFs ou imagens de até 10 MB)</label><div>${f.anexos.map((a,i)=>`<span class="rl-anexo"><i class="ti ti-paperclip" aria-hidden="true"></i>${esc(a)} <button data-a="tiraanexo" data-i="${i}" style="font-size:11px;padding:0 6px">×</button></span>`).join('')}${f.anexos.length<3?`<button data-a="anexar" style="font-size:12.5px;padding:3px 8px;margin-top:6px"><i class="ti ti-upload" aria-hidden="true"></i> Anexar arquivo de exemplo</button>`:''}</div>
+ <div class="rl-btns" style="margin-top:12px"><button data-a="cancform">Cancelar</button><button data-a="salvar">Salvar rascunho</button><button class="rl-pri" data-a="enviarform">Enviar</button></div>
+ <p class="rl-meta" style="margin:6px 0 0">Depois de enviado, o relatório não pode ser editado. Ele pode ser excluído, mas fica registrado que foi excluído.</p></div>`}
+function vMonitor(){const p=eu(),pode=salasMonitor(p).some(podeCriar);
+ let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><span class="rl-meta">Monitor de: ${salasMonitor(p).map(k=>esc(SALAS[k].nome)+(SALAS[k].arq?' (arquivada)':'')).join(', ')}</span>${pode?'<button class="rl-pri" data-a="novo"><i class="ti ti-plus" aria-hidden="true"></i> Novo relatório</button>':''}</div>`;
+ if(S.form)h+=form();
+ const rs=visiveis().slice().sort((a,b)=>(b.env||'9').localeCompare(a.env||'9'));
+ h+=`<p style="margin:1rem 0 6px;font-weight:500;font-size:15px">Meus relatórios</p>`;
+ h+=rs.length?rs.map(cartao).join(''):'<p class="rl-meta">Nenhum relatório ainda.</p>';return h}
+function vLeitor(){const coord=papel()==='coord';let rs=visiveis();
+ const salas=[...new Set(rs.map(r=>r.sala))],mons=[...new Set(rs.map(r=>r.autor))];
+ if(S.fSala)rs=rs.filter(r=>r.sala===S.fSala);if(S.fMon)rs=rs.filter(r=>r.autor===S.fMon);
+ rs=rs.slice().sort((a,b)=>b.env.localeCompare(a.env));
+ let h=`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px"><label class="rl-meta">Sala<br><select id="fSala" style="margin-top:4px"><option value="">${coord?'Todas as salas':'Todas as minhas salas'}</option>${salas.map(k=>`<option value="${k}" ${S.fSala===k?'selected':''}>${esc(SALAS[k].nome)}</option>`).join('')}</select></label>${coord?`<label class="rl-meta">Monitor<br><select id="fMon" style="margin-top:4px"><option value="">Todos</option>${mons.map(m=>`<option value="${m}" ${S.fMon===m?'selected':''}>${PESSOAS[m]}</option>`).join('')}</select></label>`:''}<span class="rl-meta" style="padding-bottom:6px">${coord?'A coordenação vê os relatórios de todas as salas.':'Você vê só os relatórios das salas em que leciona.'} Rascunhos não aparecem.</span></div>`;
+ h+=rs.length?rs.map(cartao).join(''):`<div class="rl-card rl-meta">Nenhum relatório enviado${coord?'':' nas suas salas'} ainda.</div>`;return h}
+function lerForm(){const f=S.form;if(!f.id)f.sala=$('fS').value;f.tit=$('fT').value;f.ini=$('fI').value;f.fim=$('fF').value;f.texto=$('fX').value}
+function validar(){const f=S.form,e={};
+ if(!f.tit.trim())e.tit='Informe o título.';
+ if(!f.ini||!f.fim)e.per='Informe o início e o fim do período.';else if(f.ini>f.fim)e.per='O início não pode ser depois do fim.';else if(f.fim>HOJE)e.per='O fim do período não pode estar no futuro.';
+ if(!f.texto.trim())e.tex='Escreva o texto do relatório.';
+ S.err=e;return !Object.keys(e).length}
+function gravar(sit){const f=S.form;let r=f.id?REL.find(x=>x.id===f.id):null;
+ const dados={sala:f.sala,tit:f.tit.trim(),ini:f.ini,fim:f.fim,texto:f.texto.trim(),anexos:f.anexos.slice()};
+ if(r)Object.assign(r,dados);else{r={id:nid++,autor:eu(),sit:'rascunho',env:null,...dados};REL.push(r)}
+ if(sit==='enviado'){r.sit='enviado';r.env=agoraIso()}
+ S.form=null;S.err={};return r}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!document.querySelector('main').contains(b))return;const a=b.dataset.a,r=REL.find(x=>x.id===+b.dataset.id);
+ if(a==='novo'){const k=salasMonitor(eu()).filter(podeCriar)[0];S.form={sala:k,tit:'',ini:'',fim:HOJE,texto:'',anexos:[]};S.err={};S.confirmar=null}
+ if(a==='editar'){S.form={id:r.id,sala:r.sala,tit:r.tit,ini:r.ini,fim:r.fim,texto:r.texto,anexos:r.anexos.slice()};S.err={};S.confirmar=null}
+ if(a==='cancform'){S.form=null;S.err={}}
+ if(a==='anexar'){lerForm();const n=S.form.anexos.length+1;S.form.anexos.push(n%2?`anexo-${n}.pdf`:`foto-quadro-${n}.jpg`)}
+ if(a==='tiraanexo'){lerForm();S.form.anexos.splice(+b.dataset.i,1)}
+ if(a==='salvar'){lerForm();if(!validar()){render();return}const x=gravar('rascunho');aviso(`Rascunho "${x.tit}" salvo. Só você vê este relatório.`)}
+ if(a==='enviarform'){lerForm();if(!validar()){render();return}const x=gravar('enviado');aviso(`Relatório "${x.tit}" enviado. O professor da sala e a coordenação já podem ler.`)}
+ if(a==='enviar'){r.sit='enviado';r.env=agoraIso();aviso(`Relatório "${r.tit}" enviado. O professor da sala e a coordenação já podem ler.`)}
+ if(a==='abrir')S.abrir=S.abrir===r.id?null:r.id;
+ if(a==='excluir'){S.confirmar=r.id;S.form=null}
+ if(a==='noexc')S.confirmar=null;
+ if(a==='okexc'){S.confirmar=null;if(r.sit==='rascunho'){REL=REL.filter(x=>x!==r);aviso('Rascunho excluído.')}else{r.sit='excluido';r.exc=agoraIso();r.texto='';r.anexos=[];if(S.abrir===r.id)S.abrir=null;aviso('Relatório excluído. Para o professor e a coordenação, ele aparece só como excluído.')}}
+ render()});
+document.addEventListener('input',e=>{if(e.target.id==='fX')$('cont').textContent=e.target.value.length});
+document.addEventListener('change',e=>{if(e.target.id==='fSala'){S.fSala=e.target.value;render()}if(e.target.id==='fMon'){S.fMon=e.target.value;render()}});
+$('perfil').addEventListener('change',()=>{S={abrir:null,form:null,err:{},confirmar:null,fSala:'',fMon:''};render()});
+render();
+</script>
+</body>
+</html>

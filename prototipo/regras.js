@@ -35,7 +35,7 @@ const REGRAS = {
     "cod": "RN005",
     "tit": "Tipos do sistema",
     "linhas": [
-     "Aula, Atividade, Comunicado, Material didático, Chamada e Extra já vêm cadastrados, cada um com uma cor padrão. O coordenador pode alterar o nome exibido e a cor desses tipos, mas não pode desativá-los nem excluí-los."
+     "Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação e Extra já vêm cadastrados, cada um com uma cor padrão. O coordenador pode alterar o nome exibido e a cor desses tipos, mas não pode desativá-los nem excluí-los."
     ]
    },
    {
@@ -626,6 +626,13 @@ const REGRAS = {
     "linhas": [
      "A chamada segue as regras da F11. Ela é publicada no mural quando é aberta, com o título, a data e a situação, e, na chamada pelo link, mostra aos alunos o botão \"Estou presente\" enquanto está aberta. Na chamada manual, o botão não aparece, e só a equipe da sala marca presença (F11, RN014). Uma chamada não é excluída pelo mural: quando aberta por engano, ela é cancelada (F11, RN008)."
     ]
+   },
+   {
+    "cod": "RN015",
+    "tit": "Avaliação",
+    "linhas": [
+     "A avaliação segue as regras da F13. Só o professor da sala publica esse tipo, uma única vez por sala, e ele não aparece para coordenadores e monitores na hora de publicar. No mural, ela mostra o título, o prazo e a situação e, enquanto está aberta, mostra aos alunos o botão \"Avaliar monitor\" (F13, RN006). As respostas não aparecem no mural."
+    ]
    }
   ]
  },
@@ -1133,6 +1140,163 @@ const REGRAS = {
     "tit": "Chamada manual",
     "linhas": [
      "Ao abrir a chamada, escolhe-se a forma de registro: pelo link ou manual. Na chamada manual, nenhum link é gerado e o aluno não marca a própria presença: o botão \"Estou presente\" não aparece no mural nem no cartão da aula. Só o monitor, o professor ou o coordenador marca a presença de cada aluno (RN007). Ao encerrar, quem não foi marcado fica ausente. A forma de registro não pode ser trocada depois que a chamada é aberta."
+    ]
+   }
+  ]
+ },
+ "F12": {
+  "nome": "Relatório de monitoria",
+  "regras": [
+   {
+    "cod": "RN001",
+    "tit": "Autoria",
+    "linhas": [
+     "Só o monitor da sala escreve relatórios, e só nas salas em que é monitor (F02). Cada relatório pertence a uma única sala, escolhida ao criá-lo, e a sala não pode ser trocada depois."
+    ]
+   },
+   {
+    "cod": "RN002",
+    "tit": "Quem lê",
+    "linhas": [
+     "Um relatório enviado pode ser lido pelo monitor que o escreveu, pelos professores da sala e pelo coordenador. O professor vê apenas os relatórios das salas em que leciona. O coordenador vê os relatórios de todas as salas e pode filtrar por sala e por monitor. Alunos, outros monitores e professores de outras salas não veem os relatórios, e o aluno não tem esta tela no sistema."
+    ]
+   },
+   {
+    "cod": "RN003",
+    "tit": "Campos",
+    "linhas": [
+     "O título é obrigatório e tem no máximo 100 caracteres. O texto é obrigatório e tem no máximo 5.000 caracteres. Os anexos são opcionais, com até 3 arquivos PDF ou imagem de até 10 MB cada."
+    ]
+   },
+   {
+    "cod": "RN004",
+    "tit": "Período coberto",
+    "linhas": [
+     "O relatório informa o período que ele cobre, com data de início e de fim. A data de início não pode ser depois da data de fim, e a data de fim não pode estar no futuro. Os períodos de relatórios diferentes podem se sobrepor."
+    ]
+   },
+   {
+    "cod": "RN005",
+    "tit": "Vários relatórios",
+    "linhas": [
+     "O monitor pode escrever quantos relatórios quiser para a mesma sala, por exemplo um por mês ou um no fim do semestre."
+    ]
+   },
+   {
+    "cod": "RN006",
+    "tit": "Rascunho",
+    "linhas": [
+     "O relatório pode ser salvo como rascunho. Enquanto é rascunho, só o autor o vê e pode editá-lo, enviá-lo ou excluí-lo. Um rascunho excluído some sem deixar registro."
+    ]
+   },
+   {
+    "cod": "RN007",
+    "tit": "Envio",
+    "linhas": [
+     "Ao enviar, o relatório passa a ser visto pelos professores da sala e pelo coordenador (RN002), e o sistema guarda a data e a hora do envio. Um relatório enviado não pode mais ser editado."
+    ]
+   },
+   {
+    "cod": "RN008",
+    "tit": "Exclusão depois do envio",
+    "linhas": [
+     "O monitor que enviou o relatório pode excluí-lo depois do envio, com confirmação. O relatório não some da lista, mas passa para a situação Excluído e aparece apenas como \"Relatório excluído pelo monitor em [data]\": o título, a sala, o período, o texto e os anexos deixam de ser exibidos para todos. A exclusão não pode ser desfeita. Só o autor exclui o próprio relatório: o professor e o coordenador apenas leem."
+    ]
+   },
+   {
+    "cod": "RN009",
+    "tit": "Fim da monitoria",
+    "linhas": [
+     "Se a sala for arquivada (F04) ou o monitor deixar de ser monitor dela, os relatórios já enviados continuam disponíveis para leitura, mas o monitor não pode criar novos relatórios nem enviar rascunhos daquela sala."
+    ]
+   }
+  ]
+ },
+ "F13": {
+  "nome": "Avaliação",
+  "regras": [
+   {
+    "cod": "RN001",
+    "tit": "Dois tipos de avaliação",
+    "linhas": [
+     "A avaliação avulsa e a avaliação postada pelo professor são distintas. A avulsa fica na área \"Fazer uma avaliação\" da sala e pode ser enviada a qualquer momento. A postada aparece no mural da sala, só existe quando o professor a posta e só recebe respostas dos alunos. Responder à avaliação postada não conta no limite da avaliação avulsa (RN004)."
+    ]
+   },
+   {
+    "cod": "RN002",
+    "tit": "Avaliação avulsa do monitor",
+    "linhas": [
+     "O aluno ativo da sala pode avaliar o monitor da sala pela área \"Fazer uma avaliação\". Se a sala tiver mais de um monitor, o aluno escolhe qual avaliar. A avaliação é só texto, com até 1.000 caracteres, e não tem nota."
+    ]
+   },
+   {
+    "cod": "RN003",
+    "tit": "Avaliação avulsa do professor",
+    "linhas": [
+     "O monitor alocado na sala pode avaliar o professor da sala pela área \"Fazer uma avaliação\", dizendo o que acha dele. Se a sala tiver mais de um professor, o monitor escolhe qual avaliar. A avaliação é só texto, com até 2.000 caracteres, e não tem nota."
+    ]
+   },
+   {
+    "cod": "RN004",
+    "tit": "Uma avaliação avulsa por mês",
+    "linhas": [
+     "Cada pessoa pode enviar no máximo uma avaliação avulsa por mês em cada sala. O limite é por pessoa: dois alunos da mesma sala podem enviar uma avaliação cada um no mesmo mês. Se a pessoa já enviou uma avaliação avulsa naquela sala no mês, o sistema informa a partir de que dia ela pode enviar outra."
+    ]
+   },
+   {
+    "cod": "RN005",
+    "tit": "Avaliação postada pelo professor",
+    "linhas": [
+     "\"Avaliação\" é um tipo de postagem do sistema (F01). Só o professor da sala publica esse tipo: coordenadores, monitores e alunos não podem publicá-lo. O professor não é obrigado a postar a avaliação, mas, se postar, só pode fazê-lo uma única vez por sala. Como cada sala corresponde a um período, isso dá no máximo uma avaliação postada por período. Depois de postada, a opção de postar outra avaliação deixa de aparecer naquela sala."
+    ]
+   },
+   {
+    "cod": "RN006",
+    "tit": "Exibição no mural",
+    "linhas": [
+     "A avaliação postada aparece no mural da sala com a etiqueta e a cor do tipo \"Avaliação\", o título, o prazo e a situação. Enquanto ela está aberta, os alunos ativos da sala veem o botão \"Avaliar monitor\". Depois que o aluno responde, o cartão mostra que a resposta dele foi enviada. Quando o prazo termina, a avaliação fica \"Encerrada\" e não recebe mais respostas. As respostas não aparecem no mural."
+    ]
+   },
+   {
+    "cod": "RN007",
+    "tit": "Resposta à avaliação postada",
+    "linhas": [
+     "Para responder, o aluno dá uma nota de 1 a 5 estrelas e escreve um texto com até 1.000 caracteres, e os dois são obrigatórios. Se a sala tiver mais de um monitor, o aluno responde sobre cada um deles. Cada aluno responde uma única vez. Responder não é obrigatório: a avaliação fica disponível no mural para o aluno responder até o prazo."
+    ]
+   },
+   {
+    "cod": "RN008",
+    "tit": "Acompanhamento da avaliação postada",
+    "linhas": [
+     "O professor da sala e o coordenador veem quantos alunos ativos já responderam, a média das estrelas de cada monitor e os textos das respostas, sem o nome de quem respondeu."
+    ]
+   },
+   {
+    "cod": "RN009",
+    "tit": "Anonimato",
+    "linhas": [
+     "Todas as avaliações são anônimas, tanto as avulsas quanto as respostas à avaliação postada. Quem lê vê apenas \"Aluno anônimo\" ou \"Monitor anônimo\", a sala, o avaliado e a data. O sistema guarda quem enviou só para aplicar o limite por mês (RN004) e impedir que um aluno responda duas vezes (RN007), e não mostra essa informação a ninguém."
+    ]
+   },
+   {
+    "cod": "RN010",
+    "tit": "Quem lê",
+    "linhas": [
+     "As avaliações sobre o monitor, avulsas ou postadas, são lidas pelos professores da sala e pelo coordenador. As avaliações sobre o professor são lidas só pelo coordenador. Quem é avaliado não vê as avaliações sobre si, e os alunos não veem as avaliações dos outros alunos."
+    ]
+   },
+   {
+    "cod": "RN011",
+    "tit": "Depois do envio",
+    "linhas": [
+     "Nenhuma avaliação pode ser editada nem excluída depois de enviada."
+    ]
+   },
+   {
+    "cod": "RN012",
+    "tit": "Sala arquivada",
+    "linhas": [
+     "Se a sala for arquivada (F04), as avaliações já enviadas continuam disponíveis para leitura, mas nenhuma avaliação nova pode ser enviada, e uma avaliação postada que ainda estava aberta é encerrada."
     ]
    }
   ]

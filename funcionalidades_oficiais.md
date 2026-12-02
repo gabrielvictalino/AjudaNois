@@ -5,7 +5,7 @@ O coordenador cadastra os tipos de postagem que professores e monitores podem us
 
 Existem dois grupos de tipos:
 
-- **Tipos do sistema**: Aula, Atividade, Comunicado, Material didático, Chamada e Extra. Eles já vêm cadastrados. Aula, Atividade, Comunicado, Material didático e Chamada têm comportamento próprio (a aula pode ter uma chamada de presença ligada, a atividade recebe entregas, o comunicado controla leituras, a chamada registra presenças pela F11). O Extra é a postagem genérica, com título, texto e anexos, para o que não se encaixa nos outros tipos.
+- **Tipos do sistema**: Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação e Extra. Eles já vêm cadastrados. Aula, Atividade, Comunicado, Material didático, Chamada e Avaliação têm comportamento próprio (a aula pode ter uma chamada de presença ligada, a atividade recebe entregas, o comunicado controla leituras, a chamada registra presenças pela F11, a avaliação recebe as avaliações dos alunos sobre o monitor pela F13). O Extra é a postagem genérica, com título, texto e anexos, para o que não se encaixa nos outros tipos.
 - **Tipos personalizados**: criados pelo coordenador, como "Evento", "Dica da semana", "Vídeo" ou "Enquete". Funcionam como a postagem Extra, com título, texto e anexos, mas com nome e cor próprios.
 
 **Complexidade:** Média.
@@ -34,7 +34,7 @@ A cor é obrigatória e pode ser escolhida numa paleta ou num seletor livre. Ela
 A cor do texto sobre a etiqueta do tipo (preto ou branco) é escolhida automaticamente pelo contraste com a cor de fundo, para que o nome continue legível.
 
 #### RN005 - Tipos do sistema
-Aula, Atividade, Comunicado, Material didático, Chamada e Extra já vêm cadastrados, cada um com uma cor padrão. O coordenador pode alterar o nome exibido e a cor desses tipos, mas não pode desativá-los nem excluí-los.
+Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação e Extra já vêm cadastrados, cada um com uma cor padrão. O coordenador pode alterar o nome exibido e a cor desses tipos, mas não pode desativá-los nem excluí-los.
 
 #### RN006 - Exclusão
 O coordenador pode excluir qualquer tipo personalizado, mesmo que ele tenha postagens. A exclusão pede confirmação e informa quantas postagens usam o tipo. As postagens já publicadas continuam na sala, exibindo o último nome e a última cor do tipo, com a indicação "tipo excluído". Depois da exclusão, não é mais possível criar postagens desse tipo, e o nome excluído continua reservado: nenhum tipo novo nem renomeado pode usá-lo.
@@ -401,6 +401,7 @@ Coordenadores, professores e monitores publicam postagens no mural da sala. Ao p
 | Atividade | título, prazo, questões, pontos, gabarito e regras de atraso (F05) | instruções | prazo, número de questões, total de pontos e regra de atraso |
 | Comunicado | título, mensagem, destinatários (sala toda ou alunos específicos) | urgente, fixar no topo | destinatários, marca de urgente e leituras |
 | Material didático | título, unidade ou assunto, arquivo ou link (pelo menos um) | descrição | unidade, arquivo para baixar e link |
+| Avaliação | título, prazo (só o professor da sala publica, uma vez por sala, pela F13) | instruções | prazo, situação e, para os alunos, botão "Avaliar monitor" |
 | Extra | título, texto | link, anexo | texto, link e anexo |
 | Tipos personalizados | os mesmos do Extra | os mesmos do Extra | como o Extra, com o nome e a cor do tipo |
 
@@ -447,6 +448,9 @@ Somente os participantes ativos da sala veem o mural. As postagens aparecem da m
 
 #### RN014 - Chamada
 A chamada segue as regras da F11. Ela é publicada no mural quando é aberta, com o título, a data e a situação, e, na chamada pelo link, mostra aos alunos o botão "Estou presente" enquanto está aberta. Na chamada manual, o botão não aparece, e só a equipe da sala marca presença (F11, RN014). Uma chamada não é excluída pelo mural: quando aberta por engano, ela é cancelada (F11, RN008).
+
+#### RN015 - Avaliação
+A avaliação segue as regras da F13. Só o professor da sala publica esse tipo, uma única vez por sala, e ele não aparece para coordenadores e monitores na hora de publicar. No mural, ela mostra o título, o prazo e a situação e, enquanto está aberta, mostra aos alunos o botão "Avaliar monitor" (F13, RN006). As respostas não aparecem no mural.
 
 ### Comentários
 Os comentários em cada postagem estão especificados na F07.
@@ -821,6 +825,124 @@ A chamada é um tipo de postagem do sistema (F01). Ao ser aberta, ela é publica
 
 #### RN014 - Chamada manual
 Ao abrir a chamada, escolhe-se a forma de registro: pelo link ou manual. Na chamada manual, nenhum link é gerado e o aluno não marca a própria presença: o botão "Estou presente" não aparece no mural nem no cartão da aula. Só o monitor, o professor ou o coordenador marca a presença de cada aluno (RN007). Ao encerrar, quem não foi marcado fica ausente. A forma de registro não pode ser trocada depois que a chamada é aberta.
+
+---
+
+## F12 - Relatório de monitoria
+O monitor escreve relatórios sobre a monitoria de uma sala: o que foi trabalhado, as dificuldades da turma, a participação dos alunos e sugestões. O professor responsável pela sala e o coordenador leem esses relatórios. Alunos não têm acesso a esta funcionalidade.
+
+**Complexidade:** Fácil.
+
+### Campos do relatório
+| Campo | Obrigatório | Exemplo |
+|---|---|---|
+| Sala | sim | Algoritmos · Turma A |
+| Título | sim | Relatório de outubro |
+| Período coberto | sim (início e fim) | 01/10/2026 a 31/10/2026 |
+| Texto | sim | A turma teve dificuldade em laços aninhados... |
+| Anexos | não | lista-de-exercicios.pdf |
+| Situação | definida pelo sistema | Rascunho, Enviado ou Excluído |
+| Enviado em | definido pelo sistema | 03/11/2026 às 14:30 |
+| Excluído em | definido pelo sistema | 15/10/2026 às 09:10 |
+
+### Regras de negócio
+
+#### RN001 - Autoria
+Só o monitor da sala escreve relatórios, e só nas salas em que é monitor (F02). Cada relatório pertence a uma única sala, escolhida ao criá-lo, e a sala não pode ser trocada depois.
+
+#### RN002 - Quem lê
+Um relatório enviado pode ser lido pelo monitor que o escreveu, pelos professores da sala e pelo coordenador. O professor vê apenas os relatórios das salas em que leciona. O coordenador vê os relatórios de todas as salas e pode filtrar por sala e por monitor. Alunos, outros monitores e professores de outras salas não veem os relatórios, e o aluno não tem esta tela no sistema.
+
+#### RN003 - Campos
+O título é obrigatório e tem no máximo 100 caracteres. O texto é obrigatório e tem no máximo 5.000 caracteres. Os anexos são opcionais, com até 3 arquivos PDF ou imagem de até 10 MB cada.
+
+#### RN004 - Período coberto
+O relatório informa o período que ele cobre, com data de início e de fim. A data de início não pode ser depois da data de fim, e a data de fim não pode estar no futuro. Os períodos de relatórios diferentes podem se sobrepor.
+
+#### RN005 - Vários relatórios
+O monitor pode escrever quantos relatórios quiser para a mesma sala, por exemplo um por mês ou um no fim do semestre.
+
+#### RN006 - Rascunho
+O relatório pode ser salvo como rascunho. Enquanto é rascunho, só o autor o vê e pode editá-lo, enviá-lo ou excluí-lo. Um rascunho excluído some sem deixar registro.
+
+#### RN007 - Envio
+Ao enviar, o relatório passa a ser visto pelos professores da sala e pelo coordenador (RN002), e o sistema guarda a data e a hora do envio. Um relatório enviado não pode mais ser editado.
+
+#### RN008 - Exclusão depois do envio
+O monitor que enviou o relatório pode excluí-lo depois do envio, com confirmação. O relatório não some da lista, mas passa para a situação Excluído e aparece apenas como "Relatório excluído pelo monitor em [data]": o título, a sala, o período, o texto e os anexos deixam de ser exibidos para todos. A exclusão não pode ser desfeita. Só o autor exclui o próprio relatório: o professor e o coordenador apenas leem.
+
+#### RN009 - Fim da monitoria
+Se a sala for arquivada (F04) ou o monitor deixar de ser monitor dela, os relatórios já enviados continuam disponíveis para leitura, mas o monitor não pode criar novos relatórios nem enviar rascunhos daquela sala.
+
+---
+
+## F13 - Avaliação
+A avaliação é a forma de alunos e monitores dizerem o que acham de quem trabalha com eles na sala. Existem dois tipos, distintos e em lugares diferentes. A avaliação avulsa fica na área "Fazer uma avaliação" da sala: o aluno avalia o monitor, e o monitor avalia o professor, só com texto, no máximo uma vez por mês em cada sala. A avaliação postada pelo professor é uma postagem do tipo "Avaliação" no mural da sala: o professor pode postá-la uma única vez por sala, e os alunos respondem dando uma nota em estrelas e um texto sobre o monitor. Todas as avaliações são anônimas. As avaliações sobre o monitor vão para o professor da sala e para a coordenação, e as avaliações sobre o professor vão só para a coordenação.
+
+A avaliação é diferente do relatório de monitoria (F12): o relatório conta o que aconteceu na monitoria, e a avaliação é a opinião de uma pessoa sobre outra.
+
+**Complexidade:** Fácil.
+
+### Campos da avaliação avulsa
+| Campo | Obrigatório | Exemplo |
+|---|---|---|
+| Sala | sim | Algoritmos · Turma A |
+| Avaliado | sim | Lucas Costa (monitor) ou Helena Martins (professora) |
+| Texto | sim | O monitor explica bem, mas às vezes começa a monitoria atrasado. |
+| Enviada em | definido pelo sistema | 12/11/2026 às 15:20 |
+
+### Campos da avaliação postada pelo professor
+| Campo | Obrigatório | Exemplo |
+|---|---|---|
+| Título | sim | Avaliação do monitor · Algoritmos · Turma A |
+| Prazo | sim | 30/11/2026 |
+| Instruções | não | Avalie a monitoria deste semestre. |
+| Situação | definida pelo sistema | Aberta ou Encerrada |
+
+### Campos da resposta à avaliação postada
+| Campo | Obrigatório | Exemplo |
+|---|---|---|
+| Nota | sim | 4 estrelas (de 1 a 5) |
+| Texto | sim | As listas resolvidas ajudaram muito na prova. |
+| Enviada em | definido pelo sistema | 18/11/2026 às 10:05 |
+
+### Regras de negócio
+
+#### RN001 - Dois tipos de avaliação
+A avaliação avulsa e a avaliação postada pelo professor são distintas. A avulsa fica na área "Fazer uma avaliação" da sala e pode ser enviada a qualquer momento. A postada aparece no mural da sala, só existe quando o professor a posta e só recebe respostas dos alunos. Responder à avaliação postada não conta no limite da avaliação avulsa (RN004).
+
+#### RN002 - Avaliação avulsa do monitor
+O aluno ativo da sala pode avaliar o monitor da sala pela área "Fazer uma avaliação". Se a sala tiver mais de um monitor, o aluno escolhe qual avaliar. A avaliação é só texto, com até 1.000 caracteres, e não tem nota.
+
+#### RN003 - Avaliação avulsa do professor
+O monitor alocado na sala pode avaliar o professor da sala pela área "Fazer uma avaliação", dizendo o que acha dele. Se a sala tiver mais de um professor, o monitor escolhe qual avaliar. A avaliação é só texto, com até 2.000 caracteres, e não tem nota.
+
+#### RN004 - Uma avaliação avulsa por mês
+Cada pessoa pode enviar no máximo uma avaliação avulsa por mês em cada sala. O limite é por pessoa: dois alunos da mesma sala podem enviar uma avaliação cada um no mesmo mês. Se a pessoa já enviou uma avaliação avulsa naquela sala no mês, o sistema informa a partir de que dia ela pode enviar outra.
+
+#### RN005 - Avaliação postada pelo professor
+"Avaliação" é um tipo de postagem do sistema (F01). Só o professor da sala publica esse tipo: coordenadores, monitores e alunos não podem publicá-lo. O professor não é obrigado a postar a avaliação, mas, se postar, só pode fazê-lo uma única vez por sala. Como cada sala corresponde a um período, isso dá no máximo uma avaliação postada por período. Depois de postada, a opção de postar outra avaliação deixa de aparecer naquela sala.
+
+#### RN006 - Exibição no mural
+A avaliação postada aparece no mural da sala com a etiqueta e a cor do tipo "Avaliação", o título, o prazo e a situação. Enquanto ela está aberta, os alunos ativos da sala veem o botão "Avaliar monitor". Depois que o aluno responde, o cartão mostra que a resposta dele foi enviada. Quando o prazo termina, a avaliação fica "Encerrada" e não recebe mais respostas. As respostas não aparecem no mural.
+
+#### RN007 - Resposta à avaliação postada
+Para responder, o aluno dá uma nota de 1 a 5 estrelas e escreve um texto com até 1.000 caracteres, e os dois são obrigatórios. Se a sala tiver mais de um monitor, o aluno responde sobre cada um deles. Cada aluno responde uma única vez. Responder não é obrigatório: a avaliação fica disponível no mural para o aluno responder até o prazo.
+
+#### RN008 - Acompanhamento da avaliação postada
+O professor da sala e o coordenador veem quantos alunos ativos já responderam, a média das estrelas de cada monitor e os textos das respostas, sem o nome de quem respondeu.
+
+#### RN009 - Anonimato
+Todas as avaliações são anônimas, tanto as avulsas quanto as respostas à avaliação postada. Quem lê vê apenas "Aluno anônimo" ou "Monitor anônimo", a sala, o avaliado e a data. O sistema guarda quem enviou só para aplicar o limite por mês (RN004) e impedir que um aluno responda duas vezes (RN007), e não mostra essa informação a ninguém.
+
+#### RN010 - Quem lê
+As avaliações sobre o monitor, avulsas ou postadas, são lidas pelos professores da sala e pelo coordenador. As avaliações sobre o professor são lidas só pelo coordenador. Quem é avaliado não vê as avaliações sobre si, e os alunos não veem as avaliações dos outros alunos.
+
+#### RN011 - Depois do envio
+Nenhuma avaliação pode ser editada nem excluída depois de enviada.
+
+#### RN012 - Sala arquivada
+Se a sala for arquivada (F04), as avaliações já enviadas continuam disponíveis para leitura, mas nenhuma avaliação nova pode ser enviada, e uma avaliação postada que ainda estava aberta é encerrada.
 
 ---
 
