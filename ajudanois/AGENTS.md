@@ -30,9 +30,10 @@
 
 ## Subdomínios
 - administrativo
-- pedagogico
+- selecao
+- sala
 - comunicacao
-- recomendacao
+- certificacao
 
 ## Maven
 - groupId: br.com.ajudanois

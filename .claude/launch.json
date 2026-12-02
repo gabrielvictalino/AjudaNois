@@ -6,6 +6,21 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8767", "--bind", "127.0.0.1", "--directory", "prototipo"],
       "port": 8767
+    },
+    {
+      "name": "backend",
+      "runtimeExecutable": "C:\\Users\\vagne\\tools\\apache-maven-3.9.11\\bin\\mvn.cmd",
+      "runtimeArgs": ["-f", "ajudanois\\pom.xml", "spring-boot:test-run", "-pl", "ui-backend"],
+      "env": { "JAVA_HOME": "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.5.10002-hotspot" },
+      "port": 8080,
+      "autoPort": false
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "ajudanois\\ui-frontend\\src\\main\\react", "start"],
+      "port": 4200,
+      "autoPort": false
     }
   ]
 }

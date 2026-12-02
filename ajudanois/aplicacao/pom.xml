@@ -19,7 +19,27 @@
 
 		<dependency>
 			<groupId>${project.groupId}</groupId>
-			<artifactId>ajudanois-dominio-ajudanois</artifactId>
+			<artifactId>ajudanois-dominio-administrativo</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>${project.groupId}</groupId>
+			<artifactId>ajudanois-dominio-selecao</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>${project.groupId}</groupId>
+			<artifactId>ajudanois-dominio-sala</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>${project.groupId}</groupId>
+			<artifactId>ajudanois-dominio-comunicacao</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>${project.groupId}</groupId>
+			<artifactId>ajudanois-dominio-certificacao</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 

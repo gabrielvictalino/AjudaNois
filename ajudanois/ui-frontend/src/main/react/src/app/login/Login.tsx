@@ -42,7 +42,7 @@ export function Login() {
           <h1 className="h4 mb-3 text-center">Entrar</h1>
           <Form onSubmit={handleSubmit((credenciais) => mutate(credenciais))} noValidate>
             <Form.Group className="mb-3" controlId="usuario">
-              <Form.Label>Usuário</Form.Label>
+              <Form.Label>E-mail</Form.Label>
               <Form.Control autoFocus {...register('usuario', { required: true })} />
             </Form.Group>
             <Form.Group className="mb-3" controlId="senha">

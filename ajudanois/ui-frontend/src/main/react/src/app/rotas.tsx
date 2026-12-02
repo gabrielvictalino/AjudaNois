@@ -1,9 +1,21 @@
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { exigirAutenticacao, RotaProtegida } from '../d5';
 import { ErroRota } from '../d5/bootstrap/ErroRota';
 import { App } from './App';
+import { EmConstrucao } from './em-construcao/EmConstrucao';
+import { paginasEmConstrucao } from './navegacao';
 
-export const rotas = [
+/**
+ * Uma rota por página do menu e das abas da sala (ver `navegacao.ts`). Ao programar uma
+ * funcionalidade, coloque as rotas dela antes de `paginasPendentes`: a primeira rota que casa com
+ * o caminho é a usada, então a página real substitui a de "em construção".
+ */
+const paginasPendentes: RouteObject[] = paginasEmConstrucao().map((pagina) => ({
+  path: pagina.caminho.slice(1),
+  element: <EmConstrucao titulo={pagina.titulo} funcionalidade={pagina.funcionalidade} />,
+}));
+
+export const rotas: RouteObject[] = [
   {
     path: '/',
     Component: App,
@@ -15,7 +27,6 @@ export const rotas = [
         lazy: async () => ({ Component: (await import('./login/Login')).Login }),
       },
       {
-        // Adicione aqui as rotas de cada agregado, dentro desta rota protegida.
         Component: RotaProtegida,
         // Erros dos loaders das rotas filhas, exibidos dentro do layout, com o menu
         ErrorBoundary: ErroRota,
@@ -26,6 +37,13 @@ export const rotas = [
             path: 'inicio',
             lazy: async () => ({ Component: (await import('./inicio/Inicio')).Inicio }),
           },
+          {
+            path: 'administrativo/sala/:id/visualizacao',
+            lazy: async () => ({
+              Component: (await import('./sala/SalaVisualizacao')).SalaVisualizacao,
+            }),
+          },
+          ...paginasPendentes,
         ],
       },
     ],

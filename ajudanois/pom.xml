@@ -30,7 +30,11 @@
 
 	<modules>
 		<module>dominio-compartilhado</module>
-		<module>dominio-ajudanois</module>
+		<module>dominio-administrativo</module>
+		<module>dominio-selecao</module>
+		<module>dominio-sala</module>
+		<module>dominio-comunicacao</module>
+		<module>dominio-certificacao</module>
 		<module>aplicacao</module>
 		<module>infraestrutura</module>
 		<module>ui-backend</module>

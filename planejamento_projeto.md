@@ -231,13 +231,41 @@ Uma funcionalidade só é marcada como pronta quando tem:
 - [ ] teste manual no navegador com os usuários de teste;
 - [ ] linha no `REGISTRO_IA.md` no commit.
 
-## 10. Acompanhamento
+## 10. Como rodar
+
+Precisa do JDK 25 e do Maven 3.9 no PATH, e do Node.js para o frontend.
+
+```powershell
+mvn -f ajudanois/pom.xml install -pl '!ui-frontend'
+```
+
+```powershell
+mvn -f ajudanois/pom.xml spring-boot:test-run -pl ui-backend
+```
+
+```powershell
+npm --prefix ajudanois/ui-frontend/src/main/react start
+```
+
+Abra `http://localhost:4200`. Até a F09, os usuários são de teste, todos com a senha `ajudanois`:
+
+| E-mail | Papel |
+|---|---|
+| coordenacao@ajudanois.edu | Coordenação |
+| helena@ajudanois.edu | Professor |
+| ricardo@ajudanois.edu | Professor |
+| lucas@aluno.edu | Aluno (será monitor) |
+| ana@aluno.edu | Aluno |
+| bruno@aluno.edu | Aluno |
+
+## 11. Acompanhamento
 
 | Fase | Item | Situação |
 |---|---|---|
 | 0 | Ambiente (JDK 25, Maven) | feito |
-| 0 | Módulos por subdomínio e `.cml` | a fazer |
-| 0 | Layout do site | a fazer |
+| 0 | Módulos por subdomínio | feito (`.cml` de cada subdomínio refeito junto com a primeira funcionalidade dele) |
+| 0 | Layout do site: menu por papel, Início, página da sala com abas e páginas "em construção" | feito |
+| 0 | Usuários de teste em memória | feito (substituídos pelo banco na F09) |
 | 1 | F09, F10, F04 | a fazer |
 | 2 | F02, F03 | a fazer |
 | 3 | F01, F06 | a fazer |
