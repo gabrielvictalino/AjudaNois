@@ -260,6 +260,27 @@ export const rotas: RouteObject[] = [
             () => import('./processo-seletivo/Avaliacao'),
             'Avaliacao',
           ),
+          pagina('sala/postagem/pesquisa', () => import('./postagem/Mural'), 'Mural'),
+          pagina(
+            'sala/postagem/inclusao',
+            () => import('./postagem/InclusaoPostagem'),
+            'InclusaoPostagem',
+          ),
+          pagina(
+            'sala/postagem/:id/visualizacao',
+            () => import('./postagem/DetalhesPostagem'),
+            'DetalhesPostagem',
+          ),
+          pagina(
+            'sala/postagem/:id/alteracao',
+            () => import('./postagem/AlteracaoPostagem'),
+            'AlteracaoPostagem',
+          ),
+          pagina(
+            'sala/postagem/:id/exclusao',
+            () => import('./postagem/ExclusaoPostagem'),
+            'ExclusaoPostagem',
+          ),
           ...paginasPendentes,
         ],
       },

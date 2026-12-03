@@ -9,6 +9,7 @@ import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemIdentifi
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemServico;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemSistema;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.spi.ITipoPostagemRepositorio;
+import br.com.ajudanois.ajudanois.infraestrutura.sala.postagem.IPostagemRepositorioJpa;
 
 import dev.sauloaraujo.d5.framework.dominio.AgregadoInexistenteExcecao;
 import dev.sauloaraujo.d5.framework.infraestrutura.AgregadoRepositorioAbstrato;
@@ -18,10 +19,13 @@ public class TipoPostagemRepositorio
 		extends AgregadoRepositorioAbstrato<TipoPostagemIdentificador, TipoPostagem, Long, TipoPostagemJpa>
 		implements ITipoPostagemRepositorio {
 	private final ITipoPostagemRepositorioJpa repositorioJpa;
+	private final IPostagemRepositorioJpa postagemRepositorioJpa;
 
-	public TipoPostagemRepositorio(ITipoPostagemRepositorioJpa repositorioJpa) {
+	public TipoPostagemRepositorio(ITipoPostagemRepositorioJpa repositorioJpa,
+			IPostagemRepositorioJpa postagemRepositorioJpa) {
 		super(repositorioJpa, TipoPostagemServico.IDENTIFICADOR_INEXISTENTE_MODELO);
 		this.repositorioJpa = Objects.requireNonNull(repositorioJpa);
+		this.postagemRepositorioJpa = Objects.requireNonNull(postagemRepositorioJpa);
 	}
 
 	@Override
@@ -103,10 +107,10 @@ public class TipoPostagemRepositorio
 		return repositorioJpa.existePorSistema(sistema);
 	}
 
-	/** As postagens chegam com a F06; até lá, nenhum tipo tem postagens. */
+	/** Quantas postagens do mural (F06) usam o tipo, para a confirmação da exclusão (RN006). */
 	@Override
 	public long contarPostagens(TipoPostagemIdentificador identificador) {
 		Objects.requireNonNull(identificador);
-		return 0;
+		return converter(identificador).map(postagemRepositorioJpa::contarPorTipo).orElse(0L);
 	}
 }

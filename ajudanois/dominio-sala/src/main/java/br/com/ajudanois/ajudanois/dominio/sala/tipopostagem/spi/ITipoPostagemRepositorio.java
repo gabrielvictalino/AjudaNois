@@ -22,6 +22,6 @@ public interface ITipoPostagemRepositorio extends IAgregadoRepositorio<TipoPosta
 
 	boolean existePorSistema(TipoPostagemSistema sistema);
 
-	/** Quantidade de postagens do tipo. Responde 0 até as postagens existirem (F06). */
+	/** Quantidade de postagens do mural (F06) que usam o tipo. */
 	long contarPostagens(TipoPostagemIdentificador identificador);
 }

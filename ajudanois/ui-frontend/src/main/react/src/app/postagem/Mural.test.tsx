@@ -1,0 +1,177 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+import { clienteConsultas } from '../../d5';
+import { rotas } from '../rotas';
+
+function renderizar(caminho: string) {
+  const roteador = createMemoryRouter(rotas, { initialEntries: [caminho] });
+  render(
+    <QueryClientProvider client={clienteConsultas}>
+      <RouterProvider router={roteador} />
+    </QueryClientProvider>,
+  );
+  return roteador;
+}
+
+const pessoa = (email: string, nome: string) => ({ email, nome });
+
+function sala(papel: string) {
+  return {
+    identificador: '1',
+    nome: 'Algoritmos · Turma A',
+    descricao: null,
+    materia: '8',
+    materiaCodigo: '00008',
+    materiaNome: 'Algoritmos e estrutura de dados',
+    materiaArquivada: false,
+    professores: [pessoa('helena@ajudanois.edu', 'Helena')],
+    monitores: [],
+    alunos: [pessoa('ana@aluno.edu', 'Ana'), pessoa('lucas@aluno.edu', 'Lucas')],
+    maximoMonitores: null,
+    codigoConvite: null,
+    convites: [],
+    criadaPor: pessoa('coordenacao@ajudanois.edu', 'Coordenação'),
+    situacao: 'ATIVA',
+    excluidaEm: null,
+    prazoRestauracao: null,
+    papel,
+    autorizacoes: { incluir: false, buscar: true, alterar: false, excluir: false },
+  };
+}
+
+const BASE_POSTAGEM = {
+  sala: '1',
+  tipoExcluido: false,
+  autor: 'helena@ajudanois.edu',
+  autorNome: 'Helena',
+  editadaEm: null,
+  link: null,
+  anexoNome: null,
+  anexoTamanho: null,
+  aulaData: null,
+  aulaHorario: null,
+  aulaLink: null,
+  unidade: null,
+  urgente: false,
+  fixado: false,
+  destinatarios: 0,
+  leituras: 0,
+  lidoPorMim: false,
+};
+
+const COMUNICADO = {
+  ...BASE_POSTAGEM,
+  identificador: '2',
+  tipo: '3',
+  tipoNome: 'Comunicado',
+  tipoCor: '#E0A800',
+  tipoCorTexto: '#000000',
+  modelo: 'COMUNICADO',
+  titulo: 'Prova adiada',
+  publicadaEm: '2026-12-01T10:00:00',
+  texto: 'A prova passou para sexta.',
+  urgente: true,
+  fixado: true,
+  leituras: 1,
+};
+
+const AULA = {
+  ...BASE_POSTAGEM,
+  identificador: '1',
+  tipo: '1',
+  tipoNome: 'Aula',
+  tipoCor: '#D32F2F',
+  tipoCorTexto: '#FFFFFF',
+  modelo: 'AULA',
+  titulo: 'Revisão de ponteiros',
+  publicadaEm: '2026-12-02T09:00:00',
+  texto: null,
+  aulaData: '2026-12-10',
+  aulaHorario: '19:00:00',
+  aulaLink: 'https://meet.google.com/abc-defg-hij',
+};
+
+const TIPOS = [
+  { identificador: '1', nome: 'Aula', cor: '#D32F2F', corTexto: '#FFFFFF', descricao: null, ativo: true, sistema: 'AULA', doSistema: true },
+  { identificador: '3', nome: 'Comunicado', cor: '#E0A800', corTexto: '#000000', descricao: null, ativo: true, sistema: 'COMUNICADO', doSistema: true },
+];
+
+function simularBackend(usuario: string, papel: string, papelNaSala: string) {
+  const fetchFalso = vi.fn(async (caminho: string) => {
+    if (caminho.startsWith('/backend/sala/postagem/pesquisa')) {
+      const projecoes = caminho.includes('tipo=1') ? [AULA] : [COMUNICADO, AULA];
+      return Response.json({ resultado: { projecoes, total: projecoes.length } });
+    }
+    if (caminho.startsWith('/backend/administrativo/sala/1/visualizacao')) {
+      return Response.json(sala(papelNaSala));
+    }
+    if (caminho.startsWith('/backend/sala/tipo-postagem/pesquisa')) {
+      return Response.json({ resultado: { projecoes: TIPOS, total: TIPOS.length } });
+    }
+    return Response.json({ usuario, autorizacoes: [papel] });
+  });
+  vi.stubGlobal('fetch', fetchFalso);
+  return fetchFalso;
+}
+
+describe('F06 - Mural da sala', () => {
+  beforeEach(() => {
+    // O roteador do navegador, criado quando `rotas.tsx` é importado, já consultou a sessão sem
+    // o fetch falso; limpamos o cache para a consulta valer.
+    clienteConsultas.clear();
+  });
+
+  afterEach(() => {
+    clienteConsultas.clear();
+    vi.unstubAllGlobals();
+  });
+
+  it('mostra o comunicado fixado primeiro, com os campos de cada tipo e as leituras para a equipe', async () => {
+    simularBackend('helena@ajudanois.edu', 'PROFESSOR', 'PROFESSOR');
+    renderizar('/sala/postagem/pesquisa?sala=1');
+
+    expect(await screen.findByRole('heading', { name: 'Mural' })).toBeInTheDocument();
+    const [comunicado, aula] = await screen.findAllByTestId('postagem');
+    expect(within(comunicado!).getByText('Prova adiada')).toBeInTheDocument();
+    expect(within(comunicado!).getByText('Fixado no topo')).toBeInTheDocument();
+    expect(within(comunicado!).getByText('Urgente')).toBeInTheDocument();
+    expect(within(comunicado!).getByText(/1 leitura\(s\)/)).toBeInTheDocument();
+    expect(within(aula!).getByRole('link', { name: 'Entrar na aula' })).toHaveAttribute(
+      'href',
+      'https://meet.google.com/abc-defg-hij',
+    );
+    expect(within(aula!).getByTestId('etiqueta-postagem')).toHaveStyle({
+      backgroundColor: '#D32F2F',
+    });
+    expect(screen.getByRole('link', { name: 'Nova postagem' })).toHaveAttribute(
+      'href',
+      '/sala/postagem/inclusao?sala=1',
+    );
+  });
+
+  it('não mostra "Nova postagem" ao aluno, que vê se leu o comunicado (RN001, RN006)', async () => {
+    simularBackend('lucas@aluno.edu', 'ALUNO', 'ALUNO');
+    renderizar('/sala/postagem/pesquisa?sala=1');
+
+    const [comunicado] = await screen.findAllByTestId('postagem');
+    expect(within(comunicado!).getByText('Não lido')).toBeInTheDocument();
+    expect(within(comunicado!).queryByText(/leitura/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Nova postagem' })).not.toBeInTheDocument();
+  });
+
+  it('filtra o mural por tipo pela URL (RN013)', async () => {
+    const fetchFalso = simularBackend('ana@aluno.edu', 'ALUNO', 'ALUNO');
+    const roteador = renderizar('/sala/postagem/pesquisa?sala=1');
+
+    await userEvent.selectOptions(await screen.findByLabelText('Filtrar por tipo'), 'Aula');
+
+    expect(roteador.state.location.search).toBe('?sala=1&tipo=1');
+    await vi.waitFor(() =>
+      expect(fetchFalso).toHaveBeenCalledWith(expect.stringContaining('tipo=1'), expect.anything()),
+    );
+    await vi.waitFor(() => expect(screen.getAllByTestId('postagem')).toHaveLength(1));
+  });
+});

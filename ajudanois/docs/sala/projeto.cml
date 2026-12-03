@@ -75,8 +75,9 @@ BoundedContext sala implements sala {
     		}
     	}
 
-    	// F06 - Publicação de postagens. Atividade (F05), chamada (F11) e avaliação (F13) têm
-    	// agregado próprio e aparecem no mural por uma postagem do tipo correspondente.
+    	// F06 - Publicação de postagens (espelha o código de dominio-sala, pacote postagem).
+    	// Atividade (F05), chamada (F11) e avaliação (F13) têm agregado próprio e aparecem no mural
+    	// por uma postagem do tipo correspondente; pelo mural, esses tipos ficam reservados (RN002).
     	Aggregate Postagem {
     		Entity Postagem {
     			aggregateRoot
@@ -84,23 +85,30 @@ BoundedContext sala implements sala {
     			-PostagemIdentificador identificador key
     			-SalaIdentificador sala
     			-TipoPostagemIdentificador tipo
+    			// Campos que o tipo exige: o do tipo do sistema ou, nos personalizados, EXTRA (RN002).
+    			-TipoPostagemSistema modelo
     			-Email autor
     			// Até 120 caracteres (RN003).
     			String titulo
     			DateTime publicadaEm
     			DateTime editadaEm nullable
+    			// Conteúdo da aula, mensagem do comunicado, descrição do material ou texto do extra.
     			String texto nullable
     			-Link link nullable
-    			-Arquivo anexo nullable
+    			-Anexo anexo nullable
     			-DadosAula aula nullable
     			-DadosComunicado comunicado nullable
     			// Unidade ou assunto do material didático (RN007).
     			String unidade nullable
 
-    			def void editar(DateTime momento);
-    			def boolean visivelPara(@Email pessoa);
-    			def void fixar();
-    			def void marcarComoLido(@Email aluno, DateTime momento);
+    			def @Postagem publicadaPor(@Email autor, DateTime momento);
+    			def @Postagem editada(DateTime momento);
+    			def @Postagem fixar();
+    			def @Postagem desafixar();
+    			def @Postagem marcarComoLido(@Email aluno, DateTime momento);
+    			def boolean visivelPara(@Email aluno);
+    			def boolean lidoPor(@Email aluno);
+    			def boolean ehComunicado();
 
     			Repository PostagemRepository {
     				@Postagem incluir(@Postagem agregado);
@@ -116,23 +124,35 @@ BoundedContext sala implements sala {
     			String valor
     		}
 
-    		// Regra: começa com http ou https (RN009).
+    		// Regra: começa com http:// ou https://, com até 500 caracteres (RN009).
     		ValueObject Link {
     			String valor
     		}
 
+    		// Arquivo anexado, de qualquer formato, com até 10 MB (RN007 e RN008).
+    		ValueObject Anexo {
+    			String nome
+    			String tipoConteudo
+    			Blob conteudo
+
+    			def long tamanhoEmBytes();
+    		}
+
+    		// RN004.
     		ValueObject DadosAula {
     			Date data
     			String horarioInicio
     			-Link linkExterno
     		}
 
-    		// Sem destinatários escolhidos, o comunicado é para a sala toda (RN006).
+    		// Sem destinatários escolhidos, o comunicado é para a sala toda (RN005).
     		ValueObject DadosComunicado {
     			-Collection<Email> destinatarios
     			boolean urgente
     			boolean fixado
     			-Collection<LeituraComunicado> leituras
+
+    			def boolean paraSalaToda();
     		}
 
     		ValueObject LeituraComunicado {
@@ -140,25 +160,33 @@ BoundedContext sala implements sala {
     			DateTime lidaEm
     		}
 
-    		// A comunicação cria a conversa de comentários da postagem (F07, RN003).
+    		// A comunicação pode criar a conversa de comentários da postagem (F07).
     		DomainEvent PostagemPublicada {
     			-PostagemIdentificador postagem
     			-SalaIdentificador sala
     		}
 
+    		// Avisa os destinatários por e-mail (EX01); implementa EventoComEmail.
     		DomainEvent ComunicadoPublicado {
     			-PostagemIdentificador postagem
-    			-Collection<Email> destinatarios
+    			-List<Email> destinatarios
+    			String assunto
+    			String texto
+    			String link
     		}
 
     		Service PostagemServico {
-    			@Postagem publicar(@Postagem agregado);
+    			// Só coordenador, professor da sala ou monitor da sala, em sala ativa (RN001).
+    			@Postagem incluir(@Postagem agregado);
     			@Postagem buscar(@PostagemIdentificador identificador);
-    			// Só o autor edita; o tipo não muda (RN011).
+    			// Só o autor edita; o tipo, a sala e o autor não mudam (RN011).
     			void alterar(@Postagem agregado);
     			void excluir(@PostagemIdentificador identificador);
     			void fixar(@PostagemIdentificador identificador);
+    			void desafixar(@PostagemIdentificador identificador);
     			void marcarComoLido(@PostagemIdentificador identificador);
+    			// Quem vê o mural (RN013); responde se vê também os comunicados de outros alunos.
+    			boolean validarLeituraMural(@SalaIdentificador sala);
     		}
     	}
 

@@ -25,3 +25,42 @@ Table RMO_RELATORIO_MONITORIA {
   RMO_ENVIADO_EM timestamp
   RMO_EXCLUIDO_EM timestamp
 }
+
+// F06 - Publicação de postagens. O anexo fica na própria postagem; os dados da aula, do
+// comunicado e do material ficam nas colunas do modelo correspondente.
+Table PST_POSTAGEM {
+  PST_ID bigint [pk, increment]
+  SAL_ID bigint [not null, ref: > SAL_SALA.SAL_ID]
+  TPO_ID bigint [not null, ref: > TPO_TIPO_POSTAGEM.TPO_ID]
+  PST_MODELO varchar(30) [not null]
+  PST_AUTOR varchar(254) [not null]
+  PST_TITULO varchar(120) [not null]
+  PST_PUBLICADA_EM timestamp [not null]
+  PST_EDITADA_EM timestamp
+  PST_TEXTO varchar(5000)
+  PST_LINK varchar(500)
+  PST_ANEXO_NM varchar(255)
+  PST_ANEXO_TIPO varchar(100)
+  PST_ANEXO_TAMANHO bigint [note: 'tamanho do arquivo em bytes']
+  PST_ANEXO_CONTEUDO blob
+  PST_AULA_DATA date
+  PST_AULA_HORARIO time
+  PST_AULA_LINK varchar(500)
+  PST_UNIDADE varchar(120)
+  PST_COMUNICADO boolean [not null]
+  PST_URGENTE boolean [not null]
+  PST_FIXADO boolean [not null]
+}
+
+// Destinatários escolhidos do comunicado; sem linhas, o comunicado é para a sala toda.
+Table PST_DESTINATARIO {
+  PST_ID bigint [not null, ref: > PST_POSTAGEM.PST_ID]
+  USU_EMAIL varchar(254) [not null]
+}
+
+Table PST_LEITURA {
+  PST_ID bigint [not null, ref: > PST_POSTAGEM.PST_ID]
+  PST_ORDEM int [not null]
+  USU_EMAIL varchar(254) [not null]
+  PST_LIDA_EM timestamp [not null]
+}
