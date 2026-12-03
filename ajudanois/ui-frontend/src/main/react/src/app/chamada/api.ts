@@ -14,8 +14,7 @@ export const caminhoResumo = (sala: string) =>
   `/sala/chamada/frequencia?sala=${encodeURIComponent(sala)}`;
 export const caminhoChamada = (id: string) =>
   `/sala/chamada/${encodeURIComponent(id)}/visualizacao`;
-export const caminhoAlteracao = (id: string) =>
-  `/sala/chamada/${encodeURIComponent(id)}/alteracao`;
+export const caminhoAlteracao = (id: string) => `/sala/chamada/${encodeURIComponent(id)}/alteracao`;
 
 export type FormaRegistro = 'PELO_LINK' | 'MANUAL';
 export type SituacaoChamada = 'ABERTA' | 'ENCERRADA' | 'CANCELADA';
@@ -237,3 +236,23 @@ export const ROTULOS_FORMA: Record<FormaRegistro, string> = {
   PELO_LINK: 'Pelo link',
   MANUAL: 'Manual',
 };
+
+/** Chamadas abertas mostradas no mural (F06): ao aluno, só as em que ainda não marcou presença. */
+export interface ChamadaAberta {
+  identificador: string;
+  titulo: string;
+}
+
+export function consultaChamadasAbertas(sala: string, aluno: boolean) {
+  const presenca = consultaMinhaPresenca(sala);
+  const chamadas = consultaChamadas(sala);
+  return queryOptions({
+    queryKey: [...chaveChamadas, 'abertas', sala, aluno],
+    queryFn: async ({ client }): Promise<ChamadaAberta[]> =>
+      aluno
+        ? (await client.fetchQuery(presenca)).chamadasDoAluno.filter(
+            (c) => c.situacao === 'ABERTA' && !c.presente,
+          )
+        : (await client.fetchQuery(chamadas)).filter((c) => c.situacao === 'ABERTA'),
+  });
+}

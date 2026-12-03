@@ -2,7 +2,13 @@ import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import { Card } from 'react-bootstrap';
 import { useNavigate } from 'react-router';
 import { clienteConsultas, mensagemErro, useNotificacoes } from '../../d5';
-import { caminhoConversa, chaveConversas, consultaParticipantes, iniciarConversa, type Pessoa } from './api';
+import {
+  caminhoConversa,
+  chaveConversas,
+  consultaParticipantes,
+  iniciarConversa,
+  type Pessoa,
+} from './api';
 import { GrupoPessoas } from './GrupoPessoas';
 import { Voltar } from './Voltar';
 
@@ -45,9 +51,24 @@ export function NovaConversa() {
         <Card key={sala.sala} className="shadow-sm mb-4">
           <Card.Header className="bg-white fw-semibold">{sala.nome}</Card.Header>
           <Card.Body>
-            <GrupoPessoas titulo="Professores" pessoas={sala.professores} abrindo={abrindo} aoEscolher={iniciar.mutate} />
-            <GrupoPessoas titulo="Monitores" pessoas={sala.monitores} abrindo={abrindo} aoEscolher={iniciar.mutate} />
-            <GrupoPessoas titulo="Alunos" pessoas={sala.alunos} abrindo={abrindo} aoEscolher={iniciar.mutate} />
+            <GrupoPessoas
+              titulo="Professores"
+              pessoas={sala.professores}
+              abrindo={abrindo}
+              aoEscolher={iniciar.mutate}
+            />
+            <GrupoPessoas
+              titulo="Monitores"
+              pessoas={sala.monitores}
+              abrindo={abrindo}
+              aoEscolher={iniciar.mutate}
+            />
+            <GrupoPessoas
+              titulo="Alunos"
+              pessoas={sala.alunos}
+              abrindo={abrindo}
+              aoEscolher={iniciar.mutate}
+            />
             {sala.professores.length + sala.monitores.length + sala.alunos.length === 0 && (
               <p className="text-secondary mb-0">Só você participa desta sala por enquanto.</p>
             )}

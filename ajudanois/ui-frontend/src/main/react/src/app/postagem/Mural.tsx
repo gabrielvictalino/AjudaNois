@@ -2,6 +2,8 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Card, Form } from 'react-bootstrap';
 import { Link, useSearchParams, type LoaderFunctionArgs } from 'react-router';
 import { clienteConsultas } from '../../d5';
+import { ChamadasNoMural } from '../chamada/ChamadasNoMural';
+import { consultaChamadasAbertas } from '../chamada/api';
 import { CabecalhoSala } from '../sala/CabecalhoSala';
 import { consultaSala } from '../sala/api';
 import { consultaTipos } from '../tipo-postagem/api';
@@ -12,7 +14,11 @@ export const loader = ({ request }: LoaderFunctionArgs) => {
   const parametros = new URL(request.url).searchParams;
   const sala = parametros.get('sala') ?? '';
   return Promise.all([
-    clienteConsultas.ensureQueryData(consultaSala(sala)),
+    clienteConsultas
+      .ensureQueryData(consultaSala(sala))
+      .then((dados) =>
+        clienteConsultas.ensureQueryData(consultaChamadasAbertas(sala, dados.papel === 'ALUNO')),
+      ),
     clienteConsultas.ensureQueryData(consultaMural(sala, parametros.get('tipo') ?? undefined)),
     clienteConsultas.ensureQueryData(consultaTipos()),
   ]);
@@ -60,6 +66,7 @@ export function Mural() {
                 </Link>
               )}
             </div>
+            <ChamadasNoMural sala={sala} aluno={!equipe} />
             <Card className="shadow-sm mb-3">
               <Card.Body className="py-2">
                 <Form.Group controlId="mural-tipo" className="d-flex align-items-center gap-2">
@@ -81,7 +88,9 @@ export function Mural() {
             </Card>
             {postagens.length === 0 ? (
               <p className="text-secondary">
-                {tipo ? 'Nenhuma postagem deste tipo no mural.' : 'Nenhuma postagem no mural ainda.'}
+                {tipo
+                  ? 'Nenhuma postagem deste tipo no mural.'
+                  : 'Nenhuma postagem no mural ainda.'}
               </p>
             ) : (
               postagens.map((postagem) => (

@@ -11,7 +11,7 @@ import {
   formatarDataHora,
   reprovarCandidato,
 } from './api';
-import { BadgeInscricao } from './BadgeSituacao';
+import { BadgeInscricao } from './BadgeInscricao';
 import { useAcao } from './useAcao';
 import { Voltar } from './Voltar';
 
@@ -43,7 +43,9 @@ export function Avaliacao() {
     () => caminhoInscricoes(id),
   );
   const podeAvaliar =
-    candidato.autorizacoes.avaliar && candidato.situacao === 'EM_AVALIACAO' && candidato.situacaoInscricao === 'INSCRITA';
+    candidato.autorizacoes.avaliar &&
+    candidato.situacao === 'EM_AVALIACAO' &&
+    candidato.situacaoInscricao === 'INSCRITA';
   const historico = candidato.historico;
 
   return (
@@ -72,7 +74,13 @@ export function Avaliacao() {
                   <div className="fw-semibold">
                     {resposta.numero}. {resposta.enunciado}
                   </div>
-                  <div>{resposta.valores.length > 0 ? resposta.valores.join(', ') : <span className="text-secondary">Sem resposta</span>}</div>
+                  <div>
+                    {resposta.valores.length > 0 ? (
+                      resposta.valores.join(', ')
+                    ) : (
+                      <span className="text-secondary">Sem resposta</span>
+                    )}
+                  </div>
                 </div>
               ))}
             </Card.Body>
@@ -122,7 +130,12 @@ export function Avaliacao() {
                 Avaliação ({candidato.aprovados}/{candidato.vagas} vagas preenchidas)
               </Card.Header>
               <Card.Body>
-                <Form noValidate onSubmit={handleSubmit((campos) => aprovar.mutate([campos.salas].flat().filter(Boolean)))}>
+                <Form
+                  noValidate
+                  onSubmit={handleSubmit((campos) =>
+                    aprovar.mutate([campos.salas].flat().filter(Boolean)),
+                  )}
+                >
                   <fieldset className="mb-3">
                     <legend className="form-label fs-6">Salas em que vai ser monitor</legend>
                     {candidato.salas.map((sala) => (
@@ -140,7 +153,11 @@ export function Avaliacao() {
                     <Button type="submit" variant="success" disabled={aprovar.isPending}>
                       Aprovar
                     </Button>
-                    <Button variant="outline-secondary" disabled={reprovar.isPending} onClick={() => reprovar.mutate(undefined)}>
+                    <Button
+                      variant="outline-secondary"
+                      disabled={reprovar.isPending}
+                      onClick={() => reprovar.mutate(undefined)}
+                    >
                       Lista de espera
                     </Button>
                   </div>

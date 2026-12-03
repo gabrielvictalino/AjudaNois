@@ -38,8 +38,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 			MateriaServico materiaServico, SalaServico salaServico, TipoPostagemServico tipoPostagemServico,
 			HistoricoAcademicoServico historicoAcademicoServico, NotificacaoServico notificacaoServico,
 			RelatorioMonitoriaServico relatorioMonitoriaServico,
-			ProcessoSeletivoServico processoSeletivoServico) {
-			ConversaServico conversaServico) {
+			ProcessoSeletivoServico processoSeletivoServico,
+			ConversaServico conversaServico,
 			ChamadaServico chamadaServico) {
 		super(segurancaServico);
 		this.usuarioServico = Objects.requireNonNull(usuarioServico);
@@ -62,8 +62,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 				historicoAcademicoServico.criarAutorizacoes(Optional.empty()),
 				notificacaoServico.criarAutorizacoes(Optional.empty()),
 				relatorioMonitoriaServico.criarAutorizacoes(Optional.empty()),
-				processoSeletivoServico.criarAutorizacoes(Optional.empty()));
-				conversaServico.criarAutorizacoes(Optional.empty()));
+				processoSeletivoServico.criarAutorizacoes(Optional.empty()),
+				conversaServico.criarAutorizacoes(Optional.empty()),
 				chamadaServico.criarAutorizacoes(Optional.empty()));
 	}
 }

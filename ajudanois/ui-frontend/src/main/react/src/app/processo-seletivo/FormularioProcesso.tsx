@@ -1,7 +1,13 @@
 import { Button, Card, Col, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
-import { CAMINHO_PROCESSOS, semestreAtual, type DadosProcesso, type MateriaComSalas, type Processo } from './api';
+import {
+  CAMINHO_PROCESSOS,
+  semestreAtual,
+  type DadosProcesso,
+  type MateriaComSalas,
+  type Processo,
+} from './api';
 
 interface Campos {
   titulo: string;
@@ -74,7 +80,10 @@ export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Pr
             <Col md={8}>
               <Form.Group className="mb-3" controlId="materia">
                 <Form.Label>Matéria</Form.Label>
-                <Form.Select isInvalid={!!erros.materia} {...register('materia', { required: 'Escolha a matéria' })}>
+                <Form.Select
+                  isInvalid={!!erros.materia}
+                  {...register('materia', { required: 'Escolha a matéria' })}
+                >
                   <option value="">Escolha…</option>
                   {materias.map((materia) => (
                     <option key={materia.identificador} value={materia.identificador}>
@@ -82,7 +91,9 @@ export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Pr
                     </option>
                   ))}
                 </Form.Select>
-                <Form.Control.Feedback type="invalid">{erros.materia?.message}</Form.Control.Feedback>
+                <Form.Control.Feedback type="invalid">
+                  {erros.materia?.message}
+                </Form.Control.Feedback>
               </Form.Group>
             </Col>
             <Col md={4}>
@@ -95,7 +106,9 @@ export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Pr
                     pattern: { value: /^\d{4}\.[12]$/, message: 'Escreva como 2027.1' },
                   })}
                 />
-                <Form.Control.Feedback type="invalid">{erros.semestre?.message}</Form.Control.Feedback>
+                <Form.Control.Feedback type="invalid">
+                  {erros.semestre?.message}
+                </Form.Control.Feedback>
               </Form.Group>
             </Col>
           </Row>
@@ -103,14 +116,24 @@ export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Pr
             <Col md={4}>
               <Form.Group className="mb-3" controlId="inicio">
                 <Form.Label>Início das inscrições</Form.Label>
-                <Form.Control type="date" isInvalid={!!erros.inicio} {...register('inicio', { required: 'Informe o início' })} />
-                <Form.Control.Feedback type="invalid">{erros.inicio?.message}</Form.Control.Feedback>
+                <Form.Control
+                  type="date"
+                  isInvalid={!!erros.inicio}
+                  {...register('inicio', { required: 'Informe o início' })}
+                />
+                <Form.Control.Feedback type="invalid">
+                  {erros.inicio?.message}
+                </Form.Control.Feedback>
               </Form.Group>
             </Col>
             <Col md={4}>
               <Form.Group className="mb-3" controlId="fim">
                 <Form.Label>Fim das inscrições</Form.Label>
-                <Form.Control type="date" isInvalid={!!erros.fim} {...register('fim', { required: 'Informe o fim' })} />
+                <Form.Control
+                  type="date"
+                  isInvalid={!!erros.fim}
+                  {...register('fim', { required: 'Informe o fim' })}
+                />
                 <Form.Control.Feedback type="invalid">{erros.fim?.message}</Form.Control.Feedback>
               </Form.Group>
             </Col>
@@ -121,7 +144,10 @@ export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Pr
                   type="number"
                   min={1}
                   isInvalid={!!erros.vagas}
-                  {...register('vagas', { required: 'Informe as vagas', min: { value: 1, message: 'Pelo menos 1' } })}
+                  {...register('vagas', {
+                    required: 'Informe as vagas',
+                    min: { value: 1, message: 'Pelo menos 1' },
+                  })}
                 />
                 <Form.Control.Feedback type="invalid">{erros.vagas?.message}</Form.Control.Feedback>
               </Form.Group>
@@ -129,15 +155,23 @@ export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Pr
             <Col md={2}>
               <Form.Group className="mb-3" controlId="notaMinima">
                 <Form.Label>Nota mínima</Form.Label>
-                <Form.Control inputMode="decimal" placeholder="opcional" {...register('notaMinima')} />
+                <Form.Control
+                  inputMode="decimal"
+                  placeholder="opcional"
+                  {...register('notaMinima')}
+                />
               </Form.Group>
             </Col>
           </Row>
           <fieldset className="mb-3">
             <legend className="form-label fs-6">Salas do Classroom</legend>
-            {!materiaEscolhida && <p className="text-secondary small mb-0">Escolha a matéria para ver as salas.</p>}
+            {!materiaEscolhida && (
+              <p className="text-secondary small mb-0">Escolha a matéria para ver as salas.</p>
+            )}
             {materiaEscolhida && salas.length === 0 && (
-              <p className="text-secondary small mb-0">A matéria não tem sala ativa de que você participe.</p>
+              <p className="text-secondary small mb-0">
+                A matéria não tem sala ativa de que você participe.
+              </p>
             )}
             {salas.map((sala) => (
               <Form.Check
@@ -155,7 +189,9 @@ export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Pr
               as="textarea"
               rows={3}
               isInvalid={!!erros.descricao}
-              {...register('descricao', { maxLength: { value: 500, message: 'Use até 500 caracteres' } })}
+              {...register('descricao', {
+                maxLength: { value: 500, message: 'Use até 500 caracteres' },
+              })}
             />
             <Form.Control.Feedback type="invalid">{erros.descricao?.message}</Form.Control.Feedback>
           </Form.Group>
@@ -163,7 +199,14 @@ export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Pr
             <Button type="submit" disabled={salvando}>
               Salvar
             </Button>
-            <Link to={inicial ? `/selecao/processo-seletivo/${inicial.identificador}/visualizacao` : CAMINHO_PROCESSOS} className="btn btn-outline-secondary">
+            <Link
+              to={
+                inicial
+                  ? `/selecao/processo-seletivo/${inicial.identificador}/visualizacao`
+                  : CAMINHO_PROCESSOS
+              }
+              className="btn btn-outline-secondary"
+            >
               Cancelar
             </Link>
           </div>

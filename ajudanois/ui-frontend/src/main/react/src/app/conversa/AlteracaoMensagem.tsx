@@ -99,7 +99,10 @@ export function AlteracaoMensagem() {
                 maxLength={TEXTO_MAXIMO}
                 isInvalid={!!errors.texto}
                 {...register('texto', {
-                  maxLength: { value: TEXTO_MAXIMO, message: 'O texto tem no máximo 2.000 caracteres.' },
+                  maxLength: {
+                    value: TEXTO_MAXIMO,
+                    message: 'O texto tem no máximo 2.000 caracteres.',
+                  },
                 })}
               />
               <Form.Control.Feedback type="invalid">{errors.texto?.message}</Form.Control.Feedback>
@@ -113,15 +116,40 @@ export function AlteracaoMensagem() {
               ) : (
                 <p className="mb-2 text-secondary">Sem anexo.</p>
               )}
-              <Form.Check type="radio" id="anexo-manter" value="manter" label={mensagem.anexo ? 'Manter o anexo' : 'Continuar sem anexo'} {...register('anexoAtual')} />
+              <Form.Check
+                type="radio"
+                id="anexo-manter"
+                value="manter"
+                label={mensagem.anexo ? 'Manter o anexo' : 'Continuar sem anexo'}
+                {...register('anexoAtual')}
+              />
               {mensagem.anexo && (
-                <Form.Check type="radio" id="anexo-remover" value="remover" label="Remover o anexo" {...register('anexoAtual')} />
+                <Form.Check
+                  type="radio"
+                  id="anexo-remover"
+                  value="remover"
+                  label="Remover o anexo"
+                  {...register('anexoAtual')}
+                />
               )}
-              <Form.Check type="radio" id="anexo-trocar" value="trocar" label={mensagem.anexo ? 'Trocar por outro arquivo' : 'Anexar um arquivo'} {...register('anexoAtual')} />
+              <Form.Check
+                type="radio"
+                id="anexo-trocar"
+                value="trocar"
+                label={mensagem.anexo ? 'Trocar por outro arquivo' : 'Anexar um arquivo'}
+                {...register('anexoAtual')}
+              />
               {opcaoAnexo === 'trocar' && (
                 <>
-                  <Form.Control type="file" className="mt-2" isInvalid={!!errors.novoAnexo} {...register('novoAnexo')} />
-                  <Form.Control.Feedback type="invalid">{errors.novoAnexo?.message}</Form.Control.Feedback>
+                  <Form.Control
+                    type="file"
+                    className="mt-2"
+                    isInvalid={!!errors.novoAnexo}
+                    {...register('novoAnexo')}
+                  />
+                  <Form.Control.Feedback type="invalid">
+                    {errors.novoAnexo?.message}
+                  </Form.Control.Feedback>
                 </>
               )}
             </Form.Group>

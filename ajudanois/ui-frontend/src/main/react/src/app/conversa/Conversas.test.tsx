@@ -53,7 +53,9 @@ describe('F07 - Mensagens', () => {
       'fetch',
       vi.fn(async (caminho: string) => {
         if (caminho.startsWith('/backend/comunicacao/conversa/pesquisa')) {
-          return Response.json({ resultado: { projecoes: [CONVERSA_COM_BRUNO, CHAT_DA_SALA], total: 2 } });
+          return Response.json({
+            resultado: { projecoes: [CONVERSA_COM_BRUNO, CHAT_DA_SALA], total: 2 },
+          });
         }
         if (caminho.startsWith('/backend/comunicacao/conversa/inclusao')) {
           return Response.json(SALAS);
@@ -61,7 +63,14 @@ describe('F07 - Mensagens', () => {
         return Response.json({
           usuario: 'ana@aluno.edu',
           autorizacoes: ['ALUNO'],
-          conversa: { incluir: true, buscar: true, alterar: false, excluir: false, enviar: false, moderar: false },
+          conversa: {
+            incluir: true,
+            buscar: true,
+            alterar: false,
+            excluir: false,
+            enviar: false,
+            moderar: false,
+          },
         });
       }),
     );

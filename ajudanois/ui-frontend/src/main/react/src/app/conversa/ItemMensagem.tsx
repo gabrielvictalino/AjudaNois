@@ -9,6 +9,7 @@ import {
   type TipoConversa,
 } from './api';
 import { Avatar } from './Avatar';
+import { Leituras } from './Leituras';
 
 interface Props {
   mensagem: Mensagem;
@@ -24,27 +25,23 @@ const TEXTO_REMOVIDO = {
   OCULTADA: 'Mensagem ocultada pela moderação',
 } as const;
 
-/** RN009: na individual, "Lida"; no chat e nos comentários, quantos leram e quem são. */
-function Leituras({ mensagem, tipo }: { mensagem: Mensagem; tipo: TipoConversa }) {
-  if (!mensagem.minha || mensagem.situacao !== 'VISIVEL') return null;
-  if (tipo === 'INDIVIDUAL') {
-    return <span className="ms-2">{mensagem.leituras.length > 0 ? '✓✓ Lida' : '✓ Enviada'}</span>;
-  }
-  if (mensagem.leituras.length === 0) return <span className="ms-2">Ninguém leu ainda</span>;
-  return (
-    <span className="ms-2" title={mensagem.leituras.map((l) => `${l.leitor.nome} às ${formatarMomento(l.lidaEm)}`).join('\n')}>
-      Lida por {mensagem.leituras.length}: {mensagem.leituras.map((l) => l.leitor.nome).join(', ')}
-    </span>
-  );
-}
-
 /** Uma mensagem da conversa, com a resposta, o anexo, as leituras e as ações permitidas. */
-export function ItemMensagem({ mensagem, tipo, primeiraNaoLida, aoResponder, aoExcluir, aoOcultar }: Props) {
+export function ItemMensagem({
+  mensagem,
+  tipo,
+  primeiraNaoLida,
+  aoResponder,
+  aoExcluir,
+  aoOcultar,
+}: Props) {
   const removida = mensagem.situacao !== 'VISIVEL';
   return (
     <>
       {primeiraNaoLida && (
-        <div className="d-flex align-items-center gap-2 my-2 text-primary small" id="primeira-nao-lida">
+        <div
+          className="d-flex align-items-center gap-2 my-2 text-primary small"
+          id="primeira-nao-lida"
+        >
           <hr className="flex-grow-1 my-0" /> Mensagens novas <hr className="flex-grow-1 my-0" />
         </div>
       )}
@@ -62,7 +59,12 @@ export function ItemMensagem({ mensagem, tipo, primeiraNaoLida, aoResponder, aoE
             {' · '}
             {formatarMomento(mensagem.enviadaEm)}
             {mensagem.editadaEm && !removida && (
-              <Badge bg="light" text="dark" className="ms-2" title={`Editada em ${formatarMomento(mensagem.editadaEm)}`}>
+              <Badge
+                bg="light"
+                text="dark"
+                className="ms-2"
+                title={`Editada em ${formatarMomento(mensagem.editadaEm)}`}
+              >
                 editada
               </Badge>
             )}
@@ -79,11 +81,16 @@ export function ItemMensagem({ mensagem, tipo, primeiraNaoLida, aoResponder, aoE
             </a>
           )}
           {removida ? (
-            <p className="fst-italic text-secondary mb-0">{TEXTO_REMOVIDO[mensagem.situacao as 'APAGADA' | 'OCULTADA']}</p>
+            <p className="fst-italic text-secondary mb-0">
+              {TEXTO_REMOVIDO[mensagem.situacao as 'APAGADA' | 'OCULTADA']}
+            </p>
           ) : (
             <>
               {mensagem.texto && (
-                <p className="mb-0 text-start" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                <p
+                  className="mb-0 text-start"
+                  style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+                >
                   {mensagem.texto}
                 </p>
               )}
@@ -111,25 +118,48 @@ export function ItemMensagem({ mensagem, tipo, primeiraNaoLida, aoResponder, aoE
           <div className="small text-secondary mt-1">
             <Leituras mensagem={mensagem} tipo={tipo} />
           </div>
-          {(mensagem.podeResponder || mensagem.podeEditar || mensagem.podeExcluir || mensagem.podeOcultar) && (
-            <div className={`d-flex flex-wrap gap-1 mt-1 ${mensagem.minha ? 'justify-content-end' : ''}`}>
+          {(mensagem.podeResponder ||
+            mensagem.podeEditar ||
+            mensagem.podeExcluir ||
+            mensagem.podeOcultar) && (
+            <div
+              className={`d-flex flex-wrap gap-1 mt-1 ${mensagem.minha ? 'justify-content-end' : ''}`}
+            >
               {mensagem.podeResponder && (
-                <Button size="sm" variant="link" className="p-0 me-2" onClick={() => aoResponder(mensagem)}>
+                <Button
+                  size="sm"
+                  variant="link"
+                  className="p-0 me-2"
+                  onClick={() => aoResponder(mensagem)}
+                >
                   Responder
                 </Button>
               )}
               {mensagem.podeEditar && (
-                <Link to={caminhoEdicao(mensagem.identificador)} className="btn btn-link btn-sm p-0 me-2">
+                <Link
+                  to={caminhoEdicao(mensagem.identificador)}
+                  className="btn btn-link btn-sm p-0 me-2"
+                >
                   Editar
                 </Link>
               )}
               {mensagem.podeExcluir && (
-                <Button size="sm" variant="link" className="p-0 me-2 text-danger" onClick={() => aoExcluir(mensagem)}>
+                <Button
+                  size="sm"
+                  variant="link"
+                  className="p-0 me-2 text-danger"
+                  onClick={() => aoExcluir(mensagem)}
+                >
                   Excluir
                 </Button>
               )}
               {mensagem.podeOcultar && (
-                <Button size="sm" variant="link" className="p-0 text-warning-emphasis" onClick={() => aoOcultar(mensagem)}>
+                <Button
+                  size="sm"
+                  variant="link"
+                  className="p-0 text-warning-emphasis"
+                  onClick={() => aoOcultar(mensagem)}
+                >
                   Ocultar
                 </Button>
               )}

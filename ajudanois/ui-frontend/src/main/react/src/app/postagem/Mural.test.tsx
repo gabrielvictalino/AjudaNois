@@ -108,6 +108,13 @@ function simularBackend(usuario: string, papel: string, papelNaSala: string) {
     if (caminho.startsWith('/backend/administrativo/sala/1/visualizacao')) {
       return Response.json(sala(papelNaSala));
     }
+    if (caminho.startsWith('/backend/sala/chamada/pesquisa')) {
+      const projecoes = [{ identificador: '9', titulo: 'Aula 3', situacao: 'ABERTA' }];
+      return Response.json({ resultado: { projecoes, total: 1 } });
+    }
+    if (caminho.startsWith('/backend/sala/chamada/minha-presenca')) {
+      return Response.json({ chamadasDoAluno: [] });
+    }
     if (caminho.startsWith('/backend/sala/tipo-postagem/pesquisa')) {
       return Response.json({ resultado: { projecoes: TIPOS, total: TIPOS.length } });
     }
@@ -149,6 +156,10 @@ describe('F06 - Mural da sala', () => {
     expect(screen.getByRole('link', { name: 'Nova postagem' })).toHaveAttribute(
       'href',
       '/sala/postagem/inclusao?sala=1',
+    );
+    expect(screen.getByRole('link', { name: 'Aula 3' })).toHaveAttribute(
+      'href',
+      '/sala/chamada/9/visualizacao',
     );
   });
 

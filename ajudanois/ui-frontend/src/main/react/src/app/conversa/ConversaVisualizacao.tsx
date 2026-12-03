@@ -22,17 +22,18 @@ export function ConversaVisualizacao() {
     <div>
       <Voltar />
       <div className="d-flex align-items-center gap-3 mb-4">
-        <Avatar nome={conversa.tipo === 'INDIVIDUAL' ? titulo : (conversa.salaNome ?? '#')} tamanho={48} />
+        <Avatar
+          nome={conversa.tipo === 'INDIVIDUAL' ? titulo : (conversa.salaNome ?? '#')}
+          tamanho={48}
+        />
         <div>
           <h1 className="h3 mb-0">{titulo}</h1>
           <span className="text-secondary">
-            {conversa.tipo === 'INDIVIDUAL' ? (
-              conversa.outraPessoa?.email
-            ) : (
-              conversa.sala && (
-                <a href={caminhoChatSala(conversa.sala)}>Abrir na página da sala</a>
-              )
-            )}
+            {conversa.tipo === 'INDIVIDUAL'
+              ? conversa.outraPessoa?.email
+              : conversa.sala && (
+                  <a href={caminhoChatSala(conversa.sala)}>Abrir na página da sala</a>
+                )}
           </span>
         </div>
       </div>

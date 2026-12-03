@@ -39,8 +39,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 			MateriaAutorizacoes materia, SalaAutorizacoes sala, TipoPostagemAutorizacoes tipoPostagem,
 			HistoricoAcademicoAutorizacoes historicoAcademico, NotificacaoAutorizacoes notificacao,
 			RelatorioMonitoriaAutorizacoes relatorioMonitoria,
-			ProcessoSeletivoAutorizacoes processoSeletivo) {
-			ConversaAutorizacoes conversa) {
+			ProcessoSeletivoAutorizacoes processoSeletivo,
+			ConversaAutorizacoes conversa,
 			ChamadaAutorizacoes chamada) {
 		super(usuario);
 		this.autorizacoes = List.copyOf(Objects.requireNonNull(autorizacoes));
@@ -95,8 +95,12 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public ProcessoSeletivoAutorizacoes getProcessoSeletivo() {
 		return processoSeletivo;
+	}
+
 	public ConversaAutorizacoes getConversa() {
 		return conversa;
+	}
+
 	/** Autorizações da chamada (F11); {@code buscar} é o painel "Minha presença" do aluno. */
 	public ChamadaAutorizacoes getChamada() {
 		return chamada;

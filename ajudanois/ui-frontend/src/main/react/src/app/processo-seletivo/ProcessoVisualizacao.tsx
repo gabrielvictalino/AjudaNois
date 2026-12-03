@@ -24,8 +24,14 @@ export const loader = ({ params }: LoaderFunctionArgs) =>
 export function ProcessoVisualizacao() {
   const { id = '' } = useParams();
   const { data: processo } = useSuspenseQuery(consultaProcesso(id));
-  const cancelar = useAcao(() => cancelarProcesso(id), 'Processo seletivo cancelado. Os candidatos foram avisados.');
-  const finalizar = useAcao(() => finalizarProcesso(id), 'Processo seletivo finalizado. Os candidatos receberam o resultado.');
+  const cancelar = useAcao(
+    () => cancelarProcesso(id),
+    'Processo seletivo cancelado. Os candidatos foram avisados.',
+  );
+  const finalizar = useAcao(
+    () => finalizarProcesso(id),
+    'Processo seletivo finalizado. Os candidatos receberam o resultado.',
+  );
   const { autorizacoes, situacao } = processo;
   const encerrado = situacao === 'FINALIZADO' || situacao === 'CANCELADO';
 
@@ -64,7 +70,11 @@ export function ProcessoVisualizacao() {
             <Button
               variant="success"
               disabled={finalizar.isPending}
-              onClick={() => confirmar('Finalizar o processo e enviar o resultado aos candidatos?', () => finalizar.mutate(undefined))}
+              onClick={() =>
+                confirmar('Finalizar o processo e enviar o resultado aos candidatos?', () =>
+                  finalizar.mutate(undefined),
+                )
+              }
             >
               Finalizar
             </Button>
@@ -73,7 +83,11 @@ export function ProcessoVisualizacao() {
             <Button
               variant="outline-warning"
               disabled={cancelar.isPending}
-              onClick={() => confirmar('Cancelar o processo? Os candidatos serão avisados por e-mail.', () => cancelar.mutate(undefined))}
+              onClick={() =>
+                confirmar('Cancelar o processo? Os candidatos serão avisados por e-mail.', () =>
+                  cancelar.mutate(undefined),
+                )
+              }
             >
               Cancelar processo
             </Button>
@@ -98,7 +112,8 @@ export function ProcessoVisualizacao() {
                 </dd>
                 <dt className="col-sm-4">Vagas</dt>
                 <dd className="col-sm-8">
-                  {processo.vagas} ({processo.aprovados} aprovados, {processo.aguardando} aguardando avaliação)
+                  {processo.vagas} ({processo.aprovados} aprovados, {processo.aguardando} aguardando
+                  avaliação)
                 </dd>
                 <dt className="col-sm-4">Nota mínima</dt>
                 <dd className="col-sm-8">{processo.notaMinima ?? '—'}</dd>
@@ -131,11 +146,14 @@ export function ProcessoVisualizacao() {
         <Col xs={12}>
           <Card className="shadow-sm">
             <Card.Header className="bg-white fw-semibold">
-              Formulário de inscrição {processo.versaoFormulario > 0 && `(versão ${processo.versaoFormulario})`}
+              Formulário de inscrição{' '}
+              {processo.versaoFormulario > 0 && `(versão ${processo.versaoFormulario})`}
             </Card.Header>
             <Card.Body>
               {processo.perguntas.length === 0 && (
-                <p className="text-secondary mb-0">O formulário ainda não foi montado. Sem ele, os alunos não conseguem se inscrever.</p>
+                <p className="text-secondary mb-0">
+                  O formulário ainda não foi montado. Sem ele, os alunos não conseguem se inscrever.
+                </p>
               )}
               <ol className="mb-0">
                 {processo.perguntas.map((pergunta) => (

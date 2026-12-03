@@ -3,7 +3,13 @@ import { Button, Card, Form, InputGroup, Nav, Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { Link, useSearchParams, type LoaderFunctionArgs } from 'react-router';
 import { clienteConsultas } from '../../d5';
-import { CAMINHO_NOVO_PROCESSO, caminhoProcesso, consultaProcessos, formatarData, type SituacaoProcesso } from './api';
+import {
+  CAMINHO_NOVO_PROCESSO,
+  caminhoProcesso,
+  consultaProcessos,
+  formatarData,
+  type SituacaoProcesso,
+} from './api';
 import { BadgeSituacao, SITUACOES_PROCESSO } from './BadgeSituacao';
 
 const ABAS: { valor: SituacaoProcesso | ''; rotulo: string }[] = [
@@ -62,15 +68,26 @@ export function ProcessosSeletivos() {
           <Nav variant="pills" activeKey={situacao || 'todos'} aria-label="Situação">
             {ABAS.map((aba) => (
               <Nav.Item key={aba.valor || 'todos'}>
-                <Nav.Link eventKey={aba.valor || 'todos'} onClick={() => filtrar('situacao', aba.valor)}>
+                <Nav.Link
+                  eventKey={aba.valor || 'todos'}
+                  onClick={() => filtrar('situacao', aba.valor)}
+                >
                   {aba.rotulo}
                 </Nav.Link>
               </Nav.Item>
             ))}
           </Nav>
-          <Form role="search" onSubmit={handleSubmit((d) => filtrar('termo', d.termo.trim()))} style={{ maxWidth: '20rem' }}>
+          <Form
+            role="search"
+            onSubmit={handleSubmit((d) => filtrar('termo', d.termo.trim()))}
+            style={{ maxWidth: '20rem' }}
+          >
             <InputGroup size="sm">
-              <Form.Control aria-label="Buscar por título ou matéria" placeholder="Buscar por título ou matéria" {...register('termo')} />
+              <Form.Control
+                aria-label="Buscar por título ou matéria"
+                placeholder="Buscar por título ou matéria"
+                {...register('termo')}
+              />
               <Button type="submit" variant="outline-secondary">
                 Buscar
               </Button>
@@ -78,7 +95,9 @@ export function ProcessosSeletivos() {
           </Form>
         </Card.Header>
         <Card.Body className="p-0">
-          {processos.length === 0 && <p className="text-secondary p-4 mb-0">Nenhum processo seletivo encontrado.</p>}
+          {processos.length === 0 && (
+            <p className="text-secondary p-4 mb-0">Nenhum processo seletivo encontrado.</p>
+          )}
           {processos.length > 0 && (
             <Table hover responsive className="align-middle mb-0">
               <thead className="table-light">

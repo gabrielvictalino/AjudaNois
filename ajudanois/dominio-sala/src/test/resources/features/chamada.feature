@@ -6,7 +6,7 @@ Funcionalidade: Registro de presença
   e cada aluno quer ver o próprio percentual de presença em cada sala
 
   Contexto:
-    Dado que a sala "Algoritmos" está ativa, com o professor "helena@ajudanois.edu", o monitor "carla@aluno.edu" e os alunos "lucas@aluno.edu, ana@aluno.edu"
+    Dado que a sala "Algoritmos" está ativa para a chamada, com o professor "helena@ajudanois.edu", o monitor "carla@aluno.edu" e os alunos "lucas@aluno.edu, ana@aluno.edu"
     E que o relógio marca "2026-11-12T14:00"
 
   # RN001

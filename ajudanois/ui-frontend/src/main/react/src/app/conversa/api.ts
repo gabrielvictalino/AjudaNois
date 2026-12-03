@@ -61,7 +61,12 @@ export interface Mensagem {
   minha: boolean;
   texto: string | null;
   anexo: Anexo | null;
-  resposta: { identificador: string; autor: Pessoa; trecho: string; situacao: SituacaoMensagem } | null;
+  resposta: {
+    identificador: string;
+    autor: Pessoa;
+    trecho: string;
+    situacao: SituacaoMensagem;
+  } | null;
   enviadaEm: string;
   editadaEm: string | null;
   situacao: SituacaoMensagem;
@@ -147,14 +152,22 @@ export function consultaChatSala(sala: string) {
   });
 }
 
+/** RN003: os comentários de uma postagem do mural (F06). */
+export function consultaComentariosPostagem(sala: string, postagem: string) {
+  const parametros = new URLSearchParams({ sala, postagem });
+  return queryOptions({
+    queryKey: [...chaveConversas, 'comentarios', postagem],
+    queryFn: () =>
+      chamarApi<Conversa>(`/backend/comunicacao/comentario-postagem/visualizacao?${parametros}`),
+  });
+}
+
 export function consultaMensagem(id: string) {
   return queryOptions({
     queryKey: [...chaveConversas, 'mensagem', id],
     queryFn: async () =>
-      (
-        await chamarApi<{ agregado: MensagemEdicao; autorizacoes: { alterar: boolean } }>(
-          `${BASE_MENSAGEM}/${encodeURIComponent(id)}/alteracao`,
-        )
+      await chamarApi<{ agregado: MensagemEdicao; autorizacoes: { alterar: boolean } }>(
+        `${BASE_MENSAGEM}/${encodeURIComponent(id)}/alteracao`,
       ),
   });
 }
@@ -179,7 +192,8 @@ export const editarMensagem = (
     anexoTipo?: string;
     anexoConteudo?: string;
   },
-) => chamarApi(`${BASE_MENSAGEM}/${encodeURIComponent(id)}/editar`, { method: 'POST', corpo: dados });
+) =>
+  chamarApi(`${BASE_MENSAGEM}/${encodeURIComponent(id)}/editar`, { method: 'POST', corpo: dados });
 
 export const excluirMensagem = (id: string) =>
   chamarApi(`${BASE_MENSAGEM}/${encodeURIComponent(id)}/excluir`, { method: 'POST' });
@@ -215,6 +229,11 @@ export function formatarTamanho(bytes: number): string {
 }
 
 export function iniciais(nome: string): string {
-  const partes = nome.replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
-  return ((partes[0]?.[0] ?? '?') + (partes.length > 1 ? partes[partes.length - 1]![0] : '')).toUpperCase();
+  const partes = nome
+    .replace(/@.*/, '')
+    .split(/[\s._-]+/)
+    .filter(Boolean);
+  return (
+    (partes[0]?.[0] ?? '?') + (partes.length > 1 ? partes[partes.length - 1]![0] : '')
+  ).toUpperCase();
 }

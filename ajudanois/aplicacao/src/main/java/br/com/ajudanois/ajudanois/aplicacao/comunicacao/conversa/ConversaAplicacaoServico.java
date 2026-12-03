@@ -23,6 +23,7 @@ import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.Conversa;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaServico;
+import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.PostagemReferencia;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.mensagem.MensagemIdentificador;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.mensagem.SituacaoMensagem;
 import dev.sauloaraujo.d5.framework.aplicacao.IConsultaResultado;
@@ -109,6 +110,13 @@ public final class ConversaAplicacaoServico extends AgregadoAplicacaoServicoAbst
 	public ConversaDetalhes chatDaSala(SalaIdentificador sala) {
 		Objects.requireNonNull(sala);
 		return detalhar(servico.abrirChatDaSala(sala));
+	}
+
+	/** RN003: os comentários de uma postagem do mural (F06), criados na primeira visita. */
+	public ConversaDetalhes comentariosDaPostagem(SalaIdentificador sala, PostagemReferencia postagem) {
+		Objects.requireNonNull(sala);
+		Objects.requireNonNull(postagem);
+		return detalhar(servico.abrirComentarios(sala, postagem));
 	}
 
 	private ConversaDetalhes detalhar(Conversa conversa) {

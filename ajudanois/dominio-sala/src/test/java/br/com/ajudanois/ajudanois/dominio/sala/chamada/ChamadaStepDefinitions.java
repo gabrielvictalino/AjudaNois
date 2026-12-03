@@ -171,7 +171,7 @@ public final class ChamadaStepDefinitions {
 		return Arrays.stream(lista.split(",")).map(String::strip).map(Email::new).collect(Collectors.toSet());
 	}
 
-	@Dado("que a sala {string} está ativa, com o professor {string}, o monitor {string} e os alunos {string}")
+	@Dado("que a sala {string} está ativa para a chamada, com o professor {string}, o monitor {string} e os alunos {string}")
 	public void que_a_sala_esta_ativa(String nome, String professor, String monitor, String alunos) {
 		var identificador = new SalaIdentificador(String.valueOf(salas.size() + 1));
 		var sala = new Sala(Optional.of(identificador), nome, new MateriaIdentificador("1"), Optional.empty(),

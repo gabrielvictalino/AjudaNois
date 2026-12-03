@@ -17,18 +17,10 @@ export const caminhoAvaliacao = (id: string, inscricao: string) =>
   `${raiz(id)}/avaliacao?inscricao=${encodeURIComponent(inscricao)}`;
 
 export type SituacaoProcesso =
-  | 'AGENDADO'
-  | 'INSCRICOES_ABERTAS'
-  | 'EM_AVALIACAO'
-  | 'FINALIZADO'
-  | 'CANCELADO';
+  'AGENDADO' | 'INSCRICOES_ABERTAS' | 'EM_AVALIACAO' | 'FINALIZADO' | 'CANCELADO';
 export type SituacaoInscricao = 'INSCRITA' | 'APROVADA' | 'REPROVADA' | 'CANCELADA';
 export type TipoPergunta =
-  | 'TEXTO_CURTO'
-  | 'TEXTO_LONGO'
-  | 'MULTIPLA_ESCOLHA'
-  | 'CAIXAS_SELECAO'
-  | 'ENVIO_ARQUIVO';
+  'TEXTO_CURTO' | 'TEXTO_LONGO' | 'MULTIPLA_ESCOLHA' | 'CAIXAS_SELECAO' | 'ENVIO_ARQUIVO';
 
 export const TIPOS_PERGUNTA: { valor: TipoPergunta; rotulo: string }[] = [
   { valor: 'TEXTO_CURTO', rotulo: 'Texto curto' },
@@ -198,7 +190,11 @@ interface ResultadoPesquisa {
 export const chaveProcessos = ['processoSeletivo'] as const;
 
 export function consultaProcessos(pesquisa: Pesquisa = {}) {
-  const parametros = new URLSearchParams({ ordenacao: 'INICIO', descendente: 'true', tamanhoPagina: '1000' });
+  const parametros = new URLSearchParams({
+    ordenacao: 'INICIO',
+    descendente: 'true',
+    tamanhoPagina: '1000',
+  });
   if (pesquisa.situacao) parametros.set('situacao', pesquisa.situacao);
   if (pesquisa.termo) parametros.set('termo', pesquisa.termo);
   return queryOptions({
@@ -208,7 +204,7 @@ export function consultaProcessos(pesquisa: Pesquisa = {}) {
   });
 }
 
-const obter = <T,>(id: string, nome: string) =>
+const obter = <T>(id: string, nome: string) =>
   chamarApi<T>(`${BASE}/${encodeURIComponent(id)}/${nome}`);
 
 export const consultaProcesso = (id: string) =>

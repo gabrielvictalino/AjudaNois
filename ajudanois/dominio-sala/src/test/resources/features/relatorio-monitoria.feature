@@ -168,7 +168,7 @@ Funcionalidade: Relatório de monitoria
   # RN009
   Cenário: Na sala arquivada, o monitor não envia o rascunho nem cria relatórios
     Dado que o monitor "bruno@aluno.edu" escreveu o rascunho "Relatório de outubro" da sala "Algoritmos · Turma A"
-    E que a sala "Algoritmos · Turma A" foi arquivada
+    E que a sala "Algoritmos · Turma A" dos relatórios foi arquivada
     E que sou o aluno "bruno@aluno.edu"
     Quando eu envio o relatório "Relatório de outubro"
     Então a ação no relatório é recusada com a mensagem "Você não é mais monitor desta sala ativa: o rascunho não pode ser enviado"

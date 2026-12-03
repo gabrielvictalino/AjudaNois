@@ -9,14 +9,20 @@ export const loader = () => clienteConsultas.ensureQueryData(consultaOpcoes);
 
 export function InclusaoProcesso() {
   const { data: materias } = useSuspenseQuery(consultaOpcoes);
-  const salvar = useAcao(criarProcesso, 'Processo seletivo criado. Agora monte o formulário de inscrição.', (criado) =>
-    caminhoFormulario(criado.identificador),
+  const salvar = useAcao(
+    criarProcesso,
+    'Processo seletivo criado. Agora monte o formulário de inscrição.',
+    (criado) => caminhoFormulario(criado.identificador),
   );
   return (
     <div>
       <Voltar />
       <h1 className="h3 mb-4">Novo processo seletivo</h1>
-      <FormularioProcesso materias={materias} salvando={salvar.isPending} aoSalvar={salvar.mutate} />
+      <FormularioProcesso
+        materias={materias}
+        salvando={salvar.isPending}
+        aoSalvar={salvar.mutate}
+      />
     </div>
   );
 }

@@ -3,7 +3,8 @@ import { Alert, Card, Table } from 'react-bootstrap';
 import { Link, useParams, type LoaderFunctionArgs } from 'react-router';
 import { clienteConsultas } from '../../d5';
 import { caminhoAvaliacao, caminhoProcesso, consultaInscricoes, formatarDataHora } from './api';
-import { BadgeInscricao, BadgeSituacao } from './BadgeSituacao';
+import { BadgeInscricao } from './BadgeInscricao';
+import { BadgeSituacao } from './BadgeSituacao';
 import { Voltar } from './Voltar';
 
 export const loader = ({ params }: LoaderFunctionArgs) =>
@@ -31,7 +32,9 @@ export function Inscricoes() {
       )}
       <Card className="shadow-sm">
         <Card.Body className="p-0">
-          {inscricoes.candidatos.length === 0 && <p className="text-secondary p-4 mb-0">Nenhum candidato ainda.</p>}
+          {inscricoes.candidatos.length === 0 && (
+            <p className="text-secondary p-4 mb-0">Nenhum candidato ainda.</p>
+          )}
           {inscricoes.candidatos.length > 0 && (
             <Table hover responsive className="align-middle mb-0">
               <thead className="table-light">
@@ -58,8 +61,13 @@ export function Inscricoes() {
                     </td>
                     <td>{candidato.salas.join(', ') || '—'}</td>
                     <td className="text-end">
-                      <Link to={caminhoAvaliacao(id, candidato.inscricao)} className="btn btn-sm btn-outline-primary">
-                        {avaliando && candidato.situacao === 'INSCRITA' ? 'Avaliar' : 'Ver respostas'}
+                      <Link
+                        to={caminhoAvaliacao(id, candidato.inscricao)}
+                        className="btn btn-sm btn-outline-primary"
+                      >
+                        {avaliando && candidato.situacao === 'INSCRITA'
+                          ? 'Avaliar'
+                          : 'Ver respostas'}
                       </Link>
                     </td>
                   </tr>

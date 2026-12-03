@@ -58,10 +58,9 @@ describe('F02 - Processos seletivos', () => {
 
   it('lista os processos com a situação e o link dos detalhes', async () => {
     renderizar('/selecao/processo-seletivo/pesquisa');
-    expect(await screen.findByRole('link', { name: 'Seleção de monitores · exemplo' })).toHaveAttribute(
-      'href',
-      '/selecao/processo-seletivo/7/visualizacao',
-    );
+    expect(
+      await screen.findByRole('link', { name: 'Seleção de monitores · exemplo' }),
+    ).toHaveAttribute('href', '/selecao/processo-seletivo/7/visualizacao');
     expect(screen.getByText('00008 - Algoritmos e estrutura de dados')).toBeInTheDocument();
     expect(screen.getAllByText('Em avaliação').length).toBeGreaterThan(0);
   });
@@ -77,7 +76,9 @@ describe('F02 - Processos seletivos', () => {
   it('o botão Novo processo leva à página de cadastro', async () => {
     const roteador = renderizar('/selecao/processo-seletivo/pesquisa');
     await userEvent.click(await screen.findByRole('link', { name: 'Novo processo' }));
-    expect(await screen.findByRole('heading', { name: 'Novo processo seletivo' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Novo processo seletivo' }),
+    ).toBeInTheDocument();
     expect(roteador.state.location.pathname).toBe('/selecao/processo-seletivo/inclusao');
   });
 });

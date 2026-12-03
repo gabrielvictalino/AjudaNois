@@ -10,12 +10,16 @@ import {
   formatarDataHora,
   marcarComoLido,
 } from './api';
+import { ComentariosPostagem } from '../conversa/ComentariosPostagem';
+import { consultaComentariosPostagem } from '../conversa/api';
 import { ConteudoPostagem } from './ConteudoPostagem';
 import { EtiquetaPostagem } from './EtiquetaPostagem';
 import { VoltarMural } from './VoltarMural';
 
-export const loader = ({ params }: LoaderFunctionArgs) =>
-  cliente.ensureQueryData(consultaPostagem(params['id']!));
+export const loader = async ({ params }: LoaderFunctionArgs) => {
+  const { postagem } = await cliente.ensureQueryData(consultaPostagem(params['id']!));
+  return cliente.ensureQueryData(consultaComentariosPostagem(postagem.sala, params['id']!));
+};
 
 /** Página da postagem, com as ações de quem pode editar, fixar, excluir ou marcar como lido. */
 export function DetalhesPostagem() {
@@ -64,19 +68,31 @@ export function DetalhesPostagem() {
             Marcar como lido
           </Button>
         )}
-        {comunicado && p.lidoPorMim && <Badge bg="success" className="align-self-center">Lido</Badge>}
+        {comunicado && p.lidoPorMim && (
+          <Badge bg="success" className="align-self-center">
+            Lido
+          </Badge>
+        )}
         {autorizacoes.alterar && (
           <Link to={caminhoPostagem(id, 'alteracao')} className="btn btn-outline-primary">
             Editar
           </Link>
         )}
         {autorizacoes.fixar && (
-          <Button variant="outline-dark" disabled={fixar.isPending} onClick={() => fixar.mutate(true)}>
+          <Button
+            variant="outline-dark"
+            disabled={fixar.isPending}
+            onClick={() => fixar.mutate(true)}
+          >
             Fixar no topo
           </Button>
         )}
         {autorizacoes.desafixar && (
-          <Button variant="outline-dark" disabled={fixar.isPending} onClick={() => fixar.mutate(false)}>
+          <Button
+            variant="outline-dark"
+            disabled={fixar.isPending}
+            onClick={() => fixar.mutate(false)}
+          >
             Desafixar
           </Button>
         )}
@@ -104,9 +120,7 @@ export function DetalhesPostagem() {
             </p>
             {autorizacoes.verLeituras && (
               <>
-                <h2 className="h6">
-                  {p.leituras === 1 ? '1 leitura' : `${p.leituras} leituras`}
-                </h2>
+                <h2 className="h6">{p.leituras === 1 ? '1 leitura' : `${p.leituras} leituras`}</h2>
                 {leitores.length > 0 && (
                   <ul className="mb-0">
                     {leitores.map((pessoa) => (
@@ -119,6 +133,7 @@ export function DetalhesPostagem() {
           </Card.Body>
         </Card>
       )}
+      <ComentariosPostagem sala={p.sala} postagem={id} />
     </div>
   );
 }

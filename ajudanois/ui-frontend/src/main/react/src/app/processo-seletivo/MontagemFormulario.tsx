@@ -22,7 +22,12 @@ interface Campos {
   perguntas: { enunciado: string; tipo: TipoPergunta; obrigatoria: boolean; opcoes: string }[];
 }
 
-const NOVA: Campos['perguntas'][number] = { enunciado: '', tipo: 'TEXTO_CURTO', obrigatoria: true, opcoes: '' };
+const NOVA: Campos['perguntas'][number] = {
+  enunciado: '',
+  tipo: 'TEXTO_CURTO',
+  obrigatoria: true,
+  opcoes: '',
+};
 
 /**
  * Montagem do formulário de inscrição (RN007 e RN008): cada vez que é salvo vira uma nova versão.
@@ -59,7 +64,10 @@ export function MontagemFormulario() {
         tipo: pergunta.tipo,
         obrigatoria: pergunta.obrigatoria,
         opcoes: tipoDeMarcar(pergunta.tipo)
-          ? pergunta.opcoes.split('\n').map((opcao) => opcao.trim()).filter(Boolean)
+          ? pergunta.opcoes
+              .split('\n')
+              .map((opcao) => opcao.trim())
+              .filter(Boolean)
           : [],
       })),
     ),
@@ -74,7 +82,9 @@ export function MontagemFormulario() {
         As perguntas aparecem para o aluno nesta ordem.
       </p>
       {formulario.bloqueado && (
-        <Alert variant="info">O processo já recebeu inscrições ou foi encerrado: o formulário não pode mais mudar.</Alert>
+        <Alert variant="info">
+          O processo já recebeu inscrições ou foi encerrado: o formulário não pode mais mudar.
+        </Alert>
       )}
       <Form noValidate onSubmit={enviar}>
         <fieldset disabled={bloqueado}>
@@ -85,13 +95,30 @@ export function MontagemFormulario() {
                 <Card.Header className="bg-white d-flex justify-content-between align-items-center">
                   <span className="fw-semibold">Pergunta {indice + 1}</span>
                   <div className="d-flex gap-1">
-                    <Button size="sm" variant="outline-secondary" aria-label={`Subir a pergunta ${indice + 1}`} disabled={indice === 0} onClick={() => move(indice, indice - 1)}>
+                    <Button
+                      size="sm"
+                      variant="outline-secondary"
+                      aria-label={`Subir a pergunta ${indice + 1}`}
+                      disabled={indice === 0}
+                      onClick={() => move(indice, indice - 1)}
+                    >
                       ↑
                     </Button>
-                    <Button size="sm" variant="outline-secondary" aria-label={`Descer a pergunta ${indice + 1}`} disabled={indice === fields.length - 1} onClick={() => move(indice, indice + 1)}>
+                    <Button
+                      size="sm"
+                      variant="outline-secondary"
+                      aria-label={`Descer a pergunta ${indice + 1}`}
+                      disabled={indice === fields.length - 1}
+                      onClick={() => move(indice, indice + 1)}
+                    >
                       ↓
                     </Button>
-                    <Button size="sm" variant="outline-danger" disabled={fields.length === 1} onClick={() => remove(indice)}>
+                    <Button
+                      size="sm"
+                      variant="outline-danger"
+                      disabled={fields.length === 1}
+                      onClick={() => remove(indice)}
+                    >
                       Remover
                     </Button>
                   </div>
@@ -99,7 +126,10 @@ export function MontagemFormulario() {
                 <Card.Body>
                   <Form.Group className="mb-3" controlId={`enunciado-${indice}`}>
                     <Form.Label>Enunciado</Form.Label>
-                    <Form.Control maxLength={300} {...register(`perguntas.${indice}.enunciado`, { required: true })} />
+                    <Form.Control
+                      maxLength={300}
+                      {...register(`perguntas.${indice}.enunciado`, { required: true })}
+                    />
                   </Form.Group>
                   <div className="d-flex flex-wrap gap-4 align-items-center mb-2">
                     <Form.Group controlId={`tipo-${indice}`}>
@@ -112,12 +142,21 @@ export function MontagemFormulario() {
                         ))}
                       </Form.Select>
                     </Form.Group>
-                    <Form.Check className="mt-4" id={`obrigatoria-${indice}`} label="Obrigatória" {...register(`perguntas.${indice}.obrigatoria`)} />
+                    <Form.Check
+                      className="mt-4"
+                      id={`obrigatoria-${indice}`}
+                      label="Obrigatória"
+                      {...register(`perguntas.${indice}.obrigatoria`)}
+                    />
                   </div>
                   {tipoDeMarcar(tipo) && (
                     <Form.Group controlId={`opcoes-${indice}`}>
                       <Form.Label>Opções (uma por linha, pelo menos duas)</Form.Label>
-                      <Form.Control as="textarea" rows={3} {...register(`perguntas.${indice}.opcoes`)} />
+                      <Form.Control
+                        as="textarea"
+                        rows={3}
+                        {...register(`perguntas.${indice}.opcoes`)}
+                      />
                     </Form.Group>
                   )}
                 </Card.Body>

@@ -66,9 +66,13 @@ export function CaixaEnvio({ conversa, resposta, aoCancelarResposta }: Props) {
   return (
     <Form onSubmit={aoEnviar} noValidate className="border-top pt-3">
       {resposta && (
-        <Alert variant="light" className="d-flex justify-content-between align-items-start py-2 small">
+        <Alert
+          variant="light"
+          className="d-flex justify-content-between align-items-start py-2 small"
+        >
           <span>
-            Respondendo a <strong>{resposta.autor.nome}</strong>: {resposta.texto ?? resposta.anexo?.nome}
+            Respondendo a <strong>{resposta.autor.nome}</strong>:{' '}
+            {resposta.texto ?? resposta.anexo?.nome}
           </span>
           <CloseButton aria-label="Cancelar resposta" onClick={aoCancelarResposta} />
         </Alert>

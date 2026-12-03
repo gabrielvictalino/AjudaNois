@@ -156,7 +156,7 @@ public final class RelatorioMonitoriaStepDefinitions {
 		salas.put(nome, sala(identificador, nome, professor, Set.of(new Email(monitor)), false));
 	}
 
-	@Dado("que a sala {string} foi arquivada")
+	@Dado("que a sala {string} dos relatórios foi arquivada")
 	public void que_a_sala_foi_arquivada(String nome) {
 		salas.put(nome, salas.get(nome).arquivar());
 	}

@@ -20,9 +20,13 @@ export function ListaConversas({ conversas }: { conversas: ConversaResumo[] }) {
           to={caminhoConversa(conversa.identificador)}
           className="d-flex align-items-center gap-3 py-3"
         >
-          <Avatar nome={conversa.tipo === 'INDIVIDUAL' ? titulo(conversa) : (conversa.salaNome ?? '#')} />
+          <Avatar
+            nome={conversa.tipo === 'INDIVIDUAL' ? titulo(conversa) : (conversa.salaNome ?? '#')}
+          />
           <div className="flex-grow-1 min-w-0">
-            <div className={conversa.naoLidas > 0 ? 'fw-semibold' : undefined}>{titulo(conversa)}</div>
+            <div className={conversa.naoLidas > 0 ? 'fw-semibold' : undefined}>
+              {titulo(conversa)}
+            </div>
             <small className="text-secondary">
               {conversa.tipo === 'INDIVIDUAL' ? 'Conversa individual' : 'Chat geral da sala'}
               {' · '}

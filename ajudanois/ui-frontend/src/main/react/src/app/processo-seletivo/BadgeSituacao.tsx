@@ -1,5 +1,5 @@
 import { Badge } from 'react-bootstrap';
-import type { SituacaoInscricao, SituacaoProcesso } from './api';
+import type { SituacaoProcesso } from './api';
 
 export const SITUACOES_PROCESSO: Record<SituacaoProcesso, { texto: string; cor: string }> = {
   AGENDADO: { texto: 'Agendado', cor: 'info' },
@@ -9,23 +9,7 @@ export const SITUACOES_PROCESSO: Record<SituacaoProcesso, { texto: string; cor: 
   CANCELADO: { texto: 'Cancelado', cor: 'secondary' },
 };
 
-const SITUACOES_INSCRICAO: Record<SituacaoInscricao, { texto: string; cor: string }> = {
-  INSCRITA: { texto: 'Aguardando avaliação', cor: 'warning' },
-  APROVADA: { texto: 'Aprovado', cor: 'success' },
-  REPROVADA: { texto: 'Lista de espera', cor: 'secondary' },
-  CANCELADA: { texto: 'Cancelada', cor: 'light' },
-};
-
 export function BadgeSituacao({ situacao }: { situacao: SituacaoProcesso }) {
   const { texto, cor } = SITUACOES_PROCESSO[situacao];
   return <Badge bg={cor}>{texto}</Badge>;
-}
-
-export function BadgeInscricao({ situacao }: { situacao: SituacaoInscricao }) {
-  const { texto, cor } = SITUACOES_INSCRICAO[situacao];
-  return (
-    <Badge bg={cor} text={cor === 'light' || cor === 'warning' ? 'dark' : undefined}>
-      {texto}
-    </Badge>
-  );
 }

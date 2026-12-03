@@ -1,10 +1,9 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
 import { Navigate, useSearchParams, type LoaderFunctionArgs } from 'react-router';
 import { clienteConsultas } from '../../d5';
 import { CabecalhoSala } from '../sala/CabecalhoSala';
 import { consultaSala } from '../sala/api';
 import { consultaChatSala } from './api';
-import { PainelConversa } from './PainelConversa';
+import { Chat } from './Chat';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const sala = new URL(request.url).searchParams.get('sala');
@@ -14,11 +13,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     clienteConsultas.ensureQueryData(consultaChatSala(sala)),
   ]);
 };
-
-function Chat({ sala }: { sala: string }) {
-  const { data: conversa } = useSuspenseQuery(consultaChatSala(sala));
-  return <PainelConversa conversa={conversa} />;
-}
 
 /** RN004: a aba "Chat da sala", com todos os participantes ativos da sala. */
 export function ChatSala() {

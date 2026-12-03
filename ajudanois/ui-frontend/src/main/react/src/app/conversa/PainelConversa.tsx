@@ -46,7 +46,9 @@ export function PainelConversa({ conversa }: { conversa: Conversa }) {
 
   const acao = useMutation({
     mutationFn: ({ acao, mensagem }: NonNullable<Pendente>) =>
-      acao === 'excluir' ? excluirMensagem(mensagem.identificador) : ocultarMensagem(mensagem.identificador),
+      acao === 'excluir'
+        ? excluirMensagem(mensagem.identificador)
+        : ocultarMensagem(mensagem.identificador),
     onSuccess: async (_r, { acao }) => {
       publicar('sucesso', acao === 'excluir' ? 'Mensagem excluída.' : 'Mensagem ocultada.');
       await clienteConsultas.invalidateQueries({ queryKey: chaveConversas });

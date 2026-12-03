@@ -69,9 +69,9 @@ describe('App', () => {
       vi.fn(async () => Response.json({ usuario: 'helena@ajudanois.edu', autorizacoes: ['PROFESSOR'] })),
     );
 
-    renderizar('/sala/chamada/pesquisa?sala=7');
+    renderizar('/sala/atividade/pesquisa?sala=7');
 
-    expect(await screen.findByRole('heading', { name: 'Presença' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Atividades' })).toBeInTheDocument();
     const abas = screen.getByRole('navigation', { name: 'Abas da sala' });
     expect(within(abas).getByRole('link', { name: 'Mural' })).toHaveAttribute(
       'href',
