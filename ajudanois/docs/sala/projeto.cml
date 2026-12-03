@@ -455,26 +455,30 @@ BoundedContext sala implements sala {
     		}
     	}
 
-    	// F13 - Avaliação avulsa do monitor, só texto, uma por mês em cada sala.
+    	// F13 - Avaliação avulsa do monitor, só texto, uma por mês em cada sala. A avulsa e a
+    	// resposta à avaliação postada implementam IAvaliacao (pacote avaliacao); quem lê as recebe
+    	// pelo proxy AvaliacaoAnonima, que não entrega o autor (RN008, padrão Proxy).
     	Aggregate AvaliacaoAvulsa {
     		Entity AvaliacaoAvulsa {
     			aggregateRoot
 
     			-AvaliacaoAvulsaIdentificador identificador key
     			-SalaIdentificador sala
-    			// O autor é guardado, mas nunca mostrado a quem lê (RN008, padrão Proxy).
+    			// Guardado só para o limite do mês e para o próprio aluno (RN008).
     			-Email autor
     			-Email monitor
     			// Até 1.000 caracteres (RN002).
     			String texto
     			DateTime enviadaEm
-    			-SituacaoAvaliacao situacao
-    			DateTime alteradaEm nullable
+    			DateTime editadaEm nullable
+    			DateTime excluidaEm nullable
     			boolean ocultaDoAutor
 
-    			def void editar(String texto, DateTime momento);
-    			def void marcarExcluida(DateTime momento);
-    			def void ocultar();
+    			def @AvaliacaoAvulsa editar(String novoTexto, DateTime agora);
+    			def @AvaliacaoAvulsa excluir(DateTime agora);
+    			def @AvaliacaoAvulsa ocultar();
+    			def boolean enviadaPor(@Email pessoa);
+    			def @SituacaoAvaliacao getSituacao();
 
     			Repository AvaliacaoAvulsaRepository {
     				@AvaliacaoAvulsa incluir(@AvaliacaoAvulsa agregado);
@@ -482,7 +486,9 @@ BoundedContext sala implements sala {
     				@AvaliacaoAvulsa buscarPorIdentificador(@AvaliacaoAvulsaIdentificador identificador);
     				void alterar(@AvaliacaoAvulsa agregado);
     				void excluir(@AvaliacaoAvulsaIdentificador identificador);
-    				boolean existeNoMes(@Email autor, @SalaIdentificador sala, Date mes);
+    				boolean existeDoAutorNaSalaDesde(@Email autor, @SalaIdentificador sala, DateTime desde);
+    				List<@AvaliacaoAvulsa> daSala(@SalaIdentificador sala);
+    				List<@AvaliacaoAvulsa> visiveisAoAutor(@Email autor);
     			}
     		}
 
@@ -495,39 +501,53 @@ BoundedContext sala implements sala {
     			ENVIADA, EDITADA, EXCLUIDA
     		}
 
-    		DomainEvent AvaliacaoEnviada {
-    			-AvaliacaoAvulsaIdentificador avaliacao
+    		// Proxy de proteção: mostra "Aluno anônimo" e esconde texto e nota da excluída.
+    		ValueObject AvaliacaoAnonima {
+    			String autorExibido
+    			-Email monitor
+    			String texto
+    			int estrelas nullable
+    			DateTime enviadaEm
+    			-SituacaoAvaliacao situacao
+    			DateTime alteradaEm nullable
     		}
 
     		Service AvaliacaoAvulsaServico {
-    			@AvaliacaoAvulsa enviar(@AvaliacaoAvulsa agregado);
+    			@AvaliacaoAvulsa enviar(@SalaIdentificador sala, @Email monitor, String texto);
     			@AvaliacaoAvulsa buscar(@AvaliacaoAvulsaIdentificador identificador);
     			void editar(@AvaliacaoAvulsaIdentificador identificador, String texto);
     			void excluir(@AvaliacaoAvulsaIdentificador identificador);
     			void ocultar(@AvaliacaoAvulsaIdentificador identificador);
+    			boolean podeLer(@SalaIdentificador sala);
+    			List<@AvaliacaoAnonima> lerDaSala(@SalaIdentificador sala);
+    			List<@AvaliacaoAvulsa> minhas();
     		}
     	}
 
-    	// F13 - Avaliação postada pelo professor, uma por sala, com as respostas dos alunos.
+    	// F13 - Avaliação postada pelo professor, uma por sala, com as respostas dos alunos. O cartão
+    	// no mural é da F06, que liga a postagem a esta avaliação pela sala.
     	Aggregate AvaliacaoPostada {
     		Entity AvaliacaoPostada {
     			aggregateRoot
 
     			-AvaliacaoPostadaIdentificador identificador key
-    			-PostagemIdentificador postagem
+    			// Uma por sala (RN004).
     			-SalaIdentificador sala
+    			-Email professor
+    			// Até 120 caracteres.
     			String titulo
     			Date prazo
     			String instrucoes nullable
-    			boolean encerrada
-    			-Collection<RespostaAvaliacao> respostas
+    			DateTime postadaEm
+    			-List<RespostaAvaliacao> respostas
 
-    			def boolean aberta(Date hoje);
-    			def void encerrar();
-    			def void responder(@RespostaAvaliacao resposta, Date hoje);
-    			def void editarResposta(@Email autor, @Email monitor, int estrelas, String texto, DateTime momento);
-    			def void excluirResposta(@Email autor, @Email monitor, DateTime momento);
-    			def void ocultarResposta(@Email autor, @Email monitor);
+    			def @SituacaoAvaliacaoPostada situacao(Date hoje, boolean salaAtiva);
+    			def boolean respondeu(@Email aluno, @Email monitor);
+    			def @AvaliacaoPostada responder(@Email aluno, List<@NotaMonitor> notas, DateTime agora, boolean salaAtiva);
+    			def @AvaliacaoPostada editarResposta(@Email aluno, @NotaMonitor nota, DateTime agora, boolean salaAtiva);
+    			def @AvaliacaoPostada excluirResposta(@Email aluno, @Email monitor, DateTime agora, boolean salaAtiva);
+    			def @AvaliacaoPostada ocultarResposta(@Email aluno, @Email monitor);
+    			def long quantidadeRespondentes();
     			def double mediaEstrelas(@Email monitor);
 
     			Repository AvaliacaoPostadaRepository {
@@ -537,6 +557,8 @@ BoundedContext sala implements sala {
     				void alterar(@AvaliacaoPostada agregado);
     				void excluir(@AvaliacaoPostadaIdentificador identificador);
     				boolean existePorSala(@SalaIdentificador sala);
+    				@AvaliacaoPostada buscarPorSala(@SalaIdentificador sala);
+    				List<@AvaliacaoPostada> respondidasPor(@Email aluno);
     			}
     		}
 
@@ -545,31 +567,61 @@ BoundedContext sala implements sala {
     			String valor
     		}
 
-    		// Nota de 1 a 5 estrelas e texto obrigatórios (RN006); uma por aluno e monitor.
+    		enum SituacaoAvaliacaoPostada {
+    			ABERTA, ENCERRADA
+    		}
+
+    		// De 1 a 5 estrelas e texto de até 1.000 caracteres (RN006).
+    		ValueObject NotaMonitor {
+    			-Email monitor
+    			int estrelas
+    			String texto
+    		}
+
+    		// Uma por aluno e monitor (RN006); implementa IAvaliacao, como a avulsa.
     		ValueObject RespostaAvaliacao {
     			-Email autor
     			-Email monitor
     			int estrelas
     			String texto
     			DateTime enviadaEm
-    			-SituacaoAvaliacao situacao
-    			DateTime alteradaEm nullable
+    			DateTime editadaEm nullable
+    			DateTime excluidaEm nullable
     			boolean ocultaDoAutor
     		}
 
-    		DomainEvent AvaliacaoRespondida {
-    			-AvaliacaoPostadaIdentificador avaliacao
+    		ValueObject MediaMonitor {
+    			-Email monitor
+    			double media nullable
+    			long respostas
+    		}
+
+    		// RN007: o que o professor e a coordenação veem, com as respostas pelo proxy.
+    		ValueObject AcompanhamentoAvaliacao {
+    			-AvaliacaoPostadaIdentificador identificador
+    			-SalaIdentificador sala
+    			String titulo
+    			Date prazo
+    			String instrucoes nullable
+    			-SituacaoAvaliacaoPostada situacao
+    			long respondentes
+    			int alunosAtivos
+    			-List<MediaMonitor> medias
+    			-List<AvaliacaoAnonima> respostas
     		}
 
     		Service AvaliacaoPostadaServico {
     			// Só o professor da sala, uma única vez (RN004).
-    			@AvaliacaoPostada postar(@AvaliacaoPostada agregado);
-    			@AvaliacaoPostada buscar(@AvaliacaoPostadaIdentificador identificador);
-    			void responder(@AvaliacaoPostadaIdentificador identificador, @Email monitor, int estrelas, String texto);
-    			void editarResposta(@AvaliacaoPostadaIdentificador identificador, @Email monitor, int estrelas, String texto);
+    			@AvaliacaoPostada postar(@SalaIdentificador sala, String titulo, Date prazo, String instrucoes);
+    			boolean postadaNaSala(@SalaIdentificador sala);
+    			@AvaliacaoPostadaIdentificador daSala(@SalaIdentificador sala);
+    			void responder(@AvaliacaoPostadaIdentificador identificador, List<@NotaMonitor> notas);
+    			void editarResposta(@AvaliacaoPostadaIdentificador identificador, @NotaMonitor nota);
     			void excluirResposta(@AvaliacaoPostadaIdentificador identificador, @Email monitor);
     			void ocultarResposta(@AvaliacaoPostadaIdentificador identificador, @Email monitor);
-    			void encerrarDaSala(@SalaIdentificador sala);
+    			@AcompanhamentoAvaliacao acompanhar(@AvaliacaoPostadaIdentificador identificador);
+    			List<@AvaliacaoPostada> respondidasPorMim();
+    			@SituacaoAvaliacaoPostada situacao(@AvaliacaoPostada avaliacao);
     		}
     	}
     }

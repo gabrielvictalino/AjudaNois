@@ -122,6 +122,49 @@ Table TPO_TIPO_POSTAGEM {
   TPO_EXCLUIDO boolean [not null]
 }
 
+// F13 - Avaliação. O autor fica guardado, mas não é mostrado a quem lê (RN008).
+Table AVA_AVALIACAO_AVULSA {
+  AVA_ID bigint [pk, increment]
+  SAL_ID bigint [not null, ref: > SAL_SALA.SAL_ID]
+  AVA_AUTOR varchar(254) [not null]
+  AVA_MONITOR varchar(254) [not null]
+  AVA_TEXTO varchar(1000) [not null]
+  AVA_ENVIADA_EM timestamp [not null]
+  AVA_EDITADA_EM timestamp
+  AVA_EXCLUIDA_EM timestamp
+  AVA_OCULTA boolean [not null]
+}
+
+// Uma avaliação postada por sala (RN004).
+Table AVP_AVALIACAO_POSTADA {
+  AVP_ID bigint [pk, increment]
+  SAL_ID bigint [unique, not null, ref: > SAL_SALA.SAL_ID]
+  AVP_PROFESSOR varchar(254) [not null]
+  AVP_TITULO varchar(120) [not null]
+  AVP_PRAZO date [not null]
+  AVP_INSTRUCOES varchar(1000)
+  AVP_POSTADA_EM timestamp [not null]
+}
+
+// Respostas da avaliação postada, na ordem em que chegaram; uma por aluno e monitor (RN006).
+Table AVR_RESPOSTA_AVALIACAO {
+  AVP_ID bigint [not null, ref: > AVP_AVALIACAO_POSTADA.AVP_ID]
+  AVR_ORDEM int [not null]
+  AVR_AUTOR varchar(254) [not null]
+  AVR_MONITOR varchar(254) [not null]
+  AVR_ESTRELAS int [not null]
+  AVR_TEXTO varchar(1000) [not null]
+  AVR_ENVIADA_EM timestamp [not null]
+  AVR_EDITADA_EM timestamp
+  AVR_EXCLUIDA_EM timestamp
+  AVR_OCULTA boolean [not null]
+
+  indexes {
+    (AVP_ID, AVR_ORDEM) [pk]
+    (AVP_ID, AVR_AUTOR, AVR_MONITOR) [unique]
+  }
+}
+
 // selecao
 
 Table HAC_HISTORICO {
