@@ -303,33 +303,44 @@ BoundedContext sala implements sala {
     		}
     	}
 
-    	// F11 - Registro de presença.
+    	// F11 - Registro de presença (espelha o código de dominio-sala, pacote chamada). A chamada
+    	// aparece no mural pela F06; até lá, fica só no seu agregado, ligada à sala pelo identificador.
     	Aggregate Chamada {
     		Entity Chamada {
     			aggregateRoot
 
     			-ChamadaIdentificador identificador key
+    			// Não muda de sala depois de aberta (RN001).
     			-SalaIdentificador sala
+    			// Até 120 caracteres; é o único dado editável (RN001).
     			String titulo
-    			// No máximo uma chamada não cancelada por sala e dia (RN002).
+    			// Dia da abertura; no máximo uma chamada não cancelada por sala e dia (RN002).
     			Date dia
-    			// Aula ligada, que é uma postagem da mesma sala (RN003).
-    			-PostagemIdentificador aula nullable
     			-FormaRegistro forma
-    			// Sem limite informado, vale o máximo de 24 horas (RN006).
+    			// De 1 a 24 horas; sem limite, vale o máximo de 24 horas (RN006).
     			int limiteHoras nullable
+    			// Só na chamada pelo link (RN003 e RN014).
     			-CodigoPresenca codigo nullable
-    			-SituacaoChamada situacao
     			-Email abertaPor
     			DateTime abertaEm
-    			-Collection<Presenca> presencas
+    			DateTime encerradaEm nullable
+    			boolean cancelada
+    			// Alunos da sala na abertura, mais quem teve a presença registrada depois (RN010).
+    			-Set<Email> alunos
+    			-List<Presenca> presencas
 
-    			def void marcarPeloLink(@Email aluno, DateTime momento);
-    			def void marcarManualmente(@Email aluno, @Email responsavel, DateTime momento);
-    			def void retirarPresenca(@Email aluno);
-    			def void encerrar();
-    			def void cancelar();
-    			def boolean aberta(DateTime momento);
+    			// abrir é estático.
+    			def @Chamada abrir(@SalaIdentificador sala, String titulo, @FormaRegistro forma, int limiteHoras, Set<@Email> alunos, @Email abertaPor, DateTime agora);
+    			def DateTime prazo();
+    			def @SituacaoChamada situacaoEm(DateTime agora);
+    			def boolean presente(@Email aluno);
+    			def boolean alunoMarcaPresenca(DateTime agora);
+    			def @Chamada comTitulo(String titulo);
+    			def @Chamada marcarPeloLink(@Email aluno, DateTime agora);
+    			def @Chamada marcarManualmente(@Email aluno, @Email responsavel, DateTime agora);
+    			def @Chamada retirarPresenca(@Email aluno);
+    			def @Chamada encerrar(DateTime agora);
+    			def @Chamada cancelar();
 
     			Repository ChamadaRepository {
     				@Chamada incluir(@Chamada agregado);
@@ -338,6 +349,10 @@ BoundedContext sala implements sala {
     				void alterar(@Chamada agregado);
     				void excluir(@ChamadaIdentificador identificador);
     				boolean existeNaoCanceladaNoDia(@SalaIdentificador sala, Date dia);
+    				boolean existeCodigo(@CodigoPresenca codigo);
+    				@Chamada buscarPorCodigo(@CodigoPresenca codigo);
+    				List<@Chamada> listarPorSala(@SalaIdentificador sala);
+    				List<@Chamada> listarPorAluno(@Email aluno);
     			}
     		}
 
@@ -346,12 +361,13 @@ BoundedContext sala implements sala {
     			String valor
     		}
 
-    		// Parte final do link de presença, ex.: K7P2QX.
+    		// Parte final do link de presença, com 6 letras e números, ex.: K7P2QX.
     		ValueObject CodigoPresenca {
     			String valor
     		}
 
-    		// Strategy: presença pelo link ou só manual (RN014); não muda depois de aberta.
+    		// Cada forma entrega a sua estratégia (RegistroPeloLink ou RegistroManual); não muda
+    		// depois de aberta (RN014).
     		enum FormaRegistro {
     			PELO_LINK, MANUAL
     		}
@@ -360,38 +376,66 @@ BoundedContext sala implements sala {
     			ABERTA, ENCERRADA, CANCELADA
     		}
 
+    		// O responsável só existe na presença marcada à mão (RN007).
     		ValueObject Presenca {
     			-Email aluno
     			DateTime registradaEm
-    			boolean manual
     			-Email responsavel nullable
+
+    			def boolean manual();
     		}
 
-    		// Percentual do aluno numa sala: presenças sobre chamadas encerradas (RN009 e RN010).
+    		// Presenças sobre chamadas encerradas que contam para o aluno (RN009 e RN010).
     		ValueObject Frequencia {
     			-Email aluno
     			int presencas
     			int chamadas
 
-    			def double percentual();
+    			def int percentual();
     		}
 
-    		DomainEvent ChamadaAberta {
-    			-ChamadaIdentificador chamada
-    			-SalaIdentificador sala
+    		// Strategy (IRegistroPresenca): chamada pelo link, que gera o link e deixa o aluno marcar
+    		// a própria presença (RN003 a RN005).
+    		Service RegistroPeloLink {
+    			@CodigoPresenca gerarCodigo();
+    			void validarCodigo(@CodigoPresenca codigo);
+    			void validarPresencaDoAluno();
+    			boolean alunoMarcaPresenca();
+    		}
+
+    		// Strategy (IRegistroPresenca): chamada manual, sem link; só quem gerencia marca (RN014).
+    		Service RegistroManual {
+    			@CodigoPresenca gerarCodigo();
+    			void validarCodigo(@CodigoPresenca codigo);
+    			void validarPresencaDoAluno();
+    			boolean alunoMarcaPresenca();
     		}
 
     		Service ChamadaServico {
-    			@Chamada abrir(@Chamada agregado);
+    			@ChamadaAutorizacoes criarAutorizacoes(@ChamadaIdentificador identificador);
+    			@Chamada abrir(@SalaIdentificador sala, String titulo, @FormaRegistro forma, int limiteHoras);
     			@Chamada buscar(@ChamadaIdentificador identificador);
-    			void alterar(@Chamada agregado);
-    			void marcarPeloLink(@CodigoPresenca codigo);
+    			void editar(@ChamadaIdentificador identificador, String titulo);
+    			void marcarPeloLink(String codigo);
+    			void marcarMinhaPresenca(@ChamadaIdentificador identificador);
     			void marcarManualmente(@ChamadaIdentificador identificador, @Email aluno);
     			void retirarPresenca(@ChamadaIdentificador identificador, @Email aluno);
     			void encerrar(@ChamadaIdentificador identificador);
     			void cancelar(@ChamadaIdentificador identificador);
-    			void encerrarDaSala(@SalaIdentificador sala);
+    			// A aberta de uma sala arquivada conta como encerrada (RN012).
+    			@Chamada atualizar(@Chamada chamada);
     			@Frequencia calcularFrequencia(@SalaIdentificador sala, @Email aluno);
+    		}
+
+    		// Monitor da sala, professor da sala ou coordenador gerenciam; buscar sem chamada é o
+    		// painel "Minha presença" dos alunos.
+    		ValueObject ChamadaAutorizacoes {
+    			boolean incluir
+    			boolean buscar
+    			boolean alterar
+    			boolean excluir
+    			boolean gerenciar
+    			boolean marcarPresenca
     		}
     	}
 

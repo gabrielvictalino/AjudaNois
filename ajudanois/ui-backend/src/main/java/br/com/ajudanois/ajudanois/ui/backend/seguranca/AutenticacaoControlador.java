@@ -10,6 +10,7 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaServico;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaServico;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioServico;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoServico;
+import br.com.ajudanois.ajudanois.dominio.sala.chamada.ChamadaServico;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemServico;
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.HistoricoAcademicoServico;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
@@ -25,10 +26,12 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final TipoPostagemServico tipoPostagemServico;
 	private final HistoricoAcademicoServico historicoAcademicoServico;
 	private final NotificacaoServico notificacaoServico;
+	private final ChamadaServico chamadaServico;
 
 	public AutenticacaoControlador(ISegurancaServico segurancaServico, UsuarioServico usuarioServico,
 			MateriaServico materiaServico, SalaServico salaServico, TipoPostagemServico tipoPostagemServico,
-			HistoricoAcademicoServico historicoAcademicoServico, NotificacaoServico notificacaoServico) {
+			HistoricoAcademicoServico historicoAcademicoServico, NotificacaoServico notificacaoServico,
+			ChamadaServico chamadaServico) {
 		super(segurancaServico);
 		this.usuarioServico = Objects.requireNonNull(usuarioServico);
 		this.materiaServico = Objects.requireNonNull(materiaServico);
@@ -36,6 +39,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.tipoPostagemServico = Objects.requireNonNull(tipoPostagemServico);
 		this.historicoAcademicoServico = Objects.requireNonNull(historicoAcademicoServico);
 		this.notificacaoServico = Objects.requireNonNull(notificacaoServico);
+		this.chamadaServico = Objects.requireNonNull(chamadaServico);
 	}
 
 	@Override
@@ -44,6 +48,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 				usuarioServico.criarAutorizacoes(Optional.empty()), materiaServico.criarAutorizacoes(Optional.empty()),
 				salaServico.criarAutorizacoes(Optional.empty()), tipoPostagemServico.criarAutorizacoes(Optional.empty()),
 				historicoAcademicoServico.criarAutorizacoes(Optional.empty()),
-				notificacaoServico.criarAutorizacoes(Optional.empty()));
+				notificacaoServico.criarAutorizacoes(Optional.empty()),
+				chamadaServico.criarAutorizacoes(Optional.empty()));
 	}
 }
