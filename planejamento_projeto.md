@@ -271,6 +271,7 @@ Abra `http://localhost:4200`. Até a F09, os usuários são de teste, todos com 
 | 1 | F10 Gerenciamento de matérias | domínio e backend feitos e telas feitos (uso por salas e processos seletivos responde "não" até a F04 e a F02); teste Vitest e teste no navegador feitos |
 | 1 | F04 | a fazer |
 | 2 | F02, F03 | a fazer |
+| 2 | F03 histórico acadêmico | feito: agregado `HistoricoAcademico` (por `Email`) com envio aguardando conferência e envio confirmado; leitura do PDF com o Apache PDFBox e extração por formato com o padrão Strategy (modelo atual e modelo anterior); matrícula conferida com a da F09; vale só no semestre do envio; telas de visualização, envio e conferência; Cucumber, teste da extração com PDF gerado, Vitest e teste no navegador feitos. A inscrição nos processos fica para depois (depende da F02 e da F04) |
 | 3 | F01 | feito (tipos do sistema criados ao iniciar; exclusão guarda o tipo como excluído para reservar o nome; contagem de postagens responde 0 até a F06; `.cml` do `sala` ainda não refeito) |
 | 3 | F06 | a fazer |
 | 4 | F05, F11, F12, F13 | a fazer |

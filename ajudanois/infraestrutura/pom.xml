@@ -23,6 +23,13 @@
 			<version>${project.version}</version>
 		</dependency>
 
+		<!-- Leitura do texto do PDF do histórico acadêmico (F03) -->
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>3.0.5</version>
+		</dependency>
+
 		<dependency>
 			<groupId>dev.sauloaraujo</groupId>
 			<artifactId>d5-framework-infraestrutura-teste</artifactId>

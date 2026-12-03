@@ -7,6 +7,7 @@ import { paginasEmConstrucao } from './navegacao';
 import { rotaPrimeiroAcesso, rotasUsuario } from './usuario/rotas';
 import { rotasTiposPostagem } from './tipo-postagem/rotas';
 import { rotasMateria } from './materia/rotas';
+import { rotasHistoricoAcademico } from './historico-academico/rotas';
 
 /**
  * Uma rota por página do menu e das abas da sala (ver `navegacao.ts`). Ao programar uma
@@ -50,6 +51,7 @@ export const rotas: RouteObject[] = [
           ...rotasUsuario,
           ...rotasTiposPostagem,
           ...rotasMateria,
+          ...rotasHistoricoAcademico,
           ...paginasPendentes,
         ],
       },
