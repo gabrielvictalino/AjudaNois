@@ -30,7 +30,7 @@ Ordem pelas dependências:
   - [x] F13 Avaliação (Proxy no anonimato). A avaliação postada aparece no mural da F06.
 - [x] F07 Canal de comunicação (comentários das postagens ligados à F06).
 - [ ] EX01: fazer as funcionalidades publicarem os eventos de e-mail. O guia mostra como, na seção "Como avisar por e-mail".
-- [ ] F08 Certificados de monitoria.
+- [x] F08 Certificados de monitoria (o certificado de exemplo do Bruno é gerado ao iniciar, porque 2026.2 ainda não terminou).
 
 Cada uma segue a ordem das skills: especificação, testes, projeto (`.cml`), domínio, banco, infraestrutura, backend e frontend. Depois vêm o teste no navegador e a linha na seção 11 do planejamento.
 

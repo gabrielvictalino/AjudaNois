@@ -1,0 +1,64 @@
+// Modelo de banco do subdomínio certificacao. Complementa o modelo consolidado (docs/projeto.dbml).
+
+// F08 - Certificados de monitoria. O monitor (USU_EMAIL), a matéria (MAT_ID) e as salas (SAL_ID)
+// são guardados só pelo identificador, sem chave estrangeira: o certificado continua valendo mesmo
+// que a sala seja apagada de vez (F04, RN012). A cópia da assinatura (CER_ASS_*) não muda quando a
+// assinatura do sistema muda (RN002).
+Table CER_CERTIFICADO {
+  CER_ID bigint [pk, increment]
+  CER_CODIGO varchar(20) [unique, note: 'código público AN-ano-número, dado na aprovação']
+  USU_EMAIL varchar(254) [not null]
+  MAT_ID bigint [not null]
+  CER_SEMESTRE varchar(6) [not null, note: 'ex.: 2026.2']
+  CER_SITUACAO varchar(20) [not null]
+  CER_HORAS int [note: '0 = sem horas complementares']
+  CER_EMITIDO_EM date
+  CER_ASS_NOME varchar(100)
+  CER_ASS_CARGO varchar(100)
+  CER_ASS_IMAGEM_TIPO varchar(20)
+  CER_ASS_IMAGEM blob
+  CER_APROVADO_POR varchar(254)
+  CER_OBSERVACAO varchar(500)
+  CER_JUSTIFICATIVA varchar(500)
+  CER_VERSAO int [not null]
+}
+
+// Salas em que o monitor atuou (RN006).
+Table CER_SALA {
+  CER_ID bigint [not null, ref: > CER_CERTIFICADO.CER_ID]
+  CER_SAL_ORDEM int [not null]
+  SAL_ID bigint [not null]
+
+  indexes {
+    (CER_ID, CER_SAL_ORDEM) [pk]
+  }
+}
+
+// Histórico do certificado (RN016).
+Table CER_EVENTO {
+  CER_ID bigint [not null, ref: > CER_CERTIFICADO.CER_ID]
+  CER_EVE_ORDEM int [not null]
+  CER_EVE_TIPO varchar(20) [not null]
+  CER_EVE_DATA timestamp [not null]
+  CER_EVE_RESPONSAVEL varchar(254) [not null]
+
+  indexes {
+    (CER_ID, CER_EVE_ORDEM) [pk]
+  }
+}
+
+// Assinatura dos certificados, única no sistema (RN001).
+Table ASS_ASSINATURA {
+  ASS_ID bigint [pk, increment]
+  ASS_NOME varchar(100) [not null]
+  ASS_CARGO varchar(100) [not null]
+  ASS_IMAGEM_TIPO varchar(20)
+  ASS_IMAGEM blob [note: 'PNG ou JPG de até 500 KB']
+}
+
+// Configuração de horas, única no sistema (RN003).
+Table CHR_CONFIGURACAO_HORAS {
+  CHR_ID bigint [pk, increment]
+  CHR_HORAS_POR_MONITORIA int [not null]
+  CHR_MONITORIAS_COM_HORAS int [not null]
+}

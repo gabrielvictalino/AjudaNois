@@ -15,6 +15,7 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioServico;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.spi.ICodificadorSenha;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.spi.IUsuarioRepositorio;
 import br.com.ajudanois.ajudanois.ui.backend.administrativo.usuario.PrimeiroAcessoControlador;
+import br.com.ajudanois.ajudanois.ui.backend.certificacao.certificado.CertificadoControlador;
 
 import dev.sauloaraujo.d5.framework.ui.Backend;
 import dev.sauloaraujo.d5.framework.ui.seguranca.SegurancaConfiguracaoAbstrata;
@@ -26,6 +27,9 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 			AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorizacao) {
 		// Primeiro acesso pelo link do convite: a pessoa ainda não tem senha (F09, RN004).
 		autorizacao.requestMatchers("/" + Backend.PREFIXO + PrimeiroAcessoControlador.CAMINHO + "/**").permitAll();
+		// Verificação pública do certificado pelo código (F08, RN015).
+		autorizacao.requestMatchers("/" + Backend.PREFIXO + CertificadoControlador.CAMINHO + "/"
+				+ CertificadoControlador.VERIFICACAO).permitAll();
 		autorizacao.requestMatchers(BACKEND).authenticated();
 	}
 

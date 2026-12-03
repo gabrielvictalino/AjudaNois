@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaServico;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaServico;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioServico;
+import br.com.ajudanois.ajudanois.dominio.certificacao.assinatura.AssinaturaServico;
+import br.com.ajudanois.ajudanois.dominio.certificacao.certificado.CertificadoServico;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaServico;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoServico;
 import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.RelatorioMonitoriaServico;
@@ -33,6 +35,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final RelatorioMonitoriaServico relatorioMonitoriaServico;
 	private final ConversaServico conversaServico;
 	private final ChamadaServico chamadaServico;
+	private final CertificadoServico certificadoServico;
+	private final AssinaturaServico assinaturaServico;
 
 	public AutenticacaoControlador(ISegurancaServico segurancaServico, UsuarioServico usuarioServico,
 			MateriaServico materiaServico, SalaServico salaServico, TipoPostagemServico tipoPostagemServico,
@@ -40,7 +44,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 			RelatorioMonitoriaServico relatorioMonitoriaServico,
 			ProcessoSeletivoServico processoSeletivoServico,
 			ConversaServico conversaServico,
-			ChamadaServico chamadaServico) {
+			ChamadaServico chamadaServico,
+			CertificadoServico certificadoServico, AssinaturaServico assinaturaServico) {
 		super(segurancaServico);
 		this.usuarioServico = Objects.requireNonNull(usuarioServico);
 		this.materiaServico = Objects.requireNonNull(materiaServico);
@@ -52,6 +57,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.processoSeletivoServico = Objects.requireNonNull(processoSeletivoServico);
 		this.conversaServico = Objects.requireNonNull(conversaServico);
 		this.chamadaServico = Objects.requireNonNull(chamadaServico);
+		this.certificadoServico = Objects.requireNonNull(certificadoServico);
+		this.assinaturaServico = Objects.requireNonNull(assinaturaServico);
 	}
 
 	@Override
@@ -64,6 +71,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 				relatorioMonitoriaServico.criarAutorizacoes(Optional.empty()),
 				processoSeletivoServico.criarAutorizacoes(Optional.empty()),
 				conversaServico.criarAutorizacoes(Optional.empty()),
-				chamadaServico.criarAutorizacoes(Optional.empty()));
+				chamadaServico.criarAutorizacoes(Optional.empty()),
+				certificadoServico.criarAutorizacoes(Optional.empty()),
+				assinaturaServico.criarAutorizacoes(Optional.empty()));
 	}
 }

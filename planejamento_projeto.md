@@ -133,7 +133,7 @@ O site é um sistema único. Não há uma página com a lista de funcionalidades
 | Usuários | coordenador | `/administrativo/usuario/pesquisa` | F09 |
 | Matérias | coordenador | `/administrativo/materia/pesquisa` | F10 |
 | Tipos de postagem | coordenador | `/sala/tipo-postagem/pesquisa` | F01 |
-| Configurações de certificado | coordenador | `/certificacao/configuracao/alteracao` | F08 |
+| Configurações de certificado | coordenador | `/certificacao/configuracao/visualizacao` | F08 |
 
 - **Página da sala** (`/administrativo/sala/:id/visualizacao`): cabeçalho com nome, matéria, professores e monitores, e uma barra de abas. Cada aba é uma página com URL própria:
 
@@ -147,7 +147,7 @@ O site é um sistema único. Não há uma página com a lista de funcionalidades
 | Avaliar | `/sala/avaliacao-avulsa/inclusao?sala=:id` (só aluno) | F13 |
 | Pessoas | `/administrativo/sala/:id/participantes` | F04 |
 
-- **Página de verificação pública de certificado** (`/verificacao/:codigo`), fora do login (F08).
+- **Página de verificação pública de certificado** (`/certificacao/certificado/verificacao?codigo=`), fora do login (F08).
 
 ### 5.2 Padrão das rotas de cada agregado
 
@@ -289,6 +289,6 @@ Abra `http://localhost:4200`. Até a F09, os usuários são de teste, todos com 
 | 5 | F07 Canal de comunicação | feito: agregados `Conversa` (individual, chat da sala e comentários) e `Mensagem`; conversa individual única por par de pessoas com sala ativa em comum, iniciada pelos avatares da página "Nova conversa"; chat da sala na aba "Chat da sala", criado na primeira visita; enviar com anexo de até 10 MB e prévia de imagem e PDF, responder com trecho, editar zerando as leituras, excluir ("Mensagem apagada"), ocultar pela moderação, confirmação de leitura e contagem de não lidas; sala arquivada deixa os canais somente para leitura; e-mail (EX01) a cada mensagem individual e a cada resposta nos canais da sala. comentários de cada postagem na página da postagem (F06); Cucumber, Vitest e teste no navegador como aluna, aluno e professora feitos |
 | 5 | EX01 ligado às funcionalidades | em parte: F02, F06 e F07 já publicam os eventos de e-mail |
 | 5 | EX01 base | feito: eventos de domínio (Observer) com `IPublicadorEventos` e `IEventoComEmail`, notificador com log e nova tentativa (Decorator) gravando na caixa de saída simulada, aceite guardado por e-mail com página própria, caixa de saída para a coordenação e e-mail de teste; as funcionalidades ainda não publicam eventos |
-| 6 | F08 | a fazer |
+| 6 | F08 Certificados de monitoria | feito: agregados `Certificado` (monitor, matéria e salas pelos identificadores da F09, F10 e F04), `Assinatura` e `ConfiguracaoHoras` (únicas no sistema); geração no último dia do semestre (agendada às 23h de 31/07 e 31/12) ou pedida pela coordenação, a partir das aprovações da F02; aval do professor da matéria ou da coordenação com prévia das horas; limite de monitorias com horas; recusa com justificativa, reabertura, reemissão com nova versão e cancelamento; PDF em paisagem com o PDFBox (padrão Template Method); verificação pública pelo código, sem login; e-mails pelo EX01; Cucumber, Vitest e teste no navegador como coordenação, professora e monitor, e sem login, feitos. O certificado de Bruno é gerado na carga dos dados de exemplo, porque 2026.2 ainda não terminou |
 | 7 | Entrega | a fazer |
 | 7 | Documentação DDD | feito: um `.cml` por subdomínio (F01 a F13 e EX01), [mapa de contextos](ajudanois/docs/mapa-contextos.cml), [mapa da história do usuário](ajudanois/docs/mapa-historias.md) e [linguagem onipresente](ajudanois/docs/linguagem-onipresente.md); validados no Context Mapper. F09, F10 e F01 espelham o código; as demais são projeto e devem ser conferidas quando forem programadas |
