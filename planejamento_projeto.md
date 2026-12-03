@@ -275,5 +275,6 @@ Abra `http://localhost:4200`. Até a F09, os usuários são de teste, todos com 
 | 3 | F06 | a fazer |
 | 4 | F05, F11, F12, F13 | a fazer |
 | 5 | F07, EX01 | a fazer |
+| 5 | EX01 base | feito: eventos de domínio (Observer) com `IPublicadorEventos` e `IEventoComEmail`, notificador com log e nova tentativa (Decorator) gravando na caixa de saída simulada, aceite guardado por e-mail com página própria, caixa de saída para a coordenação e e-mail de teste; as funcionalidades ainda não publicam eventos |
 | 6 | F08 | a fazer |
 | 7 | Entrega | a fazer |

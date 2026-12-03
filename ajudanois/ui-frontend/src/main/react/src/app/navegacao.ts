@@ -117,6 +117,13 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
     resumo:
       'Alunos avaliam o monitor de forma anônima e podem editar, excluir e ocultar as próprias avaliações.',
   },
+  EX01: {
+    codigo: 'EX01',
+    nome: 'Notificações por e-mail',
+    responsavel: 'Vagner',
+    fase: 5,
+    resumo: 'Avisos do sistema enviados por e-mail a quem aceitou recebê-los.',
+  },
 };
 
 export interface Pagina {
@@ -175,6 +182,13 @@ export const MENU: SecaoMenu[] = [
         caminho: '/certificacao/certificado/pesquisa',
         titulo: 'Certificados de monitoria',
         funcionalidade: 'F08',
+        papeis: TODOS,
+      },
+      {
+        rotulo: 'Notificações por e-mail',
+        caminho: '/comunicacao/notificacoes/preferencias',
+        titulo: 'Notificações por e-mail',
+        funcionalidade: 'EX01',
         papeis: TODOS,
       },
     ],
@@ -241,6 +255,13 @@ export const MENU: SecaoMenu[] = [
         caminho: '/certificacao/configuracao/alteracao',
         titulo: 'Assinatura e horas dos certificados',
         funcionalidade: 'F08',
+        papeis: ['COORDENADOR'],
+      },
+      {
+        rotulo: 'Caixa de saída de e-mails',
+        caminho: '/comunicacao/notificacoes/caixa-de-saida',
+        titulo: 'Caixa de saída de e-mails',
+        funcionalidade: 'EX01',
         papeis: ['COORDENADOR'],
       },
     ],
