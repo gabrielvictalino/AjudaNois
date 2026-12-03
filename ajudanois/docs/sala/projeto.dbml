@@ -11,3 +11,17 @@ Table TPO_TIPO_POSTAGEM {
   TPO_SISTEMA varchar(255) [unique]
   TPO_EXCLUIDO boolean [not null]
 }
+
+// F12. SAL_ID é a sala (SAL_SALA, no administrativo) e USU_EMAIL, o monitor que escreveu.
+Table RMO_RELATORIO_MONITORIA {
+  RMO_ID bigint [pk, increment]
+  SAL_ID bigint [not null]
+  USU_EMAIL varchar(254) [not null]
+  RMO_TITULO varchar(100) [not null]
+  RMO_INICIO date [not null]
+  RMO_FIM date [not null]
+  RMO_TEXTO varchar(5000) [not null]
+  RMO_SITUACAO varchar(255) [not null]
+  RMO_ENVIADO_EM timestamp
+  RMO_EXCLUIDO_EM timestamp
+}
