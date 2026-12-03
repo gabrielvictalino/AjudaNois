@@ -67,7 +67,7 @@ export function App() {
                 <Offcanvas.Title>AjudaNois</Offcanvas.Title>
               </Offcanvas.Header>
               <Offcanvas.Body className="p-3">
-                <MenuLateral papeis={papeis} aoNavegar={() => setMenuAberto(false)} />
+                <MenuLateral aoNavegar={() => setMenuAberto(false)} />
               </Offcanvas.Body>
             </Offcanvas>
             <main className="layout-conteudo">

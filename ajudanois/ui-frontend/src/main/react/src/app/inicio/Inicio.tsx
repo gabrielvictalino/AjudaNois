@@ -1,15 +1,16 @@
 import { Card, Col, Row } from 'react-bootstrap';
 import { Link } from 'react-router';
 import { useAutenticacao } from '../../d5';
-import { FUNCIONALIDADES, MENU, NOMES_PAPEIS, papeisDe, podeVer } from '../navegacao';
+import { usePaginaVisivel } from '../layout/usePaginaVisivel';
+import { FUNCIONALIDADES, MENU, NOMES_PAPEIS, papeisDe } from '../navegacao';
 
-/** Página inicial: atalhos para as páginas que a pessoa usa, conforme o papel. */
+/** Página inicial: atalhos para as mesmas páginas do menu lateral. */
 export function Inicio() {
   const { usuario, autorizacoes } = useAutenticacao();
   const papeis = papeisDe(autorizacoes);
-  const atalhos = MENU.flatMap((secao) => secao.paginas).filter((pagina) =>
-    podeVer(papeis, pagina.papeis),
-  );
+  // Os mesmos itens do menu: cada pessoa vê só o que pode alterar.
+  const visivel = usePaginaVisivel();
+  const atalhos = MENU.flatMap((secao) => secao.paginas).filter(visivel);
 
   return (
     <div>
