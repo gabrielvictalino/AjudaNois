@@ -1,5 +1,7 @@
 package br.com.ajudanois.ajudanois.infraestrutura.administrativo.materia;
 
+import java.util.List;
+
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +20,22 @@ public interface IMateriaRepositorioJpa extends JpaRepository<MateriaJpa, Long> 
 			   and (:ignorado is null or m.identificador <> :ignorado)
 			""")
 	boolean existePorCodigo(String codigo, @Nullable Long ignorado);
+
+	/** F04: a matéria está em uso quando alguma sala, de qualquer situação, pertence a ela. */
+	@Query("select count(s) > 0 from SalaJpa s where s.materia = :materia")
+	boolean usadaPorSala(Long materia);
+
+	/** F04: nomes das salas ativas (nem arquivadas nem excluídas) da matéria em que o professor está. */
+	@Query("""
+			select s.nome
+			  from SalaJpa s
+			 where s.materia = :materia
+			   and :professor member of s.professores
+			   and s.arquivada = false
+			   and s.excluidaEm is null
+			 order by s.nome
+			""")
+	List<String> salasAtivasDoProfessor(Long materia, String professor);
 
 	@Query("""
 			select count(u) > 0
