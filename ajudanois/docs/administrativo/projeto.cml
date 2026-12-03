@@ -150,7 +150,7 @@ BoundedContext administrativo implements administrativo {
     		}
     	}
 
-    	// F04 - Gerenciamento de salas (projeto, a partir da especificação).
+    	// F04 - Gerenciamento de salas (espelha o código de dominio-administrativo).
     	Aggregate Sala {
     		Entity Sala {
     			aggregateRoot
@@ -162,31 +162,37 @@ BoundedContext administrativo implements administrativo {
     			String descricao nullable
     			// Pelo menos um professor, que leciona a matéria (RN004).
     			-Collection<Email> professores
-    			-Collection<Participacao> monitores
-    			-Collection<Participacao> alunos
+    			-Collection<Email> monitores
+    			-Collection<Email> alunos
     			int maximoMonitores
+    			// Código atual da sala, usado também no link do QR Code (RN006 e RN007).
     			-CodigoConvite codigoConvite
+    			// Códigos trocados não voltam a ser usados.
+    			-Collection<CodigoConvite> codigosAnteriores
     			-Collection<ConviteSala> convites
     			-Email criadaPor
-    			-SituacaoSala situacao
-    			DateTime excluidaEm nullable
+    			boolean arquivada
+    			// Data da exclusão; a sala pode ser restaurada por 30 dias (RN012).
+    			Date excluidaEm nullable
 
-    			def void adicionarProfessor(@Email professor);
-    			def void removerProfessor(@Email professor);
-    			def void definirMaximoMonitores(int maximo);
-    			def void trocarCodigoConvite(@CodigoConvite codigo);
-    			def void convidar(@Email aluno, Date hoje);
-    			def void aceitarConvite(@Email aluno, Date hoje);
-    			def void recusarConvite(@Email aluno);
-    			def void entrar(@Email aluno, Date hoje);
-    			def void sair(@Email aluno);
-    			def void alocarMonitor(@Email aluno, Date hoje);
-    			def boolean temVagaDeMonitor();
+    			def @Sala comDados(String nome, @MateriaIdentificador materia, String descricao, Collection<@Email> professores, int maximoMonitores);
+    			def @Sala comNovoCodigo(@CodigoConvite codigo);
+    			def @Sala arquivar();
+    			def @Sala desarquivar();
+    			def @Sala excluir(Date hoje);
+    			def @Sala restaurar(Date hoje);
+    			def @Sala entrar(@Email aluno, Date hoje);
+    			def @Sala retirarAluno(@Email aluno);
+    			def @Sala convidar(@Email aluno, Date hoje);
+    			def @Sala aceitarConvite(@Email aluno, Date hoje);
+    			def @Sala recusarConvite(@Email aluno, Date hoje);
+    			def @Sala alocarMonitor(@Email monitor);
+    			def boolean temConvitePendente(@Email aluno, Date hoje);
     			def boolean participa(@Email pessoa);
-    			def void arquivar();
-    			def void desarquivar();
-    			def void marcarExcluida(DateTime momento);
-    			def void restaurar(DateTime momento);
+    			def boolean ehProfessor(@Email pessoa);
+    			def boolean ehAluno(@Email pessoa);
+    			def @SituacaoSala getSituacao();
+    			def Date getPrazoRestauracao();
 
     			Repository SalaRepository {
     				@Sala incluir(@Sala agregado);
@@ -194,9 +200,15 @@ BoundedContext administrativo implements administrativo {
     				@Sala buscarPorIdentificador(@SalaIdentificador identificador);
     				void alterar(@Sala agregado);
     				void excluir(@SalaIdentificador identificador);
-    				boolean existePorCodigoConvite(@CodigoConvite codigo);
-    				@Sala buscarPorCodigoConvite(@CodigoConvite codigo);
-    				boolean estaVinculadaAProcessoEmAndamento(@SalaIdentificador identificador);
+    				boolean existeCodigo(@CodigoConvite codigo);
+    				@Sala buscarPorCodigo(@CodigoConvite codigo);
+    				boolean existeCodigoAnterior(@CodigoConvite codigo);
+    				boolean existeAlunoAtivo(@Email aluno);
+    				// Respondem "não" até a F02 existir.
+    				boolean vinculadaAProcessoSeletivo(@SalaIdentificador identificador);
+    				boolean vinculadaAProcessoSeletivoEmAndamento(@SalaIdentificador identificador);
+    				long contar();
+    				List<@SalaIdentificador> excluidasAntesDe(Date data);
     			}
     		}
 
@@ -205,40 +217,48 @@ BoundedContext administrativo implements administrativo {
     			String valor
     		}
 
-    		// Código único usado também no QR Code, ex.: ALG-7K2Q (RN006 e RN007).
+    		// Até 8 caracteres, gerado pelo sistema (RN006).
     		ValueObject CodigoConvite {
     			String valor
     		}
 
-    		// Quem entrou e quando. A data de entrada é usada na presença (F11, RN010); quem sai
-    		// fica inativo, e o histórico volta se entrar de novo (RN010).
-    		ValueObject Participacao {
-    			-Email pessoa
-    			Date desde
-    			boolean ativa
-    		}
-
-    		// Convite por e-mail, que expira em 7 dias (RN008).
+    		// Convite por e-mail, que vale 7 dias (RN008).
     		ValueObject ConviteSala {
     			-Email aluno
-    			Date validade
-    			-SituacaoConviteSala situacao
+    			Date enviadoEm
+    			-SituacaoConvite situacao
+
+    			def Date validade();
+    			def boolean pendente(Date hoje);
+    			def @SituacaoConvite situacaoEm(Date hoje);
     		}
 
-    		enum SituacaoConviteSala {
-    			PENDENTE, ACEITO, RECUSADO
+    		// Resultado do convite em lote: quem foi convidado e quem foi recusado, com o motivo.
+    		ValueObject ResultadoConvite {
+    			-List<Email> convidados
+    			-List<ConviteRecusado> recusados
     		}
 
+    		ValueObject ConviteRecusado {
+    			String enderecoEmail
+    			String motivo
+    		}
+
+    		enum SituacaoConvite {
+    			PENDENTE, ACEITO, RECUSADO, EXPIRADO
+    		}
+
+    		// Calculada a partir de arquivada e excluidaEm.
     		enum SituacaoSala {
     			ATIVA, ARQUIVADA, EXCLUIDA
     		}
 
-    		// A comunicação cria o chat geral da sala a partir deste evento (F07, RN004).
+    		// Eventos previstos: ainda não são publicados pelo código; entram com a F07 (chat da sala),
+    		// a F11 e a F13 (encerrar chamadas e avaliações abertas) e o EX01 (convite por e-mail).
     		DomainEvent SalaCriada {
     			-SalaIdentificador sala
     		}
 
-    		// O sala encerra as chamadas e a avaliação abertas (F11, RN012; F13, RN012).
     		DomainEvent SalaArquivada {
     			-SalaIdentificador sala
     		}
@@ -249,26 +269,25 @@ BoundedContext administrativo implements administrativo {
     		}
 
     		Service SalaServico {
-    			@Sala incluir(@Sala agregado);
+    			@Sala criar(String nome, @MateriaIdentificador materia, String descricao, Collection<@Email> professores, int maximoMonitores);
     			@Sala buscar(@SalaIdentificador identificador);
-    			void alterar(@Sala agregado);
+    			void editar(@SalaIdentificador identificador, String nome, @MateriaIdentificador materia, String descricao, Collection<@Email> professores, int maximoMonitores);
     			// Só o coordenador; a sala pode ser restaurada por 30 dias (RN012).
     			void excluir(@SalaIdentificador identificador);
     			void restaurar(@SalaIdentificador identificador);
     			void apagarExcluidasVencidas();
     			void arquivar(@SalaIdentificador identificador);
     			void desarquivar(@SalaIdentificador identificador);
-    			void adicionarProfessor(@SalaIdentificador identificador, @Email professor);
-    			void removerProfessor(@SalaIdentificador identificador, @Email professor);
-    			void gerarCodigoConvite(@SalaIdentificador identificador);
-    			void convidar(@SalaIdentificador identificador, Collection<@Email> alunos);
+    			@CodigoConvite gerarCodigo(@SalaIdentificador identificador);
+    			// E-mails separados por vírgula, ponto e vírgula ou linha.
+    			@ResultadoConvite convidar(@SalaIdentificador identificador, String emails);
+    			@SalaIdentificador entrar(String codigo);
     			void aceitarConvite(@SalaIdentificador identificador);
     			void recusarConvite(@SalaIdentificador identificador);
-    			void entrarPorCodigo(@CodigoConvite codigo);
     			void sair(@SalaIdentificador identificador);
     			void removerAluno(@SalaIdentificador identificador, @Email aluno);
     			// Chamado pela seleção quando um candidato é aprovado (F02, RN012 e RN013).
-    			void alocarMonitor(@SalaIdentificador identificador, @Email aluno);
+    			void alocarMonitor(@SalaIdentificador identificador, @Email monitor);
     		}
     	}
     }

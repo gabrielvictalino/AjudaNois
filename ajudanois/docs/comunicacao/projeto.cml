@@ -122,15 +122,71 @@ BoundedContext comunicacao implements comunicacao {
     		}
     	}
 
-    	// EX01 - Notificações por e-mail: serviços sem agregado. Ouvem os eventos das outras
-    	// funcionalidades (Observer), que chegam como Notificacao do núcleo compartilhado.
-    	Service NotificacaoServico {
-    		void notificar(@Notificacao notificacao);
+    	// EX01 - Notificações por e-mail (espelha o código de dominio-comunicacao). Quem gera um
+    	// evento que pede e-mail (IEventoComEmail, no núcleo compartilhado) só o publica; o
+    	// OuvinteEventoEmail recebe o evento (padrão Observer) e envia pelo notificador.
+    	Aggregate Notificacao {
+    		// E-mail enviado, guardado na caixa de saída simulada que a coordenação consulta.
+    		Entity Notificacao {
+    			aggregateRoot
+
+    			-NotificacaoIdentificador identificador key
+    			-Email destinatario
+    			// Até 200 caracteres.
+    			String assunto
+    			// Até 4000 caracteres.
+    			String texto
+    			// Link direto ao item (R003 e R004).
+    			String link
+    			DateTime enviadaEm
+
+    			Repository NotificacaoRepository {
+    				@Notificacao incluir(@Notificacao agregado);
+    				boolean existePorIdentificador(@NotificacaoIdentificador identificador);
+    				@Notificacao buscarPorIdentificador(@NotificacaoIdentificador identificador);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject NotificacaoIdentificador {
+    			String valor
+    		}
+
+    		// E-mail de teste pedido pela coordenação na caixa de saída.
+    		DomainEvent EmailTesteSolicitado {
+    			-Email solicitante
+    		}
+
+    		Service NotificacaoServico {
+    			// Só a coordenação; publica o EmailTesteSolicitado.
+    			void enviarTeste();
+    		}
+
+    		// Ouvinte dos eventos com e-mail (padrão Observer): envia a cada destinatário ativo que
+    		// aceitou receber e-mails, quando o evento exige o aceite (R001 e R002).
+    		Service OuvinteEventoEmail {
+    			void receber(@EventoComEmail evento);
+    			boolean podeReceber(@Email destinatario);
+    		}
+
+    		// SPI de envio. O envio simples grava na caixa de saída; os decoradores
+    		// NotificadorEmailComRegistro (log) e NotificadorEmailComNovaTentativa (nova tentativa em
+    		// caso de falha) se empilham sobre ele (padrão Decorator).
+    		Service NotificadorEmail {
+    			void enviar(@Notificacao notificacao);
+    		}
     	}
 
-    	// SPI de envio, decorada com registro em log e nova tentativa (Decorator).
-    	Service EnvioEmailServico {
-    		void enviar(@Notificacao notificacao);
+    	// EX01, R001 e R002: o aceite de receber e-mails, gravado no primeiro acesso (F09, RN005) e
+    	// guardado pelo e-mail do usuário, sem poder ser desfeito.
+    	Service AceiteNotificacaoServico {
+    		DateTime buscarAceite();
+    		DateTime aceitar(@Email usuario);
+    	}
+
+    	Service AceiteNotificacaoRepository {
+    		DateTime buscarAceite(@Email usuario);
+    		void registrarAceite(@Email usuario, DateTime momento);
     	}
     }
 }

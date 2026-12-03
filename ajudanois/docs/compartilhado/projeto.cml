@@ -64,13 +64,15 @@ BoundedContext compartilhado {
     			long tamanhoEmBytes
     		}
 
-    		// Aviso a uma pessoa, com o link direto ao item (EX01, R003 e R004). Quem gera o
-    		// evento monta o aviso; a comunicação o envia (padrão Observer).
-    		ValueObject Notificacao {
-    			-Email destinatario
+    		// Evento de domínio que pede e-mail (EX01, R003 e R004): quem gera o evento monta o aviso,
+    		// com o link direto ao item, e só o publica; a comunicação o envia (padrão Observer).
+    		DomainEvent EventoComEmail {
+    			-List<Email> destinatarios
     			String assunto
-    			String mensagem
+    			String texto
     			String link
+    			// Falso só para convites, enviados antes do aceite (EX01).
+    			boolean exigeAceite
     		}
     	}
     }

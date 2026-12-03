@@ -116,66 +116,95 @@ BoundedContext selecao implements selecao {
     		}
     	}
 
-    	// F03 - Executar processo seletivo: o histórico que o aluno envia a cada semestre.
+    	// F03 - Executar processo seletivo: o histórico que o aluno envia a cada semestre
+    	// (espelha o código de dominio-selecao).
     	Aggregate HistoricoAcademico {
     		Entity HistoricoAcademico {
     			aggregateRoot
 
-    			-HistoricoAcademicoIdentificador identificador key
-    			// Chave candidata: um histórico por aluno e semestre; o reenvio substitui (RN006).
-    			-Email aluno
-    			-Semestre semestre
-    			String matricula
-    			-List<DisciplinaAprovada> disciplinas
-    			DateTime enviadoEm
+    			// Um histórico por aluno, identificado pelo e-mail.
+    			-Email aluno key
+    			// O último envio conferido e confirmado pelo aluno (RN005).
+    			-EnvioHistorico confirmado nullable
+    			// O envio lido do PDF, esperando a conferência; o reenvio substitui (RN006).
+    			-EnvioHistorico pendente nullable
 
-    			def boolean validoEm(Date data);
-    			def boolean aprovadoEm(@MateriaCodigo codigo);
-    			def double mediaEm(@MateriaCodigo codigo);
+    			def @HistoricoAcademico enviar(@EnvioHistorico envio);
+    			def @HistoricoAcademico confirmar(@Semestre semestreAtual);
+    			def @HistoricoAcademico descartar();
+    			def boolean valeNoSemestre(@Semestre semestre);
+    			def BigDecimal mediaNaDisciplina(@MateriaCodigo codigo);
+    			def boolean isVazio();
 
     			Repository HistoricoAcademicoRepository {
     				@HistoricoAcademico incluir(@HistoricoAcademico agregado);
-    				boolean existePorIdentificador(@HistoricoAcademicoIdentificador identificador);
-    				@HistoricoAcademico buscarPorIdentificador(@HistoricoAcademicoIdentificador identificador);
+    				boolean existePorIdentificador(@Email aluno);
+    				@HistoricoAcademico buscarPorIdentificador(@Email aluno);
     				void alterar(@HistoricoAcademico agregado);
-    				void excluir(@HistoricoAcademicoIdentificador identificador);
-    				boolean existePorAlunoESemestre(@Email aluno, @Semestre semestre);
-    				@HistoricoAcademico buscarPorAlunoESemestre(@Email aluno, @Semestre semestre);
+    				void excluir(@Email aluno);
+    				// Matrícula do aluno no cadastro de usuários (F09), para conferir a do PDF (RN003).
+    				String buscarMatricula(@Email aluno);
     			}
     		}
 
-    		// artificial
-    		ValueObject HistoricoAcademicoIdentificador {
-    			String valor
+    		// Um envio do histórico: o semestre, quando foi enviado, a matrícula e o formato do PDF
+    		// reconhecido e as disciplinas aprovadas extraídas.
+    		ValueObject EnvioHistorico {
+    			-Semestre semestre
+    			DateTime enviadoEm
+    			String matricula
+    			String formato
+    			-List<DisciplinaAprovada> disciplinas
     		}
 
     		ValueObject DisciplinaAprovada {
     			-MateriaCodigo codigo
     			String nome
-    			double media
+    			BigDecimal media
     		}
 
-    		// O que foi lido do PDF, ainda por conferir pelo aluno (RN005).
-    		ValueObject ExtracaoHistorico {
+    		// O que um formato leu do texto do PDF, antes de filtrar as aprovadas.
+    		ValueObject HistoricoExtraido {
     			String matricula
-    			-List<DisciplinaAprovada> disciplinas
+    			-List<LinhaHistorico> disciplinas
+
+    			def List<@DisciplinaAprovada> aprovadas();
     		}
 
+    		ValueObject LinhaHistorico {
+    			String codigo
+    			String nome
+    			BigDecimal media
+    			boolean aprovada
+    		}
+
+    		// Evento previsto: ainda não é publicado pelo código.
     		DomainEvent HistoricoEnviado {
     			-Email aluno
     			-Semestre semestre
     		}
 
     		Service HistoricoAcademicoServico {
-    			@HistoricoAcademico buscar(@HistoricoAcademicoIdentificador identificador);
-    			// Recusa PDF fora do formato ou de outra matrícula (RN002 a RN004).
-    			@ExtracaoHistorico extrair(@Arquivo pdf);
-    			@HistoricoAcademico confirmar(@Arquivo pdf);
+    			@HistoricoAcademico buscarDoAluno();
+    			// PDF de até 5 MB, num formato conhecido e da matrícula do aluno (RN002 a RN004).
+    			@HistoricoAcademico enviar(Bytes pdf, DateTime agora);
+    			void confirmar(Date hoje);
+    			void descartar();
+    			// Usado pela inscrição (F03) e pela avaliação (F02).
+    			boolean valeNoSemestre(@Email aluno, Date hoje);
     		}
 
-    		// SPI (padrão Strategy): uma extração para cada formato de PDF.
-    		Service ExtratorHistoricoServico {
-    			@ExtracaoHistorico extrair(@Arquivo pdf);
+    		// Padrão Strategy: um formato para cada modelo de PDF (FormatoHistoricoAtual e
+    		// FormatoHistoricoAnterior); o serviço usa o primeiro que reconhece o texto.
+    		Service FormatoHistorico {
+    			String getNome();
+    			boolean reconhece(String texto);
+    			@HistoricoExtraido extrair(String texto);
+    		}
+
+    		// SPI implementada na infraestrutura com o Apache PDFBox.
+    		Service LeitorPdf {
+    			String lerTexto(Bytes pdf);
     		}
     	}
 

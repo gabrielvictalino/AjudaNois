@@ -18,6 +18,7 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.Convite;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.SituacaoUsuario;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.Usuario;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.spi.IUsuarioRepositorio;
+import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.AceiteNotificacaoServico;
 
 /**
  * Usuários cadastrados ao iniciar a aplicação (F09): os seis usuários de teste do guia, já ativos e
@@ -42,11 +43,15 @@ public class UsuariosIniciaisConfiguracao {
 			new UsuarioTeste("bruno@aluno.edu", Autorizacao.ALUNO, "Bruno Costa", Optional.of("2024100012")));
 
 	@Bean
-	ApplicationRunner carregarUsuariosIniciais(IUsuarioRepositorio repositorio, PasswordEncoder codificadorSenha) {
+	ApplicationRunner carregarUsuariosIniciais(IUsuarioRepositorio repositorio, PasswordEncoder codificadorSenha,
+			AceiteNotificacaoServico aceites) {
 		return argumentos -> {
 			var senha = codificadorSenha.encode(SENHA_TESTE);
 			for (var teste : USUARIOS_TESTE) {
 				var email = new Email(teste.email());
+				// Os usuários de teste já entram ativos, como se tivessem feito o primeiro acesso com
+				// o aceite de e-mails (EX01, R001); aceitar de novo não muda nada (R002).
+				aceites.aceitar(email);
 				if (!repositorio.existePorIdentificador(email)) {
 					var alteracao = new AlteracaoUsuario(LocalDateTime.now(), "Usuário de teste cadastrado ao iniciar",
 							SISTEMA);
