@@ -29,7 +29,7 @@ public class UsuariosIniciaisConfiguracao {
 	static final String SENHA_TESTE = "ajudanois";
 
 	private static final String SISTEMA = "sistema";
-	private static final String PRIMEIRO_COORDENADOR = "vagnermontenegro20@gmail.com";
+	private static final String PRIMEIRO_COORDENADOR = "primeiro.coordenador@ajudanois.edu";
 
 	private record UsuarioTeste(String email, Autorizacao papel, String nome, Optional<String> matricula) {
 	}
