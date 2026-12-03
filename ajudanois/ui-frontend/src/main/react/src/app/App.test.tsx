@@ -35,7 +35,13 @@ describe('App', () => {
   it('mostra o início com o menu do papel do usuário', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => Response.json({ usuario: 'ana@aluno.edu', autorizacoes: ['ALUNO'] })),
+      vi.fn(async () =>
+        Response.json({
+          usuario: 'ana@aluno.edu',
+          autorizacoes: ['ALUNO'],
+          inscricao: { buscar: true, inscrever: true },
+        }),
+      ),
     );
 
     renderizar('/');

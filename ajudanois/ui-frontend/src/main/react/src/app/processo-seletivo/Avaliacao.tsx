@@ -14,6 +14,7 @@ import {
 import { BadgeInscricao } from './BadgeInscricao';
 import { useAcao } from './useAcao';
 import { Voltar } from './Voltar';
+import { caminhoArquivo } from '../inscricao/api';
 
 export const loader = ({ params, request }: LoaderFunctionArgs) =>
   clienteConsultas.ensureQueryData(
@@ -75,7 +76,15 @@ export function Avaliacao() {
                     {resposta.numero}. {resposta.enunciado}
                   </div>
                   <div>
-                    {resposta.valores.length > 0 ? (
+                    {resposta.valores.length > 0 && resposta.tipo === 'ENVIO_ARQUIVO' ? (
+                      <a
+                        href={caminhoArquivo(candidato.inscricao, resposta.numero)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {resposta.valores[0]}
+                      </a>
+                    ) : resposta.valores.length > 0 ? (
                       resposta.valores.join(', ')
                     ) : (
                       <span className="text-secondary">Sem resposta</span>

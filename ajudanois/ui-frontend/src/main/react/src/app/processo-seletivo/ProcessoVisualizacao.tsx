@@ -1,7 +1,14 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Button, Card, Col, ListGroup, Row } from 'react-bootstrap';
 import { Link, useParams, type LoaderFunctionArgs } from 'react-router';
-import { clienteConsultas } from '../../d5';
+import { clienteConsultas, useAutenticacao } from '../../d5';
+import {
+  AGREGADO as AGREGADO_INSCRICAO,
+  CAMINHO_PROCESSOS_ABERTOS,
+  caminhoFormularioInscricao,
+  caminhoMinhaInscricao,
+  type AutorizacoesInscricao,
+} from '../inscricao/api';
 import {
   TIPOS_PERGUNTA,
   caminhoAlteracao,
@@ -20,7 +27,10 @@ import { Voltar } from './Voltar';
 export const loader = ({ params }: LoaderFunctionArgs) =>
   clienteConsultas.ensureQueryData(consultaProcesso(params['id']!));
 
-/** Detalhes do processo, com as ações que a situação dele permite. */
+/**
+ * Detalhes do processo, com as ações que a situação dele permite. Quem gerencia o processo vê os
+ * candidatos e as ações da F02; o aluno vê o "Inscrever-se" e a própria inscrição (F03).
+ */
 export function ProcessoVisualizacao() {
   const { id = '' } = useParams();
   const { data: processo } = useSuspenseQuery(consultaProcesso(id));
@@ -32,8 +42,16 @@ export function ProcessoVisualizacao() {
     () => finalizarProcesso(id),
     'Processo seletivo finalizado. Os candidatos receberam o resultado.',
   );
-  const { autorizacoes, situacao } = processo;
+  const { autorizacoesDe } = useAutenticacao();
+  const inscricao = autorizacoesDe<AutorizacoesInscricao>(AGREGADO_INSCRICAO);
+  const { autorizacoes, situacao, minhaInscricao } = processo;
   const encerrado = situacao === 'FINALIZADO' || situacao === 'CANCELADO';
+  const gerencia = autorizacoes.avaliar;
+  const podeSeInscrever =
+    Boolean(inscricao?.inscrever) &&
+    situacao === 'INSCRICOES_ABERTAS' &&
+    processo.versaoFormulario > 0 &&
+    (!minhaInscricao || minhaInscricao.situacao === 'CANCELADO');
 
   const confirmar = (pergunta: string, acao: () => void) => {
     if (window.confirm(pergunta)) acao();
@@ -41,7 +59,7 @@ export function ProcessoVisualizacao() {
 
   return (
     <div>
-      <Voltar />
+      {gerencia ? <Voltar /> : <Voltar para={CAMINHO_PROCESSOS_ABERTOS} rotulo="Processos abertos" />}
       <div className="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
           <h1 className="h3 mb-1">{processo.titulo}</h1>
@@ -53,9 +71,21 @@ export function ProcessoVisualizacao() {
           </div>
         </div>
         <div className="d-flex flex-wrap gap-2">
-          <Link to={caminhoInscricoes(id)} className="btn btn-primary">
-            Candidatos ({processo.candidatos})
-          </Link>
+          {gerencia && (
+            <Link to={caminhoInscricoes(id)} className="btn btn-primary">
+              Candidatos ({processo.candidatos})
+            </Link>
+          )}
+          {minhaInscricao && (
+            <Link to={caminhoMinhaInscricao(minhaInscricao.identificador)} className="btn btn-outline-primary">
+              Ver minha inscrição
+            </Link>
+          )}
+          {podeSeInscrever && (
+            <Link to={caminhoFormularioInscricao(id)} className="btn btn-primary">
+              {minhaInscricao ? 'Inscrever-se de novo' : 'Inscrever-se'}
+            </Link>
+          )}
           {autorizacoes.montarFormulario && (
             <Link to={caminhoFormulario(id)} className="btn btn-outline-primary">
               Formulário de inscrição
@@ -112,8 +142,9 @@ export function ProcessoVisualizacao() {
                 </dd>
                 <dt className="col-sm-4">Vagas</dt>
                 <dd className="col-sm-8">
-                  {processo.vagas} ({processo.aprovados} aprovados, {processo.aguardando} aguardando
-                  avaliação)
+                  {processo.vagas}
+                  {gerencia &&
+                    ` (${processo.aprovados} aprovados, ${processo.aguardando} aguardando avaliação)`}
                 </dd>
                 <dt className="col-sm-4">Nota mínima</dt>
                 <dd className="col-sm-8">{processo.notaMinima ?? '—'}</dd>
@@ -152,7 +183,9 @@ export function ProcessoVisualizacao() {
             <Card.Body>
               {processo.perguntas.length === 0 && (
                 <p className="text-secondary mb-0">
-                  O formulário ainda não foi montado. Sem ele, os alunos não conseguem se inscrever.
+                  {gerencia
+                    ? 'O formulário ainda não foi montado. Sem ele, os alunos não conseguem se inscrever.'
+                    : 'O formulário de inscrição ainda não foi montado pelo professor.'}
                 </p>
               )}
               <ol className="mb-0">

@@ -15,6 +15,7 @@ import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.RelatorioMonit
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.ChamadaServico;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemServico;
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.HistoricoAcademicoServico;
+import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.InscricaoServico;
 import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.ProcessoSeletivoServico;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 import dev.sauloaraujo.d5.framework.ui.Backend;
@@ -33,6 +34,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final RelatorioMonitoriaServico relatorioMonitoriaServico;
 	private final ConversaServico conversaServico;
 	private final ChamadaServico chamadaServico;
+	private final InscricaoServico inscricaoServico;
 
 	public AutenticacaoControlador(ISegurancaServico segurancaServico, UsuarioServico usuarioServico,
 			MateriaServico materiaServico, SalaServico salaServico, TipoPostagemServico tipoPostagemServico,
@@ -40,7 +42,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 			RelatorioMonitoriaServico relatorioMonitoriaServico,
 			ProcessoSeletivoServico processoSeletivoServico,
 			ConversaServico conversaServico,
-			ChamadaServico chamadaServico) {
+			ChamadaServico chamadaServico,
+			InscricaoServico inscricaoServico) {
 		super(segurancaServico);
 		this.usuarioServico = Objects.requireNonNull(usuarioServico);
 		this.materiaServico = Objects.requireNonNull(materiaServico);
@@ -52,6 +55,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.processoSeletivoServico = Objects.requireNonNull(processoSeletivoServico);
 		this.conversaServico = Objects.requireNonNull(conversaServico);
 		this.chamadaServico = Objects.requireNonNull(chamadaServico);
+		this.inscricaoServico = Objects.requireNonNull(inscricaoServico);
 	}
 
 	@Override
@@ -64,6 +68,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 				relatorioMonitoriaServico.criarAutorizacoes(Optional.empty()),
 				processoSeletivoServico.criarAutorizacoes(Optional.empty()),
 				conversaServico.criarAutorizacoes(Optional.empty()),
-				chamadaServico.criarAutorizacoes(Optional.empty()));
+				chamadaServico.criarAutorizacoes(Optional.empty()),
+				inscricaoServico.criarAutorizacoes(Optional.empty()));
 	}
 }

@@ -242,8 +242,8 @@ BoundedContext selecao implements selecao {
     		}
     	}
 
-    	// F03 - Executar processo seletivo: a candidatura, avaliada na F02. O agregado e o repositório
-    	// já existem no código (F02); a F03 acrescenta o serviço que inscreve e cancela.
+    	// F03 - Executar processo seletivo: a candidatura, avaliada na F02. A F03 inscreve, reabre a
+    	// inscrição cancelada e cancela; a F02 aprova e reprova.
     	Aggregate Inscricao {
     		Entity Inscricao {
     			aggregateRoot
@@ -257,9 +257,15 @@ BoundedContext selecao implements selecao {
     			-SituacaoInscricao situacao
     			-List<SalaIdentificador> salasAlocadas
 
+    			// F03, RN008 e RN010 a RN012: confere as respostas com o formulário (Iterator).
+    			def @Inscricao nova(@ProcessoSeletivoIdentificador processo, @Email aluno, @Formulario formulario, List<@RespostaFormulario> respostas, List<@ArquivoResposta> arquivos, DateTime agora);
+    			// F03, RN014: a inscrição cancelada volta com respostas novas.
+    			def @Inscricao reabrir(@Formulario formulario, List<@RespostaFormulario> respostas, List<@ArquivoResposta> arquivos, DateTime agora);
+    			def @Inscricao cancelar();
     			def @Inscricao aprovar(List<@SalaIdentificador> salas);
     			def @Inscricao reprovar();
     			def boolean isCandidato();
+    			def boolean isAprovada();
     			def boolean isAguardandoAvaliacao();
 
     			Repository InscricaoRepository {
@@ -273,6 +279,13 @@ BoundedContext selecao implements selecao {
     				// F02, RN004 e RN009: inscrições não canceladas.
     				boolean existeCandidatoDoProcesso(@ProcessoSeletivoIdentificador processo);
     				List<@Inscricao> candidatosDoProcesso(@ProcessoSeletivoIdentificador processo);
+    				// F03, RN008 e RN014: no máximo uma inscrição do aluno em cada processo.
+    				@Inscricao doAlunoNoProcesso(@ProcessoSeletivoIdentificador processo, @Email aluno);
+    				// F03, RN007 a RN009.
+    				List<@Inscricao> doAluno(@Email aluno);
+    				// F03, RN011: os PDFs ficam guardados com a inscrição.
+    				void guardarArquivos(@InscricaoIdentificador inscricao, List<@ArquivoResposta> arquivos);
+    				@ArquivoResposta buscarArquivo(@InscricaoIdentificador inscricao, int pergunta);
     			}
     		}
 
@@ -292,21 +305,25 @@ BoundedContext selecao implements selecao {
     			List<String> valores
     		}
 
-    		DomainEvent InscricaoRealizada {
-    			-InscricaoIdentificador inscricao
+    		// F03, RN011: PDF de até 5 MB enviado numa pergunta de envio de arquivo.
+    		ValueObject ArquivoResposta {
+    			int pergunta
+    			String nome
+    			Bytes conteudo
     		}
 
-    		DomainEvent InscricaoCancelada {
-    			-InscricaoIdentificador inscricao
-    		}
-
-    		// Previsto para a F03.
     		Service InscricaoServico {
-    			// Exige histórico do semestre, matéria aprovada e nota mínima (RN008) e a versão
-    			// atual do formulário (RN012).
-    			@Inscricao inscrever(@Inscricao agregado);
+    			// RN001, RN008 e RN009: o primeiro motivo que impede a inscrição, se houver.
+    			String impedimento(@ProcessoSeletivo processo);
+    			// RN008 a RN012: exige a versão atual do formulário; reabre a inscrição cancelada (RN014).
+    			@Inscricao inscrever(@ProcessoSeletivoIdentificador processo, int versaoFormulario, List<@RespostaFormulario> respostas, List<@ArquivoResposta> arquivos);
     			@Inscricao buscar(@InscricaoIdentificador identificador);
+    			// RN014
     			void cancelar(@InscricaoIdentificador identificador);
+    			// RN011 e RN013: o PDF de uma resposta, para o aluno dono e para quem gerencia o processo.
+    			@ArquivoResposta arquivo(@InscricaoIdentificador identificador, int pergunta);
+    			// RN009
+    			boolean isAtiva(@Inscricao inscricao);
     		}
     	}
     }

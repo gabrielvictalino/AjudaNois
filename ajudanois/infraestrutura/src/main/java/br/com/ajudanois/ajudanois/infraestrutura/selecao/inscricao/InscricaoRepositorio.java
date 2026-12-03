@@ -8,6 +8,7 @@ import java.util.Optional;
 
 import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
+import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.ArquivoResposta;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.Inscricao;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.InscricaoIdentificador;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.RespostaFormulario;
@@ -21,10 +22,13 @@ import dev.sauloaraujo.d5.framework.infraestrutura.AgregadoRepositorioAbstrato;
 public class InscricaoRepositorio extends AgregadoRepositorioAbstrato<InscricaoIdentificador, Inscricao, Long, InscricaoJpa>
 		implements IInscricaoRepositorio {
 	private final IInscricaoRepositorioJpa repositorioJpa;
+	private final IArquivoRespostaRepositorioJpa arquivoRepositorioJpa;
 
-	public InscricaoRepositorio(IInscricaoRepositorioJpa repositorioJpa) {
+	public InscricaoRepositorio(IInscricaoRepositorioJpa repositorioJpa,
+			IArquivoRespostaRepositorioJpa arquivoRepositorioJpa) {
 		super(repositorioJpa, ProcessoSeletivoServico.INSCRICAO_INEXISTENTE_MODELO);
 		this.repositorioJpa = Objects.requireNonNull(repositorioJpa);
+		this.arquivoRepositorioJpa = Objects.requireNonNull(arquivoRepositorioJpa);
 	}
 
 	private static Optional<Long> converter(Object identificador) {
@@ -100,5 +104,37 @@ public class InscricaoRepositorio extends AgregadoRepositorioAbstrato<InscricaoI
 				.map(numero -> repositorioJpa.candidatos(numero, SituacaoInscricao.CANCELADA).stream()
 						.map(this::paraAgregado).toList())
 				.orElse(List.of());
+	}
+
+	@Override
+	public Optional<Inscricao> doAlunoNoProcesso(ProcessoSeletivoIdentificador processo, Email aluno) {
+		Objects.requireNonNull(processo);
+		Objects.requireNonNull(aluno);
+		return converter(processo).flatMap(numero -> repositorioJpa.findByProcessoAndAluno(numero, aluno.toString()))
+				.map(this::paraAgregado);
+	}
+
+	@Override
+	public List<Inscricao> doAluno(Email aluno) {
+		Objects.requireNonNull(aluno);
+		return repositorioJpa.findByAlunoOrderByInscritaEmDescIdentificadorDesc(aluno.toString()).stream()
+				.map(this::paraAgregado).toList();
+	}
+
+	@Override
+	public void guardarArquivos(InscricaoIdentificador inscricao, List<ArquivoResposta> arquivos) {
+		Objects.requireNonNull(inscricao);
+		Objects.requireNonNull(arquivos);
+		var numero = paraIdentificadorJpa(inscricao);
+		arquivoRepositorioJpa.excluirDaInscricao(numero);
+		arquivoRepositorioJpa.saveAll(arquivos.stream().map(arquivo -> new ArquivoRespostaJpa(numero,
+				arquivo.getPergunta(), arquivo.getNome(), arquivo.getConteudo())).toList());
+	}
+
+	@Override
+	public Optional<ArquivoResposta> buscarArquivo(InscricaoIdentificador inscricao, int pergunta) {
+		Objects.requireNonNull(inscricao);
+		return converter(inscricao).flatMap(numero -> arquivoRepositorioJpa.findByInscricaoAndPergunta(numero, pergunta))
+				.map(arquivo -> new ArquivoResposta(arquivo.getPergunta(), arquivo.getNome(), arquivo.getConteudo()));
 	}
 }

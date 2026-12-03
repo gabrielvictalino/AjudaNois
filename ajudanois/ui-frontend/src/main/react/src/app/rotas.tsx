@@ -357,6 +357,21 @@ export const rotas: RouteObject[] = [
             () => import('./avaliacao/RespostaAvaliacao'),
             'RespostaAvaliacao',
           ),
+          pagina(
+            'selecao/inscricao/pesquisa',
+            () => import('./inscricao/ProcessosAbertos'),
+            'ProcessosAbertos',
+          ),
+          pagina(
+            'selecao/inscricao/formulario',
+            () => import('./inscricao/InclusaoInscricao'),
+            'InclusaoInscricao',
+          ),
+          pagina(
+            'selecao/inscricao/:id/visualizacao',
+            () => import('./inscricao/MinhaInscricao'),
+            'MinhaInscricao',
+          ),
           ...paginasPendentes,
         ],
       },
