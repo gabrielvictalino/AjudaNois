@@ -9,6 +9,7 @@ import { rotasTiposPostagem } from './tipo-postagem/rotas';
 import { rotasMateria } from './materia/rotas';
 import { rotasNotificacao } from './notificacao/rotas';
 import { rotasHistoricoAcademico } from './historico-academico/rotas';
+import { rotasSala } from './sala/rotas';
 
 /**
  * Uma rota por página do menu e das abas da sala (ver `navegacao.ts`). Ao programar uma
@@ -43,17 +44,12 @@ export const rotas: RouteObject[] = [
             path: 'inicio',
             lazy: async () => ({ Component: (await import('./inicio/Inicio')).Inicio }),
           },
-          {
-            path: 'administrativo/sala/:id/visualizacao',
-            lazy: async () => ({
-              Component: (await import('./sala/SalaVisualizacao')).SalaVisualizacao,
-            }),
-          },
           ...rotasUsuario,
           ...rotasTiposPostagem,
           ...rotasMateria,
           ...rotasNotificacao,
           ...rotasHistoricoAcademico,
+          ...rotasSala,
           ...paginasPendentes,
         ],
       },

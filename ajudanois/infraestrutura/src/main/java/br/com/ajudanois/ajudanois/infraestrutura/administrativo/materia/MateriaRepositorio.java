@@ -65,11 +65,11 @@ public class MateriaRepositorio extends AgregadoRepositorioAbstrato<MateriaIdent
 				ignorado.flatMap(MateriaRepositorio::converter).orElse(null));
 	}
 
-	/** Salas (F04) e processos seletivos (F02) ainda não existem; até lá, nenhuma matéria está em uso. */
+	/** Em uso por alguma sala (F04). Os processos seletivos (F02) entram aqui quando existirem. */
 	@Override
 	public boolean estaEmUso(MateriaIdentificador identificador) {
 		Objects.requireNonNull(identificador);
-		return false;
+		return converter(identificador).map(repositorioJpa::usadaPorSala).orElse(false);
 	}
 
 	@Override
@@ -78,11 +78,13 @@ public class MateriaRepositorio extends AgregadoRepositorioAbstrato<MateriaIdent
 		return repositorioJpa.existeUsuario(email.toString(), Autorizacao.PROFESSOR, SituacaoUsuario.REMOVIDO);
 	}
 
-	/** As salas chegam com a F04; até lá, nenhum professor está em sala ativa. */
+	/** Salas ativas da matéria (F04) de que o professor participa. */
 	@Override
 	public List<String> salasAtivasDoProfessor(MateriaIdentificador identificador, Email professor) {
 		Objects.requireNonNull(identificador);
 		Objects.requireNonNull(professor);
-		return List.of();
+		return converter(identificador)
+				.map(materia -> repositorioJpa.salasAtivasDoProfessor(materia, professor.toString()))
+				.orElse(List.of());
 	}
 }
