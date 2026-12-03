@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaServico;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaServico;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioServico;
+import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaServico;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoServico;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemServico;
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.HistoricoAcademicoServico;
@@ -25,10 +26,12 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final TipoPostagemServico tipoPostagemServico;
 	private final HistoricoAcademicoServico historicoAcademicoServico;
 	private final NotificacaoServico notificacaoServico;
+	private final ConversaServico conversaServico;
 
 	public AutenticacaoControlador(ISegurancaServico segurancaServico, UsuarioServico usuarioServico,
 			MateriaServico materiaServico, SalaServico salaServico, TipoPostagemServico tipoPostagemServico,
-			HistoricoAcademicoServico historicoAcademicoServico, NotificacaoServico notificacaoServico) {
+			HistoricoAcademicoServico historicoAcademicoServico, NotificacaoServico notificacaoServico,
+			ConversaServico conversaServico) {
 		super(segurancaServico);
 		this.usuarioServico = Objects.requireNonNull(usuarioServico);
 		this.materiaServico = Objects.requireNonNull(materiaServico);
@@ -36,6 +39,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.tipoPostagemServico = Objects.requireNonNull(tipoPostagemServico);
 		this.historicoAcademicoServico = Objects.requireNonNull(historicoAcademicoServico);
 		this.notificacaoServico = Objects.requireNonNull(notificacaoServico);
+		this.conversaServico = Objects.requireNonNull(conversaServico);
 	}
 
 	@Override
@@ -44,6 +48,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 				usuarioServico.criarAutorizacoes(Optional.empty()), materiaServico.criarAutorizacoes(Optional.empty()),
 				salaServico.criarAutorizacoes(Optional.empty()), tipoPostagemServico.criarAutorizacoes(Optional.empty()),
 				historicoAcademicoServico.criarAutorizacoes(Optional.empty()),
-				notificacaoServico.criarAutorizacoes(Optional.empty()));
+				notificacaoServico.criarAutorizacoes(Optional.empty()),
+				conversaServico.criarAutorizacoes(Optional.empty()));
 	}
 }

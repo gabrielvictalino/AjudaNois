@@ -195,6 +195,31 @@ export const rotas: RouteObject[] = [
             () => import('./sala/ExclusaoSala'),
             'ExclusaoSala',
           ),
+          pagina(
+            'comunicacao/conversa/pesquisa',
+            () => import('./conversa/Conversas'),
+            'Conversas',
+          ),
+          pagina(
+            'comunicacao/conversa/inclusao',
+            () => import('./conversa/NovaConversa'),
+            'NovaConversa',
+          ),
+          pagina(
+            'comunicacao/conversa/:id/visualizacao',
+            () => import('./conversa/ConversaVisualizacao'),
+            'ConversaVisualizacao',
+          ),
+          pagina(
+            'comunicacao/chat-sala/visualizacao',
+            () => import('./conversa/ChatSala'),
+            'ChatSala',
+          ),
+          pagina(
+            'comunicacao/mensagem/:id/alteracao',
+            () => import('./conversa/AlteracaoMensagem'),
+            'AlteracaoMensagem',
+          ),
           ...paginasPendentes,
         ],
       },

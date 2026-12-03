@@ -14,3 +14,48 @@ Table COM_NOTIFICACAO {
   NOT_LINK varchar(500) [not null]
   NOT_ENVIADA_EM timestamp [not null]
 }
+
+// F07 - Canal de comunicação. CVS_CHAVE garante no banco uma única conversa por par de pessoas
+// (RN002), por sala (RN004) e por postagem (RN003).
+Table CVS_CONVERSA {
+  CVS_ID bigint [pk, increment]
+  CVS_TIPO varchar(20) [not null]
+  CVS_CHAVE varchar(520) [unique, not null]
+  SAL_ID bigint [ref: > SAL_SALA.SAL_ID]
+  CVS_POSTAGEM varchar(40)
+}
+
+Table CVS_PESSOA {
+  CVS_ID bigint [not null, ref: > CVS_CONVERSA.CVS_ID]
+  USU_EMAIL varchar(254) [not null]
+
+  indexes {
+    (CVS_ID, USU_EMAIL) [pk]
+  }
+}
+
+Table MSG_MENSAGEM {
+  MSG_ID bigint [pk, increment]
+  CVS_ID bigint [not null, ref: > CVS_CONVERSA.CVS_ID]
+  USU_EMAIL varchar(254) [not null, note: 'autor']
+  MSG_TEXTO varchar(2000)
+  MSG_ANEXO_NOME varchar(200)
+  MSG_ANEXO_TIPO varchar(100)
+  MSG_ANEXO_TAMANHO int
+  MSG_ANEXO_CONTEUDO blob
+  MSG_RESPOSTA_ID bigint [ref: > MSG_MENSAGEM.MSG_ID]
+  MSG_ENVIADA_EM timestamp [not null]
+  MSG_EDITADA_EM timestamp
+  MSG_SITUACAO varchar(10) [not null]
+}
+
+Table MSG_LEITURA {
+  MSG_ID bigint [not null, ref: > MSG_MENSAGEM.MSG_ID]
+  MSG_ORDEM int [not null]
+  USU_EMAIL varchar(254) [not null]
+  MSG_LIDA_EM timestamp [not null]
+
+  indexes {
+    (MSG_ID, MSG_ORDEM) [pk]
+  }
+}

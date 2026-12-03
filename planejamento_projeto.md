@@ -282,7 +282,8 @@ Abra `http://localhost:4200`. Até a F09, os usuários são de teste, todos com 
 | 3 | F01 | feito (tipos do sistema criados ao iniciar; exclusão guarda o tipo como excluído para reservar o nome; contagem de postagens responde 0 até a F06; `.cml` do `sala` ainda não refeito) |
 | 3 | F06 | a fazer |
 | 4 | F05, F11, F12, F13 | a fazer |
-| 5 | F07, EX01 | a fazer |
+| 5 | F07 Canal de comunicação | feito: agregados `Conversa` (individual, chat da sala e comentários) e `Mensagem`; conversa individual única por par de pessoas com sala ativa em comum, iniciada pelos avatares da página "Nova conversa"; chat da sala na aba "Chat da sala", criado na primeira visita; enviar com anexo de até 10 MB e prévia de imagem e PDF, responder com trecho, editar zerando as leituras, excluir ("Mensagem apagada"), ocultar pela moderação, confirmação de leitura e contagem de não lidas; sala arquivada deixa os canais somente para leitura; e-mail (EX01) a cada mensagem individual e a cada resposta nos canais da sala. Comentários das postagens só no modelo até a F06 (sem tela); Cucumber, Vitest e teste no navegador como aluna, aluno e professora feitos |
+| 5 | EX01 | a fazer |
 | 5 | EX01 base | feito: eventos de domínio (Observer) com `IPublicadorEventos` e `IEventoComEmail`, notificador com log e nova tentativa (Decorator) gravando na caixa de saída simulada, aceite guardado por e-mail com página própria, caixa de saída para a coordenação e e-mail de teste; as funcionalidades ainda não publicam eventos |
 | 6 | F08 | a fazer |
 | 7 | Entrega | a fazer |
