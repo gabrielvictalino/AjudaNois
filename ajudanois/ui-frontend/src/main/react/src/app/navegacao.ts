@@ -165,6 +165,14 @@ export const MENU: SecaoMenu[] = [
         papeis: TODOS,
       },
       {
+        rotulo: 'Minha presença',
+        caminho: '/sala/chamada/painel',
+        agregado: 'chamada',
+        titulo: 'Minha presença',
+        funcionalidade: 'F11',
+        papeis: ['ALUNO'],
+      },
+      {
         rotulo: 'Mensagens',
         caminho: '/comunicacao/conversa/pesquisa',
         titulo: 'Mensagens',

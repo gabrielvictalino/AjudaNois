@@ -282,6 +282,7 @@ Abra `http://localhost:4200`. Até a F09, os usuários são de teste, todos com 
 | 3 | F01 | feito (tipos do sistema criados ao iniciar; exclusão guarda o tipo como excluído para reservar o nome; contagem de postagens responde 0 até a F06; `.cml` do `sala` ainda não refeito) |
 | 3 | F06 | a fazer |
 | 4 | F05, F11, F12, F13 | a fazer |
+| 4 | F11 Registro de presença | feito: agregado `Chamada` com a forma de registro pelo padrão Strategy (pelo link ou manual), abertura por monitor, professor ou coordenação (uma por dia), presença pelo link com "Estou presente", marcar e retirar presença à mão, editar o título, encerrar (ou fechar sozinha no tempo limite ou em 24 horas), cancelar, resumo de presença da sala e painel "Minha presença" do aluno; a chamada guarda os alunos da sala na abertura; aviso no mural fica para a F06; Cucumber, testes de repositório, Vitest e teste no navegador como professora e aluno feitos |
 | 5 | F07, EX01 | a fazer |
 | 5 | EX01 base | feito: eventos de domínio (Observer) com `IPublicadorEventos` e `IEventoComEmail`, notificador com log e nova tentativa (Decorator) gravando na caixa de saída simulada, aceite guardado por e-mail com página própria, caixa de saída para a coordenação e e-mail de teste; as funcionalidades ainda não publicam eventos |
 | 6 | F08 | a fazer |
