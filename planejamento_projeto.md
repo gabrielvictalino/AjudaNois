@@ -14,9 +14,9 @@ Fonte: slides "Trabalho em grupo" (sma@cesar.school).
 | Repositório no GitHub, público ou acessível por `@profsauloaraujo` | github.com/gabrielvictalino/AjudaNois | — |
 | Java, com Spring Boot e JPA sugeridos | Java 25 com Spring Boot e Spring Data JPA, pelo framework D5. O frontend é React, o mesmo do D5 do professor, no lugar de Angular ou Vaadin | `ajudanois/` |
 | Descrição do domínio com a linguagem onipresente | Glossário da seção 2 e textos das funcionalidades | este arquivo e `funcionalidades_oficiais.md` |
-| Mapa da história do usuário | A fazer na fase 7 | `ajudanois/docs/mapa-historias.md` |
+| Mapa da história do usuário | Mapa com atividades, tarefas, histórias e papéis | `ajudanois/docs/mapa-historias.md` |
 | Protótipos de alta fidelidade | Já feitos | `prototipo/` e artefato publicado |
-| Modelo dos subdomínios no Context Mapper (CML) | Refazer pela numeração oficial, um arquivo por subdomínio | `ajudanois/docs/<subdomínio>/projeto.cml` |
+| Modelo dos subdomínios no Context Mapper (CML) | Um arquivo por subdomínio, pela numeração oficial, e o mapa de contextos | `ajudanois/docs/<subdomínio>/projeto.cml` |
 | Cenários de teste BDD | Um `.feature` por funcionalidade | `ajudanois/dominio-<subdomínio>/src/test/resources/features/` |
 | Automação dos cenários com Cucumber | Step definitions em Java | `ajudanois/dominio-<subdomínio>/src/test/java/` |
 | Níveis preliminar, estratégico, tático e operacional do DDD | Preliminar: domínio e glossário. Estratégico: subdomínios e mapa de contextos. Tático: agregados, entidades, objetos de valor, serviços e repositórios. Operacional: código | seções 2, 4 e 5 |
@@ -25,6 +25,13 @@ Fonte: slides "Trabalho em grupo" (sma@cesar.school).
 | Persistência com mapeamento objeto-relacional | Entidades `*Jpa` e repositórios Spring Data JPA | `ajudanois/infraestrutura` |
 | Camada de apresentação web | Frontend React com telas próprias para cada funcionalidade | `ajudanois/ui-frontend` |
 | IA: declaração de não uso ou entrega das interações | Registro de cada uso no [REGISTRO_IA.md](REGISTRO_IA.md), atualizado a cada commit | `REGISTRO_IA.md` |
+
+Documentos do DDD:
+
+- [Linguagem onipresente](ajudanois/docs/linguagem-onipresente.md): glossário do domínio.
+- [Mapa da história do usuário](ajudanois/docs/mapa-historias.md).
+- [Mapa de contextos](ajudanois/docs/mapa-contextos.cml) e domínio com os subdomínios no [núcleo compartilhado](ajudanois/docs/compartilhado/projeto.cml).
+- Modelos por subdomínio: [administrativo](ajudanois/docs/administrativo/projeto.cml), [selecao](ajudanois/docs/selecao/projeto.cml), [sala](ajudanois/docs/sala/projeto.cml), [comunicacao](ajudanois/docs/comunicacao/projeto.cml) e [certificacao](ajudanois/docs/certificacao/projeto.cml).
 
 ## 2. Domínio e linguagem onipresente
 
@@ -277,3 +284,4 @@ Abra `http://localhost:4200`. Até a F09, os usuários são de teste, todos com 
 | 5 | F07, EX01 | a fazer |
 | 6 | F08 | a fazer |
 | 7 | Entrega | a fazer |
+| 7 | Documentação DDD | feito: um `.cml` por subdomínio (F01 a F13 e EX01), [mapa de contextos](ajudanois/docs/mapa-contextos.cml), [mapa da história do usuário](ajudanois/docs/mapa-historias.md) e [linguagem onipresente](ajudanois/docs/linguagem-onipresente.md); validados no Context Mapper. F09, F10 e F01 espelham o código; as demais são projeto e devem ser conferidas quando forem programadas |

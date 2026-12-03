@@ -1,0 +1,576 @@
+import "../compartilhado/projeto.cml"
+import "../administrativo/projeto.cml"
+
+ContextMap {
+	contains sala, administrativo, compartilhado
+
+	sala Downstream-Upstream compartilhado
+	sala Downstream-Upstream administrativo
+}
+
+// A sala do Classroom (o agregado Sala) é cadastrada no administrativo; este subdomínio é o que
+// acontece dentro dela.
+BoundedContext sala implements sala {
+    Module sala {
+    	// F01 - Gerenciamento de postagens (espelha o código de dominio-sala, que não tem
+    	// eventos de domínio).
+    	Aggregate TipoPostagem {
+    		Entity TipoPostagem {
+    			aggregateRoot
+
+    			-TipoPostagemIdentificador identificador key
+    			// Até 40 caracteres; não repete, nem com tipo excluído (RN002).
+    			String nome
+    			-Cor cor
+    			String descricao nullable
+    			boolean ativo
+    			// Preenchido só nos tipos do sistema (RN005).
+    			-TipoPostagemSistema sistema nullable
+
+    			// doSistema e normalizarNome são estáticos.
+    			def @TipoPostagem doSistema(@TipoPostagemSistema sistema);
+    			def String normalizarNome(String nome);
+    			def @TipoPostagem desativar();
+    			def @TipoPostagem reativar();
+    			def boolean doSistema();
+
+    			Repository TipoPostagemRepository {
+    				@TipoPostagem incluir(@TipoPostagem agregado);
+    				boolean existePorIdentificador(@TipoPostagemIdentificador identificador);
+    				@TipoPostagem buscarPorIdentificador(@TipoPostagemIdentificador identificador);
+    				void alterar(@TipoPostagem agregado);
+    				// Guarda o tipo como excluído, para reservar o nome (RN006).
+    				void excluir(@TipoPostagemIdentificador identificador);
+    				boolean existePorNome(String nomeNormalizado, @TipoPostagemIdentificador identificadorIgnorado);
+    				boolean existePorSistema(@TipoPostagemSistema sistema);
+    				long contarPostagens(@TipoPostagemIdentificador identificador);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject TipoPostagemIdentificador {
+    			String valor
+    		}
+
+    		// Formato #RRGGBB; a cor do texto é escolhida pelo contraste (RN003 e RN004).
+    		ValueObject Cor {
+    			String valor
+
+    			def String corDoTexto();
+    		}
+
+    		enum TipoPostagemSistema {
+    			AULA, ATIVIDADE, COMUNICADO, MATERIAL_DIDATICO, CHAMADA, AVALIACAO, EXTRA
+    		}
+
+    		Service TipoPostagemServico {
+    			@TipoPostagem incluir(@TipoPostagem agregado);
+    			@TipoPostagem buscar(@TipoPostagemIdentificador identificador);
+    			void alterar(@TipoPostagem agregado);
+    			void excluir(@TipoPostagemIdentificador identificador);
+    			void criarTiposDoSistema();
+    			void desativar(@TipoPostagemIdentificador identificador);
+    			void reativar(@TipoPostagemIdentificador identificador);
+    			long contarPostagens(@TipoPostagemIdentificador identificador);
+    		}
+    	}
+
+    	// F06 - Publicação de postagens. Atividade (F05), chamada (F11) e avaliação (F13) têm
+    	// agregado próprio e aparecem no mural por uma postagem do tipo correspondente.
+    	Aggregate Postagem {
+    		Entity Postagem {
+    			aggregateRoot
+
+    			-PostagemIdentificador identificador key
+    			-SalaIdentificador sala
+    			-TipoPostagemIdentificador tipo
+    			-Email autor
+    			// Até 120 caracteres (RN003).
+    			String titulo
+    			DateTime publicadaEm
+    			DateTime editadaEm nullable
+    			String texto nullable
+    			-Link link nullable
+    			-Arquivo anexo nullable
+    			-DadosAula aula nullable
+    			-DadosComunicado comunicado nullable
+    			// Unidade ou assunto do material didático (RN007).
+    			String unidade nullable
+
+    			def void editar(DateTime momento);
+    			def boolean visivelPara(@Email pessoa);
+    			def void fixar();
+    			def void marcarComoLido(@Email aluno, DateTime momento);
+
+    			Repository PostagemRepository {
+    				@Postagem incluir(@Postagem agregado);
+    				boolean existePorIdentificador(@PostagemIdentificador identificador);
+    				@Postagem buscarPorIdentificador(@PostagemIdentificador identificador);
+    				void alterar(@Postagem agregado);
+    				void excluir(@PostagemIdentificador identificador);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject PostagemIdentificador {
+    			String valor
+    		}
+
+    		// Regra: começa com http ou https (RN009).
+    		ValueObject Link {
+    			String valor
+    		}
+
+    		ValueObject DadosAula {
+    			Date data
+    			String horarioInicio
+    			-Link linkExterno
+    		}
+
+    		// Sem destinatários escolhidos, o comunicado é para a sala toda (RN006).
+    		ValueObject DadosComunicado {
+    			-Collection<Email> destinatarios
+    			boolean urgente
+    			boolean fixado
+    			-Collection<LeituraComunicado> leituras
+    		}
+
+    		ValueObject LeituraComunicado {
+    			-Email leitor
+    			DateTime lidaEm
+    		}
+
+    		// A comunicação cria a conversa de comentários da postagem (F07, RN003).
+    		DomainEvent PostagemPublicada {
+    			-PostagemIdentificador postagem
+    			-SalaIdentificador sala
+    		}
+
+    		DomainEvent ComunicadoPublicado {
+    			-PostagemIdentificador postagem
+    			-Collection<Email> destinatarios
+    		}
+
+    		Service PostagemServico {
+    			@Postagem publicar(@Postagem agregado);
+    			@Postagem buscar(@PostagemIdentificador identificador);
+    			// Só o autor edita; o tipo não muda (RN011).
+    			void alterar(@Postagem agregado);
+    			void excluir(@PostagemIdentificador identificador);
+    			void fixar(@PostagemIdentificador identificador);
+    			void marcarComoLido(@PostagemIdentificador identificador);
+    		}
+    	}
+
+    	// F05 - Atividades.
+    	Aggregate Atividade {
+    		Entity Atividade {
+    			aggregateRoot
+
+    			-AtividadeIdentificador identificador key
+    			-PostagemIdentificador postagem
+    			-SalaIdentificador sala
+    			String titulo
+    			String instrucoes nullable
+    			DateTime prazo
+    			// Pelo menos uma, percorridas por um Iterator (RN002).
+    			-List<Questao> questoes
+    			-RegraAtraso atraso
+
+    			def double totalPontos();
+    			def boolean correcaoAutomatica();
+    			def boolean aceitaEntrega(DateTime momento);
+    			def void alterarPrazo(DateTime novoPrazo, DateTime agora);
+    			def void alterarRegraAtraso(@RegraAtraso regra);
+
+    			Repository AtividadeRepository {
+    				@Atividade incluir(@Atividade agregado);
+    				boolean existePorIdentificador(@AtividadeIdentificador identificador);
+    				@Atividade buscarPorIdentificador(@AtividadeIdentificador identificador);
+    				void alterar(@Atividade agregado);
+    				void excluir(@AtividadeIdentificador identificador);
+    				boolean possuiEntrega(@AtividadeIdentificador identificador);
+    				boolean possuiEntregaAtrasada(@AtividadeIdentificador identificador);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject AtividadeIdentificador {
+    			String valor
+    		}
+
+    		// Questões de marcar têm pelo menos duas opções e gabarito (RN003).
+    		ValueObject Questao {
+    			String enunciado
+    			-TipoPergunta tipo
+    			double pontos
+    			List<String> opcoes
+    			List<Integer> gabarito
+
+    			def boolean deMarcar();
+    			def boolean acertou(List<Integer> marcadas);
+    		}
+
+    		enum TipoPenalidade {
+    			NENHUMA, PERCENTUAL_POR_DIA, NOTA_MAXIMA
+    		}
+
+    		// Regras de atraso (RN005, RN015 e RN016). A penalidade é um Strategy.
+    		ValueObject RegraAtraso {
+    			boolean aceitaAtraso
+    			-TipoPenalidade penalidade
+    			int percentualPorDia nullable
+    			double notaMaxima nullable
+    			DateTime prazoFinal nullable
+
+    			def double aplicar(double nota, DateTime prazo, DateTime entregueEm);
+    		}
+
+    		Service AtividadeServico {
+    			@Atividade publicar(@Atividade agregado);
+    			@Atividade buscar(@AtividadeIdentificador identificador);
+    			// Depois da primeira entrega, questões, pontos e gabarito não mudam (RN009).
+    			void alterar(@Atividade agregado);
+    			void excluir(@AtividadeIdentificador identificador);
+    		}
+    	}
+
+    	// F05 - A entrega única de um aluno e a sua correção.
+    	Aggregate Entrega {
+    		Entity Entrega {
+    			aggregateRoot
+
+    			-EntregaIdentificador identificador key
+    			-AtividadeIdentificador atividade
+    			-Email aluno
+    			DateTime entregueEm
+    			-List<RespostaQuestao> respostas
+    			String comentarioCorrecao nullable
+
+    			def void corrigirAutomaticamente(List<@Questao> questoes);
+    			def void pontuar(int questao, double pontos);
+    			def boolean corrigida();
+    			// Pontos obtidos sobre o total, de 0 a 10 (RN002).
+    			def double notaCalculada(double totalPontos);
+
+    			Repository EntregaRepository {
+    				@Entrega incluir(@Entrega agregado);
+    				boolean existePorIdentificador(@EntregaIdentificador identificador);
+    				@Entrega buscarPorIdentificador(@EntregaIdentificador identificador);
+    				void alterar(@Entrega agregado);
+    				void excluir(@EntregaIdentificador identificador);
+    				boolean existePorAtividadeEAluno(@AtividadeIdentificador atividade, @Email aluno);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject EntregaIdentificador {
+    			String valor
+    		}
+
+    		ValueObject RespostaQuestao {
+    			int questao
+    			String texto nullable
+    			List<Integer> marcadas
+    			-Arquivo arquivo nullable
+    			double pontos nullable
+    		}
+
+    		// Calculada: "pendente" e "não entregue" valem para quem ainda não tem entrega.
+    		enum SituacaoEntrega {
+    			PENDENTE, AGUARDANDO_CORRECAO, CORRIGIDA, NAO_ENTREGUE
+    		}
+
+    		DomainEvent AtividadeEntregue {
+    			-EntregaIdentificador entrega
+    		}
+
+    		DomainEvent NotaRevisada {
+    			-EntregaIdentificador entrega
+    			-Email aluno
+    		}
+
+    		Service EntregaServico {
+    			@Entrega entregar(@Entrega agregado);
+    			@Entrega buscar(@EntregaIdentificador identificador);
+    			void corrigir(@EntregaIdentificador identificador, List<@RespostaQuestao> correcoes, String comentario);
+    			void revisarCorrecao(@EntregaIdentificador identificador, List<@RespostaQuestao> correcoes, String comentario);
+    		}
+
+    		// Strategy: correção automática (todas as questões de marcar) ou manual (RN006 e RN007).
+    		Service CorrecaoServico {
+    			void corrigir(@Entrega entrega, @Atividade atividade);
+    		}
+    	}
+
+    	// F11 - Registro de presença.
+    	Aggregate Chamada {
+    		Entity Chamada {
+    			aggregateRoot
+
+    			-ChamadaIdentificador identificador key
+    			-SalaIdentificador sala
+    			String titulo
+    			// No máximo uma chamada não cancelada por sala e dia (RN002).
+    			Date dia
+    			// Aula ligada, que é uma postagem da mesma sala (RN003).
+    			-PostagemIdentificador aula nullable
+    			-FormaRegistro forma
+    			// Sem limite informado, vale o máximo de 24 horas (RN006).
+    			int limiteHoras nullable
+    			-CodigoPresenca codigo nullable
+    			-SituacaoChamada situacao
+    			-Email abertaPor
+    			DateTime abertaEm
+    			-Collection<Presenca> presencas
+
+    			def void marcarPeloLink(@Email aluno, DateTime momento);
+    			def void marcarManualmente(@Email aluno, @Email responsavel, DateTime momento);
+    			def void retirarPresenca(@Email aluno);
+    			def void encerrar();
+    			def void cancelar();
+    			def boolean aberta(DateTime momento);
+
+    			Repository ChamadaRepository {
+    				@Chamada incluir(@Chamada agregado);
+    				boolean existePorIdentificador(@ChamadaIdentificador identificador);
+    				@Chamada buscarPorIdentificador(@ChamadaIdentificador identificador);
+    				void alterar(@Chamada agregado);
+    				void excluir(@ChamadaIdentificador identificador);
+    				boolean existeNaoCanceladaNoDia(@SalaIdentificador sala, Date dia);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject ChamadaIdentificador {
+    			String valor
+    		}
+
+    		// Parte final do link de presença, ex.: K7P2QX.
+    		ValueObject CodigoPresenca {
+    			String valor
+    		}
+
+    		// Strategy: presença pelo link ou só manual (RN014); não muda depois de aberta.
+    		enum FormaRegistro {
+    			PELO_LINK, MANUAL
+    		}
+
+    		enum SituacaoChamada {
+    			ABERTA, ENCERRADA, CANCELADA
+    		}
+
+    		ValueObject Presenca {
+    			-Email aluno
+    			DateTime registradaEm
+    			boolean manual
+    			-Email responsavel nullable
+    		}
+
+    		// Percentual do aluno numa sala: presenças sobre chamadas encerradas (RN009 e RN010).
+    		ValueObject Frequencia {
+    			-Email aluno
+    			int presencas
+    			int chamadas
+
+    			def double percentual();
+    		}
+
+    		DomainEvent ChamadaAberta {
+    			-ChamadaIdentificador chamada
+    			-SalaIdentificador sala
+    		}
+
+    		Service ChamadaServico {
+    			@Chamada abrir(@Chamada agregado);
+    			@Chamada buscar(@ChamadaIdentificador identificador);
+    			void alterar(@Chamada agregado);
+    			void marcarPeloLink(@CodigoPresenca codigo);
+    			void marcarManualmente(@ChamadaIdentificador identificador, @Email aluno);
+    			void retirarPresenca(@ChamadaIdentificador identificador, @Email aluno);
+    			void encerrar(@ChamadaIdentificador identificador);
+    			void cancelar(@ChamadaIdentificador identificador);
+    			void encerrarDaSala(@SalaIdentificador sala);
+    			@Frequencia calcularFrequencia(@SalaIdentificador sala, @Email aluno);
+    		}
+    	}
+
+    	// F12 - Relatório de monitoria.
+    	Aggregate RelatorioMonitoria {
+    		Entity RelatorioMonitoria {
+    			aggregateRoot
+
+    			-RelatorioMonitoriaIdentificador identificador key
+    			-SalaIdentificador sala
+    			-Email monitor
+    			// Até 100 caracteres; o texto, até 5.000 (RN003).
+    			String titulo
+    			-PeriodoCoberto periodo
+    			String texto
+    			// Até 3 arquivos PDF ou imagem de até 10 MB.
+    			-Collection<Arquivo> anexos
+    			-SituacaoRelatorio situacao
+    			DateTime enviadoEm nullable
+    			DateTime excluidoEm nullable
+
+    			def void enviar(DateTime momento);
+    			def void marcarExcluido(DateTime momento);
+    			def boolean legivelPor(@Email leitor);
+
+    			Repository RelatorioMonitoriaRepository {
+    				@RelatorioMonitoria incluir(@RelatorioMonitoria agregado);
+    				boolean existePorIdentificador(@RelatorioMonitoriaIdentificador identificador);
+    				@RelatorioMonitoria buscarPorIdentificador(@RelatorioMonitoriaIdentificador identificador);
+    				void alterar(@RelatorioMonitoria agregado);
+    				void excluir(@RelatorioMonitoriaIdentificador identificador);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject RelatorioMonitoriaIdentificador {
+    			String valor
+    		}
+
+    		// Regra: o início não passa do fim, e o fim não está no futuro (RN004).
+    		ValueObject PeriodoCoberto {
+    			Date inicio
+    			Date fim
+    		}
+
+    		enum SituacaoRelatorio {
+    			RASCUNHO, ENVIADO, EXCLUIDO
+    		}
+
+    		DomainEvent RelatorioEnviado {
+    			-RelatorioMonitoriaIdentificador relatorio
+    		}
+
+    		Service RelatorioMonitoriaServico {
+    			@RelatorioMonitoria incluir(@RelatorioMonitoria agregado);
+    			@RelatorioMonitoria buscar(@RelatorioMonitoriaIdentificador identificador);
+    			void alterar(@RelatorioMonitoria agregado);
+    			void enviar(@RelatorioMonitoriaIdentificador identificador);
+    			// O rascunho some; o enviado fica só como "excluído" (RN006 e RN008).
+    			void excluir(@RelatorioMonitoriaIdentificador identificador);
+    		}
+    	}
+
+    	// F13 - Avaliação avulsa do monitor, só texto, uma por mês em cada sala.
+    	Aggregate AvaliacaoAvulsa {
+    		Entity AvaliacaoAvulsa {
+    			aggregateRoot
+
+    			-AvaliacaoAvulsaIdentificador identificador key
+    			-SalaIdentificador sala
+    			// O autor é guardado, mas nunca mostrado a quem lê (RN008, padrão Proxy).
+    			-Email autor
+    			-Email monitor
+    			// Até 1.000 caracteres (RN002).
+    			String texto
+    			DateTime enviadaEm
+    			-SituacaoAvaliacao situacao
+    			DateTime alteradaEm nullable
+    			boolean ocultaDoAutor
+
+    			def void editar(String texto, DateTime momento);
+    			def void marcarExcluida(DateTime momento);
+    			def void ocultar();
+
+    			Repository AvaliacaoAvulsaRepository {
+    				@AvaliacaoAvulsa incluir(@AvaliacaoAvulsa agregado);
+    				boolean existePorIdentificador(@AvaliacaoAvulsaIdentificador identificador);
+    				@AvaliacaoAvulsa buscarPorIdentificador(@AvaliacaoAvulsaIdentificador identificador);
+    				void alterar(@AvaliacaoAvulsa agregado);
+    				void excluir(@AvaliacaoAvulsaIdentificador identificador);
+    				boolean existeNoMes(@Email autor, @SalaIdentificador sala, Date mes);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject AvaliacaoAvulsaIdentificador {
+    			String valor
+    		}
+
+    		enum SituacaoAvaliacao {
+    			ENVIADA, EDITADA, EXCLUIDA
+    		}
+
+    		DomainEvent AvaliacaoEnviada {
+    			-AvaliacaoAvulsaIdentificador avaliacao
+    		}
+
+    		Service AvaliacaoAvulsaServico {
+    			@AvaliacaoAvulsa enviar(@AvaliacaoAvulsa agregado);
+    			@AvaliacaoAvulsa buscar(@AvaliacaoAvulsaIdentificador identificador);
+    			void editar(@AvaliacaoAvulsaIdentificador identificador, String texto);
+    			void excluir(@AvaliacaoAvulsaIdentificador identificador);
+    			void ocultar(@AvaliacaoAvulsaIdentificador identificador);
+    		}
+    	}
+
+    	// F13 - Avaliação postada pelo professor, uma por sala, com as respostas dos alunos.
+    	Aggregate AvaliacaoPostada {
+    		Entity AvaliacaoPostada {
+    			aggregateRoot
+
+    			-AvaliacaoPostadaIdentificador identificador key
+    			-PostagemIdentificador postagem
+    			-SalaIdentificador sala
+    			String titulo
+    			Date prazo
+    			String instrucoes nullable
+    			boolean encerrada
+    			-Collection<RespostaAvaliacao> respostas
+
+    			def boolean aberta(Date hoje);
+    			def void encerrar();
+    			def void responder(@RespostaAvaliacao resposta, Date hoje);
+    			def void editarResposta(@Email autor, @Email monitor, int estrelas, String texto, DateTime momento);
+    			def void excluirResposta(@Email autor, @Email monitor, DateTime momento);
+    			def void ocultarResposta(@Email autor, @Email monitor);
+    			def double mediaEstrelas(@Email monitor);
+
+    			Repository AvaliacaoPostadaRepository {
+    				@AvaliacaoPostada incluir(@AvaliacaoPostada agregado);
+    				boolean existePorIdentificador(@AvaliacaoPostadaIdentificador identificador);
+    				@AvaliacaoPostada buscarPorIdentificador(@AvaliacaoPostadaIdentificador identificador);
+    				void alterar(@AvaliacaoPostada agregado);
+    				void excluir(@AvaliacaoPostadaIdentificador identificador);
+    				boolean existePorSala(@SalaIdentificador sala);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject AvaliacaoPostadaIdentificador {
+    			String valor
+    		}
+
+    		// Nota de 1 a 5 estrelas e texto obrigatórios (RN006); uma por aluno e monitor.
+    		ValueObject RespostaAvaliacao {
+    			-Email autor
+    			-Email monitor
+    			int estrelas
+    			String texto
+    			DateTime enviadaEm
+    			-SituacaoAvaliacao situacao
+    			DateTime alteradaEm nullable
+    			boolean ocultaDoAutor
+    		}
+
+    		DomainEvent AvaliacaoRespondida {
+    			-AvaliacaoPostadaIdentificador avaliacao
+    		}
+
+    		Service AvaliacaoPostadaServico {
+    			// Só o professor da sala, uma única vez (RN004).
+    			@AvaliacaoPostada postar(@AvaliacaoPostada agregado);
+    			@AvaliacaoPostada buscar(@AvaliacaoPostadaIdentificador identificador);
+    			void responder(@AvaliacaoPostadaIdentificador identificador, @Email monitor, int estrelas, String texto);
+    			void editarResposta(@AvaliacaoPostadaIdentificador identificador, @Email monitor, int estrelas, String texto);
+    			void excluirResposta(@AvaliacaoPostadaIdentificador identificador, @Email monitor);
+    			void ocultarResposta(@AvaliacaoPostadaIdentificador identificador, @Email monitor);
+    			void encerrarDaSala(@SalaIdentificador sala);
+    		}
+    	}
+    }
+}

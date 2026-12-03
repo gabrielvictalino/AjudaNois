@@ -1,55 +1,76 @@
+// Nível estratégico: o domínio AjudaNois (monitoria acadêmica) e seus subdomínios.
 Domain ajudanois {
-    // Cadastro de pessoas (usuários e seus papéis), disciplinas e histórico acadêmico.
+    // F09 usuários, F10 matérias e F04 salas: o cadastro de que todos os outros dependem.
     Subdomain administrativo {
         type = SUPPORTING_DOMAIN
+        domainVisionStatement = "Decidir quem entra na plataforma e manter as matérias e as salas da monitoria."
     }
 
-    // Monitorias, aulas, frequência, atividades, correção e certificados.
-    Subdomain pedagogico {
+    // F02 e F03: a escolha dos monitores.
+    Subdomain selecao {
         type = CORE_DOMAIN
+        domainVisionStatement = "Escolher os monitores de cada matéria por processos seletivos baseados no histórico acadêmico."
     }
 
-    // Mensagens, materiais e denúncias/moderação.
+    // F01, F06, F05, F11, F12 e F13: o dia a dia da monitoria.
+    Subdomain sala {
+        type = CORE_DOMAIN
+        domainVisionStatement = "Apoiar a monitoria na sala: mural, atividades, presença, relatórios e avaliações."
+    }
+
+    // F07 e EX01.
     Subdomain comunicacao {
         type = SUPPORTING_DOMAIN
+        domainVisionStatement = "Permitir a conversa entre os participantes das salas e avisar as pessoas por e-mail."
     }
 
-    // Recomendação de monitores e de atividades adaptativas.
-    Subdomain recomendacao {
-        type = CORE_DOMAIN
+    // F08.
+    Subdomain certificacao {
+        type = SUPPORTING_DOMAIN
+        domainVisionStatement = "Reconhecer a monitoria concluída com um certificado verificável e horas complementares."
     }
 }
 
+// Núcleo compartilhado (shared kernel): o módulo Maven dominio-compartilhado.
 BoundedContext compartilhado {
     Module compartilhado {
     	Aggregate compartilhado {
-    		// Papéis globais. Ser monitor não é um papel global: um aluno é monitor
-    		// apenas das monitorias em que foi designado (ver Monitoria.monitor).
+    		// Papéis globais de acesso (F09). Ser monitor não é um papel: um aluno é monitor
+    		// apenas das salas em que foi alocado por um processo seletivo (F02).
     		enum Autorizacao {
-    			ADMINISTRADOR, COORDENADOR, PROFESSOR, ALUNO
+    			COORDENADOR, PROFESSOR, ALUNO
     		}
 
-    		enum DiaSemana {
-    			SEGUNDA, TERCA, QUARTA, QUINTA, SEXTA, SABADO, DOMINGO
+    		// Identifica coordenadores, professores e alunos em todo o sistema (F09). Guardado em
+    		// minúsculas. Regra: formato de e-mail válido, com até 254 caracteres.
+    		ValueObject Email {
+    			String valor
     		}
 
-    		// Faixa semanal recorrente, usada em disponibilidades e na grade das monitorias.
-    		// Regras: inicio < fim; conflitaCom = mesmo dia e intervalos sobrepostos.
-    		ValueObject HorarioSemanal {
-    			-DiaSemana dia
-    			String inicio
-    			String fim
+    		// Os conceitos abaixo ainda não estão no código: são comuns a subdomínios que não
+    		// dependem um do outro e entram no dominio-compartilhado junto com a primeira
+    		// funcionalidade que os usar.
 
-    			def boolean conflitaCom(@HorarioSemanal outro);
-    			def int duracaoEmMinutos();
+    		// Tipos de pergunta do formulário de inscrição (F02) e de questão da atividade (F05).
+    		enum TipoPergunta {
+    			TEXTO_CURTO, TEXTO_LONGO, MULTIPLA_ESCOLHA, CAIXAS_DE_SELECAO, ENVIO_DE_ARQUIVO
     		}
 
-    		// Regra: inicio <= fim.
-    		ValueObject Periodo {
-    			Date inicio
-    			Date fim
+    		// Arquivo anexado em respostas (F03, F05), postagens (F06), mensagens (F07),
+    		// relatórios (F12) e na assinatura (F08). Formato e tamanho são regras de cada um.
+    		ValueObject Arquivo {
+    			String nome
+    			String tipoConteudo
+    			long tamanhoEmBytes
+    		}
 
-    			def boolean contem(Date data);
+    		// Aviso a uma pessoa, com o link direto ao item (EX01, R003 e R004). Quem gera o
+    		// evento monta o aviso; a comunicação o envia (padrão Observer).
+    		ValueObject Notificacao {
+    			-Email destinatario
+    			String assunto
+    			String mensagem
+    			String link
     		}
     	}
     }
