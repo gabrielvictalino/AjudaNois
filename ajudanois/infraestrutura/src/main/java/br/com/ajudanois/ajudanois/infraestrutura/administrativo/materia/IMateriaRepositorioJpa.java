@@ -25,6 +25,10 @@ public interface IMateriaRepositorioJpa extends JpaRepository<MateriaJpa, Long> 
 	@Query("select count(s) > 0 from SalaJpa s where s.materia = :materia")
 	boolean usadaPorSala(Long materia);
 
+	/** F02: a matéria está em uso quando algum processo seletivo, de qualquer situação, é dela. */
+	@Query("select count(p) > 0 from ProcessoSeletivoJpa p where p.materia = :materia")
+	boolean usadaPorProcessoSeletivo(Long materia);
+
 	/** F04: nomes das salas ativas (nem arquivadas nem excluídas) da matéria em que o professor está. */
 	@Query("""
 			select s.nome

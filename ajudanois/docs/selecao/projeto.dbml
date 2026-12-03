@@ -36,3 +36,88 @@ Table HAC_DISCIPLINA_PENDENTE {
     (USU_EMAIL, DIS_ORDEM) [pk]
   }
 }
+
+// F02 Gerenciar processo seletivo (agregados ProcessoSeletivo e Inscricao).
+
+Table PSE_PROCESSO {
+  PSE_ID bigint [pk, increment]
+  PSE_TITULO varchar(120) [not null]
+  MAT_ID bigint [not null, note: 'MAT_MATERIA.MAT_ID (administrativo)']
+  PSE_SEMESTRE varchar(6) [not null]
+  PSE_VAGAS int [not null]
+  PSE_INICIO date [not null]
+  PSE_FIM date [not null]
+  PSE_NOTA_MINIMA decimal(4,2)
+  PSE_DS varchar(500)
+  PSE_FORM_VERSAO int [not null]
+  PSE_RESPONSAVEL varchar(254) [not null]
+  PSE_CANCELADO boolean [not null]
+  PSE_FINALIZADO boolean [not null]
+}
+
+Table PSE_SALA {
+  PSE_ID bigint [not null, ref: > PSE_PROCESSO.PSE_ID]
+  PSE_SAL_ORDEM int [not null]
+  SAL_ID bigint [not null, note: 'SAL_SALA.SAL_ID (administrativo)']
+
+  indexes {
+    (PSE_ID, PSE_SAL_ORDEM) [pk]
+  }
+}
+
+Table PSE_PERGUNTA {
+  PSE_ID bigint [not null, ref: > PSE_PROCESSO.PSE_ID]
+  PSE_PER_ORDEM int [not null]
+  PSE_PER_ENUNCIADO varchar(300) [not null]
+  PSE_PER_TIPO varchar(20) [not null]
+  PSE_PER_OBRIGATORIA boolean [not null]
+
+  indexes {
+    (PSE_ID, PSE_PER_ORDEM) [pk]
+  }
+}
+
+Table PSE_OPCAO {
+  PSE_ID bigint [not null, ref: > PSE_PROCESSO.PSE_ID]
+  PSE_OPC_ORDEM int [not null]
+  PSE_OPC_PERGUNTA int [not null, note: 'Número da pergunta (base 1)']
+  PSE_OPC_TX varchar(120) [not null]
+
+  indexes {
+    (PSE_ID, PSE_OPC_ORDEM) [pk]
+  }
+}
+
+Table INS_INSCRICAO {
+  INS_ID bigint [pk, increment]
+  PSE_ID bigint [not null, ref: > PSE_PROCESSO.PSE_ID]
+  INS_ALUNO varchar(254) [not null]
+  INS_FORM_VERSAO int [not null]
+  INS_DT timestamp [not null]
+  INS_SITUACAO varchar(20) [not null]
+
+  indexes {
+    (PSE_ID, INS_ALUNO) [unique]
+  }
+}
+
+Table INS_RESPOSTA {
+  INS_ID bigint [not null, ref: > INS_INSCRICAO.INS_ID]
+  INS_RES_ORDEM int [not null]
+  INS_RES_PERGUNTA int [not null, note: 'Número da pergunta (base 1)']
+  INS_RES_VALOR varchar(4000) [not null]
+
+  indexes {
+    (INS_ID, INS_RES_ORDEM) [pk]
+  }
+}
+
+Table INS_SALA {
+  INS_ID bigint [not null, ref: > INS_INSCRICAO.INS_ID]
+  INS_SAL_ORDEM int [not null]
+  SAL_ID bigint [not null, note: 'SAL_SALA.SAL_ID (administrativo)']
+
+  indexes {
+    (INS_ID, INS_SAL_ORDEM) [pk]
+  }
+}

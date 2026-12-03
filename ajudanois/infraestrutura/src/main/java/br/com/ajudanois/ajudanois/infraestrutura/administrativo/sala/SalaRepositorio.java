@@ -108,18 +108,19 @@ public class SalaRepositorio extends AgregadoRepositorioAbstrato<SalaIdentificad
 		return repositorioJpa.existeUsuario(email.toString(), Autorizacao.ALUNO, SituacaoUsuario.ATIVO);
 	}
 
-	/** Os processos seletivos chegam com a F02; até lá, nenhuma sala está vinculada a um. */
+	/** Alguma sala escolhida por um processo seletivo (F02, RN006). */
 	@Override
 	public boolean vinculadaAProcessoSeletivo(SalaIdentificador identificador) {
 		Objects.requireNonNull(identificador);
-		return false;
+		return converter(identificador.toString()).map(repositorioJpa::vinculadaAProcessoSeletivo).orElse(false);
 	}
 
-	/** Os processos seletivos chegam com a F02; até lá, nenhuma sala está vinculada a um. */
+	/** Processo seletivo (F02) com inscrições abertas ou em avaliação. */
 	@Override
 	public boolean vinculadaAProcessoSeletivoEmAndamento(SalaIdentificador identificador) {
 		Objects.requireNonNull(identificador);
-		return false;
+		return converter(identificador.toString())
+				.map(sala -> repositorioJpa.vinculadaAProcessoSeletivoEmAndamento(sala, LocalDate.now())).orElse(false);
 	}
 
 	@Override

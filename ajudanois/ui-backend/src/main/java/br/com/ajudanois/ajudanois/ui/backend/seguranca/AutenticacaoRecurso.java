@@ -9,6 +9,7 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioAutoriza
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.HistoricoAcademicoAutorizacoes;
+import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.ProcessoSeletivoAutorizacoes;
 import dev.sauloaraujo.d5.framework.ui.seguranca.AutenticacaoRecursoAbstrato;
 
 /**
@@ -26,10 +27,12 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final TipoPostagemAutorizacoes tipoPostagem;
 	private final HistoricoAcademicoAutorizacoes historicoAcademico;
 	private final NotificacaoAutorizacoes notificacao;
+	private final ProcessoSeletivoAutorizacoes processoSeletivo;
 
 	public AutenticacaoRecurso(String usuario, List<String> autorizacoes, UsuarioAutorizacoes usuarioAgregado,
 			MateriaAutorizacoes materia, SalaAutorizacoes sala, TipoPostagemAutorizacoes tipoPostagem,
-			HistoricoAcademicoAutorizacoes historicoAcademico, NotificacaoAutorizacoes notificacao) {
+			HistoricoAcademicoAutorizacoes historicoAcademico, NotificacaoAutorizacoes notificacao,
+			ProcessoSeletivoAutorizacoes processoSeletivo) {
 		super(usuario);
 		this.autorizacoes = List.copyOf(Objects.requireNonNull(autorizacoes));
 		this.usuarioAgregado = Objects.requireNonNull(usuarioAgregado);
@@ -38,6 +41,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.tipoPostagem = Objects.requireNonNull(tipoPostagem);
 		this.historicoAcademico = Objects.requireNonNull(historicoAcademico);
 		this.notificacao = Objects.requireNonNull(notificacao);
+		this.processoSeletivo = Objects.requireNonNull(processoSeletivo);
 	}
 
 	/** Papéis do usuário (COORDENADOR, PROFESSOR ou ALUNO). */
@@ -71,5 +75,9 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public NotificacaoAutorizacoes getNotificacao() {
 		return notificacao;
+	}
+
+	public ProcessoSeletivoAutorizacoes getProcessoSeletivo() {
+		return processoSeletivo;
 	}
 }

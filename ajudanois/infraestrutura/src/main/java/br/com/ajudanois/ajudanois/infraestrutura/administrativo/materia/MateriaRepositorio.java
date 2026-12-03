@@ -65,11 +65,13 @@ public class MateriaRepositorio extends AgregadoRepositorioAbstrato<MateriaIdent
 				ignorado.flatMap(MateriaRepositorio::converter).orElse(null));
 	}
 
-	/** Em uso por alguma sala (F04). Os processos seletivos (F02) entram aqui quando existirem. */
+	/** Em uso por alguma sala (F04) ou por algum processo seletivo (F02). */
 	@Override
 	public boolean estaEmUso(MateriaIdentificador identificador) {
 		Objects.requireNonNull(identificador);
-		return converter(identificador).map(repositorioJpa::usadaPorSala).orElse(false);
+		return converter(identificador)
+				.map(materia -> repositorioJpa.usadaPorSala(materia) || repositorioJpa.usadaPorProcessoSeletivo(materia))
+				.orElse(false);
 	}
 
 	@Override
