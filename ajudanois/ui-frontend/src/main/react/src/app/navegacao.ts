@@ -208,6 +208,7 @@ export const MENU: SecaoMenu[] = [
       {
         rotulo: 'Processos seletivos',
         caminho: '/selecao/processo-seletivo/pesquisa',
+        agregado: 'processoSeletivo',
         titulo: 'Processos seletivos',
         funcionalidade: 'F02',
         papeis: ['COORDENADOR', 'PROFESSOR'],

@@ -10,7 +10,7 @@ ContextMap {
 
 BoundedContext selecao implements selecao {
     Module selecao {
-    	// F02 - Gerenciar processo seletivo.
+    	// F02 - Gerenciar processo seletivo (espelha o código de dominio-selecao).
     	Aggregate ProcessoSeletivo {
     		Entity ProcessoSeletivo {
     			aggregateRoot
@@ -21,9 +21,9 @@ BoundedContext selecao implements selecao {
     			-Semestre semestre
     			int vagas
     			-PeriodoInscricao inscricoes
-    			// Uma ou mais salas da matéria (RN006).
+    			// Uma ou mais salas ativas da matéria (RN006).
     			-List<SalaIdentificador> salas
-    			double notaMinima nullable
+    			BigDecimal notaMinima nullable
     			String descricao nullable
     			-Formulario formulario
     			-Email responsavel
@@ -32,9 +32,12 @@ BoundedContext selecao implements selecao {
 
     			// Agendado, inscrições abertas e em avaliação são calculados pelas datas (RN003).
     			def @SituacaoProcesso situacao(Date hoje);
-    			def void salvarFormulario(List<@Pergunta> perguntas);
-    			def void cancelar();
-    			def void finalizar(Date hoje);
+    			def @ProcessoSeletivo comDados(String titulo, @MateriaIdentificador materia, @Semestre semestre, int vagas, @PeriodoInscricao inscricoes, List<@SalaIdentificador> salas, BigDecimal notaMinima, String descricao);
+    			def @ProcessoSeletivo salvarFormulario(List<@Pergunta> perguntas);
+    			def @ProcessoSeletivo cancelar();
+    			def @ProcessoSeletivo finalizar(Date hoje);
+    			def void validarEmAvaliacao(Date hoje);
+    			def void validarSalasDoProcesso(List<@SalaIdentificador> salas);
 
     			Repository ProcessoSeletivoRepository {
     				@ProcessoSeletivo incluir(@ProcessoSeletivo agregado);
@@ -42,9 +45,7 @@ BoundedContext selecao implements selecao {
     				@ProcessoSeletivo buscarPorIdentificador(@ProcessoSeletivoIdentificador identificador);
     				void alterar(@ProcessoSeletivo agregado);
     				void excluir(@ProcessoSeletivoIdentificador identificador);
-    				boolean possuiInscritos(@ProcessoSeletivoIdentificador identificador);
-    				int contarAprovados(@ProcessoSeletivoIdentificador identificador);
-    				boolean possuiCandidatoSemAvaliacao(@ProcessoSeletivoIdentificador identificador);
+    				long contar();
     			}
     		}
 
@@ -53,37 +54,46 @@ BoundedContext selecao implements selecao {
     			String valor
     		}
 
-    		// Ex.: 2027.1. O 1º semestre vai de 1º/1 a 31/7; o 2º, de 1º/8 a 31/12 (F03).
-    		ValueObject Semestre {
-    			int ano
-    			int periodo
-
-    			// Método estático.
-    			def @Semestre de(Date data);
-    			def Date inicio();
-    			def Date fim();
-    		}
-
     		// Regra: o fim não é anterior ao início (RN002).
     		ValueObject PeriodoInscricao {
     			Date inicio
     			Date fim
 
     			def boolean contem(Date data);
+    			def boolean comecaDepoisDe(Date data);
     		}
 
     		enum SituacaoProcesso {
     			AGENDADO, INSCRICOES_ABERTAS, EM_AVALIACAO, FINALIZADO, CANCELADO
     		}
 
-    		// Formulário versionado: cada vez que é salvo, ganha uma nova versão (RN009).
-    		// As perguntas são percorridas por um Iterator (F02 e F03).
+    		enum TipoPergunta {
+    			TEXTO_CURTO, TEXTO_LONGO, MULTIPLA_ESCOLHA, CAIXAS_SELECAO, ENVIO_ARQUIVO
+    		}
+
+    		// Formulário versionado: cada vez que é salvo, ganha uma nova versão (RN009). A versão 0 é
+    		// o formulário ainda não montado. As perguntas são percorridas pelo IteradorPerguntas
+    		// (padrão Iterator), sem expor a lista.
     		ValueObject Formulario {
     			int versao
     			-List<Pergunta> perguntas
+
+    			def @Formulario salvar(List<@Pergunta> perguntas);
+    			def @IteradorPerguntas iterator();
+    			def List<int> numerosObrigatorios();
+    			def boolean isMontado();
     		}
 
-    		// Regra: perguntas de marcar têm pelo menos duas opções (RN008).
+    		// Padrão Iterator: devolve as perguntas em ordem e o número da última devolvida.
+    		ValueObject IteradorPerguntas {
+    			int proxima
+
+    			def boolean hasNext();
+    			def @Pergunta next();
+    			def int getNumero();
+    		}
+
+    		// Regra: perguntas de marcar têm pelo menos duas opções, sem repetir (RN008).
     		ValueObject Pergunta {
     			String enunciado
     			-TipoPergunta tipo
@@ -91,27 +101,40 @@ BoundedContext selecao implements selecao {
     			List<String> opcoes
     		}
 
+    		// Aviso por e-mail aos candidatos (EX01).
     		DomainEvent ProcessoSeletivoCancelado {
     			-ProcessoSeletivoIdentificador processo
-    			-List<Email> candidatos
+    			String titulo
+    			-List<Email> destinatarios
     		}
 
-    		DomainEvent ProcessoSeletivoFinalizado {
+    		// Um evento para os aprovados e outro para a lista de espera (RN015).
+    		DomainEvent ResultadoProcessoSeletivo {
     			-ProcessoSeletivoIdentificador processo
-    			-List<Email> candidatos
+    			String titulo
+    			boolean aprovados
+    			-List<Email> destinatarios
+    		}
+
+    		// O aluno passa a ser monitor da matéria no semestre (RN011); usado depois pelos certificados (F08).
+    		DomainEvent MonitorAprovado {
+    			-Email aluno
+    			-MateriaIdentificador materia
+    			-Semestre semestre
+    			-List<SalaIdentificador> salas
     		}
 
     		Service ProcessoSeletivoServico {
-    			@ProcessoSeletivo incluir(@ProcessoSeletivo agregado);
+    			@ProcessoSeletivo criar(String titulo, @MateriaIdentificador materia, @Semestre semestre, int vagas, @PeriodoInscricao inscricoes, List<@SalaIdentificador> salas, BigDecimal notaMinima, String descricao);
     			@ProcessoSeletivo buscar(@ProcessoSeletivoIdentificador identificador);
-    			void alterar(@ProcessoSeletivo agregado);
-    			// Só sem inscritos; com inscritos, o processo é cancelado (RN005).
+    			void editar(@ProcessoSeletivoIdentificador identificador, String titulo, @MateriaIdentificador materia, @Semestre semestre, int vagas, @PeriodoInscricao inscricoes, List<@SalaIdentificador> salas, BigDecimal notaMinima, String descricao);
+    			// Só sem inscrições; com inscrições, o processo é cancelado (RN005).
     			void excluir(@ProcessoSeletivoIdentificador identificador);
     			void cancelar(@ProcessoSeletivoIdentificador identificador);
     			void salvarFormulario(@ProcessoSeletivoIdentificador identificador, List<@Pergunta> perguntas);
     			// Aprovar torna o aluno monitor e o aloca nas salas escolhidas (RN011 a RN013).
-    			void aprovar(@InscricaoIdentificador inscricao, List<@SalaIdentificador> salas);
-    			void reprovar(@InscricaoIdentificador inscricao);
+    			void aprovar(@ProcessoSeletivoIdentificador identificador, @InscricaoIdentificador inscricao, List<@SalaIdentificador> salas);
+    			void reprovar(@ProcessoSeletivoIdentificador identificador, @InscricaoIdentificador inscricao);
     			void finalizar(@ProcessoSeletivoIdentificador identificador);
     		}
     	}
@@ -145,6 +168,17 @@ BoundedContext selecao implements selecao {
     				// Matrícula do aluno no cadastro de usuários (F09), para conferir a do PDF (RN003).
     				String buscarMatricula(@Email aluno);
     			}
+    		}
+
+    		// Ex.: 2027.1. O 1º semestre vai de 1º/1 a 31/7; o 2º, de 1º/8 a 31/12 (F03). Usado também
+    		// pelo processo seletivo (F02).
+    		ValueObject Semestre {
+    			int ano
+    			int numero
+
+    			// Métodos estáticos.
+    			def @Semestre de(Date data);
+    			def @Semestre ler(String texto);
     		}
 
     		// Um envio do histórico: o semestre, quando foi enviado, a matrícula e o formato do PDF
@@ -208,7 +242,8 @@ BoundedContext selecao implements selecao {
     		}
     	}
 
-    	// F03 - Executar processo seletivo: a candidatura, avaliada na F02.
+    	// F03 - Executar processo seletivo: a candidatura, avaliada na F02. O agregado e o repositório
+    	// já existem no código (F02); a F03 acrescenta o serviço que inscreve e cancela.
     	Aggregate Inscricao {
     		Entity Inscricao {
     			aggregateRoot
@@ -222,10 +257,10 @@ BoundedContext selecao implements selecao {
     			-SituacaoInscricao situacao
     			-List<SalaIdentificador> salasAlocadas
 
-    			def void aprovar(List<@SalaIdentificador> salas);
-    			def void reprovar();
-    			def void cancelar();
-    			def boolean ativa();
+    			def @Inscricao aprovar(List<@SalaIdentificador> salas);
+    			def @Inscricao reprovar();
+    			def boolean isCandidato();
+    			def boolean isAguardandoAvaliacao();
 
     			Repository InscricaoRepository {
     				@Inscricao incluir(@Inscricao agregado);
@@ -233,10 +268,11 @@ BoundedContext selecao implements selecao {
     				@Inscricao buscarPorIdentificador(@InscricaoIdentificador identificador);
     				void alterar(@Inscricao agregado);
     				void excluir(@InscricaoIdentificador identificador);
-    				// Uma inscrição ativa por vez, contando todos os processos (RN009).
-    				boolean existeAtivaDoAluno(@Email aluno);
-    				boolean existePorProcessoEAluno(@ProcessoSeletivoIdentificador processo, @Email aluno);
-    				boolean ehMonitorAtivoDaMateria(@Email aluno, @MateriaIdentificador materia);
+    				// F02, RN005: o processo já recebeu alguma inscrição, mesmo cancelada.
+    				boolean existeDoProcesso(@ProcessoSeletivoIdentificador processo);
+    				// F02, RN004 e RN009: inscrições não canceladas.
+    				boolean existeCandidatoDoProcesso(@ProcessoSeletivoIdentificador processo);
+    				List<@Inscricao> candidatosDoProcesso(@ProcessoSeletivoIdentificador processo);
     			}
     		}
 
@@ -250,12 +286,10 @@ BoundedContext selecao implements selecao {
     			INSCRITA, APROVADA, REPROVADA, CANCELADA
     		}
 
-    		// Regra: arquivo só em PDF de até 5 MB (RN011).
+    		// Resposta à pergunta de número "pergunta": o texto, as opções marcadas ou o nome do arquivo.
     		ValueObject RespostaFormulario {
     			int pergunta
-    			String texto nullable
-    			List<String> opcoesMarcadas
-    			-Arquivo arquivo nullable
+    			List<String> valores
     		}
 
     		DomainEvent InscricaoRealizada {
@@ -266,14 +300,7 @@ BoundedContext selecao implements selecao {
     			-InscricaoIdentificador inscricao
     		}
 
-    		// Publicado na aprovação; no fim do semestre a monitoria é certificada (F08, RN006).
-    		DomainEvent MonitorAprovado {
-    			-Email aluno
-    			-MateriaIdentificador materia
-    			-Semestre semestre
-    			-List<SalaIdentificador> salas
-    		}
-
+    		// Previsto para a F03.
     		Service InscricaoServico {
     			// Exige histórico do semestre, matéria aprovada e nota mínima (RN008) e a versão
     			// atual do formulário (RN012).

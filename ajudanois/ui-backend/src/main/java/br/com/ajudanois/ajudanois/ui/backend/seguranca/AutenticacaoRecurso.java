@@ -10,6 +10,7 @@ import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoAut
 import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.RelatorioMonitoriaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.HistoricoAcademicoAutorizacoes;
+import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.ProcessoSeletivoAutorizacoes;
 import dev.sauloaraujo.d5.framework.ui.seguranca.AutenticacaoRecursoAbstrato;
 
 /**
@@ -28,11 +29,13 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final HistoricoAcademicoAutorizacoes historicoAcademico;
 	private final NotificacaoAutorizacoes notificacao;
 	private final RelatorioMonitoriaAutorizacoes relatorioMonitoria;
+	private final ProcessoSeletivoAutorizacoes processoSeletivo;
 
 	public AutenticacaoRecurso(String usuario, List<String> autorizacoes, UsuarioAutorizacoes usuarioAgregado,
 			MateriaAutorizacoes materia, SalaAutorizacoes sala, TipoPostagemAutorizacoes tipoPostagem,
 			HistoricoAcademicoAutorizacoes historicoAcademico, NotificacaoAutorizacoes notificacao,
-			RelatorioMonitoriaAutorizacoes relatorioMonitoria) {
+			RelatorioMonitoriaAutorizacoes relatorioMonitoria,
+			ProcessoSeletivoAutorizacoes processoSeletivo) {
 		super(usuario);
 		this.autorizacoes = List.copyOf(Objects.requireNonNull(autorizacoes));
 		this.usuarioAgregado = Objects.requireNonNull(usuarioAgregado);
@@ -42,6 +45,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.historicoAcademico = Objects.requireNonNull(historicoAcademico);
 		this.notificacao = Objects.requireNonNull(notificacao);
 		this.relatorioMonitoria = Objects.requireNonNull(relatorioMonitoria);
+		this.processoSeletivo = Objects.requireNonNull(processoSeletivo);
 	}
 
 	/** Papéis do usuário (COORDENADOR, PROFESSOR ou ALUNO). */
@@ -79,5 +83,9 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public RelatorioMonitoriaAutorizacoes getRelatorioMonitoria() {
 		return relatorioMonitoria;
+	}
+
+	public ProcessoSeletivoAutorizacoes getProcessoSeletivo() {
+		return processoSeletivo;
 	}
 }

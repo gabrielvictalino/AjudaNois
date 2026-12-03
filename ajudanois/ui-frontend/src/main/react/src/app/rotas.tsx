@@ -220,6 +220,46 @@ export const rotas: RouteObject[] = [
             () => import('./relatorio-monitoria/ExclusaoRelatorio'),
             'ExclusaoRelatorio',
           ),
+          pagina(
+            'selecao/processo-seletivo/pesquisa',
+            () => import('./processo-seletivo/ProcessosSeletivos'),
+            'ProcessosSeletivos',
+          ),
+          pagina(
+            'selecao/processo-seletivo/inclusao',
+            () => import('./processo-seletivo/InclusaoProcesso'),
+            'InclusaoProcesso',
+          ),
+          pagina(
+            'selecao/processo-seletivo/:id/visualizacao',
+            () => import('./processo-seletivo/ProcessoVisualizacao'),
+            'ProcessoVisualizacao',
+          ),
+          pagina(
+            'selecao/processo-seletivo/:id/alteracao',
+            () => import('./processo-seletivo/AlteracaoProcesso'),
+            'AlteracaoProcesso',
+          ),
+          pagina(
+            'selecao/processo-seletivo/:id/exclusao',
+            () => import('./processo-seletivo/ExclusaoProcesso'),
+            'ExclusaoProcesso',
+          ),
+          pagina(
+            'selecao/processo-seletivo/:id/formulario',
+            () => import('./processo-seletivo/MontagemFormulario'),
+            'MontagemFormulario',
+          ),
+          pagina(
+            'selecao/processo-seletivo/:id/inscricoes',
+            () => import('./processo-seletivo/Inscricoes'),
+            'Inscricoes',
+          ),
+          pagina(
+            'selecao/processo-seletivo/:id/avaliacao',
+            () => import('./processo-seletivo/Avaliacao'),
+            'Avaliacao',
+          ),
           ...paginasPendentes,
         ],
       },
