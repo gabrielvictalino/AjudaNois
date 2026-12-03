@@ -134,7 +134,14 @@ export interface Pagina {
   /** Título da página. */
   titulo: string;
   funcionalidade: string;
+  /** Papéis que veem o item enquanto a página não tem agregado próprio. */
   papeis: Papel[];
+  /**
+   * Agregado da página, como o backend o responde em GET /backend/autenticacao. Quando informado,
+   * o item aparece só para quem tem a autorização `buscar` dele (`autorizacoesDe`), e `papeis` é
+   * ignorado.
+   */
+  agregado?: string;
 }
 
 export interface SecaoMenu {
@@ -152,6 +159,7 @@ export const MENU: SecaoMenu[] = [
       {
         rotulo: 'Minhas salas',
         caminho: '/administrativo/sala/pesquisa',
+        agregado: 'sala',
         titulo: 'Minhas salas',
         funcionalidade: 'F04',
         papeis: TODOS,
@@ -213,6 +221,7 @@ export const MENU: SecaoMenu[] = [
       {
         rotulo: 'Histórico acadêmico',
         caminho: '/selecao/historico-academico/visualizacao',
+        agregado: 'historicoAcademico',
         titulo: 'Histórico acadêmico',
         funcionalidade: 'F03',
         papeis: ['ALUNO'],
@@ -225,6 +234,7 @@ export const MENU: SecaoMenu[] = [
       {
         rotulo: 'Usuários',
         caminho: '/administrativo/usuario/pesquisa',
+        agregado: 'usuarioAgregado',
         titulo: 'Usuários',
         funcionalidade: 'F09',
         papeis: ['COORDENADOR'],
@@ -232,6 +242,7 @@ export const MENU: SecaoMenu[] = [
       {
         rotulo: 'Matérias',
         caminho: '/administrativo/materia/pesquisa',
+        agregado: 'materia',
         titulo: 'Matérias',
         funcionalidade: 'F10',
         papeis: ['COORDENADOR'],
@@ -239,6 +250,7 @@ export const MENU: SecaoMenu[] = [
       {
         rotulo: 'Tipos de postagem',
         caminho: '/sala/tipo-postagem/pesquisa',
+        agregado: 'tipoPostagem',
         titulo: 'Tipos de postagem',
         funcionalidade: 'F01',
         papeis: ['COORDENADOR'],
@@ -260,6 +272,7 @@ export const MENU: SecaoMenu[] = [
       {
         rotulo: 'Caixa de saída de e-mails',
         caminho: '/comunicacao/notificacoes/caixa-de-saida',
+        agregado: 'notificacao',
         titulo: 'Caixa de saída de e-mails',
         funcionalidade: 'EX01',
         papeis: ['COORDENADOR'],

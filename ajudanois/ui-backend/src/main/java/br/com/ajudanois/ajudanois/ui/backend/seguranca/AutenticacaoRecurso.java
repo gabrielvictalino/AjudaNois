@@ -3,18 +3,73 @@ package br.com.ajudanois.ajudanois.ui.backend.seguranca;
 import java.util.List;
 import java.util.Objects;
 
+import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaAutorizacoes;
+import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaAutorizacoes;
+import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioAutorizacoes;
+import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoAutorizacoes;
+import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemAutorizacoes;
+import br.com.ajudanois.ajudanois.dominio.selecao.historico.HistoricoAcademicoAutorizacoes;
 import dev.sauloaraujo.d5.framework.ui.seguranca.AutenticacaoRecursoAbstrato;
 
+/**
+ * Usuário autenticado, seus papéis (para o cabeçalho do site) e, para cada agregado acessível pelo
+ * menu, as autorizações que não dependem de uma instância, lidas no frontend com
+ * {@code autorizacoesDe('<agregado>')}. Ao dar um item de menu a um agregado novo, acrescente aqui um
+ * atributo com o nome dele iniciado em minúscula e receba o serviço dele no
+ * {@link AutenticacaoControlador}.
+ */
 public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final List<String> autorizacoes;
+	private final UsuarioAutorizacoes usuarioAgregado;
+	private final MateriaAutorizacoes materia;
+	private final SalaAutorizacoes sala;
+	private final TipoPostagemAutorizacoes tipoPostagem;
+	private final HistoricoAcademicoAutorizacoes historicoAcademico;
+	private final NotificacaoAutorizacoes notificacao;
 
-	public AutenticacaoRecurso(String usuario, List<String> autorizacoes) {
+	public AutenticacaoRecurso(String usuario, List<String> autorizacoes, UsuarioAutorizacoes usuarioAgregado,
+			MateriaAutorizacoes materia, SalaAutorizacoes sala, TipoPostagemAutorizacoes tipoPostagem,
+			HistoricoAcademicoAutorizacoes historicoAcademico, NotificacaoAutorizacoes notificacao) {
 		super(usuario);
 		this.autorizacoes = List.copyOf(Objects.requireNonNull(autorizacoes));
+		this.usuarioAgregado = Objects.requireNonNull(usuarioAgregado);
+		this.materia = Objects.requireNonNull(materia);
+		this.sala = Objects.requireNonNull(sala);
+		this.tipoPostagem = Objects.requireNonNull(tipoPostagem);
+		this.historicoAcademico = Objects.requireNonNull(historicoAcademico);
+		this.notificacao = Objects.requireNonNull(notificacao);
 	}
 
-	/** Papéis do usuário (COORDENADOR, PROFESSOR ou ALUNO), usados pelo frontend para montar o menu. */
+	/** Papéis do usuário (COORDENADOR, PROFESSOR ou ALUNO). */
 	public List<String> getAutorizacoes() {
 		return autorizacoes;
+	}
+
+	/**
+	 * Autorizações do agregado Usuario. A propriedade "usuario" do JSON já é o nome de quem está
+	 * logado, por isso esta se chama "usuarioAgregado".
+	 */
+	public UsuarioAutorizacoes getUsuarioAgregado() {
+		return usuarioAgregado;
+	}
+
+	public MateriaAutorizacoes getMateria() {
+		return materia;
+	}
+
+	public SalaAutorizacoes getSala() {
+		return sala;
+	}
+
+	public TipoPostagemAutorizacoes getTipoPostagem() {
+		return tipoPostagem;
+	}
+
+	public HistoricoAcademicoAutorizacoes getHistoricoAcademico() {
+		return historicoAcademico;
+	}
+
+	public NotificacaoAutorizacoes getNotificacao() {
+		return notificacao;
 	}
 }
