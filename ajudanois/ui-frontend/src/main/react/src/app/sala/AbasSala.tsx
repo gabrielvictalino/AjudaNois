@@ -1,7 +1,9 @@
+import { useQuery } from '@tanstack/react-query';
 import { Nav } from 'react-bootstrap';
 import { NavLink } from 'react-router';
 import { useAutenticacao } from '../../d5';
-import { ABAS_SALA, papeisDe, podeVer } from '../navegacao';
+import { ABAS_SALA, papeisDe, podeVer, type AbaSala } from '../navegacao';
+import { consultaSala } from './api';
 
 interface Props {
   sala: string;
@@ -11,6 +13,10 @@ interface Props {
 export function AbasSala({ sala }: Props) {
   const { autorizacoes } = useAutenticacao();
   const papeis = papeisDe(autorizacoes);
+  // Cada um vê só as abas em que mexe (regra `naSala` de cada aba).
+  const dados = useQuery(consultaSala(sala)).data;
+  const visivel = (aba: AbaSala) =>
+    podeVer(papeis, aba.papeis) && (!aba.naSala || (!!dados && aba.naSala(dados)));
 
   return (
     <Nav
@@ -29,7 +35,7 @@ export function AbasSala({ sala }: Props) {
           Visão geral
         </Nav.Link>
       </Nav.Item>
-      {ABAS_SALA.filter((aba) => podeVer(papeis, aba.papeis)).map((aba) => (
+      {ABAS_SALA.filter(visivel).map((aba) => (
         <Nav.Item key={aba.caminho}>
           <Nav.Link
             as={NavLink}

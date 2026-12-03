@@ -5,6 +5,8 @@
  * telas reais, e o item continua aqui.
  */
 
+import type { Sala } from './sala/api';
+
 export type Papel = 'COORDENADOR' | 'PROFESSOR' | 'ALUNO';
 
 export const NOMES_PAPEIS: Record<Papel, string> = {
@@ -142,6 +144,12 @@ export interface Pagina {
    * ignorado.
    */
   agregado?: string;
+  /**
+   * Página de gestão: aparece só para quem tem alguma ação no agregado além de ler (incluir,
+   * alterar, enviar...). Ler não basta: o aluno lê os tipos de postagem no mural, mas não os
+   * cadastra.
+   */
+  gestao?: boolean;
 }
 
 export interface SecaoMenu {
@@ -235,6 +243,7 @@ export const MENU: SecaoMenu[] = [
         rotulo: 'Histórico acadêmico',
         caminho: '/selecao/historico-academico/visualizacao',
         agregado: 'historicoAcademico',
+        gestao: true,
         titulo: 'Histórico acadêmico',
         funcionalidade: 'F03',
         papeis: ['ALUNO'],
@@ -248,6 +257,7 @@ export const MENU: SecaoMenu[] = [
         rotulo: 'Usuários',
         caminho: '/administrativo/usuario/pesquisa',
         agregado: 'usuarioAgregado',
+        gestao: true,
         titulo: 'Usuários',
         funcionalidade: 'F09',
         papeis: ['COORDENADOR'],
@@ -256,6 +266,7 @@ export const MENU: SecaoMenu[] = [
         rotulo: 'Matérias',
         caminho: '/administrativo/materia/pesquisa',
         agregado: 'materia',
+        gestao: true,
         titulo: 'Matérias',
         funcionalidade: 'F10',
         papeis: ['COORDENADOR'],
@@ -264,6 +275,7 @@ export const MENU: SecaoMenu[] = [
         rotulo: 'Tipos de postagem',
         caminho: '/sala/tipo-postagem/pesquisa',
         agregado: 'tipoPostagem',
+        gestao: true,
         titulo: 'Tipos de postagem',
         funcionalidade: 'F01',
         papeis: ['COORDENADOR'],
@@ -279,6 +291,7 @@ export const MENU: SecaoMenu[] = [
         rotulo: 'Configurações de certificado',
         caminho: '/certificacao/configuracao/visualizacao',
         agregado: 'assinatura',
+        gestao: true,
         titulo: 'Assinatura e horas dos certificados',
         funcionalidade: 'F08',
         papeis: ['COORDENADOR'],
@@ -287,6 +300,7 @@ export const MENU: SecaoMenu[] = [
         rotulo: 'Caixa de saída de e-mails',
         caminho: '/comunicacao/notificacao/pesquisa',
         agregado: 'notificacao',
+        gestao: true,
         titulo: 'Caixa de saída de e-mails',
         funcionalidade: 'EX01',
         papeis: ['COORDENADOR'],
@@ -302,6 +316,11 @@ export interface AbaSala {
   titulo: string;
   funcionalidade: string;
   papeis: Papel[];
+  /**
+   * Regra pelo papel na sala e pelas autorizações dela: a aba só aparece para quem mexe nela.
+   * Enquanto a sala carrega, a aba fica escondida.
+   */
+  naSala?: (sala: Pick<Sala, 'papel' | 'autorizacoes'>) => boolean;
 }
 
 /** Abas da página da sala. Cada aba é uma página com URL própria. */
@@ -310,10 +329,10 @@ export const ABAS_SALA: AbaSala[] = [
   { rotulo: 'Atividades', caminho: '/sala/atividade/pesquisa', titulo: 'Atividades', funcionalidade: 'F05', papeis: TODOS },
   { rotulo: 'Presença', caminho: '/sala/chamada/pesquisa', titulo: 'Presença', funcionalidade: 'F11', papeis: TODOS },
   { rotulo: 'Chat da sala', caminho: '/comunicacao/chat-sala/visualizacao', titulo: 'Chat da sala', funcionalidade: 'F07', papeis: TODOS },
-  { rotulo: 'Relatórios', caminho: '/sala/relatorio-monitoria/pesquisa', titulo: 'Relatórios de monitoria da sala', funcionalidade: 'F12', papeis: TODOS },
-  { rotulo: 'Avaliar', caminho: '/sala/avaliacao-avulsa/inclusao', titulo: 'Fazer uma avaliação', funcionalidade: 'F13', papeis: ['ALUNO'] },
+  { rotulo: 'Relatórios', caminho: '/sala/relatorio-monitoria/pesquisa', titulo: 'Relatórios de monitoria da sala', funcionalidade: 'F12', papeis: TODOS, naSala: (sala) => sala.papel !== 'ALUNO' },
+  { rotulo: 'Avaliar', caminho: '/sala/avaliacao-avulsa/inclusao', titulo: 'Fazer uma avaliação', funcionalidade: 'F13', papeis: ['ALUNO'], naSala: (sala) => sala.papel === 'ALUNO' },
   { rotulo: 'Avaliações', caminho: '/sala/avaliacao/pesquisa', titulo: 'Avaliações da sala', funcionalidade: 'F13', papeis: ['COORDENADOR', 'PROFESSOR'] },
-  { rotulo: 'Pessoas', caminho: '/administrativo/sala/participantes', titulo: 'Pessoas da sala', funcionalidade: 'F04', papeis: TODOS },
+  { rotulo: 'Pessoas', caminho: '/administrativo/sala/participantes', titulo: 'Pessoas da sala', funcionalidade: 'F04', papeis: TODOS, naSala: ({ autorizacoes: a }) => a.convidar || a.removerAluno || a.gerarCodigo },
 ];
 
 /** Todas as páginas ainda em construção, para gerar as rotas sem repetir caminhos. */

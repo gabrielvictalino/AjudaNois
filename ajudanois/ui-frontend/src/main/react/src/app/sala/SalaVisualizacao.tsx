@@ -72,9 +72,11 @@ export function SalaVisualizacao() {
                   </dl>
                 </Card.Body>
                 <Card.Footer className="bg-white d-flex flex-wrap gap-2">
-                  <Link to={caminhoParticipantes(id)} className="btn btn-outline-primary">
-                    Pessoas da sala
-                  </Link>
+                  {(a.convidar || a.removerAluno || a.gerarCodigo) && (
+                    <Link to={caminhoParticipantes(id)} className="btn btn-outline-primary">
+                      Pessoas da sala
+                    </Link>
+                  )}
                   {a.alterar && (
                     <Link
                       to={`/administrativo/sala/${encodeURIComponent(id)}/alteracao`}

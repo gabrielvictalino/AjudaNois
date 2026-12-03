@@ -8,13 +8,29 @@ interface Props {
   aoNavegar?: () => void;
 }
 
+/** Alguma ação além de ler (buscar e visualizar só leem). */
+function podeAlterar(autorizacoes: object | undefined): boolean {
+  return Object.entries(autorizacoes ?? {}).some(
+    ([acao, pode]) => pode === true && acao !== 'buscar' && acao !== 'visualizar',
+  );
+}
+
 /** Menu lateral: cada item leva a uma página própria, conforme as autorizações de quem está logado. */
 export function MenuLateral({ papeis, aoNavegar }: Props) {
   const { autorizacoesDe } = useAutenticacao();
   // Página com agregado: aparece com a autorização buscar dele (skill desenvolver-frontend);
+  // página de gestão: só para quem altera o agregado, não para quem só lê;
   // página ainda sem agregado: aparece pelo papel.
-  const visivel = (pagina: Pagina) =>
-    pagina.agregado ? autorizacoesDe(pagina.agregado)?.buscar === true : podeVer(papeis, pagina.papeis);
+  const visivel = (pagina: Pagina) => {
+    if (!pagina.agregado) {
+      return podeVer(papeis, pagina.papeis);
+    }
+    const autorizacoes = autorizacoesDe(pagina.agregado);
+    if (pagina.gestao) {
+      return podeAlterar(autorizacoes);
+    }
+    return autorizacoes?.buscar === true;
+  };
 
   return (
     <Nav className="flex-column gap-1" as="nav" aria-label="Menu principal">

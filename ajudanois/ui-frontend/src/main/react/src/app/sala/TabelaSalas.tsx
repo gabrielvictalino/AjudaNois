@@ -63,7 +63,7 @@ export function TabelaSalas({ salas, gestor, acoes }: Props) {
                     Abrir
                   </Link>
                 )}
-                {sala.situacao !== 'EXCLUIDA' && (
+                {gestor && sala.situacao !== 'EXCLUIDA' && (
                   <Link
                     to={caminhoParticipantes(sala.identificador)}
                     className="btn btn-sm btn-outline-secondary"
