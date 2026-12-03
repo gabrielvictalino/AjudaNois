@@ -109,6 +109,12 @@ export interface Processo {
   candidatos: number;
   aprovados: number;
   aguardando: number;
+  /** A inscrição do aluno logado no processo (F03), quando há. */
+  minhaInscricao: {
+    identificador: string;
+    situacao: 'INSCRITO' | 'AGUARDANDO_RESULTADO' | 'APROVADO' | 'REPROVADO' | 'CANCELADO';
+    ativa: boolean;
+  } | null;
   autorizacoes: AutorizacoesProcesso;
 }
 

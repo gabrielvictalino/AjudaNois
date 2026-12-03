@@ -104,7 +104,7 @@ public final class ProcessoSeletivoServico
 				&& materiaRepositorio.buscarPorIdentificador(materia).lecionadaPor(usuario());
 	}
 
-	/** RN001 */
+	/** RN001; o aluno só vê a página dos processos da F03, RN007. */
 	@Override
 	public ProcessoSeletivoAutorizacoes criarAutorizacoes(Optional<ProcessoSeletivoIdentificador> identificador) {
 		Objects.requireNonNull(identificador);
@@ -117,8 +117,13 @@ public final class ProcessoSeletivoServico
 		// Sem processo: vale o papel; a existência é conferida depois, com a mensagem própria.
 		var gerencia = processo.map(atual -> coordenador || (professor && leciona(atual.getMateria())))
 				.orElse(cria);
-		return new ProcessoSeletivoAutorizacoes(cria, gerencia, gerencia, gerencia, gerencia, gerencia, gerencia,
-				gerencia);
+		// F03, RN007: o aluno vê a página do processo aberto e a dos processos em que se inscreveu.
+		var aluno = possui(Autorizacao.ALUNO);
+		var alunoVe = aluno && processo.map(atual -> atual.situacao(hoje()) == SituacaoProcesso.INSCRICOES_ABERTAS
+				|| inscricaoRepositorio.doAlunoNoProcesso(identificador.orElseThrow(), usuario()).isPresent())
+				.orElse(false);
+		return new ProcessoSeletivoAutorizacoes(cria, gerencia || alunoVe, gerencia, gerencia, gerencia, gerencia,
+				gerencia, gerencia);
 	}
 
 	/** RN001: matéria cadastrada e ativa; o professor só usa as matérias que leciona. */

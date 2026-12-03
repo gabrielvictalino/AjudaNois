@@ -225,6 +225,7 @@ export const MENU: SecaoMenu[] = [
       {
         rotulo: 'Processos abertos',
         caminho: '/selecao/inscricao/pesquisa',
+        agregado: 'inscricao',
         titulo: 'Processos abertos e minhas inscrições',
         funcionalidade: 'F03',
         papeis: ['ALUNO'],

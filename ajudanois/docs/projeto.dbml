@@ -425,3 +425,15 @@ Table INS_SALA {
     (INS_ID, INS_SAL_ORDEM) [pk]
   }
 }
+
+Table IAR_ARQUIVO {
+  IAR_ID bigint [pk, increment]
+  INS_ID bigint [not null, ref: > INS_INSCRICAO.INS_ID]
+  IAR_PERGUNTA int [not null, note: 'Número da pergunta de envio de arquivo (base 1)']
+  IAR_NOME varchar(200) [not null]
+  IAR_CONTEUDO blob [not null, note: 'PDF de até 5 MB (F03, RN011)']
+
+  indexes {
+    (INS_ID, IAR_PERGUNTA) [unique]
+  }
+}

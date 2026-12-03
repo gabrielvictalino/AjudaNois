@@ -12,6 +12,7 @@ import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.RelatorioMonit
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.ChamadaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.HistoricoAcademicoAutorizacoes;
+import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.InscricaoAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.ProcessoSeletivoAutorizacoes;
 import dev.sauloaraujo.d5.framework.ui.seguranca.AutenticacaoRecursoAbstrato;
 
@@ -34,6 +35,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final ProcessoSeletivoAutorizacoes processoSeletivo;
 	private final ConversaAutorizacoes conversa;
 	private final ChamadaAutorizacoes chamada;
+	private final InscricaoAutorizacoes inscricao;
 
 	public AutenticacaoRecurso(String usuario, List<String> autorizacoes, UsuarioAutorizacoes usuarioAgregado,
 			MateriaAutorizacoes materia, SalaAutorizacoes sala, TipoPostagemAutorizacoes tipoPostagem,
@@ -41,7 +43,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 			RelatorioMonitoriaAutorizacoes relatorioMonitoria,
 			ProcessoSeletivoAutorizacoes processoSeletivo,
 			ConversaAutorizacoes conversa,
-			ChamadaAutorizacoes chamada) {
+			ChamadaAutorizacoes chamada,
+			InscricaoAutorizacoes inscricao) {
 		super(usuario);
 		this.autorizacoes = List.copyOf(Objects.requireNonNull(autorizacoes));
 		this.usuarioAgregado = Objects.requireNonNull(usuarioAgregado);
@@ -54,6 +57,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.processoSeletivo = Objects.requireNonNull(processoSeletivo);
 		this.conversa = Objects.requireNonNull(conversa);
 		this.chamada = Objects.requireNonNull(chamada);
+		this.inscricao = Objects.requireNonNull(inscricao);
 	}
 
 	/** Papéis do usuário (COORDENADOR, PROFESSOR ou ALUNO). */
@@ -104,5 +108,10 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	/** Autorizações da chamada (F11); {@code buscar} é o painel "Minha presença" do aluno. */
 	public ChamadaAutorizacoes getChamada() {
 		return chamada;
+	}
+
+	/** Autorizações da inscrição (F03); {@code buscar} é o menu "Processos abertos" do aluno. */
+	public InscricaoAutorizacoes getInscricao() {
+		return inscricao;
 	}
 }

@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 import br.com.ajudanois.ajudanois.aplicacao.administrativo.sala.Pessoa;
+import br.com.ajudanois.ajudanois.aplicacao.selecao.inscricao.InscricaoAplicacaoServico;
 import br.com.ajudanois.ajudanois.aplicacao.selecao.processoseletivo.spi.IProcessoSeletivoAplicacaoRepositorio;
 import br.com.ajudanois.ajudanois.dominio.Autorizacao;
 import br.com.ajudanois.ajudanois.dominio.Email;
@@ -42,11 +43,13 @@ public final class ProcessoSeletivoAplicacaoServico extends
 	private final ISalaRepositorio salaRepositorio;
 	private final IHistoricoAcademicoRepositorio historicoRepositorio;
 	private final ISegurancaServico segurancaServico;
+	private final InscricaoAplicacaoServico inscricaoAplicacaoServico;
 
 	public ProcessoSeletivoAplicacaoServico(IProcessoSeletivoAplicacaoRepositorio repositorio,
 			ProcessoSeletivoServico servico, IInscricaoRepositorio inscricaoRepositorio,
 			IMateriaRepositorio materiaRepositorio, ISalaRepositorio salaRepositorio,
-			IHistoricoAcademicoRepositorio historicoRepositorio, ISegurancaServico segurancaServico) {
+			IHistoricoAcademicoRepositorio historicoRepositorio, ISegurancaServico segurancaServico,
+			InscricaoAplicacaoServico inscricaoAplicacaoServico) {
 		super(repositorio, servico);
 		this.repositorio = Objects.requireNonNull(repositorio);
 		this.servico = Objects.requireNonNull(servico);
@@ -55,6 +58,7 @@ public final class ProcessoSeletivoAplicacaoServico extends
 		this.salaRepositorio = Objects.requireNonNull(salaRepositorio);
 		this.historicoRepositorio = Objects.requireNonNull(historicoRepositorio);
 		this.segurancaServico = Objects.requireNonNull(segurancaServico);
+		this.inscricaoAplicacaoServico = Objects.requireNonNull(inscricaoAplicacaoServico);
 	}
 
 	private boolean coordenador() {
@@ -121,7 +125,10 @@ public final class ProcessoSeletivoAplicacaoServico extends
 		return lista;
 	}
 
-	/** Página do processo; só quem o gerencia a vê (RN001). */
+	/**
+	 * Página do processo: quem o gerencia (RN001) e o aluno, quando as inscrições estão abertas ou ele
+	 * se inscreveu (F03, RN007), que vê também a própria inscrição.
+	 */
 	public ProcessoSeletivoDetalhes visualizar(ProcessoSeletivoIdentificador identificador) {
 		Objects.requireNonNull(identificador);
 		var processo = servico.buscar(identificador);
@@ -136,7 +143,8 @@ public final class ProcessoSeletivoAplicacaoServico extends
 				salas(processo), processo.getNotaMinima(), processo.getDescricao(),
 				pessoa(processo.getResponsavel(), nomes), processo.situacao(servico.hoje()),
 				processo.getFormulario().getVersao(), perguntas(processo.getFormulario()), candidatos.size(), aprovados,
-				aguardando, servico.criarAutorizacoes(Optional.of(identificador)));
+				aguardando, inscricaoAplicacaoServico.minhaInscricao(processo),
+				servico.criarAutorizacoes(Optional.of(identificador)));
 	}
 
 	/** Página de montagem do formulário (RN007 a RN009). */
