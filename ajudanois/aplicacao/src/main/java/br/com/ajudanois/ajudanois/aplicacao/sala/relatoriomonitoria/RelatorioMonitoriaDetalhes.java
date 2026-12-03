@@ -2,6 +2,7 @@ package br.com.ajudanois.ajudanois.aplicacao.sala.relatoriomonitoria;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -13,11 +14,11 @@ import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.SituacaoRelato
 
 /**
  * Página do relatório, com o que quem está logado pode fazer. No excluído (RN008), o nome da sala, o
- * título, o período e o texto vêm vazios.
+ * título, o período, o texto e os anexos vêm vazios.
  */
 public record RelatorioMonitoriaDetalhes(RelatorioMonitoriaIdentificador identificador, SalaIdentificador sala,
 		Optional<String> salaNome, Email monitor, String monitorNome, Optional<String> titulo,
-		Optional<LocalDate> inicio, Optional<LocalDate> fim, Optional<String> texto, SituacaoRelatorio situacao,
+		Optional<LocalDate> inicio, Optional<LocalDate> fim, Optional<String> texto, List<AnexoRelatorioResumo> anexos, SituacaoRelatorio situacao,
 		Optional<LocalDateTime> enviadoEm, Optional<LocalDateTime> excluidoEm,
 		RelatorioMonitoriaAutorizacoes autorizacoes) {
 	public RelatorioMonitoriaDetalhes {
@@ -30,6 +31,7 @@ public record RelatorioMonitoriaDetalhes(RelatorioMonitoriaIdentificador identif
 		Objects.requireNonNull(inicio);
 		Objects.requireNonNull(fim);
 		Objects.requireNonNull(texto);
+		anexos = List.copyOf(anexos);
 		Objects.requireNonNull(situacao);
 		Objects.requireNonNull(enviadoEm);
 		Objects.requireNonNull(excluidoEm);

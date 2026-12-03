@@ -681,7 +681,7 @@ O coordenador remove o acesso de um usuário, com confirmação. A pessoa não c
 O sistema precisa ter sempre pelo menos um coordenador ativo. O último coordenador ativo não pode ser removido. Nenhum coordenador remove a si mesmo.
 
 #### RN008 - Primeiro coordenador
-Ao criar o site, o sistema cadastra automaticamente o e-mail vagnermontenegro20@gmail.com como primeiro coordenador, sem convite. Ele cria a senha pela opção "esqueci minha senha". A partir dele, os demais usuários são cadastrados pela tela.
+Ao criar o site, o sistema cadastra automaticamente o e-mail coordenacao@ajudanois.edu como primeiro coordenador, sem convite. Ele cria a senha pela opção "esqueci minha senha". A partir dele, os demais usuários são cadastrados pela tela.
 
 #### RN009 - Busca e filtros
 A lista de usuários pode ser buscada por nome, e-mail ou matrícula e filtrada por papel e por situação.

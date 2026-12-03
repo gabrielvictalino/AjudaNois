@@ -1,6 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Card } from 'react-bootstrap';
 import { Link } from 'react-router';
+import { EtiquetaTipoSistema } from '../tipo-postagem/EtiquetaTipoSistema';
+import { useTipoSistema } from '../tipo-postagem/useTipoSistema';
 import {
   caminhoAcompanhamento,
   caminhoPostar,
@@ -11,19 +13,25 @@ import {
 import { BadgeSituacaoPostada } from './BadgeSituacaoPostada';
 
 /**
- * Cartão da avaliação postada (F13) no mural da sala (F06). O aluno responde por "Avaliar
+ * Cartão da avaliação postada (F13) no mural da sala (F06), com a etiqueta e a cor do tipo
+ * "Avaliação" (F01, RN005). O aluno responde por "Avaliar
  * monitor"; o professor e a coordenação acompanham as respostas ou postam a avaliação da sala.
  */
 export function AvaliacaoNoMural({ sala, aluno }: { sala: string; aluno: boolean }) {
   const { data: avaliacao } = useSuspenseQuery(consultaAvaliacaoNoMural(sala, aluno));
+  const tipo = useTipoSistema('AVALIACAO', 'Avaliação');
+  const borda = { borderLeft: `4px solid ${tipo.cor}` };
   if (!avaliacao) {
     return null;
   }
   if (!avaliacao.identificador) {
     return (
-      <Card className="shadow-sm mb-3 border-start border-4 border-warning">
+      <Card className="shadow-sm mb-3" style={borda}>
         <Card.Body className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <span>A sala ainda não tem a avaliação dos monitores.</span>
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            <EtiquetaTipoSistema sistema="AVALIACAO" nomePadrao="Avaliação" />
+            <span>A sala ainda não tem a avaliação dos monitores.</span>
+          </div>
           <Link to={caminhoPostar(sala)} className="btn btn-outline-primary btn-sm">
             Postar avaliação
           </Link>
@@ -33,12 +41,14 @@ export function AvaliacaoNoMural({ sala, aluno }: { sala: string; aluno: boolean
   }
   const id = avaliacao.identificador;
   return (
-    <Card className="shadow-sm mb-3 border-start border-4 border-warning">
+    <Card className="shadow-sm mb-3" style={borda}>
       <Card.Body className="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div>
-          <div className="fw-semibold">
-            {avaliacao.titulo} <BadgeSituacaoPostada situacao={avaliacao.situacao} />
+          <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <EtiquetaTipoSistema sistema="AVALIACAO" nomePadrao="Avaliação" />
+            <BadgeSituacaoPostada situacao={avaliacao.situacao} />
           </div>
+          <div className="fw-semibold">{avaliacao.titulo}</div>
           <div className="small text-secondary">
             Avaliação dos monitores · prazo {formatarData(avaliacao.prazo)}
             {avaliacao.respostas && ` · ${avaliacao.respostas}`}

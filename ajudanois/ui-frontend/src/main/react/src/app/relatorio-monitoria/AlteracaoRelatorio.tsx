@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useParams, useSearchParams, type LoaderFunctionArgs } from 'react-router';
 import { clienteConsultas } from '../../d5';
-import { FormularioRelatorio, type CamposRelatorio } from './FormularioRelatorio';
+import { FormularioRelatorio, type RelatorioPreenchido } from './FormularioRelatorio';
 import { Voltar } from './Voltar';
 import { alterarRelatorio, caminhoRelatorio, consultaAlteracao, consultaRelatorio } from './api';
 import { useSalvarRelatorio } from './useSalvarRelatorio';
@@ -21,7 +21,7 @@ export function AlteracaoRelatorio() {
   const { data: detalhes } = useSuspenseQuery(consultaRelatorio(id));
   const destino = caminhoRelatorio(id, 'visualizacao', salaDaAba);
   const salvar = useSalvarRelatorio(
-    (campos: CamposRelatorio) =>
+    (campos: RelatorioPreenchido) =>
       alterarRelatorio(id, {
         identificador: id,
         sala: relatorio.sala,
@@ -29,6 +29,7 @@ export function AlteracaoRelatorio() {
         titulo: campos.titulo.trim(),
         periodo: { inicio: campos.inicio, fim: campos.fim },
         texto: campos.texto.trim(),
+        anexos: campos.anexos,
       }),
     'Rascunho salvo.',
     destino,
@@ -47,6 +48,7 @@ export function AlteracaoRelatorio() {
           texto: relatorio.texto,
         }}
         nomeSala={detalhes.salaNome ?? ''}
+        anexosAtuais={relatorio.anexos}
         salvando={salvar.isPending}
         cancelar={destino}
         aoSalvar={salvar.mutate}

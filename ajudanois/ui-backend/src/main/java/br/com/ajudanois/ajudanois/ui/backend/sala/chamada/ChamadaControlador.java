@@ -17,6 +17,7 @@ import br.com.ajudanois.ajudanois.aplicacao.sala.chamada.AberturaChamada;
 import br.com.ajudanois.ajudanois.aplicacao.sala.chamada.ChamadaAplicacaoServico;
 import br.com.ajudanois.ajudanois.aplicacao.sala.chamada.ChamadaConsulta;
 import br.com.ajudanois.ajudanois.aplicacao.sala.chamada.ChamadaDetalhes;
+import br.com.ajudanois.ajudanois.aplicacao.sala.chamada.ChamadaNoMural;
 import br.com.ajudanois.ajudanois.aplicacao.sala.chamada.ChamadaProjecao;
 import br.com.ajudanois.ajudanois.aplicacao.sala.chamada.FrequenciaSala;
 import br.com.ajudanois.ajudanois.aplicacao.sala.chamada.PresencaNaSala;
@@ -28,6 +29,7 @@ import br.com.ajudanois.ajudanois.dominio.sala.chamada.ChamadaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.ChamadaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.ChamadaServico;
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.FormaRegistro;
+import br.com.ajudanois.ajudanois.dominio.sala.postagem.PostagemIdentificador;
 import dev.sauloaraujo.d5.framework.ui.AgregadoControladorAbstrato;
 import dev.sauloaraujo.d5.framework.ui.Backend;
 
@@ -40,7 +42,8 @@ import dev.sauloaraujo.d5.framework.ui.Backend;
 public class ChamadaControlador extends AgregadoControladorAbstrato<ChamadaIdentificador, Chamada,
 		ChamadaAutorizacoes, ChamadaProjecao, ChamadaConsulta> {
 	/** Formulário de abertura; sem tempo limite, a chamada fica aberta até alguém encerrar (RN006). */
-	public record DadosAbertura(String sala, String titulo, FormaRegistro forma, @Nullable Integer limiteHoras) {
+	public record DadosAbertura(String sala, String titulo, FormaRegistro forma, @Nullable Integer limiteHoras,
+			@Nullable String aula) {
 	}
 
 	public record DadosEdicao(String titulo) {
@@ -73,8 +76,15 @@ public class ChamadaControlador extends AgregadoControladorAbstrato<ChamadaIdent
 	public Identificador abrir(@RequestBody DadosAbertura dados) {
 		Objects.requireNonNull(dados);
 		var chamada = servico.abrir(new SalaIdentificador(dados.sala()), dados.titulo(), dados.forma(),
-				Optional.ofNullable(dados.limiteHoras()));
+				Optional.ofNullable(dados.limiteHoras()),
+				Optional.ofNullable(dados.aula()).filter(aula -> !aula.isBlank()).map(PostagemIdentificador::new));
 		return new Identificador(chamada.getIdentificador().orElseThrow());
+	}
+
+	/** Chamadas no mural da sala (RN013). */
+	@GetMapping("mural")
+	public List<ChamadaNoMural> mural(@RequestParam SalaIdentificador sala) {
+		return servicoAplicacao.mural(Objects.requireNonNull(sala));
 	}
 
 	@GetMapping("{identificador}/visualizacao")

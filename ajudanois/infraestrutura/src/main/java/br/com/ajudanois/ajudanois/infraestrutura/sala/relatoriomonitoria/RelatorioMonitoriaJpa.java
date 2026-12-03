@@ -2,6 +2,8 @@ package br.com.ajudanois.ajudanois.infraestrutura.sala.relatoriomonitoria;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
@@ -10,7 +12,9 @@ import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.RelatorioMonit
 import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.SituacaoRelatorio;
 import br.com.ajudanois.ajudanois.infraestrutura.administrativo.sala.SalaJpa;
 import dev.sauloaraujo.d5.framework.infraestrutura.IAgregadoJpa;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -20,6 +24,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -72,12 +77,17 @@ public class RelatorioMonitoriaJpa implements IAgregadoJpa<RelatorioMonitoria> {
 	@Column(name = "RMO_EXCLUIDO_EM")
 	private @Nullable LocalDateTime excluidoEm;
 
+	@ElementCollection(fetch = FetchType.EAGER)
+	@CollectionTable(name = "RMO_ANEXO", joinColumns = @JoinColumn(name = "RMO_ID"))
+	@OrderColumn(name = "RMO_ANX_ORDEM")
+	private List<AnexoRelatorioJpa> anexos = new ArrayList<>();
+
 	protected RelatorioMonitoriaJpa() {
 	}
 
 	public RelatorioMonitoriaJpa(@Nullable Long identificador, SalaJpa sala, String monitor, String titulo,
 			LocalDate inicio, LocalDate fim, String texto, SituacaoRelatorio situacao,
-			@Nullable LocalDateTime enviadoEm, @Nullable LocalDateTime excluidoEm) {
+			@Nullable LocalDateTime enviadoEm, @Nullable LocalDateTime excluidoEm, List<AnexoRelatorioJpa> anexos) {
 		this.identificador = identificador;
 		this.sala = sala;
 		this.monitor = monitor;
@@ -88,6 +98,7 @@ public class RelatorioMonitoriaJpa implements IAgregadoJpa<RelatorioMonitoria> {
 		this.situacao = situacao;
 		this.enviadoEm = enviadoEm;
 		this.excluidoEm = excluidoEm;
+		this.anexos = new ArrayList<>(anexos);
 	}
 
 	public @Nullable Long getIdentificador() {
@@ -128,5 +139,9 @@ public class RelatorioMonitoriaJpa implements IAgregadoJpa<RelatorioMonitoria> {
 
 	public @Nullable LocalDateTime getExcluidoEm() {
 		return excluidoEm;
+	}
+
+	public List<AnexoRelatorioJpa> getAnexos() {
+		return anexos;
 	}
 }

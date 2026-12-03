@@ -81,6 +81,10 @@ public class ChamadaJpa implements IAgregadoJpa<Chamada> {
 	@Column(name = "CHA_CANCELADA")
 	private boolean cancelada;
 
+	/** RN003: a aula (postagem da F06) ligada à chamada; vazio na chamada avulsa. */
+	@Column(name = "PST_ID", updatable = false)
+	private @Nullable Long aula;
+
 	@ElementCollection(fetch = FetchType.EAGER)
 	@CollectionTable(name = "CHA_ALUNO", joinColumns = @JoinColumn(name = "CHA_ID"))
 	@Column(name = "USU_EMAIL")
@@ -96,7 +100,8 @@ public class ChamadaJpa implements IAgregadoJpa<Chamada> {
 
 	public ChamadaJpa(@Nullable Long identificador, Long sala, String titulo, LocalDate dia, FormaRegistro forma,
 			@Nullable Integer limiteHoras, @Nullable String codigo, String abertaPor, LocalDateTime abertaEm,
-			@Nullable LocalDateTime encerradaEm, boolean cancelada, Set<String> alunos, List<PresencaJpa> presencas) {
+			@Nullable LocalDateTime encerradaEm, boolean cancelada, Set<String> alunos, List<PresencaJpa> presencas,
+			@Nullable Long aula) {
 		this.identificador = identificador;
 		this.sala = sala;
 		this.titulo = titulo;
@@ -110,6 +115,7 @@ public class ChamadaJpa implements IAgregadoJpa<Chamada> {
 		this.cancelada = cancelada;
 		this.alunos = new HashSet<>(alunos);
 		this.presencas = new ArrayList<>(presencas);
+		this.aula = aula;
 	}
 
 	public @Nullable Long getIdentificador() {
@@ -158,6 +164,10 @@ public class ChamadaJpa implements IAgregadoJpa<Chamada> {
 
 	public Set<String> getAlunos() {
 		return alunos;
+	}
+
+	public @Nullable Long getAula() {
+		return aula;
 	}
 
 	public List<PresencaJpa> getPresencas() {

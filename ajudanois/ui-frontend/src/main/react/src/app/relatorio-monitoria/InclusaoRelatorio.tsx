@@ -2,7 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Alert } from 'react-bootstrap';
 import { useSearchParams } from 'react-router';
 import { clienteConsultas, useAutenticacao } from '../../d5';
-import { FormularioRelatorio, type CamposRelatorio } from './FormularioRelatorio';
+import { FormularioRelatorio, type RelatorioPreenchido } from './FormularioRelatorio';
 import { Voltar } from './Voltar';
 import { caminhoPesquisa, consultaInclusao, incluirRelatorio } from './api';
 import { useSalvarRelatorio } from './useSalvarRelatorio';
@@ -16,13 +16,14 @@ export function InclusaoRelatorio() {
   const { usuario } = useAutenticacao();
   const { data } = useSuspenseQuery(consultaInclusao);
   const salvar = useSalvarRelatorio(
-    (campos: CamposRelatorio) =>
+    (campos: RelatorioPreenchido) =>
       incluirRelatorio({
         sala: campos.sala,
         monitor: usuario ?? '',
         titulo: campos.titulo.trim(),
         periodo: { inicio: campos.inicio, fim: campos.fim },
         texto: campos.texto.trim(),
+        anexos: campos.anexos,
       }),
     'Rascunho salvo. Abra o relatório para enviá-lo ao professor e à coordenação.',
     caminhoPesquisa(salaDaAba),

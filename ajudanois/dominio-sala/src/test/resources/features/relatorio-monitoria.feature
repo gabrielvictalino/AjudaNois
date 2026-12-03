@@ -54,6 +54,22 @@ Funcionalidade: Relatório de monitoria
     Quando eu escrevo um relatório da sala "Algoritmos · Turma A" com um texto de 5001 caracteres
     Então a ação no relatório é recusada com a mensagem "O texto do relatório tem no máximo 5000 caracteres"
 
+  Cenário: O monitor anexa até 3 arquivos PDF ou imagem
+    Dado que sou o aluno "bruno@aluno.edu"
+    Quando eu escrevo o relatório "Relatório com anexos" da sala "Algoritmos · Turma A" com 3 anexos do tipo "application/pdf"
+    Então a ação no relatório é concluída
+    E o relatório "Relatório com anexos" tem 3 anexos
+
+  Cenário: O relatório tem no máximo 3 anexos
+    Dado que sou o aluno "bruno@aluno.edu"
+    Quando eu escrevo o relatório "Relatório com anexos" da sala "Algoritmos · Turma A" com 4 anexos do tipo "image/png"
+    Então a ação no relatório é recusada com a mensagem "O relatório tem no máximo 3 anexos"
+
+  Cenário: O anexo é um PDF ou uma imagem
+    Dado que sou o aluno "bruno@aluno.edu"
+    Quando eu escrevo o relatório "Relatório com anexos" da sala "Algoritmos · Turma A" com 1 anexos do tipo "application/msword"
+    Então a ação no relatório é recusada com a mensagem "O anexo do relatório deve ser um PDF ou uma imagem"
+
   Cenário: O título é obrigatório
     Dado que sou o aluno "bruno@aluno.edu"
     Quando eu escrevo o relatório "  " da sala "Algoritmos · Turma A" de "2025-10-01" a "2025-10-31"

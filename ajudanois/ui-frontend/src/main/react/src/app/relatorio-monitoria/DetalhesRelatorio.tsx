@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Alert, Button, Card } from 'react-bootstrap';
 import { Link, useParams, useSearchParams, type LoaderFunctionArgs } from 'react-router';
 import { clienteConsultas } from '../../d5';
+import { formatarTamanho } from '../postagem/api';
 import { BadgeSituacaoRelatorio } from './BadgeSituacaoRelatorio';
 import { Voltar } from './Voltar';
 import {
@@ -10,6 +11,7 @@ import {
   enviarRelatorio,
   formatarDataHora,
   periodo,
+  urlAnexo,
 } from './api';
 import { useSalvarRelatorio } from './useSalvarRelatorio';
 
@@ -118,6 +120,26 @@ export function DetalhesRelatorio() {
           <p className="mb-0" style={{ whiteSpace: 'pre-wrap' }}>
             {relatorio.texto}
           </p>
+          {relatorio.anexos.length > 0 && (
+            <>
+              <hr />
+              <h2 className="h6">Anexos</h2>
+              <ul className="mb-0">
+                {relatorio.anexos.map((anexo) => (
+                  <li key={anexo.indice}>
+                    <a
+                      href={urlAnexo(relatorio.identificador, anexo.indice)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {anexo.nome}
+                    </a>{' '}
+                    <span className="text-secondary small">({formatarTamanho(anexo.tamanho)})</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </Card.Body>
       </Card>
     </div>

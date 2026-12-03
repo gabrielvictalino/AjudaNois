@@ -51,7 +51,7 @@ class RelatorioMonitoriaRepositorioTest {
 	static RelatorioMonitoria rascunho(SalaIdentificador sala, Email monitor, String titulo) {
 		return new RelatorioMonitoria(Optional.empty(), sala, monitor, titulo,
 				new PeriodoCoberto(LocalDate.of(2025, 10, 1), LocalDate.of(2025, 10, 31)), "Texto do relatório",
-				Optional.empty(), Optional.empty(), Optional.empty());
+				List.of(), Optional.empty(), Optional.empty(), Optional.empty());
 	}
 
 	@BeforeEach

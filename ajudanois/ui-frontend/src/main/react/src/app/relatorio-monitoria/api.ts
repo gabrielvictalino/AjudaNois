@@ -29,8 +29,26 @@ export interface RelatorioResumo {
   excluidoEm: string | null;
 }
 
+/** Anexo listado na página do relatório (RN003); vazio no excluído (RN008). */
+export interface AnexoResumo {
+  indice: number;
+  nome: string;
+  tipoConteudo: string;
+  tamanho: number;
+}
+
+/** Anexo como o backend recebe, com o conteúdo em Base64. */
+export interface AnexoRelatorio {
+  nome: string;
+  tipoConteudo: string;
+  conteudo: string;
+}
+
+export const ANEXOS_MAXIMO = 3;
+
 export interface RelatorioDetalhes extends RelatorioResumo {
   texto: string | null;
+  anexos: AnexoResumo[];
   autorizacoes: AutorizacoesRelatorio;
 }
 
@@ -42,6 +60,7 @@ export interface Relatorio {
   titulo: string;
   periodo: { inicio: string; fim: string };
   texto: string;
+  anexos: AnexoRelatorio[];
   situacao?: SituacaoRelatorio;
 }
 
@@ -137,6 +156,10 @@ export function consultaExclusao(identificador: string) {
       ).agregado,
   });
 }
+
+/** Abre o anexo do relatório pela posição. */
+export const urlAnexo = (identificador: string, indice: number) =>
+  `${BASE}/${encodeURIComponent(identificador)}/anexo/${indice}`;
 
 export const incluirRelatorio = (relatorio: Relatorio) =>
   chamarApi(`${BASE}/incluir`, { method: 'POST', corpo: relatorio });

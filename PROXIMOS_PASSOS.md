@@ -24,8 +24,8 @@ Ordem pelas dependências:
 - [x] F02 Gerenciar processo seletivo (Iterator nas perguntas do formulário). O que fica para a F03 está no fim do `F02.md`.
 - [x] F03 inscrição nos processos (PDF das respostas guardado; aluno vê a página do processo).
 - [x] F06 Publicação de postagens (ligar a contagem de postagens da F01).
-- [x] F05 Atividades (F11, F12 e F13 já estão prontas). Atividades abertas aparecem no mural da F06; os comentários da F07 ainda não chegam às atividades.
-  - [x] F12 Relatório de monitoria (anexos ainda provisórios; o monitor vem da aprovação da F02).
+- [x] F05 Atividades (F11, F12 e F13 já estão prontas). As atividades aparecem no mural da F06 com a etiqueta do tipo "Atividade"; os comentários da F07 ainda não chegam às atividades.
+  - [x] F12 Relatório de monitoria (até 3 anexos PDF ou imagem; o monitor vem da aprovação da F02).
   - [x] F11 Registro de presença.
   - [x] F13 Avaliação (Proxy no anonimato). A avaliação postada aparece no mural da F06.
 - [x] F07 Canal de comunicação (comentários das postagens ligados à F06).
@@ -37,8 +37,8 @@ Ordem pelas dependências:
 Cada uma segue a ordem das skills: especificação, testes, projeto (`.cml`), domínio, banco, infraestrutura, backend e frontend. Depois vêm o teste no navegador e a linha na seção 11 do planejamento.
 
 ## 3. Entrega
-- [ ] README com como rodar e o que cada integrante fez.
 - [ ] Declaração do uso de IA (o [REGISTRO_IA.md](REGISTRO_IA.md) é a base).
 - [ ] Revisão final contra a seção 1 do planejamento (o que o professor exige).
-- [ ] Decidir com o grupo quem fica com a F12, a F13 e a EX01.
-- [ ] Decidir se o e-mail pessoal que ainda aparece no `funcionalidades_oficiais.md` (RN008 da F09) e no protótipo deve ser trocado por um de teste.
+- [x] A F12 e a F13 ficam com a Júlia.
+- [ ] Decidir com o grupo quem fica com a EX01.
+- [x] O e-mail pessoal saiu do `funcionalidades_oficiais.md` e do protótipo; o primeiro coordenador é coordenacao@ajudanois.edu.

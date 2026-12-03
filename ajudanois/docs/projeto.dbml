@@ -180,6 +180,19 @@ Table RMO_RELATORIO_MONITORIA {
   RMO_EXCLUIDO_EM timestamp
 }
 
+// RN003: até 3 anexos (PDF ou imagem, até 10 MB cada) por relatório.
+Table RMO_ANEXO {
+  RMO_ID bigint [not null, ref: > RMO_RELATORIO_MONITORIA.RMO_ID]
+  RMO_ANX_ORDEM integer [not null]
+  RMO_ANX_NOME varchar(255) [not null]
+  RMO_ANX_TIPO varchar(100) [not null]
+  RMO_ANX_CONTEUDO blob [not null]
+
+  indexes {
+    (RMO_ID, RMO_ANX_ORDEM) [pk]
+  }
+}
+
 // F06 - Publicação de postagens. O anexo fica na própria postagem; os dados da aula, do
 // comunicado e do material ficam nas colunas do modelo correspondente.
 Table PST_POSTAGEM {
@@ -322,6 +335,7 @@ Table CHA_CHAMADA {
   CHA_ABERTA_EM timestamp [not null]
   CHA_ENCERRADA_EM timestamp
   CHA_CANCELADA boolean [not null]
+  PST_ID bigint [ref: > PST_POSTAGEM.PST_ID, note: 'aula ligada (RN003)']
 
   indexes {
     (SAL_ID, CHA_DIA)

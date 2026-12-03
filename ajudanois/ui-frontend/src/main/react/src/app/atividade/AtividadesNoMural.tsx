@@ -1,7 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Badge, Card } from 'react-bootstrap';
+import { Card } from 'react-bootstrap';
 import { Link } from 'react-router';
-import { consultaTipos } from '../tipo-postagem/api';
+import { EtiquetaTipoSistema } from '../tipo-postagem/EtiquetaTipoSistema';
+import { useTipoSistema } from '../tipo-postagem/useTipoSistema';
 import { BadgeSituacaoEntrega } from './BadgeSituacaoEntrega';
 import {
   caminhoAtividade,
@@ -14,32 +15,24 @@ import {
 } from './api';
 
 /**
- * Atividades abertas no mural da sala (F06): cada uma com a etiqueta do tipo "Atividade" (F01), o
+ * Atividades no mural da sala (F05, RN014): cada uma com a etiqueta do tipo "Atividade" (F01), o
  * prazo, as questões, o total de pontos e a regra de atraso. O aluno vê a própria situação e o
  * botão de responder; quem gerencia, quantos já entregaram.
  */
 export function AtividadesNoMural({ sala }: { sala: string }) {
   const { data } = useSuspenseQuery(consultaAtividadesDaSala(sala));
-  const { data: tipos } = useSuspenseQuery(consultaTipos());
-  const tipo = tipos.find((opcao) => opcao.sistema === 'ATIVIDADE');
-  const abertas = data.atividades.filter((atividade) => atividade.recebeEntregas);
-  if (abertas.length === 0) {
-    return null;
-  }
-  const cor = tipo?.cor ?? '#0d6efd';
+  const tipo = useTipoSistema('ATIVIDADE', 'Atividade');
   return (
     <>
-      {abertas.map((atividade) => (
+      {data.atividades.map((atividade) => (
         <Card
           key={atividade.identificador}
           className="shadow-sm mb-3"
-          style={{ borderLeft: `4px solid ${cor}` }}
+          style={{ borderLeft: `4px solid ${tipo.cor}` }}
         >
           <Card.Body>
             <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
-              <Badge style={{ backgroundColor: cor, color: tipo?.corTexto ?? '#fff' }} bg="">
-                {tipo?.nome ?? 'Atividade'}
-              </Badge>
+              <EtiquetaTipoSistema sistema="ATIVIDADE" nomePadrao="Atividade" />
               {atividade.minhaSituacao && (
                 <BadgeSituacaoEntrega
                   situacao={atividade.minhaSituacao}
@@ -63,8 +56,12 @@ export function AtividadesNoMural({ sala }: { sala: string }) {
                     ` · ${atividade.aguardandoCorrecao} aguardando correção`}
                 </span>
               ) : (
-                atividade.minhaSituacao === 'PENDENTE' && (
-                  <Link to={caminhoEntregar(atividade.identificador)} className="btn btn-primary btn-sm">
+                atividade.minhaSituacao === 'PENDENTE' &&
+                atividade.recebeEntregas && (
+                  <Link
+                    to={caminhoEntregar(atividade.identificador)}
+                    className="btn btn-primary btn-sm"
+                  >
                     Responder
                   </Link>
                 )

@@ -457,9 +457,11 @@ BoundedContext sala implements sala {
     			// Alunos da sala na abertura, mais quem teve a presença registrada depois (RN010).
     			-Set<Email> alunos
     			-List<Presenca> presencas
+    			// Aula do mural da mesma sala; vazia na chamada avulsa (RN003).
+    			-PostagemIdentificador aula nullable
 
     			// abrir é estático.
-    			def @Chamada abrir(@SalaIdentificador sala, String titulo, @FormaRegistro forma, int limiteHoras, Set<@Email> alunos, @Email abertaPor, DateTime agora);
+    			def @Chamada abrir(@SalaIdentificador sala, String titulo, @FormaRegistro forma, int limiteHoras, Set<@Email> alunos, @Email abertaPor, DateTime agora, @PostagemIdentificador aula);
     			def DateTime prazo();
     			def @SituacaoChamada situacaoEm(DateTime agora);
     			def boolean presente(@Email aluno);
@@ -583,6 +585,8 @@ BoundedContext sala implements sala {
     			String titulo
     			-PeriodoCoberto periodo
     			String texto
+    			// Até 3 anexos (RN003).
+    			-List<AnexoRelatorio> anexos
     			-SituacaoRelatorio situacao
     			DateTime enviadoEm nullable
     			DateTime excluidoEm nullable
@@ -613,6 +617,13 @@ BoundedContext sala implements sala {
     		}
 
     		// Regra: o início não passa do fim (RN004).
+    		// PDF ou imagem de até 10 MB (RN003).
+    		ValueObject AnexoRelatorio {
+    			String nome
+    			String tipoConteudo
+    			Blob conteudo
+    		}
+
     		ValueObject PeriodoCoberto {
     			Date inicio
     			Date fim

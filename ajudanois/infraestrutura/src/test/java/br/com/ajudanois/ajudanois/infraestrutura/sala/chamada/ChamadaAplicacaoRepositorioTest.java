@@ -41,7 +41,7 @@ class ChamadaAplicacaoRepositorioTest {
 
 	private Chamada incluir(String sala, String titulo, LocalDateTime momento) {
 		return repositorio.incluir(Chamada.abrir(new SalaIdentificador(sala), titulo, FormaRegistro.PELO_LINK,
-				Optional.empty(), Set.of(LUCAS), HELENA, momento, CodigoPresenca::gerar));
+				Optional.empty(), Set.of(LUCAS), HELENA, momento, CodigoPresenca::gerar, Optional.empty()));
 	}
 
 	private static ChamadaConsulta consulta(String sala) {

@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
+import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.AnexoRelatorio;
 import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.PeriodoCoberto;
 import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.RelatorioMonitoria;
 import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.RelatorioMonitoriaIdentificador;
@@ -44,7 +45,10 @@ public class RelatorioMonitoriaRepositorio
 		return new RelatorioMonitoriaJpa(identificador, salaRepositorioJpa.getReferenceById(sala),
 				agregado.getMonitor().toString(), agregado.getTitulo(), agregado.getPeriodo().getInicio(),
 				agregado.getPeriodo().getFim(), agregado.getTexto(), agregado.getSituacao(),
-				agregado.getEnviadoEm().orElse(null), agregado.getExcluidoEm().orElse(null));
+				agregado.getEnviadoEm().orElse(null), agregado.getExcluidoEm().orElse(null),
+				agregado.getAnexos().stream()
+						.map(anexo -> new AnexoRelatorioJpa(anexo.nome(), anexo.tipoConteudo(), anexo.conteudo()))
+						.toList());
 	}
 
 	@Override
@@ -55,7 +59,11 @@ public class RelatorioMonitoriaRepositorio
 		var sala = new SalaIdentificador(Objects.requireNonNull(agregadoJpa.getSala().getIdentificador()).toString());
 		return new RelatorioMonitoria(Optional.of(identificador), sala, new Email(agregadoJpa.getMonitor()),
 				agregadoJpa.getTitulo(), new PeriodoCoberto(agregadoJpa.getInicio(), agregadoJpa.getFim()),
-				agregadoJpa.getTexto(), Optional.of(agregadoJpa.getSituacao()),
+				agregadoJpa.getTexto(),
+				agregadoJpa.getAnexos().stream()
+						.map(anexo -> new AnexoRelatorio(anexo.getNome(), anexo.getTipo(), anexo.getConteudo()))
+						.toList(),
+				Optional.of(agregadoJpa.getSituacao()),
 				Optional.ofNullable(agregadoJpa.getEnviadoEm()), Optional.ofNullable(agregadoJpa.getExcluidoEm()));
 	}
 

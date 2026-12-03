@@ -1,10 +1,12 @@
 package br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
 import org.apache.commons.lang3.Validate;
+import org.jspecify.annotations.Nullable;
 
 import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
@@ -26,6 +28,8 @@ public final class RelatorioMonitoria implements IAgregado<RelatorioMonitoriaIde
 	public static final String DATAS_INCOERENTES = "As datas de envio e de exclusão não combinam com a situação do relatório";
 	public static final String NAO_E_RASCUNHO = "Só o rascunho pode ser enviado";
 	public static final String NAO_ENVIADO = "Só o relatório enviado fica guardado como excluído";
+	public static final int ANEXOS_MAXIMO = 3;
+	public static final String MUITOS_ANEXOS = "O relatório tem no máximo " + ANEXOS_MAXIMO + " anexos";
 
 	private final Optional<RelatorioMonitoriaIdentificador> identificador;
 	private final SalaIdentificador sala;
@@ -33,16 +37,18 @@ public final class RelatorioMonitoria implements IAgregado<RelatorioMonitoriaIde
 	private final String titulo;
 	private final PeriodoCoberto periodo;
 	private final String texto;
+	private final List<AnexoRelatorio> anexos;
 	private final SituacaoRelatorio situacao;
 	private final Optional<LocalDateTime> enviadoEm;
 	private final Optional<LocalDateTime> excluidoEm;
 
 	/**
 	 * Sem situação, o relatório é um rascunho: é assim que ele chega na inclusão e na alteração, que
-	 * não mexem na situação nem nas datas (RN006).
+	 * não mexem na situação nem nas datas (RN006). Sem anexos, a lista fica vazia (RN003).
 	 */
 	public RelatorioMonitoria(Optional<RelatorioMonitoriaIdentificador> identificador, SalaIdentificador sala,
-			Email monitor, String titulo, PeriodoCoberto periodo, String texto, Optional<SituacaoRelatorio> situacao,
+			Email monitor, String titulo, PeriodoCoberto periodo, String texto, @Nullable List<AnexoRelatorio> anexos,
+			Optional<SituacaoRelatorio> situacao,
 			Optional<LocalDateTime> enviadoEm, Optional<LocalDateTime> excluidoEm) {
 		this.identificador = Objects.requireNonNull(identificador);
 		this.sala = Objects.requireNonNull(sala);
@@ -53,6 +59,8 @@ public final class RelatorioMonitoria implements IAgregado<RelatorioMonitoriaIde
 		this.periodo = Objects.requireNonNull(periodo);
 		this.texto = Validate.notBlank(texto, TEXTO_EM_BRANCO).strip();
 		Validate.isTrue(this.texto.length() <= TEXTO_TAMANHO, TEXTO_LONGO);
+		this.anexos = anexos == null ? List.of() : List.copyOf(anexos);
+		Validate.isTrue(this.anexos.size() <= ANEXOS_MAXIMO, MUITOS_ANEXOS);
 		this.situacao = Objects.requireNonNull(situacao).orElse(SituacaoRelatorio.RASCUNHO);
 		this.enviadoEm = Objects.requireNonNull(enviadoEm);
 		this.excluidoEm = Objects.requireNonNull(excluidoEm);
@@ -68,7 +76,7 @@ public final class RelatorioMonitoria implements IAgregado<RelatorioMonitoriaIde
 	public RelatorioMonitoria enviar(LocalDateTime momento) {
 		Objects.requireNonNull(momento);
 		Validate.validState(rascunho(), NAO_E_RASCUNHO);
-		return new RelatorioMonitoria(identificador, sala, monitor, titulo, periodo, texto,
+		return new RelatorioMonitoria(identificador, sala, monitor, titulo, periodo, texto, anexos,
 				Optional.of(SituacaoRelatorio.ENVIADO), Optional.of(momento), Optional.empty());
 	}
 
@@ -76,7 +84,7 @@ public final class RelatorioMonitoria implements IAgregado<RelatorioMonitoriaIde
 	public RelatorioMonitoria marcarExcluido(LocalDateTime momento) {
 		Objects.requireNonNull(momento);
 		Validate.validState(situacao == SituacaoRelatorio.ENVIADO, NAO_ENVIADO);
-		return new RelatorioMonitoria(identificador, sala, monitor, titulo, periodo, texto,
+		return new RelatorioMonitoria(identificador, sala, monitor, titulo, periodo, texto, anexos,
 				Optional.of(SituacaoRelatorio.EXCLUIDO), enviadoEm, Optional.of(momento));
 	}
 
@@ -123,6 +131,10 @@ public final class RelatorioMonitoria implements IAgregado<RelatorioMonitoriaIde
 
 	public String getTexto() {
 		return texto;
+	}
+
+	public List<AnexoRelatorio> getAnexos() {
+		return anexos;
 	}
 
 	public SituacaoRelatorio getSituacao() {

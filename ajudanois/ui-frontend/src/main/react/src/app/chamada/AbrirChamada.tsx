@@ -11,18 +11,23 @@ import {
   consultaAbertura,
   type FormaRegistro,
 } from './api';
+import { consultaMural } from '../postagem/api';
 import { Voltar } from './Voltar';
 
-export const loader = ({ request }: LoaderFunctionArgs) =>
-  clienteConsultas.ensureQueryData(
-    consultaAbertura(new URL(request.url).searchParams.get('sala') ?? ''),
-  );
+export const loader = ({ request }: LoaderFunctionArgs) => {
+  const sala = new URL(request.url).searchParams.get('sala') ?? '';
+  return Promise.all([
+    clienteConsultas.ensureQueryData(consultaAbertura(sala)),
+    clienteConsultas.ensureQueryData(consultaMural(sala)),
+  ]);
+};
 
 interface Campos {
   titulo: string;
   forma: FormaRegistro;
   encerramento: 'quando-quiser' | 'tempo-limite';
   limiteHoras: number;
+  aula: string;
 }
 
 /** Abertura da chamada (RN001 a RN003, RN006 e RN014). */
@@ -30,6 +35,9 @@ export function AbrirChamada() {
   const [parametros] = useSearchParams();
   const sala = parametros.get('sala') ?? '';
   const { data: abertura } = useSuspenseQuery(consultaAbertura(sala));
+  const { data: postagens } = useSuspenseQuery(consultaMural(sala));
+  const aulas = postagens.filter((postagem) => postagem.modelo === 'AULA');
+  const aulaPedida = parametros.get('aula') ?? '';
   const navegar = useNavigate();
   const consultas = useQueryClient();
   const { publicar } = useNotificacoes();
@@ -39,7 +47,13 @@ export function AbrirChamada() {
     watch,
     formState: { errors },
   } = useForm<Campos>({
-    defaultValues: { titulo: '', forma: 'PELO_LINK', encerramento: 'quando-quiser', limiteHoras: 2 },
+    defaultValues: {
+      titulo: aulas.find((aula) => aula.identificador === aulaPedida)?.titulo ?? '',
+      forma: 'PELO_LINK',
+      encerramento: 'quando-quiser',
+      limiteHoras: 2,
+      aula: aulas.some((aula) => aula.identificador === aulaPedida) ? aulaPedida : '',
+    },
   });
   const tempoLimite = watch('encerramento') === 'tempo-limite';
 
@@ -50,6 +64,7 @@ export function AbrirChamada() {
         titulo: campos.titulo.trim(),
         forma: campos.forma,
         limiteHoras: campos.encerramento === 'tempo-limite' ? Number(campos.limiteHoras) : null,
+        aula: campos.aula || null,
       }),
     onSuccess: async ({ identificador }) => {
       await consultas.invalidateQueries({ queryKey: chaveChamadas });
@@ -93,7 +108,25 @@ export function AbrirChamada() {
                     maxLength: { value: 120, message: 'O título tem no máximo 120 caracteres' },
                   })}
                 />
-                <Form.Control.Feedback type="invalid">{errors.titulo?.message}</Form.Control.Feedback>
+                <Form.Control.Feedback type="invalid">
+                  {errors.titulo?.message}
+                </Form.Control.Feedback>
+              </Form.Group>
+
+              <Form.Group className="mb-3" controlId="aula">
+                <Form.Label>Aula ligada</Form.Label>
+                <Form.Select {...register('aula')}>
+                  <option value="">Nenhuma: chamada avulsa, só com o link</option>
+                  {aulas.map((aula) => (
+                    <option key={aula.identificador} value={aula.identificador}>
+                      {aula.titulo}
+                    </option>
+                  ))}
+                </Form.Select>
+                <Form.Text>
+                  Ligada a uma aula do mural, a chamada mostra o botão “Marcar presença” no cartão
+                  da aula.
+                </Form.Text>
               </Form.Group>
 
               <Form.Group className="mb-3">

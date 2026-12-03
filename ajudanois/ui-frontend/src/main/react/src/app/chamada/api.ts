@@ -8,8 +8,10 @@ export const CAMINHO_PAINEL = '/sala/chamada/painel';
 
 export const caminhoPresencaSala = (sala: string) =>
   `/sala/chamada/pesquisa?sala=${encodeURIComponent(sala)}`;
-export const caminhoAbertura = (sala: string) =>
-  `/sala/chamada/abertura?sala=${encodeURIComponent(sala)}`;
+export const caminhoAbertura = (sala: string, aula?: string) =>
+  `/sala/chamada/abertura?sala=${encodeURIComponent(sala)}${
+    aula ? `&aula=${encodeURIComponent(aula)}` : ''
+  }`;
 export const caminhoResumo = (sala: string) =>
   `/sala/chamada/frequencia?sala=${encodeURIComponent(sala)}`;
 export const caminhoChamada = (id: string) =>
@@ -133,6 +135,8 @@ export interface DadosAbertura {
   titulo: string;
   forma: FormaRegistro;
   limiteHoras: number | null;
+  /** Aula do mural ligada à chamada (RN003); vazio na chamada avulsa. */
+  aula: string | null;
 }
 
 export const chaveChamadas = ['chamada'] as const;
@@ -237,22 +241,28 @@ export const ROTULOS_FORMA: Record<FormaRegistro, string> = {
   MANUAL: 'Manual',
 };
 
-/** Chamadas abertas mostradas no mural (F06): ao aluno, só as em que ainda não marcou presença. */
-export interface ChamadaAberta {
+/**
+ * Chamada no mural da sala (RN013). O código vem só para o aluno que ainda pode marcar presença pelo
+ * link; a aula, quando a chamada está ligada a uma (RN003).
+ */
+export interface ChamadaNoMural {
   identificador: string;
   titulo: string;
+  dia: string;
+  forma: FormaRegistro;
+  situacao: SituacaoChamada;
+  aula: string | null;
+  presente: boolean;
+  codigo: string | null;
 }
 
-export function consultaChamadasAbertas(sala: string, aluno: boolean) {
-  const presenca = consultaMinhaPresenca(sala);
-  const chamadas = consultaChamadas(sala);
+export function consultaChamadasNoMural(sala: string) {
   return queryOptions({
-    queryKey: [...chaveChamadas, 'abertas', sala, aluno],
-    queryFn: async ({ client }): Promise<ChamadaAberta[]> =>
-      aluno
-        ? (await client.fetchQuery(presenca)).chamadasDoAluno.filter(
-            (c) => c.situacao === 'ABERTA' && !c.presente,
-          )
-        : (await client.fetchQuery(chamadas)).filter((c) => c.situacao === 'ABERTA'),
+    queryKey: [...chaveChamadas, 'mural', sala],
+    queryFn: () => chamarApi<ChamadaNoMural[]>(`${BASE}/mural?sala=${encodeURIComponent(sala)}`),
   });
 }
+
+/** Página do link de presença, com o botão "Estou presente" (RN004). */
+export const caminhoPresencaPeloLink = (codigo: string) =>
+  `/sala/chamada/presenca?codigo=${encodeURIComponent(codigo)}`;

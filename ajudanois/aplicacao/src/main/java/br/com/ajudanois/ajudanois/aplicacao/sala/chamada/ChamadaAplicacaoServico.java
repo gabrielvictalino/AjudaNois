@@ -197,6 +197,33 @@ public final class ChamadaAplicacaoServico extends AgregadoAplicacaoServicoAbstr
 				frequencia.percentual(), doAluno);
 	}
 
+	/**
+	 * Chamadas no mural da sala (RN013), para quem participa dela: as abertas, as encerradas e,
+	 * para quem gerencia, também as canceladas. O aluno vê só as chamadas de que faz parte.
+	 */
+	public List<ChamadaNoMural> mural(SalaIdentificador identificador) {
+		Objects.requireNonNull(identificador);
+		var sala = sala(identificador);
+		var eu = eu();
+		var gerencia = servico.gerencia(sala);
+		if (!gerencia && !sala.ehAluno(eu)) {
+			throw new NaoAutorizadoExcecao(NAO_AUTORIZADO);
+		}
+		return chamadaRepositorio.listarPorSala(identificador).stream()
+				.filter(chamada -> gerencia || chamada.getAlunos().contains(eu))
+				.map(chamada -> {
+					var situacao = servico.situacao(chamada);
+					var presente = chamada.presente(eu);
+					var podeMarcar = !gerencia && situacao == SituacaoChamada.ABERTA && !presente
+							&& chamada.getAlunos().contains(eu);
+					return new ChamadaNoMural(chamada.getIdentificador().orElseThrow(), chamada.getTitulo(),
+							chamada.getDia(), chamada.getForma(), situacao, chamada.getAula(), presente,
+							chamada.getCodigo().filter(codigo -> podeMarcar).map(CodigoPresenca::toString));
+				})
+				.filter(chamada -> gerencia || chamada.situacao() != SituacaoChamada.CANCELADA)
+				.sorted(Comparator.comparing(ChamadaNoMural::dia).reversed()).toList();
+	}
+
 	/** A presença de quem está logado numa sala (aba "Presença" do aluno, RN009 e RN012). */
 	public PresencaNaSala minhaPresenca(SalaIdentificador identificador) {
 		Objects.requireNonNull(identificador);

@@ -99,7 +99,7 @@ public final class RelatorioMonitoriaStepDefinitions {
 	private RelatorioMonitoria guardar(RelatorioMonitoria relatorio) {
 		var identificador = new RelatorioMonitoriaIdentificador(String.valueOf(proximoIdentificador++));
 		var guardado = new RelatorioMonitoria(Optional.of(identificador), relatorio.getSala(), relatorio.getMonitor(),
-				relatorio.getTitulo(), relatorio.getPeriodo(), relatorio.getTexto(),
+				relatorio.getTitulo(), relatorio.getPeriodo(), relatorio.getTexto(), relatorio.getAnexos(),
 				Optional.of(relatorio.getSituacao()), relatorio.getEnviadoEm(), relatorio.getExcluidoEm());
 		relatorios.put(identificador.toString(), guardado);
 		return guardado;
@@ -128,7 +128,7 @@ public final class RelatorioMonitoriaStepDefinitions {
 	private RelatorioMonitoria novo(String sala, String monitor, String titulo, LocalDate inicio, LocalDate fim,
 			String texto) {
 		return new RelatorioMonitoria(Optional.empty(), salaIdentificador(sala), new Email(monitor), titulo,
-				new PeriodoCoberto(inicio, fim), texto, Optional.empty(), Optional.empty(), Optional.empty());
+				new PeriodoCoberto(inicio, fim), texto, List.of(), Optional.empty(), Optional.empty(), Optional.empty());
 	}
 
 	private void executar(Runnable acao) {
@@ -222,10 +222,28 @@ public final class RelatorioMonitoriaStepDefinitions {
 		executar(() -> servico.incluir(novo(sala, usuario(), "Relatório", INICIO, FIM, "a".repeat(tamanho))));
 	}
 
+	@Quando("eu escrevo o relatório {string} da sala {string} com {int} anexos do tipo {string}")
+	public void eu_escrevo_com_anexos(String titulo, String sala, int quantidade, String tipo) {
+		executar(() -> {
+			var anexos = new java.util.ArrayList<AnexoRelatorio>();
+			for (var indice = 1; indice <= quantidade; indice++) {
+				anexos.add(new AnexoRelatorio("anexo-" + indice, tipo, new byte[] { 1, 2, 3 }));
+			}
+			servico.incluir(new RelatorioMonitoria(Optional.empty(), salaIdentificador(sala), new Email(usuario()),
+					titulo, new PeriodoCoberto(INICIO, FIM), TEXTO, anexos, Optional.empty(), Optional.empty(),
+					Optional.empty()));
+		});
+	}
+
+	@Entao("o relatório {string} tem {int} anexos")
+	public void o_relatorio_tem_anexos(String titulo, int quantidade) {
+		assertEquals(quantidade, relatorioPorTitulo(titulo).getAnexos().size());
+	}
+
 	private void alterar(String titulo, String novoTitulo, String sala) {
 		var atual = relatorioPorTitulo(titulo);
 		executar(() -> servico.alterar(new RelatorioMonitoria(atual.getIdentificador(), salaIdentificador(sala),
-				atual.getMonitor(), novoTitulo, atual.getPeriodo(), atual.getTexto(), Optional.empty(),
+				atual.getMonitor(), novoTitulo, atual.getPeriodo(), atual.getTexto(), atual.getAnexos(), Optional.empty(),
 				Optional.empty(), Optional.empty())));
 	}
 

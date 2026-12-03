@@ -124,7 +124,13 @@ const ATIVIDADE_ABERTA = {
   prazo: '2026-12-10T23:59:00',
   quantidadeQuestoes: 3,
   totalPontos: 10,
-  atraso: { aceita: false, penalidade: 'NENHUMA', percentualPorDia: null, notaMaxima: null, prazoFinal: null },
+  atraso: {
+    aceita: false,
+    penalidade: 'NENHUMA',
+    percentualPorDia: null,
+    notaMaxima: null,
+    prazoFinal: null,
+  },
   recebeEntregas: true,
   entregas: 0,
   aguardandoCorrecao: 0,
@@ -141,12 +147,20 @@ function simularBackend(usuario: string, papel: string, papelNaSala: string) {
     if (caminho.startsWith('/backend/administrativo/sala/1/visualizacao')) {
       return Response.json(sala(papelNaSala));
     }
-    if (caminho.startsWith('/backend/sala/chamada/pesquisa')) {
-      const projecoes = [{ identificador: '9', titulo: 'Aula 3', situacao: 'ABERTA' }];
-      return Response.json({ resultado: { projecoes, total: 1 } });
-    }
-    if (caminho.startsWith('/backend/sala/chamada/minha-presenca')) {
-      return Response.json({ chamadasDoAluno: [] });
+    if (caminho.startsWith('/backend/sala/chamada/mural')) {
+      // A chamada pelo link está ligada à aula (F11, RN003); o código vem só para o aluno.
+      return Response.json([
+        {
+          identificador: '9',
+          titulo: 'Aula 3',
+          dia: '2026-11-12',
+          forma: 'PELO_LINK',
+          situacao: 'ABERTA',
+          aula: '1',
+          presente: false,
+          codigo: papelNaSala === 'ALUNO' ? 'K7P2QX' : null,
+        },
+      ]);
     }
     if (caminho.startsWith('/backend/sala/avaliacao/pesquisa')) {
       return Response.json({ postadas: [], avulsas: [], podePostar: true });
@@ -159,7 +173,11 @@ function simularBackend(usuario: string, papel: string, papelNaSala: string) {
     }
     if (caminho.startsWith('/backend/sala/atividade/sala')) {
       const aluno = papelNaSala === 'ALUNO';
-      return Response.json({ gerencia: !aluno, alunos: 3, atividades: aluno ? [ATIVIDADE_ABERTA] : [] });
+      return Response.json({
+        gerencia: !aluno,
+        alunos: 3,
+        atividades: aluno ? [ATIVIDADE_ABERTA] : [],
+      });
     }
     return Response.json({ usuario, autorizacoes: [papel] });
   });
@@ -206,6 +224,10 @@ describe('F06 - Mural da sala', () => {
       'href',
       '/sala/chamada/9/visualizacao',
     );
+    expect(within(aula!).getByRole('link', { name: 'Ver a chamada desta aula' })).toHaveAttribute(
+      'href',
+      '/sala/chamada/9/visualizacao',
+    );
     expect(screen.getByRole('link', { name: 'Postar avaliação' })).toHaveAttribute(
       'href',
       '/sala/avaliacao-postada/inclusao?sala=1',
@@ -220,6 +242,24 @@ describe('F06 - Mural da sala', () => {
     expect(within(comunicado!).getByText('Não lido')).toBeInTheDocument();
     expect(within(comunicado!).queryByText(/leitura/)).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Nova postagem' })).not.toBeInTheDocument();
+  });
+
+  it('mostra ao aluno a chamada com a etiqueta do tipo e o botão de presença na aula (F11)', async () => {
+    simularBackend('lucas@aluno.edu', 'ALUNO', 'ALUNO');
+    renderizar('/sala/postagem/pesquisa?sala=1');
+
+    const chamada = await screen.findByTestId('chamada-no-mural');
+    expect(within(chamada).getByText('Chamada')).toBeInTheDocument();
+    expect(within(chamada).getByText('Aberta')).toBeInTheDocument();
+    expect(within(chamada).getByRole('link', { name: 'Estou presente' })).toHaveAttribute(
+      'href',
+      '/sala/chamada/presenca?codigo=K7P2QX',
+    );
+    const [, aula] = screen.getAllByTestId('postagem');
+    expect(within(aula!).getByRole('link', { name: 'Marcar presença' })).toHaveAttribute(
+      'href',
+      '/sala/chamada/presenca?codigo=K7P2QX',
+    );
   });
 
   it('mostra ao aluno a atividade aberta da F05, com a situação e o botão de responder', async () => {

@@ -7,7 +7,7 @@ import { consultaAtividadesDaSala } from '../atividade/api';
 import { AvaliacaoNoMural } from '../avaliacao/AvaliacaoNoMural';
 import { consultaAvaliacaoNoMural } from '../avaliacao/api';
 import { ChamadasNoMural } from '../chamada/ChamadasNoMural';
-import { consultaChamadasAbertas } from '../chamada/api';
+import { consultaChamadasNoMural } from '../chamada/api';
 import { CabecalhoSala } from '../sala/CabecalhoSala';
 import { consultaSala } from '../sala/api';
 import { consultaTipos } from '../tipo-postagem/api';
@@ -22,7 +22,7 @@ export const loader = ({ request }: LoaderFunctionArgs) => {
       .ensureQueryData(consultaSala(sala))
       .then((dados) =>
         Promise.all([
-          clienteConsultas.ensureQueryData(consultaChamadasAbertas(sala, dados.papel === 'ALUNO')),
+          clienteConsultas.ensureQueryData(consultaChamadasNoMural(sala)),
           clienteConsultas.ensureQueryData(consultaAtividadesDaSala(sala)),
           leAvaliacao(dados.papel) &&
             clienteConsultas.ensureQueryData(
@@ -49,6 +49,10 @@ export function Mural() {
   const tipo = parametros.get('tipo') ?? '';
   const { data: postagens } = useSuspenseQuery(consultaMural(sala, tipo || undefined));
   const { data: tipos } = useSuspenseQuery(consultaTipos());
+  const { data: chamadas } = useSuspenseQuery(consultaChamadasNoMural(sala));
+  /** A chamada mais recente ligada a cada aula (F11, RN003); a lista já vem da mais nova. */
+  const chamadaDaAula = (aula: string) =>
+    chamadas.find((chamada) => chamada.aula === aula && chamada.situacao !== 'CANCELADA');
 
   const filtrar = (novoTipo: string) => {
     const novos = new URLSearchParams(parametros);
@@ -110,7 +114,13 @@ export function Mural() {
               </p>
             ) : (
               postagens.map((postagem) => (
-                <CartaoPostagem key={postagem.identificador} postagem={postagem} equipe={equipe} />
+                <CartaoPostagem
+                  key={postagem.identificador}
+                  postagem={postagem}
+                  equipe={equipe}
+                  chamada={chamadaDaAula(postagem.identificador)}
+                  abreChamada={publica}
+                />
               ))
             )}
           </div>

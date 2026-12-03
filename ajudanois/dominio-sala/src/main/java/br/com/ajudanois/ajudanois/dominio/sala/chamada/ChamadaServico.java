@@ -15,6 +15,10 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SituacaoSala;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.spi.ISalaRepositorio;
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.spi.IChamadaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.sala.postagem.Postagem;
+import br.com.ajudanois.ajudanois.dominio.sala.postagem.PostagemIdentificador;
+import br.com.ajudanois.ajudanois.dominio.sala.postagem.spi.IPostagemRepositorio;
+import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemSistema;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 
@@ -40,24 +44,27 @@ public final class ChamadaServico extends AgregadoServicoAbstrato<ChamadaIdentif
 	public static final String FORA_DA_SALA = "Você não faz parte desta sala";
 	public static final String NAO_E_ALUNO_MODELO = "%s não é aluno da sala";
 	public static final String LINK_INVALIDO = "Link de presença inválido: confira o endereço";
+	public static final String AULA_INVALIDA = "Escolha uma aula publicada no mural desta sala";
 
 	private static final int TENTATIVAS_CODIGO = 20;
 
 	private final IChamadaRepositorio repositorio;
 	private final ISalaRepositorio salaRepositorio;
+	private final IPostagemRepositorio postagemRepositorio;
 	private final Clock relogio;
 
 	public ChamadaServico(ISegurancaServico segurancaServico, IChamadaRepositorio repositorio,
-			ISalaRepositorio salaRepositorio) {
-		this(segurancaServico, repositorio, salaRepositorio, Clock.systemDefaultZone());
+			ISalaRepositorio salaRepositorio, IPostagemRepositorio postagemRepositorio) {
+		this(segurancaServico, repositorio, salaRepositorio, postagemRepositorio, Clock.systemDefaultZone());
 	}
 
 	/** Com o relógio dado, para os testes avançarem o tempo (RN006). */
 	ChamadaServico(ISegurancaServico segurancaServico, IChamadaRepositorio repositorio,
-			ISalaRepositorio salaRepositorio, Clock relogio) {
+			ISalaRepositorio salaRepositorio, IPostagemRepositorio postagemRepositorio, Clock relogio) {
 		super(segurancaServico, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 		this.repositorio = Objects.requireNonNull(repositorio);
 		this.salaRepositorio = Objects.requireNonNull(salaRepositorio);
+		this.postagemRepositorio = Objects.requireNonNull(postagemRepositorio);
 		this.relogio = Objects.requireNonNull(relogio);
 	}
 
@@ -188,15 +195,24 @@ public final class ChamadaServico extends AgregadoServicoAbstrato<ChamadaIdentif
 
 	/**
 	 * Abre a chamada na sala, agora, com os alunos atuais da sala (RN001 a RN003, RN006, RN010 e
-	 * RN014). Sem tempo limite, ela fica aberta até alguém encerrar, por no máximo 24 horas.
+	 * RN014). Sem tempo limite, ela fica aberta até alguém encerrar, por no máximo 24 horas. A aula
+	 * ligada, se houver, é uma postagem do modelo Aula da mesma sala (RN003).
 	 */
-	public Chamada abrir(SalaIdentificador sala, String titulo, FormaRegistro forma, Optional<Integer> limiteHoras) {
+	public Chamada abrir(SalaIdentificador sala, String titulo, FormaRegistro forma, Optional<Integer> limiteHoras,
+			Optional<PostagemIdentificador> aula) {
 		Objects.requireNonNull(sala);
 		Objects.requireNonNull(forma);
+		Objects.requireNonNull(aula);
+		aula.ifPresent(identificador -> Validate.isTrue(postagemRepositorio.existePorIdentificador(identificador)
+				&& aulaDaSala(postagemRepositorio.buscarPorIdentificador(identificador), sala), AULA_INVALIDA));
 		var alunos = salaRepositorio.existePorIdentificador(sala) ? salaRepositorio.buscarPorIdentificador(sala).getAlunos()
 				: Set.<Email>of();
 		return incluir(Chamada.abrir(sala, titulo, forma, limiteHoras, alunos, usuario(), agora(),
-				this::gerarCodigoUnico));
+				this::gerarCodigoUnico, aula));
+	}
+
+	private static boolean aulaDaSala(Postagem postagem, SalaIdentificador sala) {
+		return postagem.getSala().equals(sala) && postagem.getModelo() == TipoPostagemSistema.AULA;
 	}
 
 	/** Edita o título (RN001). */

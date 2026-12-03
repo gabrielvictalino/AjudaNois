@@ -14,6 +14,7 @@ import br.com.ajudanois.ajudanois.dominio.sala.chamada.ChamadaServico;
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.CodigoPresenca;
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.Presenca;
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.spi.IChamadaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.sala.postagem.PostagemIdentificador;
 import dev.sauloaraujo.d5.framework.dominio.AgregadoInexistenteExcecao;
 import dev.sauloaraujo.d5.framework.infraestrutura.AgregadoRepositorioAbstrato;
 
@@ -51,7 +52,8 @@ public class ChamadaRepositorio extends AgregadoRepositorioAbstrato<ChamadaIdent
 				agregado.getForma(), agregado.getLimiteHoras().orElse(null),
 				agregado.getCodigo().map(CodigoPresenca::toString).orElse(null), agregado.getAbertaPor().toString(),
 				agregado.getAbertaEm(), agregado.getEncerradaEm().orElse(null), agregado.isCancelada(),
-				agregado.getAlunos().stream().map(Email::toString).collect(Collectors.toSet()), presencas);
+				agregado.getAlunos().stream().map(Email::toString).collect(Collectors.toSet()), presencas,
+				agregado.getAula().flatMap(aula -> converter(aula.toString())).orElse(null));
 	}
 
 	@Override
@@ -66,7 +68,8 @@ public class ChamadaRepositorio extends AgregadoRepositorioAbstrato<ChamadaIdent
 				jpa.getTitulo(), jpa.getDia(), jpa.getForma(), Optional.ofNullable(jpa.getLimiteHoras()),
 				Optional.ofNullable(jpa.getCodigo()).map(CodigoPresenca::new), new Email(jpa.getAbertaPor()),
 				jpa.getAbertaEm(), Optional.ofNullable(jpa.getEncerradaEm()), jpa.isCancelada(),
-				jpa.getAlunos().stream().map(Email::new).collect(Collectors.toSet()), presencas);
+				jpa.getAlunos().stream().map(Email::new).collect(Collectors.toSet()), presencas,
+				Optional.ofNullable(jpa.getAula()).map(aula -> new PostagemIdentificador(aula.toString())));
 	}
 
 	@Override

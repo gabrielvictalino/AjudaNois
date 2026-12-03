@@ -107,6 +107,26 @@ describe('F12 - Relatórios de monitoria', () => {
     expect(roteador.state.location.pathname).toBe('/sala/relatorio-monitoria/inclusao');
   });
 
+  it('recusa mais de 3 anexos e arquivos que não são PDF nem imagem', async () => {
+    simularBackend('ALUNO', AUTORIZACOES);
+    renderizar('/sala/relatorio-monitoria/inclusao?sala=1');
+    await userEvent.type(await screen.findByLabelText('Título'), 'Relatório de outubro');
+    await userEvent.type(screen.getByLabelText('Início'), '2026-10-01');
+    await userEvent.type(screen.getByLabelText('Fim'), '2026-10-31');
+    await userEvent.type(screen.getByLabelText('Texto'), 'Texto do relatório');
+    const campo = screen.getByLabelText(/Anexos/);
+    const pdf = (nome: string) => new File(['%PDF'], nome, { type: 'application/pdf' });
+    await userEvent.upload(campo, [pdf('a.pdf'), pdf('b.pdf'), pdf('c.pdf'), pdf('d.pdf')]);
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
+    expect(await screen.findByText('O relatório tem no máximo 3 anexos.')).toBeInTheDocument();
+    // O navegador já filtra pelo accept; aqui o filtro fica de fora para testar a recusa.
+    await userEvent
+      .setup({ applyAccept: false })
+      .upload(campo, [new File(['x'], 'a.docx', { type: 'application/msword' })]);
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
+    expect(await screen.findByText('Anexe só arquivos PDF ou imagens.')).toBeInTheDocument();
+  });
+
   it('o professor lê, mas não escreve relatórios', async () => {
     simularBackend('PROFESSOR', { ...AUTORIZACOES, incluir: false });
     renderizar('/sala/relatorio-monitoria/pesquisa');

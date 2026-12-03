@@ -43,7 +43,7 @@ class ChamadaRepositorioTest {
 
 	private static Chamada abrir(String titulo, FormaRegistro forma, LocalDateTime momento) {
 		return Chamada.abrir(SALA, titulo, forma, Optional.of(2), Set.of(LUCAS, ANA), HELENA, momento,
-				() -> new CodigoPresenca("K7P2QX"));
+				() -> new CodigoPresenca("K7P2QX"), Optional.empty());
 	}
 
 	@Test

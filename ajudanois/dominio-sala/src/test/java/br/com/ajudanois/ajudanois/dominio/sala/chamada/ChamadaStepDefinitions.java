@@ -38,6 +38,10 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.sala.Sala;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.spi.ISalaRepositorio;
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.spi.IChamadaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.sala.postagem.Postagem;
+import br.com.ajudanois.ajudanois.dominio.sala.postagem.PostagemIdentificador;
+import br.com.ajudanois.ajudanois.dominio.sala.postagem.spi.IPostagemRepositorio;
+import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemSistema;
 import dev.sauloaraujo.d5.framework.dominio.AgregadoInexistenteExcecao;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 import dev.sauloaraujo.d5.framework.dominio.spi.NaoAutorizadoExcecao;
@@ -74,8 +78,9 @@ public final class ChamadaStepDefinitions {
 	private final ISegurancaServico segurancaServico = mock(ISegurancaServico.class);
 	private final IChamadaRepositorio repositorio = mock(IChamadaRepositorio.class);
 	private final ISalaRepositorio salaRepositorio = mock(ISalaRepositorio.class);
+	private final IPostagemRepositorio postagemRepositorio = mock(IPostagemRepositorio.class);
 	private final ChamadaServico servico = new ChamadaServico(segurancaServico, repositorio, salaRepositorio,
-			relogio);
+			postagemRepositorio, relogio);
 
 	private @Nullable RuntimeException excecaoCapturada;
 
@@ -125,7 +130,7 @@ public final class ChamadaStepDefinitions {
 		var identificador = new ChamadaIdentificador(String.valueOf(proximaChamada++));
 		var guardada = new Chamada(Optional.of(identificador), nova.getSala(), nova.getTitulo(), nova.getDia(),
 				nova.getForma(), nova.getLimiteHoras(), nova.getCodigo(), nova.getAbertaPor(), nova.getAbertaEm(),
-				nova.getEncerradaEm(), nova.isCancelada(), nova.getAlunos(), nova.getPresencas());
+				nova.getEncerradaEm(), nova.isCancelada(), nova.getAlunos(), nova.getPresencas(), nova.getAula());
 		chamadas.put(identificador.toString(), guardada);
 		return guardada;
 	}
@@ -205,7 +210,7 @@ public final class ChamadaStepDefinitions {
 	private void existeChamada(String nomeSala, String titulo, FormaRegistro forma, Optional<Integer> limite) {
 		var sala = sala(nomeSala);
 		var nova = Chamada.abrir(sala.getIdentificador().orElseThrow(), titulo, forma, limite, sala.getAlunos(),
-				sala.getProfessores().iterator().next(), agora(), CodigoPresenca::gerar);
+				sala.getProfessores().iterator().next(), agora(), CodigoPresenca::gerar, Optional.empty());
 		guardarNova(nova);
 	}
 
@@ -261,17 +266,47 @@ public final class ChamadaStepDefinitions {
 
 	@Quando("eu abro na sala {string} a chamada {string} pelo link")
 	public void eu_abro_pelo_link(String sala, String titulo) {
-		executar(() -> servico.abrir(identificadorSala(sala), titulo, FormaRegistro.PELO_LINK, Optional.empty()));
+		executar(() -> servico.abrir(identificadorSala(sala), titulo, FormaRegistro.PELO_LINK, Optional.empty(),
+				Optional.empty()));
 	}
 
 	@Quando("eu abro na sala {string} a chamada {string} manual")
 	public void eu_abro_manual(String sala, String titulo) {
-		executar(() -> servico.abrir(identificadorSala(sala), titulo, FormaRegistro.MANUAL, Optional.empty()));
+		executar(() -> servico.abrir(identificadorSala(sala), titulo, FormaRegistro.MANUAL, Optional.empty(),
+				Optional.empty()));
 	}
 
 	@Quando("eu abro na sala {string} a chamada {string} pelo link, com tempo limite de {int} horas")
 	public void eu_abro_com_limite(String sala, String titulo, int horas) {
-		executar(() -> servico.abrir(identificadorSala(sala), titulo, FormaRegistro.PELO_LINK, Optional.of(horas)));
+		executar(() -> servico.abrir(identificadorSala(sala), titulo, FormaRegistro.PELO_LINK, Optional.of(horas),
+				Optional.empty()));
+	}
+
+	/** Aula publicada no mural da sala dada (F06), simulada só com a sala e o modelo. */
+	private PostagemIdentificador aula(String identificador, String nomeSala) {
+		var postagem = mock(Postagem.class);
+		// Uma sala que não está no contexto é outra sala qualquer.
+		var sala = salas.values().stream().anyMatch(registrada -> registrada.getNome().equals(nomeSala))
+				? identificadorSala(nomeSala)
+				: new SalaIdentificador("999");
+		when(postagem.getSala()).thenReturn(sala);
+		when(postagem.getModelo()).thenReturn(TipoPostagemSistema.AULA);
+		var aula = new PostagemIdentificador(identificador);
+		when(postagemRepositorio.existePorIdentificador(aula)).thenReturn(true);
+		when(postagemRepositorio.buscarPorIdentificador(aula)).thenReturn(postagem);
+		return aula;
+	}
+
+	@Quando("eu abro na sala {string} a chamada {string} pelo link, ligada à aula {string} da sala {string}")
+	public void eu_abro_ligada_a_aula(String sala, String titulo, String aula, String salaDaAula) {
+		var identificador = aula(aula, salaDaAula);
+		executar(() -> servico.abrir(identificadorSala(sala), titulo, FormaRegistro.PELO_LINK, Optional.empty(),
+				Optional.of(identificador)));
+	}
+
+	@Entao("a chamada {string} está ligada à aula {string}")
+	public void a_chamada_esta_ligada_a_aula(String titulo, String aula) {
+		assertEquals(Optional.of(new PostagemIdentificador(aula)), chamada(titulo).getAula());
 	}
 
 	@Quando("eu altero o título da chamada {string} para {string}")

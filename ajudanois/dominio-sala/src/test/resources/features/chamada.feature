@@ -18,6 +18,18 @@ Funcionalidade: Registro de presença
     E a chamada "Monitoria de 12/11" tem link de presença
     E a chamada "Monitoria de 12/11" foi aberta por "helena@ajudanois.edu" no dia "2026-11-12"
 
+  # RN003
+  Cenário: A chamada pode ser ligada a uma aula da sala
+    Dado que acesso a presença como professor "helena@ajudanois.edu"
+    Quando eu abro na sala "Algoritmos" a chamada "Aula 3" pelo link, ligada à aula "7" da sala "Algoritmos"
+    Então a chamada aceita a operação
+    E a chamada "Aula 3" está ligada à aula "7"
+
+  Cenário: A aula ligada é da própria sala
+    Dado que acesso a presença como professor "helena@ajudanois.edu"
+    Quando eu abro na sala "Algoritmos" a chamada "Aula 3" pelo link, ligada à aula "8" da sala "Cálculo"
+    Então a chamada recusa a operação com a mensagem "Escolha uma aula publicada no mural desta sala"
+
   Cenário: O monitor alocado na sala abre uma chamada
     Dado que acesso a presença como aluno "carla@aluno.edu"
     Quando eu abro na sala "Algoritmos" a chamada "Monitoria" pelo link

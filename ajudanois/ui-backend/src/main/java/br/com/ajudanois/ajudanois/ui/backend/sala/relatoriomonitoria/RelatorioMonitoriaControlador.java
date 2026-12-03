@@ -1,7 +1,12 @@
 package br.com.ajudanois.ajudanois.ui.backend.sala.relatoriomonitoria;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,6 +51,17 @@ public class RelatorioMonitoriaControlador extends
 	public RelatorioMonitoriaDetalhes visualizacao(@PathVariable RelatorioMonitoriaIdentificador identificador) {
 		Objects.requireNonNull(identificador);
 		return servicoAplicacao.visualizar(identificador);
+	}
+
+	/** RN003: baixa o anexo pela posição; o PDF e a imagem abrem no navegador. */
+	@GetMapping("{identificador}/anexo/{indice}")
+	public ResponseEntity<byte[]> anexo(@PathVariable RelatorioMonitoriaIdentificador identificador,
+			@PathVariable int indice) {
+		Objects.requireNonNull(identificador);
+		var anexo = servicoAplicacao.anexo(identificador, indice);
+		var disposicao = ContentDisposition.inline().filename(anexo.nome(), StandardCharsets.UTF_8).build();
+		return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, disposicao.toString())
+				.contentType(MediaType.parseMediaType(anexo.tipoConteudo())).body(anexo.conteudo());
 	}
 
 	@PostMapping("{identificador}/enviar")

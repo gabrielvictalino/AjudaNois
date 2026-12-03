@@ -14,6 +14,7 @@ import org.apache.commons.lang3.Validate;
 
 import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
+import br.com.ajudanois.ajudanois.dominio.sala.postagem.PostagemIdentificador;
 import dev.sauloaraujo.d5.framework.dominio.IAgregado;
 
 /**
@@ -57,11 +58,12 @@ public final class Chamada implements IAgregado<ChamadaIdentificador> {
 	private final boolean cancelada;
 	private final Set<Email> alunos;
 	private final List<Presenca> presencas;
+	private final Optional<PostagemIdentificador> aula;
 
 	public Chamada(Optional<ChamadaIdentificador> identificador, SalaIdentificador sala, String titulo, LocalDate dia,
 			FormaRegistro forma, Optional<Integer> limiteHoras, Optional<CodigoPresenca> codigo, Email abertaPor,
 			LocalDateTime abertaEm, Optional<LocalDateTime> encerradaEm, boolean cancelada, Set<Email> alunos,
-			List<Presenca> presencas) {
+			List<Presenca> presencas, Optional<PostagemIdentificador> aula) {
 		this.identificador = Objects.requireNonNull(identificador);
 		this.sala = Objects.requireNonNull(sala);
 		this.titulo = validarTitulo(titulo);
@@ -87,6 +89,8 @@ public final class Chamada implements IAgregado<ChamadaIdentificador> {
 		var todos = new HashSet<>(Objects.requireNonNull(alunos));
 		todos.addAll(presentes);
 		this.alunos = Set.copyOf(todos);
+		// RN003: a chamada pode ser ligada a uma aula da sala; sem ela, é avulsa.
+		this.aula = Objects.requireNonNull(aula);
 	}
 
 	private static String validarTitulo(String titulo) {
@@ -97,21 +101,27 @@ public final class Chamada implements IAgregado<ChamadaIdentificador> {
 
 	/**
 	 * Chamada nova (RN001, RN003, RN006 e RN010): aberta agora, por quem está logado, com os alunos
-	 * atuais da sala e com o link gerado só se a forma de registro tiver link.
+	 * atuais da sala, com o link gerado só se a forma de registro tiver link e, se for o caso, ligada a
+	 * uma aula da sala.
 	 */
 	public static Chamada abrir(SalaIdentificador sala, String titulo, FormaRegistro forma,
 			Optional<Integer> limiteHoras, Set<Email> alunos, Email abertaPor, LocalDateTime agora,
-			Supplier<CodigoPresenca> gerador) {
+			Supplier<CodigoPresenca> gerador, Optional<PostagemIdentificador> aula) {
 		Objects.requireNonNull(forma);
 		Objects.requireNonNull(agora);
 		return new Chamada(Optional.empty(), sala, titulo, agora.toLocalDate(), forma, limiteHoras,
-				forma.estrategia().gerarCodigo(gerador), abertaPor, agora, Optional.empty(), false, alunos, List.of());
+				forma.estrategia().gerarCodigo(gerador), abertaPor, agora, Optional.empty(), false, alunos, List.of(),
+				aula);
 	}
 
 	private Chamada copiar(String novoTitulo, Optional<LocalDateTime> novoEncerramento, boolean novaCancelada,
 			Set<Email> novosAlunos, List<Presenca> novasPresencas) {
 		return new Chamada(identificador, sala, novoTitulo, dia, forma, limiteHoras, codigo, abertaPor, abertaEm,
-				novoEncerramento, novaCancelada, novosAlunos, novasPresencas);
+				novoEncerramento, novaCancelada, novosAlunos, novasPresencas, aula);
+	}
+
+	public Optional<PostagemIdentificador> getAula() {
+		return aula;
 	}
 
 	/** RN006: o fim do tempo limite ou, sem limite, das {@value #LIMITE_MAXIMO_HORAS} horas. */

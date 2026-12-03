@@ -926,7 +926,7 @@ const REGRAS = {
     "cod": "RN008",
     "tit": "Primeiro coordenador",
     "linhas": [
-     "Ao criar o site, o sistema cadastra automaticamente o e-mail vagnermontenegro20@gmail.com como primeiro coordenador, sem convite. Ele cria a senha pela opção \"esqueci minha senha\". A partir dele, os demais usuários são cadastrados pela tela."
+     "Ao criar o site, o sistema cadastra automaticamente o e-mail coordenacao@ajudanois.edu como primeiro coordenador, sem convite. Ele cria a senha pela opção \"esqueci minha senha\". A partir dele, os demais usuários são cadastrados pela tela."
     ]
    },
    {
