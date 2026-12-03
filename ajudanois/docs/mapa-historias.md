@@ -167,7 +167,7 @@ flowchart LR
 
 ## Fatias de entrega
 
-A ordem segue as fases da seção 8 do [planejamento](../../planejamento_projeto.md). A situação de cada funcionalidade fica na seção 11 dele.
+As funcionalidades e quem responde por cada uma estão na seção 1 da [documentação](../../DOCUMENTACAO.md).
 
 | Entrega | Funcionalidades | Histórias |
 |---|---|---|

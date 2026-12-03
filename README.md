@@ -1,7 +1,7 @@
 # AjudaNois
 Sistema de monitoria acadêmica, feito com DDD (Domain-Driven Design) sobre o framework [D5](https://d5.sauloaraujo.dev).
 
-O código fica na pasta `ajudanois/`. As regras de cada funcionalidade estão no `funcionalidades_oficiais.md`, e o planejamento, no `planejamento_projeto.md`.
+O código fica na pasta `ajudanois/`. As regras de cada funcionalidade estão no `funcionalidades_oficiais.md`, e a documentação do projeto (funcionalidades, arquitetura, padrões e onde cada exigência do trabalho está no código), no [DOCUMENTACAO.md](DOCUMENTACAO.md).
 
 ## Build
 Para efetuar o build do projeto, execute dentro da pasta `ajudanois/` o comando:

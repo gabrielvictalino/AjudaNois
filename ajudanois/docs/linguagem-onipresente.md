@@ -1,6 +1,6 @@
 # Linguagem onipresente
 
-Glossário do domínio do AjudaNois (monitoria acadêmica). Os mesmos termos valem na especificação, nos modelos `.cml`, no código, nos testes e nas telas. Amplia a seção 2 do [planejamento](../../planejamento_projeto.md) com os termos do [funcionalidades_oficiais.md](../../funcionalidades_oficiais.md).
+Glossário do domínio do AjudaNois (monitoria acadêmica). Os mesmos termos valem na especificação, nos modelos `.cml`, no código, nos testes e nas telas. Amplia a seção 3 da [documentação](../../DOCUMENTACAO.md) com os termos do [funcionalidades_oficiais.md](../../funcionalidades_oficiais.md).
 
 | Termo | Significado | Funcionalidade |
 |---|---|---|

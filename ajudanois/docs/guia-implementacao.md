@@ -1,6 +1,6 @@
 # Guia curto para implementar uma funcionalidade
 
-Resumo do que vale para cada funcionalidade do AjudaNois. Regras completas: `funcionalidades_oficiais.md` (raiz). Ordem e arquitetura: `planejamento_projeto.md` (raiz). Convenções do D5: `ajudanois/AGENTS.md` e as skills em `ajudanois/.agents/skills/desenvolver-*-d5/`. Exemplo de referência: `ajudanois/.agents/d5/exemplo` (agregado Municipio, com ação extra extinguir).
+Resumo do que vale para cada funcionalidade do AjudaNois. Regras completas: `funcionalidades_oficiais.md` (raiz). Funcionalidades, arquitetura e padrões: `DOCUMENTACAO.md` (raiz). Convenções do D5: `ajudanois/AGENTS.md` e as skills em `ajudanois/.agents/skills/desenvolver-*-d5/`. Exemplo de referência: `ajudanois/.agents/d5/exemplo` (agregado Municipio, com ação extra extinguir).
 
 ## Ambiente
 - No Bash: `export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-25.0.5.10002-hotspot"; export PATH="$JAVA_HOME/bin:$HOME/tools/apache-maven-3.9.11/bin:$PATH"`.
@@ -46,6 +46,6 @@ Antes de escrever o frontend, leia essa pasta inteira e repita o visual e a divi
 - Nos testes Cucumber, use um `IPublicadorEventos` em mock e confira o evento publicado. O e-mail aparece em `/comunicacao/notificacao/pesquisa` (coordenação).
 
 ## Entrega
-- Atualize a linha da funcionalidade na seção 11 do `planejamento_projeto.md`.
+- Atualize a funcionalidade no `DOCUMENTACAO.md` se mudar o que ela faz ou onde um padrão é usado.
 - Acrescente uma linha no `REGISTRO_IA.md` (raiz) no mesmo commit, no formato das que já estão lá.
 - Commits só com o nome do Vagner, sem `Co-Authored-By` nem menção ao Claude.
