@@ -24,9 +24,10 @@ Ordem pelas dependências:
 - [x] F02 Gerenciar processo seletivo (Iterator nas perguntas do formulário). O que fica para a F03 está no fim do `F02.md`.
 - [ ] F03 inscrição nos processos (depende da F02 e da F04).
 - [x] F06 Publicação de postagens (ligar a contagem de postagens da F01).
-- [ ] F05 Atividades, F11 Registro de presença, F12 Relatório de monitoria e F13 Avaliação (Proxy no anonimato).
-  - [x] F12 Relatório de monitoria (anexos e monitores pela F02 ainda provisórios; ver `ajudanois/docs/sala/funcionalidades/F12.md`).
+- [ ] F05 Atividades (F11, F12 e F13 já estão prontas).
+  - [x] F12 Relatório de monitoria (anexos ainda provisórios; o monitor vem da aprovação da F02).
   - [x] F11 Registro de presença.
+  - [x] F13 Avaliação (Proxy no anonimato). A avaliação postada aparece no mural da F06.
 - [x] F07 Canal de comunicação (comentários das postagens ligados à F06).
 - [ ] EX01: fazer as funcionalidades publicarem os eventos de e-mail. O guia mostra como, na seção "Como avisar por e-mail".
 - [ ] F08 Certificados de monitoria.

@@ -62,6 +62,8 @@ export function autenticar(usuario: string, senha: string): Promise<Usuario> {
 
 export async function entrar(usuario: string, senha: string): Promise<Usuario> {
   const autenticado = await autenticar(usuario, senha);
+  // Dados guardados de outra conta não podem aparecer para quem acabou de entrar.
+  clienteConsultas.clear();
   clienteConsultas.setQueryData(chaveAutenticacao, autenticado);
   return autenticado;
 }
@@ -73,6 +75,7 @@ export async function encerrarSessao(): Promise<void> {
 
 export async function sair(): Promise<void> {
   await encerrarSessao();
+  clienteConsultas.clear();
   clienteConsultas.setQueryData(chaveAutenticacao, null);
 }
 

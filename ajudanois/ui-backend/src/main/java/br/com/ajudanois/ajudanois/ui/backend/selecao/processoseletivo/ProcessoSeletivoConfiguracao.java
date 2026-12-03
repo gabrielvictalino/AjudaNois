@@ -11,6 +11,7 @@ import org.springframework.context.event.EventListener;
 
 import br.com.ajudanois.ajudanois.aplicacao.selecao.processoseletivo.spi.IProcessoSeletivoAplicacaoRepositorio;
 import br.com.ajudanois.ajudanois.dominio.Email;
+import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaServico;
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.Semestre;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.Inscricao;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.RespostaFormulario;
@@ -26,7 +27,8 @@ import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.spi.IProcesso
 /**
  * Provisório até a F03: se ainda não há processo nenhum, cadastra o processo "Seleção de monitores ·
  * exemplo", já em avaliação, na sala de exemplo da F04, com duas inscrições (lucas e ana) para a
- * avaliação poder ser testada. Roda quando a aplicação fica pronta, depois da carga das salas.
+ * avaliação poder ser testada e o bruno já aprovado e alocado como monitor da sala, como faz a
+ * aprovação (RN012). É ele o monitor que a F12 e a F13 usam. Roda quando a aplicação fica pronta, depois da carga das salas.
  */
 @Configuration
 public class ProcessoSeletivoConfiguracao {
@@ -35,12 +37,15 @@ public class ProcessoSeletivoConfiguracao {
 	private final IProcessoSeletivoRepositorio repositorio;
 	private final IProcessoSeletivoAplicacaoRepositorio aplicacaoRepositorio;
 	private final IInscricaoRepositorio inscricaoRepositorio;
+	private final SalaServico salaServico;
 
 	public ProcessoSeletivoConfiguracao(IProcessoSeletivoRepositorio repositorio,
-			IProcessoSeletivoAplicacaoRepositorio aplicacaoRepositorio, IInscricaoRepositorio inscricaoRepositorio) {
+			IProcessoSeletivoAplicacaoRepositorio aplicacaoRepositorio, IInscricaoRepositorio inscricaoRepositorio,
+			SalaServico salaServico) {
 		this.repositorio = repositorio;
 		this.aplicacaoRepositorio = aplicacaoRepositorio;
 		this.inscricaoRepositorio = inscricaoRepositorio;
+		this.salaServico = salaServico;
 	}
 
 	@EventListener(ApplicationReadyEvent.class)
@@ -76,5 +81,12 @@ public class ProcessoSeletivoConfiguracao {
 				List.of(new RespostaFormulario(1, List.of("Quero reforçar o que aprendi e ajudar a turma.")),
 						new RespostaFormulario(2, List.of("Noite"))),
 				hoje.minusDays(8).atTime(9, 15), SituacaoInscricao.INSCRITA, List.of()));
+		var salaExemplo = sala.get().getIdentificador().orElseThrow();
+		var bruno = new Inscricao(Optional.empty(), identificador, new Email("bruno@aluno.edu"), formulario.getVersao(),
+				List.of(new RespostaFormulario(1, List.of("Já ajudo a turma nas listas de exercícios.")),
+						new RespostaFormulario(2, List.of("Tarde"))),
+				hoje.minusDays(12).atTime(10, 0), SituacaoInscricao.INSCRITA, List.of()).aprovar(List.of(salaExemplo));
+		inscricaoRepositorio.incluir(bruno);
+		salaServico.alocarMonitor(salaExemplo, bruno.getAluno());
 	}
 }

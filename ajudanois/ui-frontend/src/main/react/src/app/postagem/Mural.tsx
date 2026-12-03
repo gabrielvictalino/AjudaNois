@@ -2,6 +2,8 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Card, Form } from 'react-bootstrap';
 import { Link, useSearchParams, type LoaderFunctionArgs } from 'react-router';
 import { clienteConsultas } from '../../d5';
+import { AvaliacaoNoMural } from '../avaliacao/AvaliacaoNoMural';
+import { consultaAvaliacaoNoMural } from '../avaliacao/api';
 import { ChamadasNoMural } from '../chamada/ChamadasNoMural';
 import { consultaChamadasAbertas } from '../chamada/api';
 import { CabecalhoSala } from '../sala/CabecalhoSala';
@@ -17,12 +19,21 @@ export const loader = ({ request }: LoaderFunctionArgs) => {
     clienteConsultas
       .ensureQueryData(consultaSala(sala))
       .then((dados) =>
-        clienteConsultas.ensureQueryData(consultaChamadasAbertas(sala, dados.papel === 'ALUNO')),
+        Promise.all([
+          clienteConsultas.ensureQueryData(consultaChamadasAbertas(sala, dados.papel === 'ALUNO')),
+          leAvaliacao(dados.papel) &&
+            clienteConsultas.ensureQueryData(
+              consultaAvaliacaoNoMural(sala, dados.papel === 'ALUNO'),
+            ),
+        ]),
       ),
     clienteConsultas.ensureQueryData(consultaMural(sala, parametros.get('tipo') ?? undefined)),
     clienteConsultas.ensureQueryData(consultaTipos()),
   ]);
 };
+
+/** O cartão da avaliação (F13) aparece ao aluno e a quem lê as avaliações; o monitor não o vê. */
+const leAvaliacao = (papel: string) => papel !== 'MONITOR';
 
 /**
  * Aba "Mural" da sala (F06): as postagens com os comunicados fixados primeiro e, depois, as mais
@@ -67,6 +78,7 @@ export function Mural() {
               )}
             </div>
             <ChamadasNoMural sala={sala} aluno={!equipe} />
+            {leAvaliacao(dados.papel) && <AvaliacaoNoMural sala={sala} aluno={!equipe} />}
             <Card className="shadow-sm mb-3">
               <Card.Body className="py-2">
                 <Form.Group controlId="mural-tipo" className="d-flex align-items-center gap-2">

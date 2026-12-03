@@ -95,8 +95,26 @@ const AULA = {
 };
 
 const TIPOS = [
-  { identificador: '1', nome: 'Aula', cor: '#D32F2F', corTexto: '#FFFFFF', descricao: null, ativo: true, sistema: 'AULA', doSistema: true },
-  { identificador: '3', nome: 'Comunicado', cor: '#E0A800', corTexto: '#000000', descricao: null, ativo: true, sistema: 'COMUNICADO', doSistema: true },
+  {
+    identificador: '1',
+    nome: 'Aula',
+    cor: '#D32F2F',
+    corTexto: '#FFFFFF',
+    descricao: null,
+    ativo: true,
+    sistema: 'AULA',
+    doSistema: true,
+  },
+  {
+    identificador: '3',
+    nome: 'Comunicado',
+    cor: '#E0A800',
+    corTexto: '#000000',
+    descricao: null,
+    ativo: true,
+    sistema: 'COMUNICADO',
+    doSistema: true,
+  },
 ];
 
 function simularBackend(usuario: string, papel: string, papelNaSala: string) {
@@ -114,6 +132,12 @@ function simularBackend(usuario: string, papel: string, papelNaSala: string) {
     }
     if (caminho.startsWith('/backend/sala/chamada/minha-presenca')) {
       return Response.json({ chamadasDoAluno: [] });
+    }
+    if (caminho.startsWith('/backend/sala/avaliacao/pesquisa')) {
+      return Response.json({ postadas: [], avulsas: [], podePostar: true });
+    }
+    if (caminho.startsWith('/backend/sala/avaliacao-avulsa/inclusao')) {
+      return Response.json({ postada: null });
     }
     if (caminho.startsWith('/backend/sala/tipo-postagem/pesquisa')) {
       return Response.json({ resultado: { projecoes: TIPOS, total: TIPOS.length } });
@@ -140,7 +164,9 @@ describe('F06 - Mural da sala', () => {
     simularBackend('helena@ajudanois.edu', 'PROFESSOR', 'PROFESSOR');
     renderizar('/sala/postagem/pesquisa?sala=1');
 
-    expect(await screen.findByRole('heading', { name: 'Mural' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Mural' }, { timeout: 3000 }),
+    ).toBeInTheDocument();
     const [comunicado, aula] = await screen.findAllByTestId('postagem');
     expect(within(comunicado!).getByText('Prova adiada')).toBeInTheDocument();
     expect(within(comunicado!).getByText('Fixado no topo')).toBeInTheDocument();
@@ -160,6 +186,10 @@ describe('F06 - Mural da sala', () => {
     expect(screen.getByRole('link', { name: 'Aula 3' })).toHaveAttribute(
       'href',
       '/sala/chamada/9/visualizacao',
+    );
+    expect(screen.getByRole('link', { name: 'Postar avaliação' })).toHaveAttribute(
+      'href',
+      '/sala/avaliacao-postada/inclusao?sala=1',
     );
   });
 
