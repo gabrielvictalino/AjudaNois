@@ -174,6 +174,7 @@ export const MENU: SecaoMenu[] = [
       {
         rotulo: 'Relatórios de monitoria',
         caminho: '/sala/relatorio-monitoria/pesquisa',
+        agregado: 'relatorioMonitoria',
         titulo: 'Relatórios de monitoria',
         funcionalidade: 'F12',
         papeis: ['COORDENADOR', 'PROFESSOR'],

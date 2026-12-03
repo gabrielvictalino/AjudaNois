@@ -195,6 +195,31 @@ export const rotas: RouteObject[] = [
             () => import('./sala/ExclusaoSala'),
             'ExclusaoSala',
           ),
+          pagina(
+            'sala/relatorio-monitoria/pesquisa',
+            () => import('./relatorio-monitoria/RelatoriosMonitoria'),
+            'RelatoriosMonitoria',
+          ),
+          pagina(
+            'sala/relatorio-monitoria/inclusao',
+            () => import('./relatorio-monitoria/InclusaoRelatorio'),
+            'InclusaoRelatorio',
+          ),
+          pagina(
+            'sala/relatorio-monitoria/:id/visualizacao',
+            () => import('./relatorio-monitoria/DetalhesRelatorio'),
+            'DetalhesRelatorio',
+          ),
+          pagina(
+            'sala/relatorio-monitoria/:id/alteracao',
+            () => import('./relatorio-monitoria/AlteracaoRelatorio'),
+            'AlteracaoRelatorio',
+          ),
+          pagina(
+            'sala/relatorio-monitoria/:id/exclusao',
+            () => import('./relatorio-monitoria/ExclusaoRelatorio'),
+            'ExclusaoRelatorio',
+          ),
           ...paginasPendentes,
         ],
       },

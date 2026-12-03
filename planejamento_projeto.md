@@ -282,6 +282,7 @@ Abra `http://localhost:4200`. Até a F09, os usuários são de teste, todos com 
 | 3 | F01 | feito (tipos do sistema criados ao iniciar; exclusão guarda o tipo como excluído para reservar o nome; contagem de postagens responde 0 até a F06; `.cml` do `sala` ainda não refeito) |
 | 3 | F06 | a fazer |
 | 4 | F05, F11, F12, F13 | a fazer |
+| 4 | F12 Relatório de monitoria | feito: agregado `RelatorioMonitoria` (sala pelo identificador da F04, monitor pelo `Email`), rascunho só do autor, envio com data e hora, exclusão que apaga o rascunho e deixa o enviado só como "Relatório excluído pelo monitor", leitura pelo professor da sala e pela coordenação com filtros por sala, monitor e situação; página no menu e aba "Relatórios" da sala; Bruno é alocado monitor da sala de exemplo ao iniciar até a F02; anexos esperam o armazenamento de arquivos; Cucumber, testes de repositório, Vitest e teste no navegador feitos |
 | 5 | F07, EX01 | a fazer |
 | 5 | EX01 base | feito: eventos de domínio (Observer) com `IPublicadorEventos` e `IEventoComEmail`, notificador com log e nova tentativa (Decorator) gravando na caixa de saída simulada, aceite guardado por e-mail com página própria, caixa de saída para a coordenação e e-mail de teste; as funcionalidades ainda não publicam eventos |
 | 6 | F08 | a fazer |

@@ -395,27 +395,31 @@ BoundedContext sala implements sala {
     		}
     	}
 
-    	// F12 - Relatório de monitoria.
+    	// F12 - Relatório de monitoria (espelha o código de dominio-sala). Os monitores e os
+    	// professores da sala vêm da Sala (F04). Os anexos (RN003) esperam o armazenamento de arquivos.
     	Aggregate RelatorioMonitoria {
     		Entity RelatorioMonitoria {
     			aggregateRoot
 
     			-RelatorioMonitoriaIdentificador identificador key
+    			// Não muda depois de criado (RN001).
     			-SalaIdentificador sala
+    			// Sempre quem escreve (RN001).
     			-Email monitor
     			// Até 100 caracteres; o texto, até 5.000 (RN003).
     			String titulo
     			-PeriodoCoberto periodo
     			String texto
-    			// Até 3 arquivos PDF ou imagem de até 10 MB.
-    			-Collection<Arquivo> anexos
     			-SituacaoRelatorio situacao
     			DateTime enviadoEm nullable
     			DateTime excluidoEm nullable
 
-    			def void enviar(DateTime momento);
-    			def void marcarExcluido(DateTime momento);
-    			def boolean legivelPor(@Email leitor);
+    			def @RelatorioMonitoria enviar(DateTime momento);
+    			def @RelatorioMonitoria marcarExcluido(DateTime momento);
+    			def boolean rascunho();
+    			def boolean escritoPor(@Email pessoa);
+    			// O autor sempre lê; os leitores da sala, só depois do envio (RN002 e RN006).
+    			def boolean legivelPor(@Email leitor, boolean leitorDaSala);
 
     			Repository RelatorioMonitoriaRepository {
     				@RelatorioMonitoria incluir(@RelatorioMonitoria agregado);
@@ -423,6 +427,10 @@ BoundedContext sala implements sala {
     				@RelatorioMonitoria buscarPorIdentificador(@RelatorioMonitoriaIdentificador identificador);
     				void alterar(@RelatorioMonitoria agregado);
     				void excluir(@RelatorioMonitoriaIdentificador identificador);
+    				// Quem já escreveu relatórios continua lendo-os (RN009).
+    				boolean existePorMonitor(@Email monitor);
+    				// Monitor de alguma sala ativa: pode escrever relatórios (RN001 e RN009).
+    				boolean existeSalaAtivaComMonitor(@Email monitor);
     			}
     		}
 
@@ -431,24 +439,25 @@ BoundedContext sala implements sala {
     			String valor
     		}
 
-    		// Regra: o início não passa do fim, e o fim não está no futuro (RN004).
+    		// Regra: o início não passa do fim (RN004).
     		ValueObject PeriodoCoberto {
     			Date inicio
     			Date fim
+
+    			// O fim não está no futuro (RN004).
+    			def boolean terminaAte(Date dia);
     		}
 
     		enum SituacaoRelatorio {
     			RASCUNHO, ENVIADO, EXCLUIDO
     		}
 
-    		DomainEvent RelatorioEnviado {
-    			-RelatorioMonitoriaIdentificador relatorio
-    		}
-
     		Service RelatorioMonitoriaServico {
     			@RelatorioMonitoria incluir(@RelatorioMonitoria agregado);
     			@RelatorioMonitoria buscar(@RelatorioMonitoriaIdentificador identificador);
+    			// Só o rascunho, sem trocar a sala (RN001 e RN006).
     			void alterar(@RelatorioMonitoria agregado);
+    			// Só o autor, ainda monitor da sala ativa (RN007 e RN009).
     			void enviar(@RelatorioMonitoriaIdentificador identificador);
     			// O rascunho some; o enviado fica só como "excluído" (RN006 e RN008).
     			void excluir(@RelatorioMonitoriaIdentificador identificador);
