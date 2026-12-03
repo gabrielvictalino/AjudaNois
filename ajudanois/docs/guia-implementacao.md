@@ -16,20 +16,22 @@ Resumo do que vale para cada funcionalidade do AjudaNois. Regras completas: `fun
 - Infraestrutura: `<A>Jpa`, `I<A>RepositorioJpa`, `<A>Repositorio`, `<A>AplicacaoRepositorio`. Identificador artificial = `Long` com `IDENTITY`.
 - Aplicação: `<A>Projecao`, `<A>Consulta`, `<A>Ordenacao`, `<A>AplicacaoServico`, `spi/I<A>AplicacaoRepositorio`.
 - Controlador: `@RequestMapping(Backend.PREFIXO + "<subdominio>/<agregado-com-hifen>")`, estende `AgregadoControladorAbstrato`; ação extra = `@PostMapping("{identificador}/<acao>")`.
-- Não mexa em `AutenticacaoRecurso` nem em `AutenticacaoControlador`: o menu usa os papéis, não as autorizações por agregado.
+- Agregado com item no menu: acrescente um atributo com o nome dele em `AutenticacaoRecurso` e receba o serviço dele em `AutenticacaoControlador`, montando com `criarAutorizacoes(Optional.empty())`. No `navegacao.ts`, informe `agregado` no item do menu, que passa a aparecer só com a autorização `buscar`.
 - Nada de `@Service`, `@Repository`, `@Component` nem `@Transactional` (o D5 registra e abre a transação).
 
 ## Frontend: site real, com cada parte separada
 O protótipo HTML serviu só para mostrar o fluxo. O site é um sistema real, bem feito e funcionando, com os componentes do React Bootstrap usados de forma limpa (tabelas, cards, formulários com validação, mensagens de erro). Cada funcionalidade é independente e cada parte dela é uma página separada:
 - **Página da funcionalidade** (o caminho que já está no menu, em `src/app/navegacao.ts`): o ponto de entrada, por exemplo a lista com filtros, com botões ou links que levam às outras partes.
 - **Página de cada parte** (cadastro, edição, detalhes, ação específica): rota própria com URL própria, aberta por botão ou link. Nada de pop-up ou modal, exceto a confirmação curta de "tem certeza?". Cada página tem um caminho de volta para a página da funcionalidade.
-- Rotas da funcionalidade num arquivo próprio `src/app/<pasta-da-funcionalidade>/rotas.tsx`, exportando um `RouteObject[]`, importado e espalhado em `src/app/rotas.tsx` **antes** de `...paginasPendentes` (assim a página real substitui a "em construção"). Mexa em `rotas.tsx` só nessa linha de import e nessa linha de spread.
-- Se precisar de item novo no menu, acrescente em `MENU` de `navegacao.ts` só o item da sua funcionalidade.
-- Chamadas ao backend com `chamarApi` (`src/d5/api.ts`), consultas com TanStack Query (`queryOptions`, `useSuspenseQuery` ou `useQuery`), ações com `useMutation`, erros com `publicar('erro', mensagemErro(erro))` de `useNotificacoes`. Formulários com React Hook Form. Componentes em arquivos `.tsx` com o nome do componente.
+- Rotas declaradas direto em `src/app/rotas.tsx`, dentro de `RotaProtegida` e **antes** de `...paginasPendentes` (assim a página real substitui a "em construção"). Cada rota carrega o componente e o `loader` com `lazy`, e o loader chama `clienteConsultas.ensureQueryData` com o mesmo `queryOptions` que o componente usa. Caminhos no formato `/<subdominio>/<agregado>/<recurso>` ou `/<subdominio>/<agregado>/:id/<recurso>` (por exemplo `/administrativo/materia/:id/alteracao`). A primeira leva ainda usa um `rotas.tsx` por pasta; isso está em [PROXIMOS_PASSOS.md](../../PROXIMOS_PASSOS.md) para corrigir.
+- Se precisar de item novo no menu, acrescente em `MENU` de `navegacao.ts` só o item da sua funcionalidade, com o `agregado`.
+- Chamadas ao backend com `chamarApi` (`src/d5/api.ts`), consultas com TanStack Query (`queryOptions` e `useSuspenseQuery`), ações com `useMutation`, erros com `publicar('erro', mensagemErro(erro))` de `useNotificacoes`. Formulários com React Hook Form. Um componente por arquivo `.tsx`, com o nome do componente.
+- Botões e links de ação aparecem só com a autorização certa: `autorizacoesDe('<agregado>')` para incluir, e as autorizações da instância para alterar, excluir e as ações extras.
+- Ações extras (arquivar, aprovar, convidar...) também são especificadas com exemplos no `Fxx.md` da funcionalidade.
 - Um teste Vitest simples por funcionalidade (por exemplo, a página da funcionalidade mostra os botões e um botão leva à rota certa).
 
 ### Modelo a copiar: F01 (`src/app/tipo-postagem/`)
-Antes de escrever o frontend, leia essa pasta inteira e repita a mesma estrutura, trocando os nomes:
+Antes de escrever o frontend, leia essa pasta inteira e repita o visual e a divisão em páginas, trocando os nomes. Nas rotas, no `useSuspenseQuery` e nas autorizações dos botões, valem as regras acima, mesmo onde a F01 ainda não as segue:
 - `api.ts`: tipos do recurso, `queryOptions` de cada consulta e funções das ações (`chamarApi`).
 - `<Funcionalidade>.tsx` (página da pesquisa): título `h1.h3` com uma frase de explicação e o botão principal à direita (`Link` com `btn btn-primary`); `Card` com `Nav variant="pills"` para a situação e um formulário de busca; filtros guardados na URL com `useSearchParams`; tabela num componente próprio (`Tabela<X>.tsx`) com os links de cada linha.
 - `Inclusao<X>.tsx`, `Alteracao<X>.tsx`, `Detalhes<X>.tsx`, `Exclusao<X>.tsx` e uma página por ação extra: cada uma com o `Voltar` no topo (link "← <Funcionalidade>"), um `Card` e, ao concluir, `navigate` para a pesquisa ou os detalhes com a notificação de sucesso.
