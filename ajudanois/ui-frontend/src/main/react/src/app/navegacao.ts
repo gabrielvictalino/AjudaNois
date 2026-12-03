@@ -107,14 +107,14 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
   F12: {
     codigo: 'F12',
     nome: 'Relatório de monitoria',
-    responsavel: 'a definir',
+    responsavel: 'Júlia',
     fase: 4,
     resumo: 'O monitor escreve relatórios da monitoria, lidos pelo professor da sala e pela coordenação.',
   },
   F13: {
     codigo: 'F13',
     nome: 'Avaliação',
-    responsavel: 'a definir',
+    responsavel: 'Júlia',
     fase: 4,
     resumo:
       'Alunos avaliam o monitor de forma anônima e podem editar, excluir e ocultar as próprias avaliações.',
@@ -122,7 +122,7 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
   EX01: {
     codigo: 'EX01',
     nome: 'Notificações por e-mail',
-    responsavel: 'Vagner',
+    responsavel: 'Extra',
     fase: 5,
     resumo: 'Avisos do sistema enviados por e-mail a quem aceitou recebê-los.',
   },

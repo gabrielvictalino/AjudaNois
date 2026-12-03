@@ -14,7 +14,7 @@ Este arquivo resume o projeto inteiro: as funcionalidades, a arquitetura e, para
 
 ## 1. Funcionalidades
 
-Cada integrante responde pelas funcionalidades da tabela. A complexidade é a do [funcionalidades_oficiais.md](funcionalidades_oficiais.md). Todas alteram dados; nenhuma é só leitura.
+Cada integrante responde pelas funcionalidades da tabela; a EX01 é uma funcionalidade extra, sem responsável. A complexidade é a do [funcionalidades_oficiais.md](funcionalidades_oficiais.md). Todas alteram dados; nenhuma é só leitura.
 
 | Código | Funcionalidade | Responsável | Complexidade | O que faz |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ Cada integrante responde pelas funcionalidades da tabela. A complexidade é a do
 | F11 | Registro de presença | Aline | Média | Chamada pelo link (o aluno marca "Estou presente") ou manual; ligada a uma aula do mural; encerrar, cancelar; painel "Minha presença" do aluno. |
 | F12 | Relatório de monitoria | Júlia | Fácil | O monitor escreve relatórios (rascunho e envio) com até 3 anexos PDF ou imagem; o professor da sala e a coordenação leem. |
 | F13 | Avaliação | Júlia | Fácil | Avaliação avulsa (texto, uma por mês) e avaliação postada pelo professor (1 a 5 estrelas por monitor), sempre anônimas; o aluno edita, exclui e oculta as suas. |
-| EX01 | Notificações por e-mail (extra) | a definir | — | E-mails disparados por eventos das outras funcionalidades, para quem aceitou recebê-los; caixa de saída simulada para a coordenação. |
+| EX01 | Notificações por e-mail | Extra | — | E-mails disparados por eventos das outras funcionalidades, para quem aceitou recebê-los; caixa de saída simulada para a coordenação. |
 
 ### Quem vê o quê
 
