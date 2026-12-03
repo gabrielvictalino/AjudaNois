@@ -24,7 +24,7 @@ Ordem pelas dependências:
 - [x] F02 Gerenciar processo seletivo (Iterator nas perguntas do formulário). O que fica para a F03 está no fim do `F02.md`.
 - [x] F03 inscrição nos processos (PDF das respostas guardado; aluno vê a página do processo).
 - [x] F06 Publicação de postagens (ligar a contagem de postagens da F01).
-- [ ] F05 Atividades (F11, F12 e F13 já estão prontas).
+- [x] F05 Atividades (F11, F12 e F13 já estão prontas). Atividades abertas aparecem no mural da F06; os comentários da F07 ainda não chegam às atividades.
   - [x] F12 Relatório de monitoria (anexos ainda provisórios; o monitor vem da aprovação da F02).
   - [x] F11 Registro de presença.
   - [x] F13 Avaliação (Proxy no anonimato). A avaliação postada aparece no mural da F06.

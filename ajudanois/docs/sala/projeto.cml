@@ -190,26 +190,41 @@ BoundedContext sala implements sala {
     		}
     	}
 
-    	// F05 - Atividades.
+    	// F05 - Atividades (espelha o código de dominio-sala, pacotes atividade e entrega). Como a
+    	// chamada e a avaliação, a atividade tem agregado próprio, ligada à sala pelo identificador, e
+    	// aparece no mural por um bloco próprio, com a etiqueta do tipo do sistema "Atividade" (RN014).
     	Aggregate Atividade {
     		Entity Atividade {
     			aggregateRoot
 
     			-AtividadeIdentificador identificador key
-    			-PostagemIdentificador postagem
+    			// Não muda de sala depois de publicada (RN001).
     			-SalaIdentificador sala
+    			-Email autor
+    			// Até 120 caracteres.
     			String titulo
     			String instrucoes nullable
+    			// Na publicação, depois de agora; na edição, pelo menos 1 hora depois de agora (RN018).
     			DateTime prazo
-    			// Pelo menos uma, percorridas por um Iterator (RN002).
+    			// De 1 a 50, percorridas pelo IteradorQuestoes (Iterator) (RN002).
     			-List<Questao> questoes
     			-RegraAtraso atraso
+    			DateTime publicadaEm
+    			DateTime editadaEm nullable
 
-    			def double totalPontos();
+    			// publicar é estático.
+    			def @Atividade publicar(@SalaIdentificador sala, String titulo, String instrucoes, DateTime prazo, List<@Questao> questoes, @RegraAtraso atraso, @Email autor, DateTime agora);
+    			def @Atividade editada(String titulo, String instrucoes, DateTime prazo, List<@Questao> questoes, @RegraAtraso atraso, DateTime agora);
+    			def @IteradorQuestoes percorrerQuestoes();
+    			def BigDecimal totalPontos();
     			def boolean correcaoAutomatica();
-    			def boolean aceitaEntrega(DateTime momento);
-    			def void alterarPrazo(DateTime novoPrazo, DateTime agora);
-    			def void alterarRegraAtraso(@RegraAtraso regra);
+    			// O atraso é sempre pelo prazo atual (RN018).
+    			def boolean atrasada(DateTime entregueEm);
+    			def long diasAtraso(DateTime entregueEm);
+    			def boolean prazoTerminou(DateTime agora);
+    			def boolean aceitaEntregaEm(DateTime agora);
+    			def void validarEntregaEm(DateTime agora);
+    			def @Nota nota(BigDecimal pontosObtidos, DateTime entregueEm);
 
     			Repository AtividadeRepository {
     				@Atividade incluir(@Atividade agregado);
@@ -217,8 +232,10 @@ BoundedContext sala implements sala {
     				@Atividade buscarPorIdentificador(@AtividadeIdentificador identificador);
     				void alterar(@Atividade agregado);
     				void excluir(@AtividadeIdentificador identificador);
-    				boolean possuiEntrega(@AtividadeIdentificador identificador);
-    				boolean possuiEntregaAtrasada(@AtividadeIdentificador identificador);
+    				boolean possuiEntrega(@AtividadeIdentificador atividade);
+    				boolean possuiEntregaAtrasada(@AtividadeIdentificador atividade);
+    				boolean possuiEntregaDe(@AtividadeIdentificador atividade, @Email aluno);
+    				List<@Atividade> listarPorSala(@SalaIdentificador sala);
     			}
     		}
 
@@ -227,39 +244,106 @@ BoundedContext sala implements sala {
     			String valor
     		}
 
-    		// Questões de marcar têm pelo menos duas opções e gabarito (RN003).
-    		ValueObject Questao {
-    			String enunciado
-    			-TipoPergunta tipo
-    			double pontos
-    			List<String> opcoes
-    			List<Integer> gabarito
-
-    			def boolean deMarcar();
-    			def boolean acertou(List<Integer> marcadas);
+    		// Os mesmos tipos do formulário de inscrição (F02).
+    		enum TipoQuestao {
+    			MULTIPLA_ESCOLHA, CAIXAS_SELECAO, TEXTO_CURTO, TEXTO_LONGO, ENVIO_PDF
     		}
 
+    		// Questões de marcar têm de 2 a 10 opções e gabarito; a múltipla escolha, uma correta (RN003).
+    		ValueObject Questao {
+    			String enunciado
+    			-TipoQuestao tipo
+    			// Maior que zero, com até duas casas (RN002).
+    			BigDecimal pontos
+    			List<String> opcoes
+    			// Posições das opções corretas, começando em 0.
+    			Set<Integer> gabarito
+
+    			def boolean deMarcar();
+    			def boolean acertou(Set<Integer> marcadas);
+    			def BigDecimal pontosPeloGabarito(Set<Integer> marcadas);
+    		}
+
+    		// Iterator das questões, com a posição de cada uma (RN002).
+    		ValueObject IteradorQuestoes {
+    			int proxima
+
+    			def boolean hasNext();
+    			def @Questao next();
+    		}
+
+    		// Cada penalidade entrega a sua estratégia (IPenalidadeAtraso) (RN015).
     		enum TipoPenalidade {
     			NENHUMA, PERCENTUAL_POR_DIA, NOTA_MAXIMA
     		}
 
-    		// Regras de atraso (RN005, RN015 e RN016). A penalidade é um Strategy.
+    		// Regras de atraso (RN005, RN015 e RN016). Sem aceitar atraso, não há penalidade nem prazo final.
     		ValueObject RegraAtraso {
-    			boolean aceitaAtraso
+    			boolean aceita
     			-TipoPenalidade penalidade
+    			// De 1 a 100, só na penalidade por dia.
     			int percentualPorDia nullable
-    			double notaMaxima nullable
+    			// De 0 a 10, só na penalidade de nota máxima.
+    			BigDecimal notaMaxima nullable
     			DateTime prazoFinal nullable
 
-    			def double aplicar(double nota, DateTime prazo, DateTime entregueEm);
+    			def BigDecimal aplicar(BigDecimal nota, long diasAtraso);
+    			// RN017: tudo menos o prazo final.
+    			def boolean mesmasRegras(@RegraAtraso outra);
+    			def boolean prorrogaOuMantemPrazoFinal(@RegraAtraso nova);
+    		}
+
+    		// Nota calculada pelos pontos, desconto do atraso e nota final, de 0 a 10 (RN002 e RN015).
+    		ValueObject Nota {
+    			BigDecimal calculada
+    			BigDecimal desconto
+    			BigDecimal valor
+    			long diasAtraso
+    		}
+
+    		// Strategy (IPenalidadeAtraso): a entrega atrasada vale a nota normal.
+    		Service SemPenalidade {
+    			BigDecimal aplicar(BigDecimal nota, long diasAtraso, @RegraAtraso regra);
+    		}
+
+    		// Strategy (IPenalidadeAtraso): nota × (1 − percentual × dias), nunca abaixo de zero.
+    		Service PenalidadePorDia {
+    			BigDecimal aplicar(BigDecimal nota, long diasAtraso, @RegraAtraso regra);
+    		}
+
+    		// Strategy (IPenalidadeAtraso): no máximo a nota fixa.
+    		Service PenalidadeNotaMaxima {
+    			BigDecimal aplicar(BigDecimal nota, long diasAtraso, @RegraAtraso regra);
+    		}
+
+    		// Avisa os alunos da sala por e-mail (EX01); implementa EventoComEmail.
+    		DomainEvent AtividadePublicada {
+    			-AtividadeIdentificador atividade
+    			-List<Email> destinatarios
+    			String assunto
+    			String texto
+    			String link
     		}
 
     		Service AtividadeServico {
-    			@Atividade publicar(@Atividade agregado);
+    			@AtividadeAutorizacoes criarAutorizacoes(@AtividadeIdentificador identificador);
+    			// Só quem gerencia a sala, em sala ativa (RN001).
+    			@Atividade publicar(@SalaIdentificador sala, String titulo, String instrucoes, DateTime prazo, List<@Questao> questoes, @RegraAtraso atraso);
     			@Atividade buscar(@AtividadeIdentificador identificador);
-    			// Depois da primeira entrega, questões, pontos e gabarito não mudam (RN009).
-    			void alterar(@Atividade agregado);
+    			// Questões bloqueadas depois da primeira entrega (RN009); regras, depois da primeira atrasada (RN017).
+    			void editar(@AtividadeIdentificador identificador, String titulo, String instrucoes, DateTime prazo, List<@Questao> questoes, @RegraAtraso atraso);
+    			// Só sem entregas (RN011).
     			void excluir(@AtividadeIdentificador identificador);
+    		}
+
+    		// Monitor da sala, professor da sala ou coordenador gerenciam; entregar é do aluno da sala.
+    		ValueObject AtividadeAutorizacoes {
+    			boolean incluir
+    			boolean buscar
+    			boolean alterar
+    			boolean excluir
+    			boolean gerenciar
+    			boolean entregar
     		}
     	}
 
@@ -272,14 +356,19 @@ BoundedContext sala implements sala {
     			-AtividadeIdentificador atividade
     			-Email aluno
     			DateTime entregueEm
+    			// Uma por questão, na ordem das questões (RN004).
     			-List<RespostaQuestao> respostas
-    			String comentarioCorrecao nullable
+    			String comentario nullable
+    			// Quando todas as questões passaram a ter pontos (RN007).
+    			DateTime corrigidaEm nullable
 
-    			def void corrigirAutomaticamente(List<@Questao> questoes);
-    			def void pontuar(int questao, double pontos);
+    			// entregar é estático; as de marcar saem pontuadas pelo gabarito (RN006).
+    			def @Entrega entregar(@Atividade atividade, @Email aluno, List<@RespostaQuestao> respostas, DateTime agora);
+    			def @Entrega corrigir(@Atividade atividade, Map<Integer, BigDecimal> pontos, String comentario, DateTime agora);
     			def boolean corrigida();
-    			// Pontos obtidos sobre o total, de 0 a 10 (RN002).
-    			def double notaCalculada(double totalPontos);
+    			def @SituacaoEntrega situacao();
+    			def BigDecimal pontosObtidos();
+    			def @Nota nota(@Atividade atividade);
 
     			Repository EntregaRepository {
     				@Entrega incluir(@Entrega agregado);
@@ -287,7 +376,8 @@ BoundedContext sala implements sala {
     				@Entrega buscarPorIdentificador(@EntregaIdentificador identificador);
     				void alterar(@Entrega agregado);
     				void excluir(@EntregaIdentificador identificador);
-    				boolean existePorAtividadeEAluno(@AtividadeIdentificador atividade, @Email aluno);
+    				@Entrega buscarPorAtividadeEAluno(@AtividadeIdentificador atividade, @Email aluno);
+    				List<@Entrega> listarPorAtividade(@AtividadeIdentificador atividade);
     			}
     		}
 
@@ -296,38 +386,49 @@ BoundedContext sala implements sala {
     			String valor
     		}
 
+    		// As marcadas, o texto ou o PDF, conforme o tipo da questão, e os pontos quando já pontuada.
     		ValueObject RespostaQuestao {
-    			int questao
     			String texto nullable
-    			List<Integer> marcadas
-    			-Arquivo arquivo nullable
-    			double pontos nullable
+    			Set<Integer> marcadas
+    			-ArquivoPdf arquivo nullable
+    			BigDecimal pontos nullable
     		}
 
-    		// Calculada: "pendente" e "não entregue" valem para quem ainda não tem entrega.
+    		// PDF de até 5 MB (RN004).
+    		ValueObject ArquivoPdf {
+    			String nome
+    			Blob conteudo
+    		}
+
+    		// Calculada: "pendente" e "não entregue" valem para quem ainda não tem entrega (RN010).
     		enum SituacaoEntrega {
     			PENDENTE, AGUARDANDO_CORRECAO, CORRIGIDA, NAO_ENTREGUE
     		}
 
-    		DomainEvent AtividadeEntregue {
-    			-EntregaIdentificador entrega
-    		}
-
+    		// A revisão mudou a nota: avisa o aluno por e-mail (RN008 e EX01).
     		DomainEvent NotaRevisada {
     			-EntregaIdentificador entrega
     			-Email aluno
+    			BigDecimal notaAnterior
+    			BigDecimal notaNova
     		}
 
     		Service EntregaServico {
-    			@Entrega entregar(@Entrega agregado);
+    			@EntregaAutorizacoes criarAutorizacoes(@EntregaIdentificador identificador);
+    			// Só alunos da sala, uma vez, dentro do prazo ou do prazo final (RN004, RN005 e RN016).
+    			@Entrega entregar(@AtividadeIdentificador atividade, List<@RespostaQuestao> respostas);
     			@Entrega buscar(@EntregaIdentificador identificador);
-    			void corrigir(@EntregaIdentificador identificador, List<@RespostaQuestao> correcoes, String comentario);
-    			void revisarCorrecao(@EntregaIdentificador identificador, List<@RespostaQuestao> correcoes, String comentario);
+    			@Entrega corrigir(@EntregaIdentificador identificador, Map<Integer, BigDecimal> pontos, String comentario);
+    			@SituacaoEntrega situacao(@Atividade atividade, @Entrega entrega);
     		}
 
-    		// Strategy: correção automática (todas as questões de marcar) ou manual (RN006 e RN007).
-    		Service CorrecaoServico {
-    			void corrigir(@Entrega entrega, @Atividade atividade);
+    		// O próprio aluno e quem gerencia veem a entrega (RN013); só quem gerencia corrige.
+    		ValueObject EntregaAutorizacoes {
+    			boolean incluir
+    			boolean buscar
+    			boolean alterar
+    			boolean excluir
+    			boolean corrigir
     		}
     	}
 

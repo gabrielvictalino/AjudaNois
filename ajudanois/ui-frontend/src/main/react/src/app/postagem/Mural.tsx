@@ -2,6 +2,8 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Card, Form } from 'react-bootstrap';
 import { Link, useSearchParams, type LoaderFunctionArgs } from 'react-router';
 import { clienteConsultas } from '../../d5';
+import { AtividadesNoMural } from '../atividade/AtividadesNoMural';
+import { consultaAtividadesDaSala } from '../atividade/api';
 import { AvaliacaoNoMural } from '../avaliacao/AvaliacaoNoMural';
 import { consultaAvaliacaoNoMural } from '../avaliacao/api';
 import { ChamadasNoMural } from '../chamada/ChamadasNoMural';
@@ -21,6 +23,7 @@ export const loader = ({ request }: LoaderFunctionArgs) => {
       .then((dados) =>
         Promise.all([
           clienteConsultas.ensureQueryData(consultaChamadasAbertas(sala, dados.papel === 'ALUNO')),
+          clienteConsultas.ensureQueryData(consultaAtividadesDaSala(sala)),
           leAvaliacao(dados.papel) &&
             clienteConsultas.ensureQueryData(
               consultaAvaliacaoNoMural(sala, dados.papel === 'ALUNO'),
@@ -79,6 +82,7 @@ export function Mural() {
             </div>
             <ChamadasNoMural sala={sala} aluno={!equipe} />
             {leAvaliacao(dados.papel) && <AvaliacaoNoMural sala={sala} aluno={!equipe} />}
+            <AtividadesNoMural sala={sala} />
             <Card className="shadow-sm mb-3">
               <Card.Body className="py-2">
                 <Form.Group controlId="mural-tipo" className="d-flex align-items-center gap-2">
