@@ -27,6 +27,7 @@ Ordem pelas dependências:
 - [ ] F05 Atividades, F11 Registro de presença, F12 Relatório de monitoria e F13 Avaliação (Proxy no anonimato).
   - [x] F12 Relatório de monitoria (anexos e monitores pela F02 ainda provisórios; ver `ajudanois/docs/sala/funcionalidades/F12.md`).
 - [ ] F07 Canal de comunicação.
+- [x] F07 Canal de comunicação (comentários das postagens só no modelo, à espera da F06).
 - [ ] EX01: fazer as funcionalidades publicarem os eventos de e-mail. O guia mostra como, na seção "Como avisar por e-mail".
 - [ ] F08 Certificados de monitoria.
 

@@ -6,6 +6,7 @@ import java.util.Objects;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioAutorizacoes;
+import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.RelatorioMonitoriaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemAutorizacoes;
@@ -30,12 +31,14 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final NotificacaoAutorizacoes notificacao;
 	private final RelatorioMonitoriaAutorizacoes relatorioMonitoria;
 	private final ProcessoSeletivoAutorizacoes processoSeletivo;
+	private final ConversaAutorizacoes conversa;
 
 	public AutenticacaoRecurso(String usuario, List<String> autorizacoes, UsuarioAutorizacoes usuarioAgregado,
 			MateriaAutorizacoes materia, SalaAutorizacoes sala, TipoPostagemAutorizacoes tipoPostagem,
 			HistoricoAcademicoAutorizacoes historicoAcademico, NotificacaoAutorizacoes notificacao,
 			RelatorioMonitoriaAutorizacoes relatorioMonitoria,
 			ProcessoSeletivoAutorizacoes processoSeletivo) {
+			ConversaAutorizacoes conversa) {
 		super(usuario);
 		this.autorizacoes = List.copyOf(Objects.requireNonNull(autorizacoes));
 		this.usuarioAgregado = Objects.requireNonNull(usuarioAgregado);
@@ -46,6 +49,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.notificacao = Objects.requireNonNull(notificacao);
 		this.relatorioMonitoria = Objects.requireNonNull(relatorioMonitoria);
 		this.processoSeletivo = Objects.requireNonNull(processoSeletivo);
+		this.conversa = Objects.requireNonNull(conversa);
 	}
 
 	/** Papéis do usuário (COORDENADOR, PROFESSOR ou ALUNO). */
@@ -87,5 +91,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public ProcessoSeletivoAutorizacoes getProcessoSeletivo() {
 		return processoSeletivo;
+	public ConversaAutorizacoes getConversa() {
+		return conversa;
 	}
 }

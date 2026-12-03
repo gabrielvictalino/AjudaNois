@@ -12,21 +12,24 @@ ContextMap {
 
 BoundedContext comunicacao implements comunicacao {
     Module comunicacao {
-    	// F07 - Canal de comunicação: os três canais.
+    	// F07 - Canal de comunicação: os três canais. Quem participa do chat e dos comentários
+    	// vem da sala (F04), por isso a conversa guarda só a sala, e não a lista de pessoas.
     	Aggregate Conversa {
     		Entity Conversa {
     			aggregateRoot
 
     			-ConversaIdentificador identificador key
     			-TipoConversa tipo
-    			// Só na conversa individual: exatamente duas pessoas (RN002).
-    			-Collection<Email> pessoas
-    			// Só no chat geral da sala (RN004).
+    			// Só na conversa individual: exatamente duas pessoas diferentes (RN002).
+    			-Set<Email> pessoas
+    			// No chat geral da sala (RN004) e nos comentários (RN003).
     			-SalaIdentificador sala nullable
-    			// Só nos comentários de uma postagem (RN003).
-    			-PostagemIdentificador postagem nullable
+    			// Só nos comentários de uma postagem (RN003). Provisório até a F06.
+    			-PostagemReferencia postagem nullable
 
     			def boolean individual();
+    			def boolean envolve(@Email pessoa);
+    			def @Email outraPessoa(@Email pessoa);
 
     			Repository ConversaRepository {
     				@Conversa incluir(@Conversa agregado);
@@ -35,6 +38,11 @@ BoundedContext comunicacao implements comunicacao {
     				void alterar(@Conversa agregado);
     				void excluir(@ConversaIdentificador identificador);
     				boolean existeIndividual(@Email pessoa, @Email outra);
+    				@Conversa buscarIndividual(@Email pessoa, @Email outra);
+    				boolean existeChatDaSala(@SalaIdentificador sala);
+    				@Conversa buscarChatDaSala(@SalaIdentificador sala);
+    				boolean existeComentarios(@PostagemReferencia postagem);
+    				@Conversa buscarComentarios(@PostagemReferencia postagem);
     				boolean compartilhamSalaAtiva(@Email pessoa, @Email outra);
     			}
     		}
@@ -44,15 +52,28 @@ BoundedContext comunicacao implements comunicacao {
     			String valor
     		}
 
+    		// Identificador da postagem da F06, guardado até ela chegar.
+    		ValueObject PostagemReferencia {
+    			String valor
+    		}
+
     		enum TipoConversa {
     			INDIVIDUAL, COMENTARIOS, CHAT_DA_SALA
     		}
 
+    		// O que quem está logado pode fazer na conversa (RN002, RN004, RN011 a RN013).
+    		ValueObject AcessoConversa {
+    			boolean ler
+    			boolean escrever
+    			boolean moderar
+    		}
+
     		Service ConversaServico {
+    			@AcessoConversa acesso(@Conversa conversa);
     			@Conversa buscar(@ConversaIdentificador identificador);
     			@Conversa iniciarIndividual(@Email pessoa);
-    			@Conversa criarChatDaSala(@SalaIdentificador sala);
-    			@Conversa criarComentarios(@PostagemIdentificador postagem);
+    			@Conversa abrirChatDaSala(@SalaIdentificador sala);
+    			@Conversa abrirComentarios(@SalaIdentificador sala, @PostagemReferencia postagem);
     		}
     	}
 
@@ -66,18 +87,20 @@ BoundedContext comunicacao implements comunicacao {
     			-Email autor
     			// Texto de até 2.000 caracteres, um anexo de até 10 MB, ou os dois (RN005).
     			String texto nullable
-    			-Arquivo anexo nullable
+    			-AnexoMensagem anexo nullable
     			-MensagemIdentificador respostaA nullable
     			DateTime enviadaEm
     			DateTime editadaEm nullable
     			-SituacaoMensagem situacao
-    			-Collection<LeituraMensagem> leituras
+    			-List<LeituraMensagem> leituras
 
     			// Editar zera as leituras (RN007).
-    			def void editar(String texto, @Arquivo anexo, DateTime momento);
-    			def void apagar();
-    			def void ocultar();
-    			def void marcarComoLida(@Email leitor, DateTime momento);
+    			def @Mensagem editar(@Email editor, String texto, @AnexoMensagem anexo, DateTime momento);
+    			def @Mensagem apagar(@Email quem);
+    			def @Mensagem ocultar();
+    			def @Mensagem marcarComoLida(@Email leitor, DateTime momento);
+    			def boolean lidaPor(@Email leitor);
+    			def String trecho();
 
     			Repository MensagemRepository {
     				@Mensagem incluir(@Mensagem agregado);
@@ -85,12 +108,20 @@ BoundedContext comunicacao implements comunicacao {
     				@Mensagem buscarPorIdentificador(@MensagemIdentificador identificador);
     				void alterar(@Mensagem agregado);
     				void excluir(@MensagemIdentificador identificador);
+    				List<@MensagemIdentificador> naoLidas(@ConversaIdentificador conversa, @Email leitor);
     			}
     		}
 
     		// artificial
     		ValueObject MensagemIdentificador {
     			String valor
+    		}
+
+    		// O arquivo anexado: um só, de qualquer formato, até 10 MB (RN005).
+    		ValueObject AnexoMensagem {
+    			String nome
+    			String tipoConteudo
+    			Blob conteudo
     		}
 
     		// "Mensagem apagada" (RN008) e "ocultada pela moderação" (RN011).
@@ -103,20 +134,27 @@ BoundedContext comunicacao implements comunicacao {
     			DateTime lidaEm
     		}
 
+    		// RN014: mensagem nova na conversa individual (EX01).
     		DomainEvent MensagemEnviada {
-    			-MensagemIdentificador mensagem
+    			-Email destinatario
+    			-Email remetente
+    			-ConversaIdentificador conversa
+    			String trecho
     		}
 
+    		// RN014: resposta a uma mensagem da pessoa no chat ou nos comentários (EX01).
     		DomainEvent MensagemRespondida {
-    			-MensagemIdentificador mensagem
     			-Email autorDaOriginal
+    			-Email quemRespondeu
+    			-ConversaIdentificador conversa
+    			String trecho
     		}
 
     		Service MensagemServico {
-    			@Mensagem enviar(@Mensagem agregado);
+    			@Mensagem enviar(@ConversaIdentificador conversa, String texto, @AnexoMensagem anexo, @MensagemIdentificador respostaA);
     			@Mensagem buscar(@MensagemIdentificador identificador);
-    			void editar(@MensagemIdentificador identificador, String texto, @Arquivo anexo);
-    			void apagar(@MensagemIdentificador identificador);
+    			void editar(@MensagemIdentificador identificador, String texto, @AnexoMensagem anexo);
+    			void excluir(@MensagemIdentificador identificador);
     			void ocultar(@MensagemIdentificador identificador);
     			void marcarConversaComoLida(@ConversaIdentificador conversa);
     		}

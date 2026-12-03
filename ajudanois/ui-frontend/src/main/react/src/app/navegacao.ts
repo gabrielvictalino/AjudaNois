@@ -167,6 +167,7 @@ export const MENU: SecaoMenu[] = [
       {
         rotulo: 'Mensagens',
         caminho: '/comunicacao/conversa/pesquisa',
+        agregado: 'conversa',
         titulo: 'Mensagens',
         funcionalidade: 'F07',
         papeis: TODOS,
