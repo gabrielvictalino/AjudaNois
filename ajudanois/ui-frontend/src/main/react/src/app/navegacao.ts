@@ -198,6 +198,7 @@ export const MENU: SecaoMenu[] = [
       {
         rotulo: 'Certificados',
         caminho: '/certificacao/certificado/pesquisa',
+        agregado: 'certificado',
         titulo: 'Certificados de monitoria',
         funcionalidade: 'F08',
         papeis: TODOS,
@@ -276,7 +277,8 @@ export const MENU: SecaoMenu[] = [
       },
       {
         rotulo: 'Configurações de certificado',
-        caminho: '/certificacao/configuracao/alteracao',
+        caminho: '/certificacao/configuracao/visualizacao',
+        agregado: 'assinatura',
         titulo: 'Assinatura e horas dos certificados',
         funcionalidade: 'F08',
         papeis: ['COORDENADOR'],

@@ -29,10 +29,10 @@ Ordem pelas dependências:
   - [x] F11 Registro de presença.
   - [x] F13 Avaliação (Proxy no anonimato). A avaliação postada aparece no mural da F06.
 - [x] F07 Canal de comunicação (comentários das postagens ligados à F06).
-- [ ] EX01: fazer as funcionalidades publicarem os eventos de e-mail. O guia mostra como, na seção "Como avisar por e-mail".
+- [x] EX01: as funcionalidades publicam os eventos de e-mail. O guia mostra como, na seção "Como avisar por e-mail".
   - [x] F02, F06 e F07 publicam os eventos. F11, F12 e F13 não mandam e-mail, porque a R003 da EX01 só cita F02, F05, F06, F07 e F08.
-  - [ ] F05 (nota revisada) e F08 (certificado), nas próprias funcionalidades.
-- [ ] F08 Certificados de monitoria.
+  - [x] F05 (atividade publicada e nota revisada) e F08 (certificado aprovado, recusado, cancelado e reemitido).
+- [x] F08 Certificados de monitoria (o certificado de exemplo do Bruno é gerado ao iniciar, porque 2026.2 ainda não terminou).
 
 Cada uma segue a ordem das skills: especificação, testes, projeto (`.cml`), domínio, banco, infraestrutura, backend e frontend. Depois vêm o teste no navegador e a linha na seção 11 do planejamento.
 

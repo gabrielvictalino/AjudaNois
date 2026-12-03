@@ -52,6 +52,13 @@ export const rotas: RouteObject[] = [
         }),
       },
       {
+        // Verificação pública do certificado (F08 RN015): qualquer pessoa, sem login.
+        path: 'certificacao/certificado/verificacao',
+        lazy: async () => ({
+          Component: (await import('./certificado/VerificacaoCertificado')).VerificacaoCertificado,
+        }),
+      },
+      {
         Component: RotaProtegida,
         // Erros dos loaders das rotas filhas, exibidos dentro do layout, com o menu
         ErrorBoundary: ErroRota,
@@ -372,7 +379,11 @@ export const rotas: RouteObject[] = [
             () => import('./inscricao/MinhaInscricao'),
             'MinhaInscricao',
           ),
-          pagina('sala/atividade/pesquisa', () => import('./atividade/AtividadesSala'), 'AtividadesSala'),
+          pagina(
+            'sala/atividade/pesquisa',
+            () => import('./atividade/AtividadesSala'),
+            'AtividadesSala',
+          ),
           pagina(
             'sala/atividade/inclusao',
             () => import('./atividade/InclusaoAtividade'),
@@ -412,6 +423,56 @@ export const rotas: RouteObject[] = [
             'sala/entrega/:id/correcao',
             () => import('./atividade/CorrecaoEntrega'),
             'CorrecaoEntrega',
+          ),
+          pagina(
+            'certificacao/certificado/pesquisa',
+            () => import('./certificado/Certificados'),
+            'Certificados',
+          ),
+          pagina(
+            'certificacao/certificado/geracao',
+            () => import('./certificado/GeracaoCertificados'),
+            'GeracaoCertificados',
+          ),
+          pagina(
+            'certificacao/certificado/:id/visualizacao',
+            () => import('./certificado/DetalhesCertificado'),
+            'DetalhesCertificado',
+          ),
+          pagina(
+            'certificacao/certificado/:id/aprovacao',
+            () => import('./certificado/AprovacaoCertificado'),
+            'AprovacaoCertificado',
+          ),
+          pagina(
+            'certificacao/certificado/:id/recusa',
+            () => import('./certificado/RecusaCertificado'),
+            'RecusaCertificado',
+          ),
+          pagina(
+            'certificacao/configuracao/visualizacao',
+            () => import('./configuracao-certificado/ConfiguracoesCertificado'),
+            'ConfiguracoesCertificado',
+          ),
+          pagina(
+            'certificacao/assinatura/inclusao',
+            () => import('./configuracao-certificado/InclusaoAssinatura'),
+            'InclusaoAssinatura',
+          ),
+          pagina(
+            'certificacao/assinatura/:id/alteracao',
+            () => import('./configuracao-certificado/AlteracaoAssinatura'),
+            'AlteracaoAssinatura',
+          ),
+          pagina(
+            'certificacao/assinatura/:id/exclusao',
+            () => import('./configuracao-certificado/ExclusaoAssinatura'),
+            'ExclusaoAssinatura',
+          ),
+          pagina(
+            'certificacao/configuracao-horas/:id/alteracao',
+            () => import('./configuracao-certificado/AlteracaoHoras'),
+            'AlteracaoHoras',
           ),
           ...paginasPendentes,
         ],

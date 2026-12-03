@@ -6,6 +6,8 @@ import java.util.Objects;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioAutorizacoes;
+import br.com.ajudanois.ajudanois.dominio.certificacao.assinatura.AssinaturaAutorizacoes;
+import br.com.ajudanois.ajudanois.dominio.certificacao.certificado.CertificadoAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.RelatorioMonitoriaAutorizacoes;
@@ -36,6 +38,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final ConversaAutorizacoes conversa;
 	private final ChamadaAutorizacoes chamada;
 	private final InscricaoAutorizacoes inscricao;
+	private final CertificadoAutorizacoes certificado;
+	private final AssinaturaAutorizacoes assinatura;
 
 	public AutenticacaoRecurso(String usuario, List<String> autorizacoes, UsuarioAutorizacoes usuarioAgregado,
 			MateriaAutorizacoes materia, SalaAutorizacoes sala, TipoPostagemAutorizacoes tipoPostagem,
@@ -44,7 +48,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 			ProcessoSeletivoAutorizacoes processoSeletivo,
 			ConversaAutorizacoes conversa,
 			ChamadaAutorizacoes chamada,
-			InscricaoAutorizacoes inscricao) {
+			InscricaoAutorizacoes inscricao,
+			CertificadoAutorizacoes certificado, AssinaturaAutorizacoes assinatura) {
 		super(usuario);
 		this.autorizacoes = List.copyOf(Objects.requireNonNull(autorizacoes));
 		this.usuarioAgregado = Objects.requireNonNull(usuarioAgregado);
@@ -58,6 +63,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.conversa = Objects.requireNonNull(conversa);
 		this.chamada = Objects.requireNonNull(chamada);
 		this.inscricao = Objects.requireNonNull(inscricao);
+		this.certificado = Objects.requireNonNull(certificado);
+		this.assinatura = Objects.requireNonNull(assinatura);
 	}
 
 	/** Papéis do usuário (COORDENADOR, PROFESSOR ou ALUNO). */
@@ -113,5 +120,15 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	/** Autorizações da inscrição (F03); {@code buscar} é o menu "Processos abertos" do aluno. */
 	public InscricaoAutorizacoes getInscricao() {
 		return inscricao;
+	}
+
+	/** Autorizações do certificado (F08); {@code buscar} é a página "Certificados". */
+	public CertificadoAutorizacoes getCertificado() {
+		return certificado;
+	}
+
+	/** Autorizações da assinatura (F08); {@code buscar} é a página de configurações da coordenação. */
+	public AssinaturaAutorizacoes getAssinatura() {
+		return assinatura;
 	}
 }

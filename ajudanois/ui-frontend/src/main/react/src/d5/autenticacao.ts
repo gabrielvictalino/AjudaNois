@@ -61,6 +61,8 @@ export function autenticar(usuario: string, senha: string): Promise<Usuario> {
 }
 
 export async function entrar(usuario: string, senha: string): Promise<Usuario> {
+  // Uma sessão que ficou aberta (de outra aba ou de outra conta) não pode continuar valendo.
+  await encerrarSessao();
   const autenticado = await autenticar(usuario, senha);
   // Dados guardados de outra conta não podem aparecer para quem acabou de entrar.
   clienteConsultas.clear();

@@ -27,7 +27,7 @@ BoundedContext certificacao implements certificacao {
     			-Semestre semestre
     			-List<SalaIdentificador> salas
     			-SituacaoCertificado situacao
-    			// Vazio: "sem horas complementares: limite de monitorias atingido" (RN005).
+    			// Zero: "sem horas complementares: limite de monitorias atingido" (RN005).
     			int horas nullable
     			Date emitidoEm nullable
     			-CopiaAssinatura assinatura nullable
@@ -37,11 +37,14 @@ BoundedContext certificacao implements certificacao {
     			int versao
     			-List<EventoCertificado> historico
 
-    			def void aprovar(@CodigoCertificado codigo, int horas, @CopiaAssinatura assinatura, @Email responsavel, DateTime momento);
-    			def void recusar(String justificativa, @Email responsavel, DateTime momento);
-    			def void reabrir(@Email responsavel, DateTime momento);
-    			def @Certificado reemitir(@CodigoCertificado codigo, int horas, @CopiaAssinatura assinatura, @Email responsavel, DateTime momento);
-    			def void cancelar(@Email responsavel, DateTime momento);
+    			def @Certificado aprovar(@CodigoCertificado codigo, int horas, @CopiaAssinatura assinatura, @Email responsavel, String observacao, DateTime momento);
+    			def @Certificado recusar(String justificativa, @Email responsavel, DateTime momento);
+    			def @Certificado reabrir(@Email responsavel, DateTime momento);
+    			def @Certificado cancelar(@Email responsavel, DateTime momento);
+    			// RN011: a versão atual é cancelada por ter sido substituída.
+    			def @Certificado substituir(@Email responsavel, DateTime momento);
+    			def @Certificado reemitida(@CodigoCertificado codigo, int horasAtuais, @CopiaAssinatura assinatura, @Email responsavel, DateTime momento);
+    			def boolean ocupaVagaComHoras();
     			def boolean valido();
 
     			Repository CertificadoRepository {
@@ -50,11 +53,14 @@ BoundedContext certificacao implements certificacao {
     				@Certificado buscarPorIdentificador(@CertificadoIdentificador identificador);
     				void alterar(@Certificado agregado);
     				void excluir(@CertificadoIdentificador identificador);
+    				boolean existePara(@Email monitor, @MateriaIdentificador materia, @Semestre semestre);
     				// Um certificado ativo por monitor, matéria e semestre (RN010).
     				boolean existeAtivo(@Email monitor, @MateriaIdentificador materia, @Semestre semestre);
-    				int contarMonitoriasComHoras(@Email monitor);
-    				boolean existePorCodigo(@CodigoCertificado codigo);
+    				int contarComHoras(@Email monitor);
+    				int somarHoras(@Email monitor);
+    				long contarCodigosDoAno(int ano);
     				@Certificado buscarPorCodigo(@CodigoCertificado codigo);
+    				boolean existePorMonitor(@Email monitor);
     			}
     		}
 
@@ -72,60 +78,111 @@ BoundedContext certificacao implements certificacao {
     			AGUARDANDO_AVAL, DISPONIVEL, RECUSADO, CANCELADO
     		}
 
-    		// O certificado guarda a assinatura usada, que não muda depois (RN002).
-    		ValueObject CopiaAssinatura {
-    			String nome
-    			String cargo
-    			-Arquivo imagem nullable
-    		}
-
     		enum TipoEventoCertificado {
     			GERACAO, APROVACAO, RECUSA, REABERTURA, REEMISSAO, CANCELAMENTO
     		}
 
-    		// Uma linha do histórico do certificado (RN016).
+    		// Uma linha do histórico do certificado (RN016); "Sistema" na geração automática.
     		ValueObject EventoCertificado {
     			-TipoEventoCertificado tipo
     			DateTime data
     			String responsavel
     		}
 
+    		// Aluno aprovado num processo seletivo (F02) do semestre, com as salas em que foi alocado (RN006).
+    		ValueObject Monitoria {
+    			-Email aluno
+    			-MateriaIdentificador materia
+    			-Semestre semestre
+    			-List<SalaIdentificador> salas
+    		}
+
+    		// RN007.
+    		ValueObject PreviaAval {
+    			int horasPrevistas
+    			int monitoriasComHorasUsadas
+    			int limiteMonitorias
+    		}
+
+    		// RN013.
+    		ValueObject ResumoHoras {
+    			int monitoriasComHorasUsadas
+    			int limiteMonitorias
+    			int totalHoras
+    		}
+
+    		// O que vai escrito no PDF (RN014).
+    		ValueObject ConteudoCertificado {
+    			String monitor
+    			String materia
+    			String semestre
+    			List<String> salas
+    			int horas
+    			Date emitidoEm
+    			int versao
+    			String assinaturaNome
+    			String assinaturaCargo
+    			-ImagemAssinatura assinaturaImagem nullable
+    			String codigo
+    		}
+
+    		// Avisos por e-mail ao monitor (RN017), enviados pela EX01.
     		DomainEvent CertificadoAprovado {
     			-CertificadoIdentificador certificado
     			-Email monitor
+    			String materia
+    			String semestre
+    			String codigo
     		}
 
     		DomainEvent CertificadoRecusado {
     			-CertificadoIdentificador certificado
     			-Email monitor
+    			String materia
+    			String semestre
+    			String justificativa
     		}
 
     		DomainEvent CertificadoReemitido {
     			-CertificadoIdentificador certificado
     			-Email monitor
+    			String materia
+    			String semestre
+    			String codigo
     		}
 
     		DomainEvent CertificadoCancelado {
     			-CertificadoIdentificador certificado
     			-Email monitor
+    			String materia
+    			String semestre
     		}
 
     		Service CertificadoServico {
-    			// No último dia do semestre, um certificado por monitoria (RN006).
-    			void gerarDoSemestre(@Semestre semestre);
-    			@Certificado buscar(@CertificadoIdentificador identificador);
+    			// RN006: a coordenação pede a geração de um semestre terminado.
+    			int gerarDoSemestre(@Semestre semestre);
+    			// RN006: o sistema gera no último dia do semestre.
+    			int gerarAutomaticamente(Date hoje);
+    			@PreviaAval previaAval(@CertificadoIdentificador identificador);
     			void aprovar(@CertificadoIdentificador identificador, String observacao);
     			void recusar(@CertificadoIdentificador identificador, String justificativa);
     			void reabrir(@CertificadoIdentificador identificador);
-    			void reemitir(@CertificadoIdentificador identificador);
+    			@CertificadoIdentificador reemitir(@CertificadoIdentificador identificador);
     			void cancelar(@CertificadoIdentificador identificador);
+    			@ResumoHoras resumo();
     			// Sem login (RN015).
     			@Certificado verificar(@CodigoCertificado codigo);
     		}
 
+    		// Monitorias lidas da seleção (F02) e das salas (F04).
+    		Service Monitorias {
+    			List<@Monitoria> doSemestre(@Semestre semestre);
+    			boolean ehMonitor(@Email aluno);
+    		}
+
     		// O roteiro de geração do PDF é um Template method (RN014).
-    		Service GeracaoPdfCertificadoServico {
-    			@Arquivo gerar(@Certificado certificado);
+    		Service ModeloPdfCertificado {
+    			Blob gerar(@ConteudoCertificado conteudo);
     		}
     	}
 
@@ -137,11 +194,10 @@ BoundedContext certificacao implements certificacao {
     			-AssinaturaIdentificador identificador key
     			String nome
     			String cargo
-    			// PNG ou JPG de até 500 KB.
-    			-Arquivo imagem nullable
+    			-ImagemAssinatura imagem nullable
 
     			def @CopiaAssinatura copiar();
-    			def void removerImagem();
+    			def @Assinatura removerImagem();
 
     			Repository AssinaturaRepository {
     				@Assinatura incluir(@Assinatura agregado);
@@ -149,7 +205,7 @@ BoundedContext certificacao implements certificacao {
     				@Assinatura buscarPorIdentificador(@AssinaturaIdentificador identificador);
     				void alterar(@Assinatura agregado);
     				void excluir(@AssinaturaIdentificador identificador);
-    				boolean existeAlguma();
+    				@Assinatura atual();
     			}
     		}
 
@@ -158,9 +214,22 @@ BoundedContext certificacao implements certificacao {
     			String valor
     		}
 
+    		// PNG ou JPG de até 500 KB (RN001).
+    		ValueObject ImagemAssinatura {
+    			String tipo
+    			Blob conteudo
+    		}
+
+    		// O certificado guarda a assinatura usada, que não muda depois (RN002).
+    		ValueObject CopiaAssinatura {
+    			String nome
+    			String cargo
+    			-ImagemAssinatura imagem nullable
+    		}
+
     		Service AssinaturaServico {
     			@Assinatura incluir(@Assinatura agregado);
-    			@Assinatura buscar(@AssinaturaIdentificador identificador);
+    			@Assinatura atual();
     			void alterar(@Assinatura agregado);
     			void removerImagem(@AssinaturaIdentificador identificador);
     			void excluir(@AssinaturaIdentificador identificador);
@@ -185,6 +254,7 @@ BoundedContext certificacao implements certificacao {
     				@ConfiguracaoHoras buscarPorIdentificador(@ConfiguracaoHorasIdentificador identificador);
     				void alterar(@ConfiguracaoHoras agregado);
     				void excluir(@ConfiguracaoHorasIdentificador identificador);
+    				@ConfiguracaoHoras atual();
     			}
     		}
 
@@ -194,7 +264,7 @@ BoundedContext certificacao implements certificacao {
     		}
 
     		Service ConfiguracaoHorasServico {
-    			@ConfiguracaoHoras buscar(@ConfiguracaoHorasIdentificador identificador);
+    			@ConfiguracaoHoras atual();
     			void alterar(@ConfiguracaoHoras agregado);
     		}
     	}
