@@ -9,7 +9,8 @@ export const CAMINHO_EXCLUIDAS = '/administrativo/sala/excluidas';
 export const CAMINHO_ENTRADA = '/administrativo/sala/entrada';
 export const CAMINHO_NOVA_SALA = '/administrativo/sala/inclusao';
 
-export const caminhoSala = (id: string) => `/administrativo/sala/${encodeURIComponent(id)}/visualizacao`;
+export const caminhoSala = (id: string) =>
+  `/administrativo/sala/${encodeURIComponent(id)}/visualizacao`;
 export const caminhoParticipantes = (id: string) =>
   `/administrativo/sala/${encodeURIComponent(id)}/participantes`;
 
@@ -158,7 +159,8 @@ const acao = (identificador: string, nome: string, corpo?: unknown) =>
 export const criarSala = (dados: DadosSala) =>
   chamarApi<{ identificador: string }>(`${BASE}/criar`, { method: 'POST', corpo: dados });
 
-export const editarSala = (identificador: string, dados: DadosSala) => acao(identificador, 'editar', dados);
+export const editarSala = (identificador: string, dados: DadosSala) =>
+  acao(identificador, 'editar', dados);
 
 export const arquivarSala = (identificador: string, arquivar: boolean) =>
   acao(identificador, arquivar ? 'arquivar' : 'desarquivar');

@@ -1,8 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Card, Form, InputGroup, Nav, Spinner } from 'react-bootstrap';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Button, Card, Form, InputGroup, Nav } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { Link, useSearchParams } from 'react-router';
-import { mensagemErro } from '../../d5';
+import { Link, useSearchParams, type LoaderFunctionArgs } from 'react-router';
+import { clienteConsultas } from '../../d5';
 import { consultaTipos, type Pesquisa } from './api';
 import { TabelaTipos } from './TabelaTipos';
 
@@ -14,6 +14,18 @@ const SITUACOES = [
   { valor: 'desativados', rotulo: 'Desativados' },
 ] as const;
 
+function consultaDaPagina(parametros: URLSearchParams) {
+  const situacao = parametros.get('situacao') ?? 'todos';
+  const pesquisa: Pesquisa = {
+    nome: parametros.get('nome') || undefined,
+    ativo: situacao === 'ativos' ? true : situacao === 'desativados' ? false : undefined,
+  };
+  return consultaTipos(pesquisa);
+}
+
+export const loader = ({ request }: LoaderFunctionArgs) =>
+  clienteConsultas.ensureQueryData(consultaDaPagina(new URL(request.url).searchParams));
+
 /**
  * Página da F01 - Gerenciamento de postagens: a lista dos tipos, com filtro por situação e busca
  * pelo nome guardados na URL. Cadastro, edição, detalhes e exclusão abrem em páginas próprias.
@@ -22,11 +34,7 @@ export function TiposPostagem() {
   const [parametros, setParametros] = useSearchParams();
   const situacao = parametros.get('situacao') ?? 'todos';
   const nome = parametros.get('nome') ?? '';
-  const pesquisa: Pesquisa = {
-    nome: nome || undefined,
-    ativo: situacao === 'ativos' ? true : situacao === 'desativados' ? false : undefined,
-  };
-  const consulta = useQuery(consultaTipos(pesquisa));
+  const { data: tipos } = useSuspenseQuery(consultaDaPagina(parametros));
   const { register, handleSubmit } = useForm({ values: { nome } });
 
   const filtrar = (mudancas: Record<string, string>) => {
@@ -73,7 +81,11 @@ export function TiposPostagem() {
             style={{ maxWidth: '20rem' }}
           >
             <InputGroup size="sm">
-              <Form.Control aria-label="Buscar pelo nome" placeholder="Buscar pelo nome" {...register('nome')} />
+              <Form.Control
+                aria-label="Buscar pelo nome"
+                placeholder="Buscar pelo nome"
+                {...register('nome')}
+              />
               <Button type="submit" variant="outline-secondary">
                 Buscar
               </Button>
@@ -81,20 +93,11 @@ export function TiposPostagem() {
           </Form>
         </Card.Header>
         <Card.Body className="p-0">
-          {consulta.isPending && (
-            <div className="p-4 text-center">
-              <Spinner animation="border" role="status" />
-            </div>
-          )}
-          {consulta.isError && (
-            <Alert variant="danger" className="m-3">
-              {mensagemErro(consulta.error)}
-            </Alert>
-          )}
-          {consulta.data?.length === 0 && (
+          {tipos.length === 0 ? (
             <p className="text-secondary p-4 mb-0">Nenhum tipo de postagem encontrado.</p>
+          ) : (
+            <TabelaTipos tipos={tipos} />
           )}
-          {consulta.data && consulta.data.length > 0 && <TabelaTipos tipos={consulta.data} />}
         </Card.Body>
       </Card>
     </div>

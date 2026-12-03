@@ -50,11 +50,18 @@ export function consultaMaterias(pesquisa: Pesquisa = {}) {
   });
 }
 
-export function consultaMateria(identificador: string) {
+export function consultaInclusaoMateria() {
   return queryOptions({
-    queryKey: [...chaveMaterias, 'materia', identificador],
+    queryKey: [...chaveMaterias, 'inclusao'],
+    queryFn: () => chamarApi(`${BASE}/inclusao`),
+  });
+}
+
+export function consultaMateria(identificador: string, operacao: 'alteracao' | 'exclusao') {
+  return queryOptions({
+    queryKey: [...chaveMaterias, operacao, identificador],
     queryFn: async () =>
-      (await chamarApi<{ agregado: Materia }>(`${BASE}/${identificador}/alteracao`)).agregado,
+      (await chamarApi<{ agregado: Materia }>(`${BASE}/${identificador}/${operacao}`)).agregado,
   });
 }
 

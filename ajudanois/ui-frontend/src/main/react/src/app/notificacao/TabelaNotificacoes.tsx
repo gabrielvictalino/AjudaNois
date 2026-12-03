@@ -26,7 +26,7 @@ export function TabelaNotificacoes({ notificacoes }: Props) {
             <td>{email.assunto}</td>
             <td className="text-end">
               <Link
-                to={`/comunicacao/notificacoes/caixa-de-saida/${email.identificador}`}
+                to={`/comunicacao/notificacao/${email.identificador}/visualizacao`}
                 className="btn btn-sm btn-outline-primary"
                 aria-label={`Ler o e-mail "${email.assunto}" para ${email.destinatario}`}
               >

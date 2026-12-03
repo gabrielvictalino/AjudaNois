@@ -1,6 +1,7 @@
 import { Button, Card, Col, Row } from 'react-bootstrap';
-import { Link, useParams } from 'react-router';
-import { caminhoParticipantes, formatarData } from './api';
+import { Link, useParams, type LoaderFunctionArgs } from 'react-router';
+import { clienteConsultas } from '../../d5';
+import { caminhoParticipantes, consultaSala, formatarData } from './api';
 import { CabecalhoSala } from './CabecalhoSala';
 import { useAcoesSala } from './useAcoesSala';
 
@@ -10,6 +11,9 @@ const PAPEIS = {
   ALUNO: 'Você é aluno desta sala.',
   COORDENACAO: 'Você vê esta sala como coordenação.',
 };
+
+export const loader = ({ params }: LoaderFunctionArgs) =>
+  clienteConsultas.ensureQueryData(consultaSala(params['id']!));
 
 /**
  * Página da sala (visão geral): cabeçalho com nome, matéria, professores e monitores, as abas da
@@ -72,7 +76,10 @@ export function SalaVisualizacao() {
                     Pessoas da sala
                   </Link>
                   {a.alterar && (
-                    <Link to={`/administrativo/sala/${encodeURIComponent(id)}/alteracao`} className="btn btn-primary">
+                    <Link
+                      to={`/administrativo/sala/${encodeURIComponent(id)}/alteracao`}
+                      className="btn btn-primary"
+                    >
                       Editar
                     </Link>
                   )}
@@ -95,7 +102,11 @@ export function SalaVisualizacao() {
                     </Button>
                   )}
                   {a.restaurar && (
-                    <Button variant="outline-success" disabled={acoes.pendente} onClick={() => acoes.restaurar(pedido)}>
+                    <Button
+                      variant="outline-success"
+                      disabled={acoes.pendente}
+                      onClick={() => acoes.restaurar(pedido)}
+                    >
                       Restaurar sala
                     </Button>
                   )}
@@ -108,7 +119,11 @@ export function SalaVisualizacao() {
                     </Link>
                   )}
                   {a.sair && (
-                    <Button variant="outline-danger" disabled={acoes.pendente} onClick={() => acoes.sair(pedido)}>
+                    <Button
+                      variant="outline-danger"
+                      disabled={acoes.pendente}
+                      onClick={() => acoes.sair(pedido)}
+                    >
                       Sair da sala
                     </Button>
                   )}
@@ -119,8 +134,8 @@ export function SalaVisualizacao() {
               <Card className="shadow-sm">
                 <Card.Header className="bg-white fw-semibold">Por onde começar</Card.Header>
                 <Card.Body className="small">
-                  Use as abas acima para ir ao mural, às atividades, à presença, ao chat e às outras páginas da
-                  sala.
+                  Use as abas acima para ir ao mural, às atividades, à presença, ao chat e às outras
+                  páginas da sala.
                 </Card.Body>
               </Card>
             </Col>

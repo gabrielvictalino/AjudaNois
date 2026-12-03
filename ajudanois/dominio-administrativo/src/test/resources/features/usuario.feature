@@ -47,6 +47,12 @@ Funcionalidade: Gerenciar usuários (F09)
     Então o usuário "ana@aluno.edu" fica com a situação "ATIVO"
     E a senha de "ana@aluno.edu" fica guardada codificada
 
+  Cenário: Primeiro acesso sem aceite de e-mails mantém o convite pendente (EX01 R001)
+    Dado que existe o usuário pendente "ana@aluno.edu" com o papel "ALUNO"
+    Quando "ana@aluno.edu" tenta o primeiro acesso sem aceitar notificações
+    Então a ação é rejeitada com a mensagem "É preciso aceitar receber notificações por e-mail para criar a conta"
+    E o convite de "ana@aluno.edu" continua pendente
+
   Cenário: A senha tem no mínimo 8 caracteres (RN004)
     Dado que existe o usuário pendente "ana@aluno.edu" com o papel "ALUNO"
     Quando "ana@aluno.edu" faz o primeiro acesso com o nome "Ana Souza", a matrícula "2024100011" e a senha "curta"

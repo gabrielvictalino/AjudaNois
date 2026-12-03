@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-export const CAMINHO_CAIXA_SAIDA = '/comunicacao/notificacoes/caixa-de-saida';
+export const CAMINHO_CAIXA_SAIDA = '/comunicacao/notificacao/pesquisa';
 
 export function Voltar() {
   return (

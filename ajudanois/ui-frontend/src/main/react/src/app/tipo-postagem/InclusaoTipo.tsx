@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
-import { mensagemErro, useNotificacoes } from '../../d5';
-import { chaveTiposPostagem, incluirTipo, PALETA } from './api';
+import { clienteConsultas as cliente, mensagemErro, useNotificacoes } from '../../d5';
+import { chaveTiposPostagem, consultaInclusaoTipo, incluirTipo, PALETA } from './api';
 import { FormularioTipo, type DadosTipo } from './FormularioTipo';
 import { CAMINHO_TIPOS, Voltar } from './Voltar';
+
+export const loader = () => cliente.ensureQueryData(consultaInclusaoTipo());
 
 /** Criação de um tipo personalizado, que começa ativo. */
 export function InclusaoTipo() {

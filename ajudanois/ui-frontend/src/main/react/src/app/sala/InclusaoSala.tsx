@@ -1,9 +1,18 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
-import { mensagemErro, useNotificacoes } from '../../d5';
-import { CAMINHO_SALAS, caminhoSala, chaveSalas, criarSala, type DadosSala } from './api';
+import { clienteConsultas as cliente, mensagemErro, useNotificacoes } from '../../d5';
+import {
+  CAMINHO_SALAS,
+  caminhoSala,
+  chaveSalas,
+  consultaMateriasParaSala,
+  criarSala,
+  type DadosSala,
+} from './api';
 import { FormularioSala } from './FormularioSala';
 import { Voltar } from './Voltar';
+
+export const loader = () => cliente.ensureQueryData(consultaMateriasParaSala);
 
 /** Criação de uma sala (RN001): quem cria entra como professor e o código é gerado pelo sistema. */
 export function InclusaoSala() {

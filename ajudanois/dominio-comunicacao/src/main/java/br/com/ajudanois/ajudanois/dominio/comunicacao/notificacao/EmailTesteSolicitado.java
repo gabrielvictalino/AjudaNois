@@ -8,7 +8,7 @@ import br.com.ajudanois.ajudanois.dominio.evento.IEventoComEmail;
 
 /** Evento de exemplo: a coordenação pediu um e-mail de teste para si mesma. */
 public record EmailTesteSolicitado(Email solicitante) implements IEventoComEmail {
-	public static final String LINK = "/comunicacao/notificacoes/caixa-de-saida";
+	public static final String LINK = "/comunicacao/notificacao/pesquisa";
 
 	public EmailTesteSolicitado {
 		Objects.requireNonNull(solicitante);

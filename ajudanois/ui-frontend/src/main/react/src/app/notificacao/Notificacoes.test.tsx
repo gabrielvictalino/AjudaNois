@@ -54,18 +54,24 @@ describe('EX01 - Notificações por e-mail', () => {
   });
 
   it('lista a caixa de saída com o link para ler cada e-mail', async () => {
-    renderizar('/comunicacao/notificacoes/caixa-de-saida');
+    renderizar('/comunicacao/notificacao/pesquisa');
 
-    expect(await screen.findByRole('heading', { name: 'Caixa de saída de e-mails' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Caixa de saída de e-mails' }),
+    ).toBeInTheDocument();
     expect(await screen.findByText('Resultado do processo seletivo')).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'Ler o e-mail "Resultado do processo seletivo" para ana@aluno.edu' }),
-    ).toHaveAttribute('href', '/comunicacao/notificacoes/caixa-de-saida/4');
-    expect(screen.getByRole('button', { name: 'Enviar e-mail de teste para mim' })).toBeInTheDocument();
+      screen.getByRole('link', {
+        name: 'Ler o e-mail "Resultado do processo seletivo" para ana@aluno.edu',
+      }),
+    ).toHaveAttribute('href', '/comunicacao/notificacao/4/visualizacao');
+    expect(
+      screen.getByRole('button', { name: 'Enviar e-mail de teste para mim' }),
+    ).toBeInTheDocument();
   });
 
   it('busca pelo destinatário ou assunto pela URL', async () => {
-    const roteador = renderizar('/comunicacao/notificacoes/caixa-de-saida');
+    const roteador = renderizar('/comunicacao/notificacao/pesquisa');
 
     await userEvent.type(
       await screen.findByRole('textbox', { name: 'Buscar por destinatário ou assunto' }),
@@ -75,18 +81,23 @@ describe('EX01 - Notificações por e-mail', () => {
 
     expect(roteador.state.location.search).toBe('?termo=ana');
     await vi.waitFor(() =>
-      expect(fetchFalso).toHaveBeenCalledWith(expect.stringContaining('termo=ana'), expect.anything()),
+      expect(fetchFalso).toHaveBeenCalledWith(
+        expect.stringContaining('termo=ana'),
+        expect.anything(),
+      ),
     );
   });
 
   it('exige marcar o aceite e depois mostra que ele é permanente', async () => {
-    renderizar('/comunicacao/notificacoes/preferencias');
+    renderizar('/comunicacao/preferencia-notificacao/visualizacao');
 
     const salvar = await screen.findByRole('button', { name: 'Salvar' });
     await userEvent.click(salvar);
     expect(await screen.findByText('Marque a opção para aceitar.')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Aceito receber notificações por e-mail' }));
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: 'Aceito receber notificações por e-mail' }),
+    );
     await userEvent.click(salvar);
 
     expect(await screen.findByText(/O aceite é permanente/)).toBeInTheDocument();

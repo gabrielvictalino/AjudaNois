@@ -1,10 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
-import { Alert, Badge, Card, Spinner } from 'react-bootstrap';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Alert, Badge, Card } from 'react-bootstrap';
 import { Link } from 'react-router';
-import { mensagemErro } from '../../d5';
+import { clienteConsultas } from '../../d5';
 import { consultaHistorico, formatarDataHora } from './api';
 import { TabelaDisciplinas } from './TabelaDisciplinas';
 import { CAMINHO_CONFERENCIA, CAMINHO_ENVIO } from './Voltar';
+
+export const loader = () => clienteConsultas.ensureQueryData(consultaHistorico());
 
 /**
  * Página do menu "Histórico acadêmico" (F03): mostra o histórico confirmado do aluno, avisa quando
@@ -12,7 +14,7 @@ import { CAMINHO_CONFERENCIA, CAMINHO_ENVIO } from './Voltar';
  * no semestre atual (RN001).
  */
 export function HistoricoAcademico() {
-  const consulta = useQuery(consultaHistorico());
+  const consulta = useSuspenseQuery(consultaHistorico());
   const historico = consulta.data;
 
   return (
@@ -33,11 +35,11 @@ export function HistoricoAcademico() {
         )}
       </div>
 
-      {consulta.isPending && <Spinner animation="border" role="status" />}
-      {consulta.isError && <Alert variant="danger">{mensagemErro(consulta.error)}</Alert>}
-
       {historico?.pendente && (
-        <Alert variant="warning" className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <Alert
+          variant="warning"
+          className="d-flex flex-wrap justify-content-between align-items-center gap-2"
+        >
           <span>
             O histórico enviado em {formatarDataHora(historico.pendente.enviadoEm)} aguarda a sua
             conferência. Ele só passa a valer depois que você confirmar as disciplinas.

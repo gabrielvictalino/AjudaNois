@@ -1,10 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Card, Form, InputGroup, Spinner } from 'react-bootstrap';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { Button, Card, Form, InputGroup } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useSearchParams } from 'react-router';
-import { mensagemErro, useNotificacoes } from '../../d5';
+import { useSearchParams, type LoaderFunctionArgs } from 'react-router';
+import { clienteConsultas as cliente, mensagemErro, useNotificacoes } from '../../d5';
 import { chaveNotificacoes, consultaCaixaSaida, enviarEmailTeste } from './api';
 import { TabelaNotificacoes } from './TabelaNotificacoes';
+
+export const loader = ({ request }: LoaderFunctionArgs) =>
+  cliente.ensureQueryData(consultaCaixaSaida(new URL(request.url).searchParams.get('termo') ?? ''));
 
 /**
  * Página da coordenação com a caixa de saída simulada do EX01: como não há servidor de e-mail,
@@ -13,12 +16,10 @@ import { TabelaNotificacoes } from './TabelaNotificacoes';
 export function CaixaSaida() {
   const [parametros, setParametros] = useSearchParams();
   const termo = parametros.get('termo') ?? '';
-  const consulta = useQuery(consultaCaixaSaida(termo));
+  const { data: emails } = useSuspenseQuery(consultaCaixaSaida(termo));
   const { register, handleSubmit } = useForm({ values: { termo } });
   const clienteConsultas = useQueryClient();
   const { publicar } = useNotificacoes();
-  // Depois de um erro (por exemplo, quem não é da coordenação), não mostra a lista guardada em cache.
-  const emails = consulta.isError ? undefined : consulta.data;
 
   const teste = useMutation({
     mutationFn: enviarEmailTeste,
@@ -77,22 +78,13 @@ export function CaixaSaida() {
           </Form>
         </Card.Header>
         <Card.Body className="p-0">
-          {consulta.isPending && (
-            <div className="p-4 text-center">
-              <Spinner animation="border" role="status" />
-            </div>
-          )}
-          {consulta.isError && (
-            <Alert variant="danger" className="m-3">
-              {mensagemErro(consulta.error)}
-            </Alert>
-          )}
-          {emails?.length === 0 && (
+          {emails.length === 0 ? (
             <p className="text-secondary p-4 mb-0">
               {termo ? 'Nenhum e-mail encontrado para essa busca.' : 'Nenhum e-mail enviado ainda.'}
             </p>
+          ) : (
+            <TabelaNotificacoes notificacoes={emails} />
           )}
-          {emails && emails.length > 0 && <TabelaNotificacoes notificacoes={emails} />}
         </Card.Body>
       </Card>
     </div>

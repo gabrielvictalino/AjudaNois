@@ -169,6 +169,17 @@ public final class UsuarioStepDefinitions {
 				true));
 	}
 
+	@Quando("{string} tenta o primeiro acesso sem aceitar notificações")
+	public void tentarPrimeiroAcessoSemAceite(String email) {
+		executar(() -> servico.concluirPrimeiroAcesso(new Email(email), CODIGO, "Ana", Optional.of("2024100011"),
+				"senha-segura", false));
+	}
+
+	@Entao("o convite de {string} continua pendente")
+	public void conferirConvitePendente(String email) {
+		assertEquals(SituacaoUsuario.CONVITE_PENDENTE, usuario(email).getSituacao());
+	}
+
 	@Quando("eu removo o usuário {string}")
 	public void euRemovoOUsuario(String email) {
 		executar(() -> servico.remover(new Email(email)));

@@ -1,10 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Alert, Badge, Button, Card, Col, Row, Spinner } from 'react-bootstrap';
-import { Link, useNavigate, useParams } from 'react-router';
-import { mensagemErro, useNotificacoes } from '../../d5';
-import { acaoUsuario, consultaUsuario, linkConvite } from './api';
-import { BadgePapel, BadgeSituacao, CabecalhoPagina, Confirmacao } from './componentes';
+import { Alert, Badge, Button, Card, Row } from 'react-bootstrap';
+import { Link, useNavigate, useParams, type LoaderFunctionArgs } from 'react-router';
+import { clienteConsultas as cliente, mensagemErro, useNotificacoes } from '../../d5';
+import { acaoUsuario, caminhoUsuario, consultaUsuario, linkConvite } from './api';
+import { CampoUsuario } from './CampoUsuario';
+import { BadgePapel } from './BadgePapel';
+import { BadgeSituacao } from './BadgeSituacao';
+import { CabecalhoPagina } from './CabecalhoPagina';
+import { Confirmacao } from './Confirmacao';
 
 const ACOES = {
   'reenviar-convite': {
@@ -33,23 +37,17 @@ const ACOES = {
 
 type Acao = keyof typeof ACOES;
 
-function Campo({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
-  return (
-    <Col sm={6} className="mb-3">
-      <div className="small text-secondary">{rotulo}</div>
-      <div>{children}</div>
-    </Col>
-  );
-}
+export const loader = ({ params }: LoaderFunctionArgs) =>
+  cliente.ensureQueryData(consultaUsuario(params['id']!));
 
 /** Detalhes de um usuário e as ações da F09 sobre ele (RN003, RN006, RN007 e RN011). */
 export function UsuarioDetalhe() {
-  const email = useParams()['email'] ?? '';
+  const email = useParams()['id'] ?? '';
   const navegar = useNavigate();
   const { publicar } = useNotificacoes();
   const clienteConsultas = useQueryClient();
   const [confirmando, setConfirmando] = useState<Acao | null>(null);
-  const { data, isPending, isError, error } = useQuery(consultaUsuario(email));
+  const { data } = useSuspenseQuery(consultaUsuario(email));
 
   const { mutate, isPending: executando } = useMutation({
     mutationFn: (acao: Acao) => acaoUsuario(email, acao),
@@ -67,24 +65,7 @@ export function UsuarioDetalhe() {
     onError: (erro) => publicar('erro', mensagemErro(erro)),
   });
 
-  if (isPending) {
-    return (
-      <div className="text-center py-5">
-        <Spinner animation="border" size="sm" /> Carregando...
-      </div>
-    );
-  }
-  if (isError) {
-    return (
-      <div>
-        <CabecalhoPagina titulo="Usuário" trilha={[{ rotulo: email }]} />
-        <Alert variant="danger">{mensagemErro(error)}</Alert>
-      </div>
-    );
-  }
-
   const { agregado: usuario, autorizacoes } = data;
-  const codificado = encodeURIComponent(usuario.email);
   const removido = usuario.situacao === 'REMOVIDO';
   const acaoAtual = confirmando ? ACOES[confirmando] : null;
 
@@ -101,7 +82,7 @@ export function UsuarioDetalhe() {
         acoes={
           <>
             <Link
-              to={`/administrativo/usuario/historico/${codificado}`}
+              to={caminhoUsuario(usuario.email, 'historico')}
               className="btn btn-outline-secondary"
             >
               Histórico
@@ -122,8 +103,8 @@ export function UsuarioDetalhe() {
       {removido && (
         <Alert variant="secondary">
           Este usuário foi removido e não consegue entrar. Para devolver o acesso,{' '}
-          <Link to="/administrativo/usuario/autorizar">autorize o e-mail de novo</Link> com o mesmo
-          papel; o histórico é recuperado.
+          <Link to="/administrativo/usuario/autorizacao">autorize o e-mail de novo</Link> com o
+          mesmo papel; o histórico é recuperado.
         </Alert>
       )}
 
@@ -170,20 +151,20 @@ export function UsuarioDetalhe() {
         <Card.Header className="bg-white fw-semibold">Dados</Card.Header>
         <Card.Body className="pb-0">
           <Row>
-            <Campo rotulo="E-mail">{usuario.email}</Campo>
-            <Campo rotulo="Papel">
+            <CampoUsuario rotulo="E-mail">{usuario.email}</CampoUsuario>
+            <CampoUsuario rotulo="Papel">
               <BadgePapel papel={usuario.papel} />{' '}
               <span className="small text-secondary">(definido na autorização, não muda)</span>
-            </Campo>
-            <Campo rotulo="Nome">
+            </CampoUsuario>
+            <CampoUsuario rotulo="Nome">
               {usuario.nome ?? <span className="text-secondary">Informado no primeiro acesso</span>}
-            </Campo>
+            </CampoUsuario>
             {usuario.papel === 'ALUNO' && (
-              <Campo rotulo="Matrícula">
+              <CampoUsuario rotulo="Matrícula">
                 {usuario.matricula ?? (
                   <span className="text-secondary">Informada no primeiro acesso</span>
                 )}
-              </Campo>
+              </CampoUsuario>
             )}
           </Row>
         </Card.Body>
@@ -195,7 +176,7 @@ export function UsuarioDetalhe() {
             <span className="fw-semibold">Matérias que leciona</span>
             {!removido && autorizacoes.alterarMaterias && (
               <Link
-                to={`/administrativo/usuario/materias/${codificado}`}
+                to={caminhoUsuario(usuario.email, 'materias')}
                 className="btn btn-sm btn-outline-primary"
               >
                 Editar matérias

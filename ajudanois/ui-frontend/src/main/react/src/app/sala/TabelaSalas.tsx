@@ -33,7 +33,10 @@ export function TabelaSalas({ salas, gestor, acoes }: Props) {
               {sala.situacao === 'EXCLUIDA' ? (
                 <span className="fw-semibold">{sala.nome}</span>
               ) : (
-                <Link to={caminhoSala(sala.identificador)} className="fw-semibold text-decoration-none">
+                <Link
+                  to={caminhoSala(sala.identificador)}
+                  className="fw-semibold text-decoration-none"
+                >
                   {sala.nome}
                 </Link>
               )}
@@ -53,7 +56,10 @@ export function TabelaSalas({ salas, gestor, acoes }: Props) {
             <td>
               <div className="d-flex justify-content-end flex-wrap gap-2">
                 {sala.situacao !== 'EXCLUIDA' && (
-                  <Link to={caminhoSala(sala.identificador)} className="btn btn-sm btn-outline-primary">
+                  <Link
+                    to={caminhoSala(sala.identificador)}
+                    className="btn btn-sm btn-outline-primary"
+                  >
                     Abrir
                   </Link>
                 )}

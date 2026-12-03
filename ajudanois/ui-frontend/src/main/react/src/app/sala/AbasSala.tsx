@@ -21,7 +21,11 @@ export function AbasSala({ sala }: Props) {
       aria-label="Abas da sala"
     >
       <Nav.Item>
-        <Nav.Link as={NavLink} to={`/administrativo/sala/${encodeURIComponent(sala)}/visualizacao`} end>
+        <Nav.Link
+          as={NavLink}
+          to={`/administrativo/sala/${encodeURIComponent(sala)}/visualizacao`}
+          end
+        >
           Visão geral
         </Nav.Link>
       </Nav.Item>

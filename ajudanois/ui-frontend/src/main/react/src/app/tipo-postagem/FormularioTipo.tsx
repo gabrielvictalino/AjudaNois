@@ -94,7 +94,8 @@ export function FormularioTipo({ inicial, rotuloSalvar, salvando, aoSalvar }: Pr
           </Form.Group>
 
           <p className="mb-3">
-            Prévia da etiqueta: <Etiqueta nome={nome} cor={COR_VALIDA.test(cor) ? cor : '#FFFFFF'} />
+            Prévia da etiqueta:{' '}
+            <Etiqueta nome={nome} cor={COR_VALIDA.test(cor) ? cor : '#FFFFFF'} />
           </p>
 
           <div className="d-flex gap-2">

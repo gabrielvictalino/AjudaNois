@@ -1,21 +1,24 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import {
-  Alert,
-  Button,
-  Card,
-  Col,
-  Form,
-  Nav,
-  Pagination,
-  Row,
-  Spinner,
-  Table,
-} from 'react-bootstrap';
-import { Link, useSearchParams } from 'react-router';
-import { mensagemErro } from '../../d5';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Button, Card, Col, Form, Nav, Pagination, Row, Table } from 'react-bootstrap';
+import { Link, useSearchParams, type LoaderFunctionArgs } from 'react-router';
+import { clienteConsultas } from '../../d5';
 import { NOMES_PAPEIS, type Papel } from '../navegacao';
-import { consultaUsuarios, TAMANHO_PAGINA } from './api';
-import { BadgePapel, BadgeSituacao, CabecalhoPagina } from './componentes';
+import { caminhoUsuario, consultaUsuarios, TAMANHO_PAGINA } from './api';
+import { BadgePapel } from './BadgePapel';
+import { BadgeSituacao } from './BadgeSituacao';
+import { CabecalhoPagina } from './CabecalhoPagina';
+
+function consultaDaPagina(parametros: URLSearchParams) {
+  return consultaUsuarios({
+    termo: parametros.get('termo') ?? '',
+    papel: parametros.get('papel') ?? '',
+    situacao: parametros.get('situacao') ?? '',
+    indicePagina: Number(parametros.get('pagina') ?? '0'),
+  });
+}
+
+export const loader = ({ request }: LoaderFunctionArgs) =>
+  clienteConsultas.ensureQueryData(consultaDaPagina(new URL(request.url).searchParams));
 
 const ABAS = [
   { rotulo: 'Todos', situacao: '' },
@@ -34,10 +37,7 @@ export function UsuarioPesquisa() {
   const papel = parametros.get('papel') ?? '';
   const situacao = parametros.get('situacao') ?? '';
   const pagina = Number(parametros.get('pagina') ?? '0');
-  const { data, isPending, isError, error, isFetching } = useQuery({
-    ...consultaUsuarios({ termo, papel, situacao, indicePagina: pagina }),
-    placeholderData: keepPreviousData,
-  });
+  const { data } = useSuspenseQuery(consultaDaPagina(parametros));
 
   function comParametros(alteracoes: Record<string, string>): string {
     const novos = new URLSearchParams(parametros);
@@ -68,7 +68,7 @@ export function UsuarioPesquisa() {
     );
   }
 
-  const total = data?.resultado.total ?? 0;
+  const total = data.resultado.total;
   const paginas = Math.ceil(total / TAMANHO_PAGINA);
 
   return (
@@ -77,7 +77,7 @@ export function UsuarioPesquisa() {
         titulo="Usuários"
         descricao="Só entra na plataforma quem tem o e-mail autorizado pela coordenação."
         acoes={
-          <Link to="/administrativo/usuario/autorizar" className="btn btn-primary">
+          <Link to="/administrativo/usuario/autorizacao" className="btn btn-primary">
             Autorizar e-mails
           </Link>
         }
@@ -131,24 +131,13 @@ export function UsuarioPesquisa() {
         </Row>
       </Form>
 
-      {isError && <Alert variant="danger">{mensagemErro(error)}</Alert>}
-
       <Card className="shadow-sm">
-        {isPending ? (
-          <Card.Body className="text-center py-5">
-            <Spinner animation="border" size="sm" /> Carregando usuários...
-          </Card.Body>
-        ) : total === 0 ? (
+        {total === 0 ? (
           <Card.Body className="text-center text-secondary py-5">
             Nenhum usuário encontrado.
           </Card.Body>
         ) : (
-          <Table
-            hover
-            responsive
-            className="mb-0 align-middle"
-            style={{ opacity: isFetching ? 0.6 : 1 }}
-          >
+          <Table hover responsive className="mb-0 align-middle">
             <thead className="table-light">
               <tr>
                 <th>Usuário</th>
@@ -159,7 +148,7 @@ export function UsuarioPesquisa() {
               </tr>
             </thead>
             <tbody>
-              {data?.resultado.projecoes.map((usuario) => (
+              {data.resultado.projecoes.map((usuario) => (
                 <tr key={usuario.identificador}>
                   <td>
                     <div className="fw-semibold">{usuario.nome ?? 'Ainda não entrou'}</div>
@@ -174,7 +163,7 @@ export function UsuarioPesquisa() {
                   <td>{usuario.matricula ?? <span className="text-secondary">—</span>}</td>
                   <td className="text-end">
                     <Link
-                      to={`/administrativo/usuario/ver/${encodeURIComponent(usuario.identificador)}`}
+                      to={caminhoUsuario(usuario.identificador, 'visualizacao')}
                       className="btn btn-sm btn-outline-primary"
                     >
                       Detalhes

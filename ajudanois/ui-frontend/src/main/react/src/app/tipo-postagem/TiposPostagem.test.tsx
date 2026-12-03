@@ -100,7 +100,9 @@ describe('F01 - Tipos de postagem', () => {
 
     await userEvent.click(await screen.findByRole('link', { name: 'Novo tipo de postagem' }));
 
-    expect(await screen.findByRole('heading', { name: 'Novo tipo de postagem' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Novo tipo de postagem' }),
+    ).toBeInTheDocument();
     expect(roteador.state.location.pathname).toBe('/sala/tipo-postagem/inclusao');
   });
 

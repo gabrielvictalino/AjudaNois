@@ -6,7 +6,7 @@ import { Link } from 'react-router';
 import { mensagemErro, useNotificacoes } from '../../d5';
 import { NOMES_PAPEIS, type Papel } from '../navegacao';
 import { autorizarEmails, separarMaterias, type ResultadoAutorizacao } from './api';
-import { CabecalhoPagina } from './componentes';
+import { CabecalhoPagina } from './CabecalhoPagina';
 
 interface Campos {
   emails: string;

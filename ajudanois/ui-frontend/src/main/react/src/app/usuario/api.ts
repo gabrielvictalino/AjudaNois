@@ -69,6 +69,14 @@ function caminho(email: string, acao: string): string {
   return `${BASE}/${encodeURIComponent(email)}/${acao}`;
 }
 
+/** Caminho de uma página da F09 sobre o usuário (`/administrativo/usuario/:id/<recurso>`). */
+export function caminhoUsuario(
+  email: string,
+  recurso: 'visualizacao' | 'historico' | 'materias',
+): string {
+  return `/administrativo/usuario/${encodeURIComponent(email)}/${recurso}`;
+}
+
 export function consultaUsuarios(filtros: Filtros) {
   const parametros = new URLSearchParams({
     ordenacao: 'IDENTIFICADOR',

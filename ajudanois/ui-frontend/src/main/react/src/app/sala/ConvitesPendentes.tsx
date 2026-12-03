@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { Button, Card, ListGroup } from 'react-bootstrap';
 import { useNavigate } from 'react-router';
 import { mensagemErro, useNotificacoes } from '../../d5';
@@ -13,7 +13,7 @@ import {
 
 /** Convites por e-mail que o aluno ainda pode aceitar ou recusar (RN008). */
 export function ConvitesPendentes() {
-  const convites = useQuery(consultaMeusConvites);
+  const convites = useSuspenseQuery(consultaMeusConvites);
   const clienteConsultas = useQueryClient();
   const navegar = useNavigate();
   const { publicar } = useNotificacoes();
@@ -47,7 +47,8 @@ export function ConvitesPendentes() {
             <div>
               <div className="fw-semibold">{convite.nome}</div>
               <small className="text-secondary">
-                {convite.materiaCodigo} · {convite.materiaNome} · vale até {formatarData(convite.validade)}
+                {convite.materiaCodigo} · {convite.materiaNome} · vale até{' '}
+                {formatarData(convite.validade)}
               </small>
             </div>
             <div className="d-flex gap-2">

@@ -1,0 +1,16 @@
+// Primeira leva do AjudaNois. Os nomes físicos seguem o mapeamento JPA.
+// As referências indicam as chaves estrangeiras das coleções.
+
+Table COM_ACEITE_NOTIFICACAO {
+  USU_EMAIL varchar(254) [pk, not null]
+  ACE_EM timestamp [not null]
+}
+
+Table COM_NOTIFICACAO {
+  NOT_ID bigint [pk, increment]
+  USU_EMAIL varchar(254) [not null]
+  NOT_ASSUNTO varchar(200) [not null]
+  NOT_TEXTO varchar(4000) [not null]
+  NOT_LINK varchar(500) [not null]
+  NOT_ENVIADA_EM timestamp [not null]
+}

@@ -194,7 +194,7 @@ export const MENU: SecaoMenu[] = [
       },
       {
         rotulo: 'Notificações por e-mail',
-        caminho: '/comunicacao/notificacoes/preferencias',
+        caminho: '/comunicacao/preferencia-notificacao/visualizacao',
         titulo: 'Notificações por e-mail',
         funcionalidade: 'EX01',
         papeis: TODOS,
@@ -271,7 +271,7 @@ export const MENU: SecaoMenu[] = [
       },
       {
         rotulo: 'Caixa de saída de e-mails',
-        caminho: '/comunicacao/notificacoes/caixa-de-saida',
+        caminho: '/comunicacao/notificacao/pesquisa',
         agregado: 'notificacao',
         titulo: 'Caixa de saída de e-mails',
         funcionalidade: 'EX01',

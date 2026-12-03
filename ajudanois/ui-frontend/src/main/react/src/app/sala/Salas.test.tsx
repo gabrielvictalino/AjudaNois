@@ -81,7 +81,10 @@ describe('F04 - Gerenciamento de salas', () => {
     expect(screen.getByRole('button', { name: 'Arquivadas' })).toBeInTheDocument();
     // Excluídas recentemente é só da coordenação (RN012)
     expect(screen.queryByRole('link', { name: 'Excluídas recentemente' })).not.toBeInTheDocument();
-    expect(fetchFalso).toHaveBeenCalledWith(expect.stringContaining('aba=ATIVAS'), expect.anything());
+    expect(fetchFalso).toHaveBeenCalledWith(
+      expect.stringContaining('aba=ATIVAS'),
+      expect.anything(),
+    );
   });
 
   it('leva o botão "Nova sala" à página de criação', async () => {

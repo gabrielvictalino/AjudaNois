@@ -55,7 +55,7 @@ describe('F09 - Gerenciamento de usuários', () => {
     expect(await screen.findByText('Ana Souza')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Detalhes' })).toHaveAttribute(
       'href',
-      '/administrativo/usuario/ver/ana%40aluno.edu',
+      '/administrativo/usuario/ana%40aluno.edu/visualizacao',
     );
     expect(screen.getByRole('link', { name: 'Removidos' })).toHaveAttribute(
       'href',
@@ -65,7 +65,7 @@ describe('F09 - Gerenciamento de usuários', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Autorizar e-mails' }));
 
     expect(await screen.findByRole('heading', { name: 'Autorizar e-mails' })).toBeInTheDocument();
-    expect(roteador.state.location.pathname).toBe('/administrativo/usuario/autorizar');
+    expect(roteador.state.location.pathname).toBe('/administrativo/usuario/autorizacao');
   });
 
   it('abre o primeiro acesso sem login', async () => {

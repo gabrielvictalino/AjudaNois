@@ -1,21 +1,33 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import type { ComponentType } from 'react';
+import { createBrowserRouter, Navigate, type LoaderFunction, type RouteObject } from 'react-router';
 import { exigirAutenticacao, RotaProtegida } from '../d5';
 import { ErroRota } from '../d5/bootstrap/ErroRota';
 import { App } from './App';
 import { EmConstrucao } from './em-construcao/EmConstrucao';
 import { paginasEmConstrucao } from './navegacao';
-import { rotaPrimeiroAcesso, rotasUsuario } from './usuario/rotas';
-import { rotasTiposPostagem } from './tipo-postagem/rotas';
-import { rotasMateria } from './materia/rotas';
-import { rotasNotificacao } from './notificacao/rotas';
-import { rotasHistoricoAcademico } from './historico-academico/rotas';
-import { rotasSala } from './sala/rotas';
 
 /**
  * Uma rota por página do menu e das abas da sala (ver `navegacao.ts`). Ao programar uma
  * funcionalidade, coloque as rotas dela antes de `paginasPendentes`: a primeira rota que casa com
  * o caminho é a usada, então a página real substitui a de "em construção".
  */
+/**
+ * Rota que carrega com `lazy` o módulo da página, com o componente `nome` e o `loader` que ele
+ * exporta (o loader busca com `clienteConsultas.ensureQueryData` os dados que o componente lê).
+ */
+function pagina<M>(path: string, importar: () => Promise<M>, nome: keyof M & string): RouteObject {
+  return {
+    path,
+    lazy: async () => {
+      const modulo = (await importar()) as Record<string, unknown>;
+      return {
+        Component: modulo[nome] as ComponentType,
+        loader: modulo['loader'] as LoaderFunction | undefined,
+      };
+    },
+  };
+}
+
 const paginasPendentes: RouteObject[] = paginasEmConstrucao().map((pagina) => ({
   path: pagina.caminho.slice(1),
   element: <EmConstrucao titulo={pagina.titulo} funcionalidade={pagina.funcionalidade} />,
@@ -32,7 +44,13 @@ export const rotas: RouteObject[] = [
         path: 'login',
         lazy: async () => ({ Component: (await import('./login/Login')).Login }),
       },
-      rotaPrimeiroAcesso,
+      {
+        // Primeiro acesso pelo link do convite: fica fora do login, como a própria tela de login.
+        path: 'primeiro-acesso',
+        lazy: async () => ({
+          Component: (await import('./usuario/PrimeiroAcesso')).PrimeiroAcesso,
+        }),
+      },
       {
         Component: RotaProtegida,
         // Erros dos loaders das rotas filhas, exibidos dentro do layout, com o menu
@@ -44,12 +62,139 @@ export const rotas: RouteObject[] = [
             path: 'inicio',
             lazy: async () => ({ Component: (await import('./inicio/Inicio')).Inicio }),
           },
-          ...rotasUsuario,
-          ...rotasTiposPostagem,
-          ...rotasMateria,
-          ...rotasNotificacao,
-          ...rotasHistoricoAcademico,
-          ...rotasSala,
+          pagina(
+            'administrativo/usuario/pesquisa',
+            () => import('./usuario/UsuarioPesquisa'),
+            'UsuarioPesquisa',
+          ),
+          pagina(
+            'administrativo/usuario/autorizacao',
+            () => import('./usuario/AutorizarEmails'),
+            'AutorizarEmails',
+          ),
+          pagina(
+            'administrativo/usuario/:id/visualizacao',
+            () => import('./usuario/UsuarioDetalhe'),
+            'UsuarioDetalhe',
+          ),
+          pagina(
+            'administrativo/usuario/:id/materias',
+            () => import('./usuario/MateriasProfessor'),
+            'MateriasProfessor',
+          ),
+          pagina(
+            'administrativo/usuario/:id/historico',
+            () => import('./usuario/HistoricoUsuario'),
+            'HistoricoUsuario',
+          ),
+          pagina(
+            'sala/tipo-postagem/pesquisa',
+            () => import('./tipo-postagem/TiposPostagem'),
+            'TiposPostagem',
+          ),
+          pagina(
+            'sala/tipo-postagem/inclusao',
+            () => import('./tipo-postagem/InclusaoTipo'),
+            'InclusaoTipo',
+          ),
+          pagina(
+            'sala/tipo-postagem/:id/visualizacao',
+            () => import('./tipo-postagem/DetalhesTipo'),
+            'DetalhesTipo',
+          ),
+          pagina(
+            'sala/tipo-postagem/:id/alteracao',
+            () => import('./tipo-postagem/AlteracaoTipo'),
+            'AlteracaoTipo',
+          ),
+          pagina(
+            'sala/tipo-postagem/:id/exclusao',
+            () => import('./tipo-postagem/ExclusaoTipo'),
+            'ExclusaoTipo',
+          ),
+          pagina('administrativo/materia/pesquisa', () => import('./materia/Materias'), 'Materias'),
+          pagina(
+            'administrativo/materia/inclusao',
+            () => import('./materia/InclusaoMateria'),
+            'InclusaoMateria',
+          ),
+          pagina(
+            'administrativo/materia/:id/alteracao',
+            () => import('./materia/AlteracaoMateria'),
+            'AlteracaoMateria',
+          ),
+          pagina(
+            'administrativo/materia/:id/exclusao',
+            () => import('./materia/ExclusaoMateria'),
+            'ExclusaoMateria',
+          ),
+          pagina(
+            'comunicacao/preferencia-notificacao/visualizacao',
+            () => import('./notificacao/PreferenciasNotificacao'),
+            'PreferenciasNotificacao',
+          ),
+          pagina(
+            'comunicacao/notificacao/pesquisa',
+            () => import('./notificacao/CaixaSaida'),
+            'CaixaSaida',
+          ),
+          pagina(
+            'comunicacao/notificacao/:id/visualizacao',
+            () => import('./notificacao/DetalhesNotificacao'),
+            'DetalhesNotificacao',
+          ),
+          pagina(
+            'selecao/historico-academico/visualizacao',
+            () => import('./historico-academico/HistoricoAcademico'),
+            'HistoricoAcademico',
+          ),
+          pagina(
+            'selecao/historico-academico/envio',
+            () => import('./historico-academico/EnvioHistorico'),
+            'EnvioHistorico',
+          ),
+          pagina(
+            'selecao/historico-academico/conferencia',
+            () => import('./historico-academico/ConferenciaHistorico'),
+            'ConferenciaHistorico',
+          ),
+          pagina('administrativo/sala/pesquisa', () => import('./sala/Salas'), 'Salas'),
+          pagina(
+            'administrativo/sala/inclusao',
+            () => import('./sala/InclusaoSala'),
+            'InclusaoSala',
+          ),
+          pagina('administrativo/sala/entrada', () => import('./sala/EntradaSala'), 'EntradaSala'),
+          pagina(
+            'administrativo/sala/excluidas',
+            () => import('./sala/SalasExcluidas'),
+            'SalasExcluidas',
+          ),
+          pagina(
+            'administrativo/sala/participantes',
+            () => import('./sala/RedirecionarParticipantes'),
+            'RedirecionarParticipantes',
+          ),
+          pagina(
+            'administrativo/sala/:id/visualizacao',
+            () => import('./sala/SalaVisualizacao'),
+            'SalaVisualizacao',
+          ),
+          pagina(
+            'administrativo/sala/:id/participantes',
+            () => import('./sala/ParticipantesSala'),
+            'ParticipantesSala',
+          ),
+          pagina(
+            'administrativo/sala/:id/alteracao',
+            () => import('./sala/AlteracaoSala'),
+            'AlteracaoSala',
+          ),
+          pagina(
+            'administrativo/sala/:id/exclusao',
+            () => import('./sala/ExclusaoSala'),
+            'ExclusaoSala',
+          ),
           ...paginasPendentes,
         ],
       },

@@ -6,13 +6,7 @@ import { chamarApi } from '../../d5';
 const BASE = '/backend/sala/tipo-postagem';
 
 export type TipoSistema =
-  | 'AULA'
-  | 'ATIVIDADE'
-  | 'COMUNICADO'
-  | 'MATERIAL_DIDATICO'
-  | 'CHAMADA'
-  | 'AVALIACAO'
-  | 'EXTRA';
+  'AULA' | 'ATIVIDADE' | 'COMUNICADO' | 'MATERIAL_DIDATICO' | 'CHAMADA' | 'AVALIACAO' | 'EXTRA';
 
 /** Linha da pesquisa (projeção). */
 export interface TipoPostagemResumo {
@@ -79,6 +73,13 @@ export function consultaQuantidadePostagens(identificador: string) {
   return queryOptions({
     queryKey: [...chaveTiposPostagem, 'quantidade-postagens', identificador],
     queryFn: () => chamarApi<number>(`${BASE}/${identificador}/quantidade-postagens`),
+  });
+}
+
+export function consultaInclusaoTipo() {
+  return queryOptions({
+    queryKey: [...chaveTiposPostagem, 'inclusao'],
+    queryFn: () => chamarApi(`${BASE}/inclusao`),
   });
 }
 

@@ -1,8 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Card, Form, Spinner } from 'react-bootstrap';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Alert, Button, Card, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
-import { mensagemErro, useAutenticacao } from '../../d5';
+import { useAutenticacao } from '../../d5';
 import { consultaMateriasParaSala, type DadosSala, type MateriaOpcao, type Pessoa } from './api';
 
 export interface ValoresSala {
@@ -43,7 +43,7 @@ export function FormularioSala({
   aoSalvar,
 }: Props) {
   const { usuario } = useAutenticacao();
-  const materias = useQuery(consultaMateriasParaSala);
+  const materias = useSuspenseQuery(consultaMateriasParaSala);
   const {
     register,
     handleSubmit,
@@ -57,7 +57,7 @@ export function FormularioSala({
   const materiaEscolhida = watch('materia');
   const professoresEscolhidos = watch('professores');
 
-  const opcoes: MateriaOpcao[] = [...(materias.data ?? [])];
+  const opcoes: MateriaOpcao[] = [...materias.data];
   if (materiaAtual && !opcoes.some((opcao) => opcao.identificador === materiaAtual.identificador)) {
     opcoes.unshift({ ...materiaAtual, professores: [] });
   }
@@ -98,7 +98,6 @@ export function FormularioSala({
   return (
     <Card className="shadow-sm" style={{ maxWidth: '42rem' }}>
       <Card.Body>
-        {materias.isError && <Alert variant="danger">{mensagemErro(materias.error)}</Alert>}
         <Form noValidate onSubmit={handleSubmit(enviar)}>
           <Form.Group className="mb-3" controlId="sala-nome">
             <Form.Label>Nome</Form.Label>
@@ -117,11 +116,7 @@ export function FormularioSala({
 
           <Form.Group className="mb-3" controlId="sala-materia">
             <Form.Label>Matéria</Form.Label>
-            {materias.isPending ? (
-              <div>
-                <Spinner animation="border" size="sm" role="status" />
-              </div>
-            ) : (
+            {
               <Form.Select
                 isInvalid={Boolean(errors.materia)}
                 disabled={materiaBloqueada}
@@ -134,16 +129,17 @@ export function FormularioSala({
                   </option>
                 ))}
               </Form.Select>
-            )}
+            }
             <Form.Text>
               {materiaBloqueada
                 ? 'A matéria não muda mais: a sala já tem monitores.'
                 : 'Só aparecem as matérias ativas que você pode usar.'}
             </Form.Text>
             <Form.Control.Feedback type="invalid">{errors.materia?.message}</Form.Control.Feedback>
-            {!materias.isPending && opcoes.length === 0 && (
+            {opcoes.length === 0 && (
               <Alert variant="warning" className="mt-2 mb-0">
-                Você não leciona nenhuma matéria ativa. Peça à coordenação para incluir você numa matéria.
+                Você não leciona nenhuma matéria ativa. Peça à coordenação para incluir você numa
+                matéria.
               </Alert>
             )}
           </Form.Group>
@@ -163,13 +159,15 @@ export function FormularioSala({
             <legend className="form-label fs-6 mb-1">Professores</legend>
             {criacao && (
               <p className="small text-secondary mb-2">
-                Você entra na sala como professor. Marque outros professores que lecionam a matéria, se
-                quiser.
+                Você entra na sala como professor. Marque outros professores que lecionam a matéria,
+                se quiser.
               </p>
             )}
             {candidatos.size === 0 ? (
               <p className="small text-secondary mb-0">
-                {materia ? 'Nenhum outro professor leciona esta matéria.' : 'Escolha a matéria primeiro.'}
+                {materia
+                  ? 'Nenhum outro professor leciona esta matéria.'
+                  : 'Escolha a matéria primeiro.'}
               </p>
             ) : (
               [...candidatos.values()].map((pessoa) => (
@@ -203,10 +201,12 @@ export function FormularioSala({
               })}
             />
             <Form.Text>
-              Com zero, a sala não recebe monitores. Reduzir o máximo não remove ninguém, só bloqueia novas
-              alocações.
+              Com zero, a sala não recebe monitores. Reduzir o máximo não remove ninguém, só
+              bloqueia novas alocações.
             </Form.Text>
-            <Form.Control.Feedback type="invalid">{errors.maximoMonitores?.message}</Form.Control.Feedback>
+            <Form.Control.Feedback type="invalid">
+              {errors.maximoMonitores?.message}
+            </Form.Control.Feedback>
           </Form.Group>
 
           <div className="d-flex gap-2">

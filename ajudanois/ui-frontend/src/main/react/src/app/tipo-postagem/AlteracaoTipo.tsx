@@ -1,10 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Spinner } from 'react-bootstrap';
-import { useNavigate, useParams } from 'react-router';
-import { mensagemErro, useNotificacoes } from '../../d5';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useNavigate, useParams, type LoaderFunctionArgs } from 'react-router';
+import { clienteConsultas as cliente, mensagemErro, useNotificacoes } from '../../d5';
 import { alterarTipo, chaveTiposPostagem, consultaTipo } from './api';
 import { FormularioTipo, type DadosTipo } from './FormularioTipo';
 import { CAMINHO_TIPOS, Voltar } from './Voltar';
+
+export const loader = ({ params }: LoaderFunctionArgs) =>
+  cliente.ensureQueryData(consultaTipo(params['id']!));
 
 /** Edição do nome, da cor e da descrição; vale também para os tipos do sistema (RN005). */
 export function AlteracaoTipo() {
@@ -12,12 +14,12 @@ export function AlteracaoTipo() {
   const navegar = useNavigate();
   const clienteConsultas = useQueryClient();
   const { publicar } = useNotificacoes();
-  const consulta = useQuery(consultaTipo(id));
+  const { data: tipo } = useSuspenseQuery(consultaTipo(id));
 
   const alterar = useMutation({
     mutationFn: (dados: DadosTipo) =>
       alterarTipo(id, {
-        ...consulta.data!,
+        ...tipo,
         nome: dados.nome,
         cor: dados.cor,
         descricao: dados.descricao || null,
@@ -37,20 +39,12 @@ export function AlteracaoTipo() {
       <p className="text-secondary mb-4">
         A mudança de nome ou de cor aparece em todas as postagens do tipo, inclusive nas antigas.
       </p>
-      {consulta.isPending && <Spinner animation="border" role="status" />}
-      {consulta.isError && <Alert variant="danger">{mensagemErro(consulta.error)}</Alert>}
-      {consulta.data && (
-        <FormularioTipo
-          inicial={{
-            nome: consulta.data.nome,
-            cor: consulta.data.cor,
-            descricao: consulta.data.descricao ?? '',
-          }}
-          rotuloSalvar="Salvar alterações"
-          salvando={alterar.isPending}
-          aoSalvar={(dados) => alterar.mutate(dados)}
-        />
-      )}
+      <FormularioTipo
+        inicial={{ nome: tipo.nome, cor: tipo.cor, descricao: tipo.descricao ?? '' }}
+        rotuloSalvar="Salvar alterações"
+        salvando={alterar.isPending}
+        aoSalvar={(dados) => alterar.mutate(dados)}
+      />
     </div>
   );
 }

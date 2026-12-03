@@ -1,0 +1,38 @@
+// Primeira leva do AjudaNois. Os nomes físicos seguem o mapeamento JPA.
+// As referências indicam as chaves estrangeiras das coleções.
+
+Table HAC_HISTORICO {
+  USU_EMAIL varchar(254) [pk, not null]
+  HAC_CONF_SEMESTRE varchar(6)
+  HAC_CONF_DT timestamp
+  HAC_CONF_MATRICULA varchar(30)
+  HAC_CONF_FORMATO varchar(60)
+  HAC_PEND_SEMESTRE varchar(6)
+  HAC_PEND_DT timestamp
+  HAC_PEND_MATRICULA varchar(30)
+  HAC_PEND_FORMATO varchar(60)
+}
+
+Table HAC_DISCIPLINA_CONFIRMADA {
+  USU_EMAIL varchar(254) [not null, ref: > HAC_HISTORICO.USU_EMAIL]
+  DIS_ORDEM int [not null]
+  DIS_CD varchar(10) [not null]
+  DIS_NM varchar(120) [not null]
+  DIS_MEDIA decimal(4,2) [not null]
+
+  indexes {
+    (USU_EMAIL, DIS_ORDEM) [pk]
+  }
+}
+
+Table HAC_DISCIPLINA_PENDENTE {
+  USU_EMAIL varchar(254) [not null, ref: > HAC_HISTORICO.USU_EMAIL]
+  DIS_ORDEM int [not null]
+  DIS_CD varchar(10) [not null]
+  DIS_NM varchar(120) [not null]
+  DIS_MEDIA decimal(4,2) [not null]
+
+  indexes {
+    (USU_EMAIL, DIS_ORDEM) [pk]
+  }
+}

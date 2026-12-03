@@ -50,8 +50,10 @@ describe('App', () => {
   it('leva cada botão do menu a uma página própria', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        Response.json({ usuario: 'coordenacao@ajudanois.edu', autorizacoes: ['COORDENADOR'] }),
+      vi.fn(async (caminho: string) =>
+        caminho.startsWith('/backend/administrativo/materia/pesquisa')
+          ? Response.json({ resultado: { projecoes: [], total: 0 } })
+          : Response.json({ usuario: 'coordenacao@ajudanois.edu', autorizacoes: ['COORDENADOR'] }),
       ),
     );
 

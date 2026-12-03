@@ -1,0 +1,161 @@
+// Primeira leva do AjudaNois. Os nomes físicos seguem o mapeamento JPA.
+// As referências indicam as chaves estrangeiras das coleções.
+
+// administrativo
+
+Table MAT_MATERIA {
+  MAT_ID bigint [pk, increment]
+  MAT_CD varchar(10) [unique, not null]
+  MAT_NM varchar(120) [not null]
+  MAT_DS varchar(500)
+  MAT_ARQUIVADA boolean
+}
+
+Table MAT_PROFESSOR {
+  MAT_ID bigint [not null, ref: > MAT_MATERIA.MAT_ID]
+  USU_EMAIL varchar(255)
+}
+
+Table SAL_SALA {
+  SAL_ID bigint [pk, increment]
+  SAL_NM varchar(60) [not null]
+  MAT_ID bigint [not null]
+  SAL_DS varchar(500)
+  SAL_MAX_MONITORES int
+  SAL_CODIGO varchar(8) [unique, not null]
+  SAL_CRIADA_POR varchar(255) [not null]
+  SAL_ARQUIVADA boolean
+  SAL_EXCLUIDA_EM date
+}
+
+Table SAL_PROFESSOR {
+  SAL_ID bigint [not null, ref: > SAL_SALA.SAL_ID]
+  USU_EMAIL varchar(255)
+}
+
+Table SAL_MONITOR {
+  SAL_ID bigint [not null, ref: > SAL_SALA.SAL_ID]
+  USU_EMAIL varchar(255)
+}
+
+Table SAL_ALUNO {
+  SAL_ID bigint [not null, ref: > SAL_SALA.SAL_ID]
+  USU_EMAIL varchar(255)
+}
+
+Table SAL_CODIGO_ANTERIOR {
+  SAL_ID bigint [not null, ref: > SAL_SALA.SAL_ID]
+  SAL_CODIGO varchar(255) [unique]
+}
+
+Table SAL_CONVITE {
+  SAL_ID bigint [not null, ref: > SAL_SALA.SAL_ID]
+  CNV_ORDEM int [not null]
+  USU_EMAIL varchar(255)
+  CNV_ENVIO date
+  CNV_SITUACAO varchar(255)
+
+  indexes {
+    (SAL_ID, CNV_ORDEM) [pk]
+  }
+}
+
+Table USU_USUARIO {
+  USU_EMAIL varchar(254) [pk, not null]
+  USU_PAPEL varchar(255) [not null]
+  USU_SITUACAO varchar(255) [not null]
+  USU_NM varchar(150)
+  USU_MATRICULA varchar(30) [unique]
+  USU_SENHA varchar(200)
+  USU_CONVITE_CD varchar(64)
+  USU_CONVITE_VALIDADE date
+}
+
+Table USU_MATERIA {
+  USU_EMAIL varchar(254) [not null, ref: > USU_USUARIO.USU_EMAIL]
+  MAT_ORDEM int [not null]
+  MAT_ID varchar(255)
+
+  indexes {
+    (USU_EMAIL, MAT_ORDEM) [pk]
+  }
+}
+
+Table USU_HISTORICO {
+  USU_EMAIL varchar(254) [not null, ref: > USU_USUARIO.USU_EMAIL]
+  HIS_ORDEM int [not null]
+  HIS_DT timestamp [not null]
+  HIS_DS varchar(500) [not null]
+  HIS_RESP varchar(254) [not null]
+
+  indexes {
+    (USU_EMAIL, HIS_ORDEM) [pk]
+  }
+}
+
+// comunicacao
+
+Table COM_ACEITE_NOTIFICACAO {
+  USU_EMAIL varchar(254) [pk, not null]
+  ACE_EM timestamp [not null]
+}
+
+Table COM_NOTIFICACAO {
+  NOT_ID bigint [pk, increment]
+  USU_EMAIL varchar(254) [not null]
+  NOT_ASSUNTO varchar(200) [not null]
+  NOT_TEXTO varchar(4000) [not null]
+  NOT_LINK varchar(500) [not null]
+  NOT_ENVIADA_EM timestamp [not null]
+}
+
+// sala
+
+Table TPO_TIPO_POSTAGEM {
+  TPO_ID bigint [pk, increment]
+  TPO_NM varchar(40) [not null]
+  TPO_NM_NORMALIZADO varchar(40) [unique, not null]
+  TPO_COR varchar(7) [not null]
+  TPO_DS varchar(200)
+  TPO_ATIVO boolean [not null]
+  TPO_SISTEMA varchar(255) [unique]
+  TPO_EXCLUIDO boolean [not null]
+}
+
+// selecao
+
+Table HAC_HISTORICO {
+  USU_EMAIL varchar(254) [pk, not null]
+  HAC_CONF_SEMESTRE varchar(6)
+  HAC_CONF_DT timestamp
+  HAC_CONF_MATRICULA varchar(30)
+  HAC_CONF_FORMATO varchar(60)
+  HAC_PEND_SEMESTRE varchar(6)
+  HAC_PEND_DT timestamp
+  HAC_PEND_MATRICULA varchar(30)
+  HAC_PEND_FORMATO varchar(60)
+}
+
+Table HAC_DISCIPLINA_CONFIRMADA {
+  USU_EMAIL varchar(254) [not null, ref: > HAC_HISTORICO.USU_EMAIL]
+  DIS_ORDEM int [not null]
+  DIS_CD varchar(10) [not null]
+  DIS_NM varchar(120) [not null]
+  DIS_MEDIA decimal(4,2) [not null]
+
+  indexes {
+    (USU_EMAIL, DIS_ORDEM) [pk]
+  }
+}
+
+Table HAC_DISCIPLINA_PENDENTE {
+  USU_EMAIL varchar(254) [not null, ref: > HAC_HISTORICO.USU_EMAIL]
+  DIS_ORDEM int [not null]
+  DIS_CD varchar(10) [not null]
+  DIS_NM varchar(120) [not null]
+  DIS_MEDIA decimal(4,2) [not null]
+
+  indexes {
+    (USU_EMAIL, DIS_ORDEM) [pk]
+  }
+}

@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Card, Spinner } from 'react-bootstrap';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { Button, Card } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router';
-import { mensagemErro, useNotificacoes } from '../../d5';
+import { clienteConsultas as cliente, mensagemErro, useNotificacoes } from '../../d5';
 import {
   chaveHistorico,
   confirmarHistorico,
@@ -12,6 +12,8 @@ import {
 import { TabelaDisciplinas } from './TabelaDisciplinas';
 import { CAMINHO_ENVIO, CAMINHO_HISTORICO, Voltar } from './Voltar';
 
+export const loader = () => cliente.ensureQueryData(consultaHistorico());
+
 /**
  * Conferência das disciplinas extraídas (RN005): o aluno confirma, e o envio passa a ser o
  * histórico dele (RN006), ou descarta e mantém o histórico anterior.
@@ -20,7 +22,7 @@ export function ConferenciaHistorico() {
   const navegar = useNavigate();
   const clienteConsultas = useQueryClient();
   const { publicar } = useNotificacoes();
-  const consulta = useQuery(consultaHistorico());
+  const consulta = useSuspenseQuery(consultaHistorico());
   const pendente = consulta.data?.pendente;
 
   const concluir = async (mensagem: string) => {
@@ -52,9 +54,6 @@ export function ConferenciaHistorico() {
         histórico passa a valer e substitui o anterior. Se algo estiver errado, descarte e envie o
         arquivo certo.
       </p>
-
-      {consulta.isPending && <Spinner animation="border" role="status" />}
-      {consulta.isError && <Alert variant="danger">{mensagemErro(consulta.error)}</Alert>}
 
       {consulta.data && !pendente && (
         <Card className="shadow-sm" style={{ maxWidth: '36rem' }}>

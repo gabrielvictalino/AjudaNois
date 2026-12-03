@@ -55,7 +55,9 @@ export function EntradaSala() {
                 maxLength={8}
                 placeholder="ABC-1234"
                 isInvalid={Boolean(errors.codigo)}
-                {...register('codigo', { validate: (valor) => valor.trim().length > 0 || 'Digite o código.' })}
+                {...register('codigo', {
+                  validate: (valor) => valor.trim().length > 0 || 'Digite o código.',
+                })}
               />
               <Form.Control.Feedback type="invalid">{errors.codigo?.message}</Form.Control.Feedback>
             </Form.Group>

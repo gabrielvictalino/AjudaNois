@@ -1,13 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Card, Form, InputGroup, Nav, Spinner } from 'react-bootstrap';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Button, Card, Form, InputGroup, Nav } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { Link, useSearchParams } from 'react-router';
-import { mensagemErro, useAutenticacao } from '../../d5';
+import { Link, useSearchParams, type LoaderFunctionArgs } from 'react-router';
+import { clienteConsultas, useAutenticacao, usuarioAtual } from '../../d5';
 import { papeisDe } from '../navegacao';
 import {
   CAMINHO_ENTRADA,
   CAMINHO_EXCLUIDAS,
   CAMINHO_NOVA_SALA,
+  consultaMeusConvites,
   consultaSalas,
   type Aba,
   type Pesquisa,
@@ -25,6 +26,29 @@ const ABAS: { valor: Aba; rotulo: string }[] = [
  * Ativas e Arquivadas (e a coordenação, as excluídas recentemente) e criam salas; o aluno vê as
  * salas de que participa, os convites pendentes e entra por código. A busca fica na URL (RN014).
  */
+function papeisAtuais() {
+  return papeisDe(usuarioAtual()?.autorizacoes ?? []);
+}
+
+function consultaDaPagina(parametros: URLSearchParams, gestor: boolean) {
+  const aba: Aba = parametros.get('aba') === 'ARQUIVADAS' ? 'ARQUIVADAS' : 'ATIVAS';
+  const pesquisa: Pesquisa = {
+    termo: parametros.get('termo') || undefined,
+    aba: gestor ? aba : undefined,
+  };
+  return consultaSalas(pesquisa);
+}
+
+export const loader = ({ request }: LoaderFunctionArgs) => {
+  const papeis = papeisAtuais();
+  const gestor = papeis.includes('COORDENADOR') || papeis.includes('PROFESSOR');
+  const parametros = new URL(request.url).searchParams;
+  return Promise.all([
+    clienteConsultas.ensureQueryData(consultaDaPagina(parametros, gestor)),
+    gestor ? null : clienteConsultas.ensureQueryData(consultaMeusConvites),
+  ]);
+};
+
 export function Salas() {
   const { autorizacoes } = useAutenticacao();
   const papeis = papeisDe(autorizacoes);
@@ -34,8 +58,7 @@ export function Salas() {
   const [parametros, setParametros] = useSearchParams();
   const aba: Aba = parametros.get('aba') === 'ARQUIVADAS' ? 'ARQUIVADAS' : 'ATIVAS';
   const termo = parametros.get('termo') ?? '';
-  const pesquisa: Pesquisa = { termo: termo || undefined, aba: gestor ? aba : undefined };
-  const consulta = useQuery(consultaSalas(pesquisa));
+  const consulta = useSuspenseQuery(consultaDaPagina(parametros, gestor));
   const { register, handleSubmit } = useForm({ values: { termo } });
 
   const filtrar = (chave: string, valor: string) => {
@@ -111,16 +134,6 @@ export function Salas() {
           </Form>
         </Card.Header>
         <Card.Body className="p-0">
-          {consulta.isPending && (
-            <div className="p-4 text-center">
-              <Spinner animation="border" role="status" />
-            </div>
-          )}
-          {consulta.isError && (
-            <Alert variant="danger" className="m-3">
-              {mensagemErro(consulta.error)}
-            </Alert>
-          )}
           {consulta.data?.length === 0 && (
             <p className="text-secondary p-4 mb-0">
               {termo
@@ -132,7 +145,9 @@ export function Salas() {
                   : 'Você ainda não participa de nenhuma sala. Entre com o código que o professor passou.'}
             </p>
           )}
-          {consulta.data && consulta.data.length > 0 && <TabelaSalas salas={consulta.data} gestor={gestor} />}
+          {consulta.data && consulta.data.length > 0 && (
+            <TabelaSalas salas={consulta.data} gestor={gestor} />
+          )}
         </Card.Body>
       </Card>
     </div>

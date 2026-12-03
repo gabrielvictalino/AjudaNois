@@ -1,8 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Badge, Button, Card, Form, InputGroup, Nav, Spinner, Table } from 'react-bootstrap';
+import { useMutation, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
+import { Badge, Button, Card, Form, InputGroup, Nav, Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { Link, useSearchParams } from 'react-router';
-import { mensagemErro, useNotificacoes } from '../../d5';
+import { Link, useSearchParams, type LoaderFunctionArgs } from 'react-router';
+import { clienteConsultas, mensagemErro, useNotificacoes } from '../../d5';
 import { arquivarMateria, chaveMaterias, consultaMaterias, type MateriaResumo } from './api';
 
 const SITUACOES = [
@@ -10,6 +10,17 @@ const SITUACOES = [
   { valor: 'arquivadas', rotulo: 'Arquivadas' },
   { valor: 'todas', rotulo: 'Todas' },
 ] as const;
+
+function consultaDaPagina(parametros: URLSearchParams) {
+  const situacao = parametros.get('situacao') ?? 'ativas';
+  return consultaMaterias({
+    termo: parametros.get('termo') || undefined,
+    arquivada: situacao === 'ativas' ? false : situacao === 'arquivadas' ? true : undefined,
+  });
+}
+
+export const loader = ({ request }: LoaderFunctionArgs) =>
+  clienteConsultas.ensureQueryData(consultaDaPagina(new URL(request.url).searchParams));
 
 /**
  * Página da F10 - Gerenciamento de matérias: a lista com filtro por situação e busca por código ou
@@ -19,12 +30,7 @@ export function Materias() {
   const [parametros, setParametros] = useSearchParams();
   const situacao = parametros.get('situacao') ?? 'ativas';
   const termo = parametros.get('termo') ?? '';
-  const consulta = useQuery(
-    consultaMaterias({
-      termo: termo || undefined,
-      arquivada: situacao === 'ativas' ? false : situacao === 'arquivadas' ? true : undefined,
-    }),
-  );
+  const { data: materias } = useSuspenseQuery(consultaDaPagina(parametros));
   const { register, handleSubmit } = useForm({ values: { termo } });
   const clienteConsultas = useQueryClient();
   const { publicar } = useNotificacoes();
@@ -87,18 +93,8 @@ export function Materias() {
           </Form>
         </Card.Header>
         <Card.Body className="p-0">
-          {consulta.isPending && (
-            <div className="p-4 text-center">
-              <Spinner animation="border" role="status" />
-            </div>
-          )}
-          {consulta.isError && (
-            <Alert variant="danger" className="m-3">
-              {mensagemErro(consulta.error)}
-            </Alert>
-          )}
-          {consulta.data?.length === 0 && <p className="text-secondary p-4 mb-0">Nenhuma matéria encontrada.</p>}
-          {consulta.data && consulta.data.length > 0 && (
+          {materias.length === 0 && <p className="text-secondary p-4 mb-0">Nenhuma matéria encontrada.</p>}
+          {materias.length > 0 && (
             <Table hover responsive className="align-middle mb-0">
               <thead className="table-light">
                 <tr>
@@ -110,7 +106,7 @@ export function Materias() {
                 </tr>
               </thead>
               <tbody>
-                {consulta.data.map((materia) => (
+                {materias.map((materia) => (
                   <tr key={materia.identificador}>
                     <td>{materia.codigo}</td>
                     <td>{materia.nome}</td>

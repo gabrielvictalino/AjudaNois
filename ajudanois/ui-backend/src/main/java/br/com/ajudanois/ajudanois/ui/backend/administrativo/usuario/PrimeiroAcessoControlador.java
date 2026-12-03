@@ -9,9 +9,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.ajudanois.ajudanois.aplicacao.administrativo.usuario.UsuarioAplicacaoServico;
 import br.com.ajudanois.ajudanois.dominio.Email;
-import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioServico;
-import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.AceiteNotificacaoServico;
 
 import dev.sauloaraujo.d5.framework.ui.Backend;
 
@@ -29,17 +28,15 @@ public class PrimeiroAcessoControlador {
 			String senha, boolean aceitaNotificacoes) {
 	}
 
-	private final UsuarioServico servico;
-	private final AceiteNotificacaoServico aceiteServico;
+	private final UsuarioAplicacaoServico servico;
 
-	public PrimeiroAcessoControlador(UsuarioServico servico, AceiteNotificacaoServico aceiteServico) {
+	public PrimeiroAcessoControlador(UsuarioAplicacaoServico servico) {
 		this.servico = Objects.requireNonNull(servico);
-		this.aceiteServico = Objects.requireNonNull(aceiteServico);
 	}
 
 	/**
-	 * Conclui o primeiro acesso e grava o aceite de notificações por e-mail (EX01, R001): o domínio da
-	 * F09 já recusa o primeiro acesso sem o aceite, então aqui ele só é registrado.
+	 * Conclui o primeiro acesso e grava o aceite de notificações por e-mail (EX01, R001): a aplicação
+	 * coordena as duas operações na transação do pedido.
 	 */
 	@PostMapping("primeiro-acesso")
 	public void concluir(@RequestBody PedidoPrimeiroAcesso pedido) {
@@ -48,6 +45,5 @@ public class PrimeiroAcessoControlador {
 		var email = new Email(pedido.email());
 		servico.concluirPrimeiroAcesso(email, pedido.codigo(), pedido.nome(),
 				Optional.ofNullable(pedido.matricula()), pedido.senha(), pedido.aceitaNotificacoes());
-		aceiteServico.aceitar(email);
 	}
 }

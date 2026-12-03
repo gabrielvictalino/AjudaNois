@@ -55,7 +55,7 @@ describe('F10 - Matérias', () => {
   it('o botão Nova matéria leva à página de cadastro', async () => {
     const roteador = renderizar('/administrativo/materia/pesquisa');
     await userEvent.click(await screen.findByRole('link', { name: 'Nova matéria' }));
-    expect(roteador.state.location.pathname).toBe('/administrativo/materia/inclusao');
     expect(await screen.findByRole('heading', { name: 'Nova matéria' })).toBeInTheDocument();
+    expect(roteador.state.location.pathname).toBe('/administrativo/materia/inclusao');
   });
 });

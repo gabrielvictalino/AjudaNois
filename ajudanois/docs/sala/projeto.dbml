@@ -1,0 +1,13 @@
+// Primeira leva do AjudaNois. Os nomes físicos seguem o mapeamento JPA.
+// As referências indicam as chaves estrangeiras das coleções.
+
+Table TPO_TIPO_POSTAGEM {
+  TPO_ID bigint [pk, increment]
+  TPO_NM varchar(40) [not null]
+  TPO_NM_NORMALIZADO varchar(40) [unique, not null]
+  TPO_COR varchar(7) [not null]
+  TPO_DS varchar(200)
+  TPO_ATIVO boolean [not null]
+  TPO_SISTEMA varchar(255) [unique]
+  TPO_EXCLUIDO boolean [not null]
+}
