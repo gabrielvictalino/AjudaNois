@@ -64,9 +64,38 @@ describe('App', () => {
   });
 
   it('mostra as abas da sala nas páginas da sala', async () => {
+    const helena = { email: 'helena@ajudanois.edu', nome: 'Helena Prado' };
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => Response.json({ usuario: 'helena@ajudanois.edu', autorizacoes: ['PROFESSOR'] })),
+      vi.fn(async (caminho: string) => {
+        if (caminho.startsWith('/backend/administrativo/sala/7/visualizacao')) {
+          return Response.json({
+            identificador: '7',
+            nome: 'Algoritmos · Turma A',
+            materiaCodigo: '00008',
+            materiaNome: 'Algoritmos',
+            materiaArquivada: false,
+            professores: [helena],
+            monitores: [],
+            alunos: [],
+            situacao: 'ATIVA',
+            papel: 'PROFESSOR',
+            autorizacoes: {},
+          });
+        }
+        if (caminho.startsWith('/backend/sala/atividade/sala')) {
+          return Response.json({
+            sala: '7',
+            nomeSala: 'Algoritmos · Turma A',
+            situacaoSala: 'ATIVA',
+            gerencia: true,
+            podePublicar: true,
+            alunos: 0,
+            atividades: [],
+          });
+        }
+        return Response.json({ usuario: helena.email, autorizacoes: ['PROFESSOR'] });
+      }),
     );
 
     renderizar('/sala/atividade/pesquisa?sala=7');

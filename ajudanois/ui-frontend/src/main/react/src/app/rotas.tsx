@@ -357,6 +357,47 @@ export const rotas: RouteObject[] = [
             () => import('./avaliacao/RespostaAvaliacao'),
             'RespostaAvaliacao',
           ),
+          pagina('sala/atividade/pesquisa', () => import('./atividade/AtividadesSala'), 'AtividadesSala'),
+          pagina(
+            'sala/atividade/inclusao',
+            () => import('./atividade/InclusaoAtividade'),
+            'InclusaoAtividade',
+          ),
+          pagina(
+            'sala/atividade/:id/visualizacao',
+            () => import('./atividade/AtividadeVisualizacao'),
+            'AtividadeVisualizacao',
+          ),
+          pagina(
+            'sala/atividade/:id/alteracao',
+            () => import('./atividade/AlteracaoAtividade'),
+            'AlteracaoAtividade',
+          ),
+          pagina(
+            'sala/atividade/:id/exclusao',
+            () => import('./atividade/ExclusaoAtividade'),
+            'ExclusaoAtividade',
+          ),
+          pagina(
+            'sala/atividade/:id/acompanhamento',
+            () => import('./atividade/AcompanhamentoAtividade'),
+            'AcompanhamentoAtividade',
+          ),
+          pagina(
+            'sala/atividade/:id/entrega',
+            () => import('./atividade/EntregarAtividade'),
+            'EntregarAtividade',
+          ),
+          pagina(
+            'sala/entrega/:id/visualizacao',
+            () => import('./atividade/EntregaVisualizacao'),
+            'EntregaVisualizacao',
+          ),
+          pagina(
+            'sala/entrega/:id/correcao',
+            () => import('./atividade/CorrecaoEntrega'),
+            'CorrecaoEntrega',
+          ),
           ...paginasPendentes,
         ],
       },

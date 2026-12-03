@@ -65,6 +65,95 @@ Table PST_LEITURA {
   PST_LIDA_EM timestamp [not null]
 }
 
+// F05 - Atividades. A sala é guardada pelo identificador (SAL_SALA.SAL_ID), sem chave estrangeira,
+// como na chamada (F11). As regras de atraso ficam nas colunas da própria atividade.
+Table ATV_ATIVIDADE {
+  ATV_ID bigint [pk, increment]
+  SAL_ID bigint [not null]
+  ATV_AUTOR varchar(254) [not null]
+  ATV_TITULO varchar(120) [not null]
+  ATV_INSTRUCOES varchar(5000)
+  ATV_PRAZO timestamp [not null]
+  ATV_ACEITA_ATRASO boolean [not null]
+  ATV_PENALIDADE varchar(20) [not null]
+  ATV_PERCENTUAL_DIA int [note: 'de 1 a 100, só na penalidade por dia']
+  ATV_NOTA_MAXIMA decimal(4,2) [note: 'de 0 a 10, só na penalidade de nota máxima']
+  ATV_PRAZO_FINAL timestamp
+  ATV_PUBLICADA_EM timestamp [not null]
+  ATV_EDITADA_EM timestamp
+
+  indexes {
+    SAL_ID
+  }
+}
+
+// Questões da atividade, na ordem (RN002).
+Table ATV_QUESTAO {
+  ATV_ID bigint [not null, ref: > ATV_ATIVIDADE.ATV_ID]
+  QUE_ORDEM int [not null]
+  QUE_ENUNCIADO varchar(1000) [not null]
+  QUE_TIPO varchar(20) [not null]
+  QUE_PONTOS decimal(6,2) [not null]
+
+  indexes {
+    (ATV_ID, QUE_ORDEM) [pk]
+  }
+}
+
+// Opções das questões de marcar, com o gabarito (RN003). QUE_INDICE é a posição da questão.
+Table ATV_OPCAO {
+  ATV_ID bigint [not null, ref: > ATV_ATIVIDADE.ATV_ID]
+  OPC_ORDEM int [not null]
+  QUE_INDICE int [not null]
+  OPC_TEXTO varchar(300) [not null]
+  OPC_CORRETA boolean [not null]
+
+  indexes {
+    (ATV_ID, OPC_ORDEM) [pk]
+  }
+}
+
+// Entrega única do aluno (RN004). A atividade é guardada pelo identificador; a atividade com
+// entregas não é excluída (RN011).
+Table ENT_ENTREGA {
+  ENT_ID bigint [pk, increment]
+  ATV_ID bigint [not null]
+  USU_EMAIL varchar(254) [not null]
+  ENT_ENTREGUE_EM timestamp [not null]
+  ENT_COMENTARIO varchar(2000)
+  ENT_CORRIGIDA_EM timestamp
+
+  indexes {
+    (ATV_ID, USU_EMAIL) [unique]
+  }
+}
+
+// Uma resposta por questão, na ordem das questões; os pontos ficam vazios até a correção (RN007).
+Table ENT_RESPOSTA {
+  ENT_ID bigint [not null, ref: > ENT_ENTREGA.ENT_ID]
+  RES_ORDEM int [not null]
+  RES_TEXTO varchar(5000)
+  RES_ARQUIVO_NM varchar(255)
+  RES_ARQUIVO blob [note: 'PDF de até 5 MB']
+  RES_PONTOS decimal(6,2)
+
+  indexes {
+    (ENT_ID, RES_ORDEM) [pk]
+  }
+}
+
+// Opções marcadas nas questões de marcar. RES_INDICE é a posição da questão.
+Table ENT_MARCADA {
+  ENT_ID bigint [not null, ref: > ENT_ENTREGA.ENT_ID]
+  MAR_ORDEM int [not null]
+  RES_INDICE int [not null]
+  MAR_OPCAO int [not null]
+
+  indexes {
+    (ENT_ID, MAR_ORDEM) [pk]
+  }
+}
+
 // F11: a sala é guardada pelo identificador (SAL_SALA.SAL_ID), sem chave estrangeira, como a
 // matéria da sala, para a sala apagada de vez (F04, RN012) não ser barrada pelas chamadas.
 Table CHA_CHAMADA {

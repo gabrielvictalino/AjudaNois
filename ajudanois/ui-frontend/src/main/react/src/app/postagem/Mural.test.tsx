@@ -117,6 +117,21 @@ const TIPOS = [
   },
 ];
 
+/** Atividade aberta da F05, mostrada no mural ao aluno. */
+const ATIVIDADE_ABERTA = {
+  identificador: '4',
+  titulo: 'Lista 1 · Recursão',
+  prazo: '2026-12-10T23:59:00',
+  quantidadeQuestoes: 3,
+  totalPontos: 10,
+  atraso: { aceita: false, penalidade: 'NENHUMA', percentualPorDia: null, notaMaxima: null, prazoFinal: null },
+  recebeEntregas: true,
+  entregas: 0,
+  aguardandoCorrecao: 0,
+  minhaSituacao: 'PENDENTE',
+  minhaEntrega: null,
+};
+
 function simularBackend(usuario: string, papel: string, papelNaSala: string) {
   const fetchFalso = vi.fn(async (caminho: string) => {
     if (caminho.startsWith('/backend/sala/postagem/pesquisa')) {
@@ -141,6 +156,10 @@ function simularBackend(usuario: string, papel: string, papelNaSala: string) {
     }
     if (caminho.startsWith('/backend/sala/tipo-postagem/pesquisa')) {
       return Response.json({ resultado: { projecoes: TIPOS, total: TIPOS.length } });
+    }
+    if (caminho.startsWith('/backend/sala/atividade/sala')) {
+      const aluno = papelNaSala === 'ALUNO';
+      return Response.json({ gerencia: !aluno, alunos: 3, atividades: aluno ? [ATIVIDADE_ABERTA] : [] });
     }
     return Response.json({ usuario, autorizacoes: [papel] });
   });
@@ -201,6 +220,21 @@ describe('F06 - Mural da sala', () => {
     expect(within(comunicado!).getByText('Não lido')).toBeInTheDocument();
     expect(within(comunicado!).queryByText(/leitura/)).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Nova postagem' })).not.toBeInTheDocument();
+  });
+
+  it('mostra ao aluno a atividade aberta da F05, com a situação e o botão de responder', async () => {
+    simularBackend('lucas@aluno.edu', 'ALUNO', 'ALUNO');
+    renderizar('/sala/postagem/pesquisa?sala=1');
+
+    expect(await screen.findByRole('link', { name: 'Lista 1 · Recursão' })).toHaveAttribute(
+      'href',
+      '/sala/atividade/4/visualizacao',
+    );
+    expect(screen.getByText('Pendente')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Responder' })).toHaveAttribute(
+      'href',
+      '/sala/atividade/4/entrega',
+    );
   });
 
   it('filtra o mural por tipo pela URL (RN013)', async () => {
