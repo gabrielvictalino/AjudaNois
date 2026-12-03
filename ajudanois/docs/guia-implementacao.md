@@ -39,6 +39,11 @@ Antes de escrever o frontend, leia essa pasta inteira e repita a mesma estrutura
 - Textos para a pessoa em português, sem termos técnicos ("Salvar", "Arquivar matéria", nunca "submit" nem "agregado").
 - Antes do commit: `npx tsc -b`, `npx vitest run` e o teste no navegador com o usuário de teste do papel certo (`.claude/launch.json` tem "backend" e "frontend").
 
+## Como avisar por e-mail
+- Crie um evento que implemente `IEventoComEmail` (`dominio-compartilhado`, pacote `dominio.evento`), com destinatários, assunto, texto e o link do item, e receba `IPublicadorEventos` no construtor do serviço.
+- Publique depois da ação: `publicador.publicar(new ComunicadoPublicado(alunos, postagem));`. O `OuvinteEventoEmail` (Observer) envia pelo notificador com log e nova tentativa (Decorator) só a usuários ativos que aceitaram; convites respondem `isExigeAceite() == false`.
+- Nos testes Cucumber, use um `IPublicadorEventos` em mock e confira o evento publicado. O e-mail aparece em `/comunicacao/notificacoes/caixa-de-saida` (coordenação).
+
 ## Entrega
 - Atualize a linha da funcionalidade na seção 11 do `planejamento_projeto.md`.
 - Acrescente uma linha no `REGISTRO_IA.md` (raiz) no mesmo commit, no formato das que já estão lá.
