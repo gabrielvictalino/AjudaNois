@@ -9,6 +9,7 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioAutoriza
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.RelatorioMonitoriaAutorizacoes;
+import br.com.ajudanois.ajudanois.dominio.sala.chamada.ChamadaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.HistoricoAcademicoAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.ProcessoSeletivoAutorizacoes;
@@ -32,6 +33,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final RelatorioMonitoriaAutorizacoes relatorioMonitoria;
 	private final ProcessoSeletivoAutorizacoes processoSeletivo;
 	private final ConversaAutorizacoes conversa;
+	private final ChamadaAutorizacoes chamada;
 
 	public AutenticacaoRecurso(String usuario, List<String> autorizacoes, UsuarioAutorizacoes usuarioAgregado,
 			MateriaAutorizacoes materia, SalaAutorizacoes sala, TipoPostagemAutorizacoes tipoPostagem,
@@ -39,6 +41,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 			RelatorioMonitoriaAutorizacoes relatorioMonitoria,
 			ProcessoSeletivoAutorizacoes processoSeletivo) {
 			ConversaAutorizacoes conversa) {
+			ChamadaAutorizacoes chamada) {
 		super(usuario);
 		this.autorizacoes = List.copyOf(Objects.requireNonNull(autorizacoes));
 		this.usuarioAgregado = Objects.requireNonNull(usuarioAgregado);
@@ -50,6 +53,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.relatorioMonitoria = Objects.requireNonNull(relatorioMonitoria);
 		this.processoSeletivo = Objects.requireNonNull(processoSeletivo);
 		this.conversa = Objects.requireNonNull(conversa);
+		this.chamada = Objects.requireNonNull(chamada);
 	}
 
 	/** Papéis do usuário (COORDENADOR, PROFESSOR ou ALUNO). */
@@ -93,5 +97,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		return processoSeletivo;
 	public ConversaAutorizacoes getConversa() {
 		return conversa;
+	/** Autorizações da chamada (F11); {@code buscar} é o painel "Minha presença" do aluno. */
+	public ChamadaAutorizacoes getChamada() {
+		return chamada;
 	}
 }

@@ -64,3 +64,44 @@ Table PST_LEITURA {
   USU_EMAIL varchar(254) [not null]
   PST_LIDA_EM timestamp [not null]
 }
+
+// F11: a sala é guardada pelo identificador (SAL_SALA.SAL_ID), sem chave estrangeira, como a
+// matéria da sala, para a sala apagada de vez (F04, RN012) não ser barrada pelas chamadas.
+Table CHA_CHAMADA {
+  CHA_ID bigint [pk, increment]
+  SAL_ID bigint [not null]
+  CHA_TITULO varchar(120) [not null]
+  CHA_DIA date [not null]
+  CHA_FORMA varchar(20) [not null]
+  CHA_LIMITE_HORAS int
+  CHA_CODIGO varchar(6) [unique]
+  CHA_ABERTA_POR varchar(255) [not null]
+  CHA_ABERTA_EM timestamp [not null]
+  CHA_ENCERRADA_EM timestamp
+  CHA_CANCELADA boolean [not null]
+
+  indexes {
+    (SAL_ID, CHA_DIA)
+  }
+}
+
+Table CHA_ALUNO {
+  CHA_ID bigint [not null, ref: > CHA_CHAMADA.CHA_ID]
+  USU_EMAIL varchar(255) [not null]
+
+  indexes {
+    (CHA_ID, USU_EMAIL) [pk]
+  }
+}
+
+Table CHA_PRESENCA {
+  CHA_ID bigint [not null, ref: > CHA_CHAMADA.CHA_ID]
+  PRE_ORDEM int [not null]
+  USU_EMAIL varchar(255) [not null]
+  PRE_REGISTRADA_EM timestamp [not null]
+  PRE_RESPONSAVEL varchar(255)
+
+  indexes {
+    (CHA_ID, PRE_ORDEM) [pk]
+  }
+}
