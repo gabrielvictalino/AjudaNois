@@ -1,37 +1,91 @@
 import "../compartilhado/projeto.cml"
 import "../administrativo/projeto.cml"
-import "../pedagogico/projeto.cml"
+import "../sala/projeto.cml"
 
 ContextMap {
-	contains comunicacao, pedagogico, administrativo, compartilhado
+	contains comunicacao, sala, administrativo, compartilhado
 
 	comunicacao Downstream-Upstream compartilhado
 	comunicacao Downstream-Upstream administrativo
-	comunicacao Downstream-Upstream pedagogico
+	comunicacao Downstream-Upstream sala
 }
 
 BoundedContext comunicacao implements comunicacao {
     Module comunicacao {
+    	// F07 - Canal de comunicação: os três canais.
+    	Aggregate Conversa {
+    		Entity Conversa {
+    			aggregateRoot
+
+    			-ConversaIdentificador identificador key
+    			-TipoConversa tipo
+    			// Só na conversa individual: exatamente duas pessoas (RN002).
+    			-Collection<Email> pessoas
+    			// Só no chat geral da sala (RN004).
+    			-SalaIdentificador sala nullable
+    			// Só nos comentários de uma postagem (RN003).
+    			-PostagemIdentificador postagem nullable
+
+    			def boolean individual();
+
+    			Repository ConversaRepository {
+    				@Conversa incluir(@Conversa agregado);
+    				boolean existePorIdentificador(@ConversaIdentificador identificador);
+    				@Conversa buscarPorIdentificador(@ConversaIdentificador identificador);
+    				void alterar(@Conversa agregado);
+    				void excluir(@ConversaIdentificador identificador);
+    				boolean existeIndividual(@Email pessoa, @Email outra);
+    				boolean compartilhamSalaAtiva(@Email pessoa, @Email outra);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject ConversaIdentificador {
+    			String valor
+    		}
+
+    		enum TipoConversa {
+    			INDIVIDUAL, COMENTARIOS, CHAT_DA_SALA
+    		}
+
+    		Service ConversaServico {
+    			@Conversa buscar(@ConversaIdentificador identificador);
+    			@Conversa iniciarIndividual(@Email pessoa);
+    			@Conversa criarChatDaSala(@SalaIdentificador sala);
+    			@Conversa criarComentarios(@PostagemIdentificador postagem);
+    		}
+    	}
+
+    	// F07 - Mensagens de qualquer um dos três canais.
     	Aggregate Mensagem {
     		Entity Mensagem {
     			aggregateRoot
 
     			-MensagemIdentificador identificador key
-    			-MonitoriaIdentificador monitoria
-    			-Matricula autor
-    			String texto
+    			-ConversaIdentificador conversa
+    			-Email autor
+    			// Texto de até 2.000 caracteres, um anexo de até 10 MB, ou os dois (RN005).
+    			String texto nullable
+    			-Arquivo anexo nullable
+    			-MensagemIdentificador respostaA nullable
     			DateTime enviadaEm
-    			boolean ocultada
+    			DateTime editadaEm nullable
+    			-SituacaoMensagem situacao
+    			-Collection<LeituraMensagem> leituras
 
+    			// Editar zera as leituras (RN007).
+    			def void editar(String texto, @Arquivo anexo, DateTime momento);
+    			def void apagar();
     			def void ocultar();
+    			def void marcarComoLida(@Email leitor, DateTime momento);
 
-	    		Repository MensagemRepository {
-	    			@Mensagem incluir(@Mensagem agregado);
-	    			boolean existePorIdentificador(@MensagemIdentificador identificador);
-	    			@Mensagem buscarPorIdentificador(@MensagemIdentificador identificador);
-	    			void alterar(@Mensagem agregado);
-	    			void excluir(@MensagemIdentificador identificador);
-				}
+    			Repository MensagemRepository {
+    				@Mensagem incluir(@Mensagem agregado);
+    				boolean existePorIdentificador(@MensagemIdentificador identificador);
+    				@Mensagem buscarPorIdentificador(@MensagemIdentificador identificador);
+    				void alterar(@Mensagem agregado);
+    				void excluir(@MensagemIdentificador identificador);
+    			}
     		}
 
     		// artificial
@@ -39,114 +93,44 @@ BoundedContext comunicacao implements comunicacao {
     			String valor
     		}
 
+    		// "Mensagem apagada" (RN008) e "ocultada pela moderação" (RN011).
+    		enum SituacaoMensagem {
+    			VISIVEL, APAGADA, OCULTADA
+    		}
+
+    		ValueObject LeituraMensagem {
+    			-Email leitor
+    			DateTime lidaEm
+    		}
+
+    		DomainEvent MensagemEnviada {
+    			-MensagemIdentificador mensagem
+    		}
+
+    		DomainEvent MensagemRespondida {
+    			-MensagemIdentificador mensagem
+    			-Email autorDaOriginal
+    		}
+
     		Service MensagemServico {
     			@Mensagem enviar(@Mensagem agregado);
     			@Mensagem buscar(@MensagemIdentificador identificador);
-    			void excluir(@MensagemIdentificador identificador);
+    			void editar(@MensagemIdentificador identificador, String texto, @Arquivo anexo);
+    			void apagar(@MensagemIdentificador identificador);
+    			void ocultar(@MensagemIdentificador identificador);
+    			void marcarConversaComoLida(@ConversaIdentificador conversa);
     		}
     	}
 
-    	Aggregate Material {
-    		Entity Material {
-    			aggregateRoot
-
-    			-MaterialIdentificador identificador key
-    			-MonitoriaIdentificador monitoria
-    			-Matricula autor
-    			String titulo
-    			String arquivo
-    			DateTime publicadoEm
-    			boolean ocultado
-
-    			def void ocultar();
-
-	    		Repository MaterialRepository {
-	    			@Material incluir(@Material agregado);
-	    			boolean existePorIdentificador(@MaterialIdentificador identificador);
-	    			@Material buscarPorIdentificador(@MaterialIdentificador identificador);
-	    			void alterar(@Material agregado);
-	    			void excluir(@MaterialIdentificador identificador);
-				}
-    		}
-
-    		// artificial
-    		ValueObject MaterialIdentificador {
-    			String valor
-    		}
-
-    		Service MaterialServico {
-    			@Material incluir(@Material agregado);
-    			@Material buscar(@MaterialIdentificador identificador);
-    			void alterar(@Material agregado);
-    			void excluir(@MaterialIdentificador identificador);
-    		}
+    	// EX01 - Notificações por e-mail: serviços sem agregado. Ouvem os eventos das outras
+    	// funcionalidades (Observer), que chegam como Notificacao do núcleo compartilhado.
+    	Service NotificacaoServico {
+    		void notificar(@Notificacao notificacao);
     	}
 
-    	// Funcionalidade 7. O histórico de ocorrências fica dentro da denúncia (auditoria).
-    	Aggregate Denuncia {
-    		Entity Denuncia {
-    			aggregateRoot
-
-    			-DenunciaIdentificador identificador key
-    			-Matricula denunciante
-    			-AlvoDenuncia alvo
-    			String motivo
-    			DateTime abertaEm
-    			-SituacaoDenuncia situacao
-    			-List<Ocorrencia> historico
-
-    			def void iniciarAnalise(@Matricula coordenador);
-    			def void solicitarEsclarecimento(@Matricula coordenador, String pergunta);
-    			def void registrarEsclarecimento(@Matricula autor, String resposta);
-    			def void decidir(@Matricula coordenador, boolean procedente, String justificativa);
-
-	    		Repository DenunciaRepository {
-	    			@Denuncia incluir(@Denuncia agregado);
-	    			boolean existePorIdentificador(@DenunciaIdentificador identificador);
-	    			@Denuncia buscarPorIdentificador(@DenunciaIdentificador identificador);
-	    			void alterar(@Denuncia agregado);
-	    			void excluir(@DenunciaIdentificador identificador);
-	    			// Tratamento de denúncias duplicadas.
-	    			boolean existeAbertaPorDenuncianteEAlvo(@Matricula denunciante, @AlvoDenuncia alvo);
-				}
-    		}
-
-    		// artificial
-    		ValueObject DenunciaIdentificador {
-    			String valor
-    		}
-
-    		enum TipoAlvo {
-    			MENSAGEM, MATERIAL, COMPORTAMENTO
-    		}
-
-    		// Regra: MENSAGEM e MATERIAL exigem item; COMPORTAMENTO exige pessoa denunciada.
-    		ValueObject AlvoDenuncia {
-    			-TipoAlvo tipo
-    			String item nullable
-    			-Matricula denunciado nullable
-    		}
-
-    		enum SituacaoDenuncia {
-    			ABERTA, EM_ANALISE, AGUARDANDO_ESCLARECIMENTO, PROCEDENTE, IMPROCEDENTE
-    		}
-
-    		ValueObject Ocorrencia {
-    			DateTime registradaEm
-    			-Matricula responsavel
-    			-SituacaoDenuncia situacao
-    			String descricao
-    		}
-
-    		Service DenunciaServico {
-    			@Denuncia abrir(@Denuncia agregado);
-    			@Denuncia buscar(@DenunciaIdentificador identificador);
-    			void iniciarAnalise(@DenunciaIdentificador denuncia, @Matricula coordenador);
-    			void solicitarEsclarecimento(@DenunciaIdentificador denuncia, @Matricula coordenador, String pergunta);
-    			void registrarEsclarecimento(@DenunciaIdentificador denuncia, @Matricula autor, String resposta);
-    			// Se procedente, oculta a mensagem ou o material denunciado.
-    			void decidir(@DenunciaIdentificador denuncia, @Matricula coordenador, boolean procedente, String justificativa);
-    		}
+    	// SPI de envio, decorada com registro em log e nova tentativa (Decorator).
+    	Service EnvioEmailServico {
+    		void enviar(@Notificacao notificacao);
     	}
     }
 }

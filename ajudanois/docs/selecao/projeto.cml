@@ -1,0 +1,257 @@
+import "../compartilhado/projeto.cml"
+import "../administrativo/projeto.cml"
+
+ContextMap {
+	contains selecao, administrativo, compartilhado
+
+	selecao Downstream-Upstream compartilhado
+	selecao Downstream-Upstream administrativo
+}
+
+BoundedContext selecao implements selecao {
+    Module selecao {
+    	// F02 - Gerenciar processo seletivo.
+    	Aggregate ProcessoSeletivo {
+    		Entity ProcessoSeletivo {
+    			aggregateRoot
+
+    			-ProcessoSeletivoIdentificador identificador key
+    			String titulo
+    			-MateriaIdentificador materia
+    			-Semestre semestre
+    			int vagas
+    			-PeriodoInscricao inscricoes
+    			// Uma ou mais salas da matéria (RN006).
+    			-List<SalaIdentificador> salas
+    			double notaMinima nullable
+    			String descricao nullable
+    			-Formulario formulario
+    			-Email responsavel
+    			boolean cancelado
+    			boolean finalizado
+
+    			// Agendado, inscrições abertas e em avaliação são calculados pelas datas (RN003).
+    			def @SituacaoProcesso situacao(Date hoje);
+    			def void salvarFormulario(List<@Pergunta> perguntas);
+    			def void cancelar();
+    			def void finalizar(Date hoje);
+
+    			Repository ProcessoSeletivoRepository {
+    				@ProcessoSeletivo incluir(@ProcessoSeletivo agregado);
+    				boolean existePorIdentificador(@ProcessoSeletivoIdentificador identificador);
+    				@ProcessoSeletivo buscarPorIdentificador(@ProcessoSeletivoIdentificador identificador);
+    				void alterar(@ProcessoSeletivo agregado);
+    				void excluir(@ProcessoSeletivoIdentificador identificador);
+    				boolean possuiInscritos(@ProcessoSeletivoIdentificador identificador);
+    				int contarAprovados(@ProcessoSeletivoIdentificador identificador);
+    				boolean possuiCandidatoSemAvaliacao(@ProcessoSeletivoIdentificador identificador);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject ProcessoSeletivoIdentificador {
+    			String valor
+    		}
+
+    		// Ex.: 2027.1. O 1º semestre vai de 1º/1 a 31/7; o 2º, de 1º/8 a 31/12 (F03).
+    		ValueObject Semestre {
+    			int ano
+    			int periodo
+
+    			// Método estático.
+    			def @Semestre de(Date data);
+    			def Date inicio();
+    			def Date fim();
+    		}
+
+    		// Regra: o fim não é anterior ao início (RN002).
+    		ValueObject PeriodoInscricao {
+    			Date inicio
+    			Date fim
+
+    			def boolean contem(Date data);
+    		}
+
+    		enum SituacaoProcesso {
+    			AGENDADO, INSCRICOES_ABERTAS, EM_AVALIACAO, FINALIZADO, CANCELADO
+    		}
+
+    		// Formulário versionado: cada vez que é salvo, ganha uma nova versão (RN009).
+    		// As perguntas são percorridas por um Iterator (F02 e F03).
+    		ValueObject Formulario {
+    			int versao
+    			-List<Pergunta> perguntas
+    		}
+
+    		// Regra: perguntas de marcar têm pelo menos duas opções (RN008).
+    		ValueObject Pergunta {
+    			String enunciado
+    			-TipoPergunta tipo
+    			boolean obrigatoria
+    			List<String> opcoes
+    		}
+
+    		DomainEvent ProcessoSeletivoCancelado {
+    			-ProcessoSeletivoIdentificador processo
+    			-List<Email> candidatos
+    		}
+
+    		DomainEvent ProcessoSeletivoFinalizado {
+    			-ProcessoSeletivoIdentificador processo
+    			-List<Email> candidatos
+    		}
+
+    		Service ProcessoSeletivoServico {
+    			@ProcessoSeletivo incluir(@ProcessoSeletivo agregado);
+    			@ProcessoSeletivo buscar(@ProcessoSeletivoIdentificador identificador);
+    			void alterar(@ProcessoSeletivo agregado);
+    			// Só sem inscritos; com inscritos, o processo é cancelado (RN005).
+    			void excluir(@ProcessoSeletivoIdentificador identificador);
+    			void cancelar(@ProcessoSeletivoIdentificador identificador);
+    			void salvarFormulario(@ProcessoSeletivoIdentificador identificador, List<@Pergunta> perguntas);
+    			// Aprovar torna o aluno monitor e o aloca nas salas escolhidas (RN011 a RN013).
+    			void aprovar(@InscricaoIdentificador inscricao, List<@SalaIdentificador> salas);
+    			void reprovar(@InscricaoIdentificador inscricao);
+    			void finalizar(@ProcessoSeletivoIdentificador identificador);
+    		}
+    	}
+
+    	// F03 - Executar processo seletivo: o histórico que o aluno envia a cada semestre.
+    	Aggregate HistoricoAcademico {
+    		Entity HistoricoAcademico {
+    			aggregateRoot
+
+    			-HistoricoAcademicoIdentificador identificador key
+    			// Chave candidata: um histórico por aluno e semestre; o reenvio substitui (RN006).
+    			-Email aluno
+    			-Semestre semestre
+    			String matricula
+    			-List<DisciplinaAprovada> disciplinas
+    			DateTime enviadoEm
+
+    			def boolean validoEm(Date data);
+    			def boolean aprovadoEm(@MateriaCodigo codigo);
+    			def double mediaEm(@MateriaCodigo codigo);
+
+    			Repository HistoricoAcademicoRepository {
+    				@HistoricoAcademico incluir(@HistoricoAcademico agregado);
+    				boolean existePorIdentificador(@HistoricoAcademicoIdentificador identificador);
+    				@HistoricoAcademico buscarPorIdentificador(@HistoricoAcademicoIdentificador identificador);
+    				void alterar(@HistoricoAcademico agregado);
+    				void excluir(@HistoricoAcademicoIdentificador identificador);
+    				boolean existePorAlunoESemestre(@Email aluno, @Semestre semestre);
+    				@HistoricoAcademico buscarPorAlunoESemestre(@Email aluno, @Semestre semestre);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject HistoricoAcademicoIdentificador {
+    			String valor
+    		}
+
+    		ValueObject DisciplinaAprovada {
+    			-MateriaCodigo codigo
+    			String nome
+    			double media
+    		}
+
+    		// O que foi lido do PDF, ainda por conferir pelo aluno (RN005).
+    		ValueObject ExtracaoHistorico {
+    			String matricula
+    			-List<DisciplinaAprovada> disciplinas
+    		}
+
+    		DomainEvent HistoricoEnviado {
+    			-Email aluno
+    			-Semestre semestre
+    		}
+
+    		Service HistoricoAcademicoServico {
+    			@HistoricoAcademico buscar(@HistoricoAcademicoIdentificador identificador);
+    			// Recusa PDF fora do formato ou de outra matrícula (RN002 a RN004).
+    			@ExtracaoHistorico extrair(@Arquivo pdf);
+    			@HistoricoAcademico confirmar(@Arquivo pdf);
+    		}
+
+    		// SPI (padrão Strategy): uma extração para cada formato de PDF.
+    		Service ExtratorHistoricoServico {
+    			@ExtracaoHistorico extrair(@Arquivo pdf);
+    		}
+    	}
+
+    	// F03 - Executar processo seletivo: a candidatura, avaliada na F02.
+    	Aggregate Inscricao {
+    		Entity Inscricao {
+    			aggregateRoot
+
+    			-InscricaoIdentificador identificador key
+    			-ProcessoSeletivoIdentificador processo
+    			-Email aluno
+    			int versaoFormulario
+    			-List<RespostaFormulario> respostas
+    			DateTime inscritaEm
+    			-SituacaoInscricao situacao
+    			-List<SalaIdentificador> salasAlocadas
+
+    			def void aprovar(List<@SalaIdentificador> salas);
+    			def void reprovar();
+    			def void cancelar();
+    			def boolean ativa();
+
+    			Repository InscricaoRepository {
+    				@Inscricao incluir(@Inscricao agregado);
+    				boolean existePorIdentificador(@InscricaoIdentificador identificador);
+    				@Inscricao buscarPorIdentificador(@InscricaoIdentificador identificador);
+    				void alterar(@Inscricao agregado);
+    				void excluir(@InscricaoIdentificador identificador);
+    				// Uma inscrição ativa por vez, contando todos os processos (RN009).
+    				boolean existeAtivaDoAluno(@Email aluno);
+    				boolean existePorProcessoEAluno(@ProcessoSeletivoIdentificador processo, @Email aluno);
+    				boolean ehMonitorAtivoDaMateria(@Email aluno, @MateriaIdentificador materia);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject InscricaoIdentificador {
+    			String valor
+    		}
+
+    		// "Aguardando resultado" é a inscrição INSCRITA de um processo em avaliação (RN013).
+    		enum SituacaoInscricao {
+    			INSCRITA, APROVADA, REPROVADA, CANCELADA
+    		}
+
+    		// Regra: arquivo só em PDF de até 5 MB (RN011).
+    		ValueObject RespostaFormulario {
+    			int pergunta
+    			String texto nullable
+    			List<String> opcoesMarcadas
+    			-Arquivo arquivo nullable
+    		}
+
+    		DomainEvent InscricaoRealizada {
+    			-InscricaoIdentificador inscricao
+    		}
+
+    		DomainEvent InscricaoCancelada {
+    			-InscricaoIdentificador inscricao
+    		}
+
+    		// Publicado na aprovação; no fim do semestre a monitoria é certificada (F08, RN006).
+    		DomainEvent MonitorAprovado {
+    			-Email aluno
+    			-MateriaIdentificador materia
+    			-Semestre semestre
+    			-List<SalaIdentificador> salas
+    		}
+
+    		Service InscricaoServico {
+    			// Exige histórico do semestre, matéria aprovada e nota mínima (RN008) e a versão
+    			// atual do formulário (RN012).
+    			@Inscricao inscrever(@Inscricao agregado);
+    			@Inscricao buscar(@InscricaoIdentificador identificador);
+    			void cancelar(@InscricaoIdentificador identificador);
+    		}
+    	}
+    }
+}

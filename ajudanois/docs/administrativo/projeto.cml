@@ -8,97 +8,267 @@ ContextMap {
 
 BoundedContext administrativo implements administrativo {
     Module administrativo {
-    	// Aluno, monitor, professor e coordenador são a mesma pessoa vista por papéis.
-    	// Um único agregado evita duplicar cadastro e permite referenciar qualquer
-    	// participante (autor de mensagem, denunciante etc.) pela mesma Matricula.
+    	// F09 - Gerenciamento de usuários (espelha o código de dominio-administrativo, que não
+    	// tem eventos de domínio).
     	Aggregate Usuario {
+    		// Identificado pelo e-mail autorizado pela coordenação; o papel é permanente. A senha
+    		// não faz parte do agregado: fica só no repositório, já codificada.
+    		// O ^ antes de email é só o escape de uma palavra reservada do Context Mapper.
     		Entity Usuario {
     			aggregateRoot
 
-    			-Matricula matricula key
-    			String nome
-    			-Email email
-    			Collection<@Autorizacao> papeis
-    			boolean ativo
+    			-Email ^email key
+    			-Autorizacao papel
+    			-SituacaoUsuario situacao
+    			String nome nullable
+    			String matricula nullable
+    			// Códigos das matérias que o professor leciona.
+    			List<String> materias
+    			-Convite convite nullable
+    			-List<AlteracaoUsuario> historico
 
-    			// Usados pela detecção de conflitos e pela recomendação de monitores.
-    			-Collection<HorarioSemanal> disponibilidade
-    			-Collection<ItemHistorico> historico
+    			// Método estático.
+    			def @Usuario autorizar(@Email ^email, @Autorizacao papel, List<String> materias, @Convite convite, @AlteracaoUsuario alteracao);
+    			def @Usuario reautorizar(@Autorizacao papel, List<String> materias, @Convite convite, @AlteracaoUsuario alteracao);
+    			def @Usuario reenviarConvite(@Convite convite, @AlteracaoUsuario alteracao);
+    			def @Usuario cancelarConvite(@AlteracaoUsuario alteracao);
+    			def @Usuario concluirPrimeiroAcesso(String codigo, String nome, String matricula, boolean aceitaNotificacoes, Date hoje, @AlteracaoUsuario alteracao);
+    			def @Usuario remover(@AlteracaoUsuario alteracao);
+    			def @Usuario alterarMaterias(List<String> materias, @AlteracaoUsuario alteracao);
 
-    			def boolean possuiPapel(@Autorizacao papel);
-    			def boolean disponivelEm(@HorarioSemanal horario);
-    			def boolean cursou(@DisciplinaCodigo disciplina);
-    			def double coeficienteRendimento();
-
-	    		Repository UsuarioRepository {
-	    			@Usuario incluir(@Usuario agregado);
-	    			boolean existePorIdentificador(@Matricula identificador);
-	    			@Usuario buscarPorIdentificador(@Matricula identificador);
-	    			void alterar(@Usuario agregado);
-	    			void excluir(@Matricula identificador);
-	    			boolean existePorEmail(@Email email);
-				}
+    			Repository UsuarioRepository {
+    				@Usuario incluir(@Usuario agregado);
+    				boolean existePorIdentificador(@Email identificador);
+    				@Usuario buscarPorIdentificador(@Email identificador);
+    				void alterar(@Usuario agregado);
+    				void excluir(@Email identificador);
+    				long contarCoordenadoresAtivos();
+    				boolean existeOutroProfessor(String materia, @Email ignorado);
+    				boolean existePorMatricula(String matricula, @Email ignorado);
+    				void definirSenha(@Email ^email, String senhaCodificada);
+    				String buscarSenhaCodificada(@Email ^email);
+    			}
     		}
 
-    		// natural
-    		ValueObject Matricula {
-    			String valor
+    		enum SituacaoUsuario {
+    			CONVITE_PENDENTE, ATIVO, REMOVIDO
     		}
 
-    		// Regra: formato de e-mail válido. Chave candidata (única), mas não é
-    		// identificador por ser dado pessoal e poder mudar.
-    		ValueObject Email {
-    			String valor
+    		// Convite de primeiro acesso; o link vale por 7 dias (RN003).
+    		ValueObject Convite {
+    			String codigo
+    			Date validade
+
+    			// Método estático.
+    			def @Convite novo(String codigo, Date hoje);
+    			def boolean vencido(Date hoje);
     		}
 
-    		enum SituacaoDisciplina {
-    			APROVADO, REPROVADO, CURSANDO
+    		// Uma linha do histórico de alterações (RN010).
+    		ValueObject AlteracaoUsuario {
+    			DateTime data
+    			String descricao
+    			String responsavel
     		}
 
-    		// Histórico acadêmico. Regra: nota entre 0 e 10, nula enquanto CURSANDO.
-    		ValueObject ItemHistorico {
-    			-DisciplinaCodigo disciplina
-    			String semestre
-    			double nota nullable
-    			-SituacaoDisciplina situacao
+    		// Resposta da autorização de e-mails em lote (RN002).
+    		ValueObject ResultadoAutorizacao {
+    			List<String> aceitos
+    			-List<EmailRecusado> recusados
+    		}
+
+    		ValueObject EmailRecusado {
+    			String ^email
+    			String motivo
     		}
 
     		Service UsuarioServico {
-    			@Usuario incluir(@Usuario agregado);
-    			@Usuario buscar(@Matricula identificador);
-    			void alterar(@Usuario agregado);
-    			void excluir(@Matricula identificador);
-    			void atualizarDisponibilidade(@Matricula identificador, Collection<@HorarioSemanal> disponibilidade);
+    			@Usuario buscar(@Email identificador);
+    			@ResultadoAutorizacao autorizar(String emails, @Autorizacao papel, List<String> materias);
+    			void reenviarConvite(@Email ^email);
+    			void cancelarConvite(@Email ^email);
+    			void remover(@Email ^email);
+    			void alterarMaterias(@Email ^email, List<String> materias);
+    			void concluirPrimeiroAcesso(@Email ^email, String codigo, String nome, String matricula, String senha, boolean aceitaNotificacoes);
+    		}
+
+    		// SPI: codifica a senha antes de guardá-la.
+    		Service CodificadorSenhaServico {
+    			String codificar(String senha);
     		}
     	}
 
-    	Aggregate Disciplina {
-    		Entity Disciplina {
+    	// F10 - Gerenciamento de matérias (espelha o código de dominio-administrativo, que não
+    	// tem eventos de domínio).
+    	Aggregate Materia {
+    		Entity Materia {
     			aggregateRoot
 
-    			-DisciplinaCodigo codigo key
+    			-MateriaIdentificador identificador key
+    			// Chave candidata: só números, única também entre as arquivadas (RN002).
+    			-MateriaCodigo codigo
     			String nome
-    			int cargaHoraria
+    			String descricao nullable
+    			// Pelo menos um professor (RN011).
+    			-Collection<Email> professores
+    			boolean arquivada
 
-	    		Repository DisciplinaRepository {
-	    			@Disciplina incluir(@Disciplina agregado);
-	    			boolean existePorIdentificador(@DisciplinaCodigo identificador);
-	    			@Disciplina buscarPorIdentificador(@DisciplinaCodigo identificador);
-	    			void alterar(@Disciplina agregado);
-	    			void excluir(@DisciplinaCodigo identificador);
-				}
+    			def @Materia arquivar();
+    			def @Materia desarquivar();
+    			def boolean lecionadaPor(@Email professor);
+
+    			Repository MateriaRepository {
+    				@Materia incluir(@Materia agregado);
+    				boolean existePorIdentificador(@MateriaIdentificador identificador);
+    				@Materia buscarPorIdentificador(@MateriaIdentificador identificador);
+    				void alterar(@Materia agregado);
+    				void excluir(@MateriaIdentificador identificador);
+    				boolean existePorCodigo(@MateriaCodigo codigo, @MateriaIdentificador identificadorIgnorado);
+    				boolean estaEmUso(@MateriaIdentificador identificador);
+    				boolean existeProfessorAtivo(@Email professor);
+    				List<String> salasAtivasDoProfessor(@MateriaIdentificador identificador, @Email professor);
+    			}
     		}
 
-    		// natural
-    		ValueObject DisciplinaCodigo {
+    		// artificial
+    		ValueObject MateriaIdentificador {
     			String valor
     		}
 
-    		Service DisciplinaServico {
-    			@Disciplina incluir(@Disciplina agregado);
-    			@Disciplina buscar(@DisciplinaCodigo identificador);
-    			void alterar(@Disciplina agregado);
-    			void excluir(@DisciplinaCodigo identificador);
+    		// Formato do histórico acadêmico, ex.: 00008.
+    		ValueObject MateriaCodigo {
+    			String valor
+    		}
+
+    		Service MateriaServico {
+    			@Materia incluir(@Materia agregado);
+    			@Materia buscar(@MateriaIdentificador identificador);
+    			void alterar(@Materia agregado);
+    			void excluir(@MateriaIdentificador identificador);
+    			void arquivar(@MateriaIdentificador identificador);
+    			void desarquivar(@MateriaIdentificador identificador);
+    		}
+    	}
+
+    	// F04 - Gerenciamento de salas (projeto, a partir da especificação).
+    	Aggregate Sala {
+    		Entity Sala {
+    			aggregateRoot
+
+    			-SalaIdentificador identificador key
+    			// Até 60 caracteres, não precisa ser único (RN002).
+    			String nome
+    			-MateriaIdentificador materia
+    			String descricao nullable
+    			// Pelo menos um professor, que leciona a matéria (RN004).
+    			-Collection<Email> professores
+    			-Collection<Participacao> monitores
+    			-Collection<Participacao> alunos
+    			int maximoMonitores
+    			-CodigoConvite codigoConvite
+    			-Collection<ConviteSala> convites
+    			-Email criadaPor
+    			-SituacaoSala situacao
+    			DateTime excluidaEm nullable
+
+    			def void adicionarProfessor(@Email professor);
+    			def void removerProfessor(@Email professor);
+    			def void definirMaximoMonitores(int maximo);
+    			def void trocarCodigoConvite(@CodigoConvite codigo);
+    			def void convidar(@Email aluno, Date hoje);
+    			def void aceitarConvite(@Email aluno, Date hoje);
+    			def void recusarConvite(@Email aluno);
+    			def void entrar(@Email aluno, Date hoje);
+    			def void sair(@Email aluno);
+    			def void alocarMonitor(@Email aluno, Date hoje);
+    			def boolean temVagaDeMonitor();
+    			def boolean participa(@Email pessoa);
+    			def void arquivar();
+    			def void desarquivar();
+    			def void marcarExcluida(DateTime momento);
+    			def void restaurar(DateTime momento);
+
+    			Repository SalaRepository {
+    				@Sala incluir(@Sala agregado);
+    				boolean existePorIdentificador(@SalaIdentificador identificador);
+    				@Sala buscarPorIdentificador(@SalaIdentificador identificador);
+    				void alterar(@Sala agregado);
+    				void excluir(@SalaIdentificador identificador);
+    				boolean existePorCodigoConvite(@CodigoConvite codigo);
+    				@Sala buscarPorCodigoConvite(@CodigoConvite codigo);
+    				boolean estaVinculadaAProcessoEmAndamento(@SalaIdentificador identificador);
+    			}
+    		}
+
+    		// artificial
+    		ValueObject SalaIdentificador {
+    			String valor
+    		}
+
+    		// Código único usado também no QR Code, ex.: ALG-7K2Q (RN006 e RN007).
+    		ValueObject CodigoConvite {
+    			String valor
+    		}
+
+    		// Quem entrou e quando. A data de entrada é usada na presença (F11, RN010); quem sai
+    		// fica inativo, e o histórico volta se entrar de novo (RN010).
+    		ValueObject Participacao {
+    			-Email pessoa
+    			Date desde
+    			boolean ativa
+    		}
+
+    		// Convite por e-mail, que expira em 7 dias (RN008).
+    		ValueObject ConviteSala {
+    			-Email aluno
+    			Date validade
+    			-SituacaoConviteSala situacao
+    		}
+
+    		enum SituacaoConviteSala {
+    			PENDENTE, ACEITO, RECUSADO
+    		}
+
+    		enum SituacaoSala {
+    			ATIVA, ARQUIVADA, EXCLUIDA
+    		}
+
+    		// A comunicação cria o chat geral da sala a partir deste evento (F07, RN004).
+    		DomainEvent SalaCriada {
+    			-SalaIdentificador sala
+    		}
+
+    		// O sala encerra as chamadas e a avaliação abertas (F11, RN012; F13, RN012).
+    		DomainEvent SalaArquivada {
+    			-SalaIdentificador sala
+    		}
+
+    		DomainEvent AlunoConvidado {
+    			-SalaIdentificador sala
+    			-Email aluno
+    		}
+
+    		Service SalaServico {
+    			@Sala incluir(@Sala agregado);
+    			@Sala buscar(@SalaIdentificador identificador);
+    			void alterar(@Sala agregado);
+    			// Só o coordenador; a sala pode ser restaurada por 30 dias (RN012).
+    			void excluir(@SalaIdentificador identificador);
+    			void restaurar(@SalaIdentificador identificador);
+    			void apagarExcluidasVencidas();
+    			void arquivar(@SalaIdentificador identificador);
+    			void desarquivar(@SalaIdentificador identificador);
+    			void adicionarProfessor(@SalaIdentificador identificador, @Email professor);
+    			void removerProfessor(@SalaIdentificador identificador, @Email professor);
+    			void gerarCodigoConvite(@SalaIdentificador identificador);
+    			void convidar(@SalaIdentificador identificador, Collection<@Email> alunos);
+    			void aceitarConvite(@SalaIdentificador identificador);
+    			void recusarConvite(@SalaIdentificador identificador);
+    			void entrarPorCodigo(@CodigoConvite codigo);
+    			void sair(@SalaIdentificador identificador);
+    			void removerAluno(@SalaIdentificador identificador, @Email aluno);
+    			// Chamado pela seleção quando um candidato é aprovado (F02, RN012 e RN013).
+    			void alocarMonitor(@SalaIdentificador identificador, @Email aluno);
     		}
     	}
     }

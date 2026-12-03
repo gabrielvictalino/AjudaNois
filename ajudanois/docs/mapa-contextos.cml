@@ -1,0 +1,35 @@
+// Nível estratégico: mapa de contextos do AjudaNois, com os cinco subdomínios e o núcleo
+// compartilhado. Em "A Downstream-Upstream B", A depende de B (A é downstream e B é upstream),
+// como nas dependências entre os módulos Maven. Não há ciclos.
+import "compartilhado/projeto.cml"
+import "administrativo/projeto.cml"
+import "selecao/projeto.cml"
+import "sala/projeto.cml"
+import "comunicacao/projeto.cml"
+import "certificacao/projeto.cml"
+
+ContextMap ajudanois {
+	contains administrativo, selecao, sala, comunicacao, certificacao, compartilhado
+
+	// Núcleo compartilhado (módulo dominio-compartilhado): uma mudança nele afeta todos.
+	administrativo Shared-Kernel compartilhado
+	selecao Shared-Kernel compartilhado
+	sala Shared-Kernel compartilhado
+	comunicacao Shared-Kernel compartilhado
+	certificacao Shared-Kernel compartilhado
+
+	// Usuário, matéria e sala.
+	selecao Downstream-Upstream administrativo
+	sala Downstream-Upstream administrativo
+	comunicacao Downstream-Upstream administrativo
+	certificacao Downstream-Upstream administrativo
+
+	// Postagens, que recebem comentários (F07).
+	comunicacao Downstream-Upstream sala
+
+	// Presenças e salas em que o monitor atuou (F08).
+	certificacao Downstream-Upstream sala
+
+	// Monitor aprovado e semestre (F08).
+	certificacao Downstream-Upstream selecao
+}
