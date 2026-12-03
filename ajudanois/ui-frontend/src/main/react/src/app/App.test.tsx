@@ -69,13 +69,13 @@ describe('App', () => {
       vi.fn(async () => Response.json({ usuario: 'helena@ajudanois.edu', autorizacoes: ['PROFESSOR'] })),
     );
 
-    renderizar('/sala/postagem/pesquisa?sala=7');
+    renderizar('/sala/chamada/pesquisa?sala=7');
 
-    expect(await screen.findByRole('heading', { name: 'Mural da sala' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Presença' })).toBeInTheDocument();
     const abas = screen.getByRole('navigation', { name: 'Abas da sala' });
-    expect(within(abas).getByRole('link', { name: 'Presença' })).toHaveAttribute(
+    expect(within(abas).getByRole('link', { name: 'Mural' })).toHaveAttribute(
       'href',
-      '/sala/chamada/pesquisa?sala=7',
+      '/sala/postagem/pesquisa?sala=7',
     );
   });
 });

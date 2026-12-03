@@ -23,7 +23,7 @@ O código da primeira leva (F09, F10, F04, F01, F03 histórico e EX01 base) func
 Ordem pelas dependências:
 - [ ] F02 Gerenciar processo seletivo (Iterator nos candidatos).
 - [ ] F03 inscrição nos processos (depende da F02 e da F04).
-- [ ] F06 Publicação de postagens (ligar a contagem de postagens da F01).
+- [x] F06 Publicação de postagens (ligar a contagem de postagens da F01).
 - [ ] F05 Atividades, F11 Registro de presença, F12 Relatório de monitoria e F13 Avaliação (Proxy no anonimato).
 - [ ] F07 Canal de comunicação.
 - [ ] EX01: fazer as funcionalidades publicarem os eventos de e-mail. O guia mostra como, na seção "Como avisar por e-mail".

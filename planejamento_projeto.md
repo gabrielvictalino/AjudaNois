@@ -280,7 +280,7 @@ Abra `http://localhost:4200`. Até a F09, os usuários são de teste, todos com 
 | 2 | F02, F03 | a fazer |
 | 2 | F03 histórico acadêmico | feito: agregado `HistoricoAcademico` (por `Email`) com envio aguardando conferência e envio confirmado; leitura do PDF com o Apache PDFBox e extração por formato com o padrão Strategy (modelo atual e modelo anterior); matrícula conferida com a da F09; vale só no semestre do envio; telas de visualização, envio e conferência; Cucumber, teste da extração com PDF gerado, Vitest e teste no navegador feitos. A inscrição nos processos fica para depois (depende da F02 e da F04) |
 | 3 | F01 | feito (tipos do sistema criados ao iniciar; exclusão guarda o tipo como excluído para reservar o nome; contagem de postagens responde 0 até a F06; `.cml` do `sala` ainda não refeito) |
-| 3 | F06 | a fazer |
+| 3 | F06 | feito (mural com fixados primeiro e filtro por tipo; aula, comunicado, material, extra e personalizados com campos próprios; editar, fixar, excluir e marcar comunicado como lido; e-mail do comunicado pelo EX01; contagem da F01 ligada; atividade, chamada e avaliação reservadas para F05, F11 e F13) |
 | 4 | F05, F11, F12, F13 | a fazer |
 | 5 | F07, EX01 | a fazer |
 | 5 | EX01 base | feito: eventos de domínio (Observer) com `IPublicadorEventos` e `IEventoComEmail`, notificador com log e nova tentativa (Decorator) gravando na caixa de saída simulada, aceite guardado por e-mail com página própria, caixa de saída para a coordenação e e-mail de teste; as funcionalidades ainda não publicam eventos |
