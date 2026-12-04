@@ -65,9 +65,19 @@ export async function entrar(usuario: string, senha: string): Promise<Usuario> {
   await encerrarSessao();
   const autenticado = await autenticar(usuario, senha);
   // Dados guardados de outra conta não podem aparecer para quem acabou de entrar.
-  clienteConsultas.clear();
+  limparDadosDaConta();
   clienteConsultas.setQueryData(chaveAutenticacao, autenticado);
   return autenticado;
+}
+
+/**
+ * Apaga os dados guardados da conta, menos a consulta da autenticação: quem já a observa (como o
+ * cabeçalho com o botão Sair e o menu) precisa ver a troca de usuário, e `clear()` a desligaria.
+ */
+function limparDadosDaConta(): void {
+  clienteConsultas.removeQueries({
+    predicate: (consulta) => consulta.queryKey[0] !== chaveAutenticacao[0],
+  });
 }
 
 /** Encerra a sessão no backend, sem mexer no estado da aplicação. Falhas são ignoradas. */
@@ -77,7 +87,7 @@ export async function encerrarSessao(): Promise<void> {
 
 export async function sair(): Promise<void> {
   await encerrarSessao();
-  clienteConsultas.clear();
+  limparDadosDaConta();
   clienteConsultas.setQueryData(chaveAutenticacao, null);
 }
 

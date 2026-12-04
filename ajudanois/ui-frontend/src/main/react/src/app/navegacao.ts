@@ -86,7 +86,7 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
     nome: 'Gerenciamento de usuários',
     responsavel: 'Gabriel',
     fase: 1,
-    resumo: 'E-mails autorizados, papéis, convites e login com e-mail e senha.',
+    resumo: 'Adicionar usuários, convites, remoção e matérias do professor.',
   },
   F10: {
     codigo: 'F10',
