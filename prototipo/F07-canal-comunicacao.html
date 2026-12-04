@@ -102,7 +102,7 @@ if(a==='del'){m.apagada=true;aviso('Mensagem apagada.');render()}
 if(a==='ocultar'){m.oculta=true;aviso('Mensagem ocultada pela moderação.');render()}
 if(a==='enviar'){const t=$('txt').value.trim();if(!t&&!S.anexo){S.err='Escreva uma mensagem ou anexe um arquivo.';renderPainel();return}
 if(S.edit){Object.assign(M.find(x=>x.id===S.edit),{t,anexo:S.anexo,editada:true,lidos:[]});S.edit=null;S.anexo=null;S.err='';aviso('Mensagem editada. As leituras foram zeradas.');render();return}
-M.push({id:nid++,c:S.conv,a:eu(),t,anexo:S.anexo,resp:S.resp,em:hora(),lidos:[]});const c=CONV.find(x=>x.id===S.conv);if(c.tipo==='ind')aviso(`${nome(c)} foi notificado da nova mensagem.`);else if(S.resp){const o=M.find(x=>x.id===S.resp);if(o.a!==eu())aviso(`${P[o.a].nome} foi notificado da sua resposta.`)}S.resp=null;S.anexo=null;S.err='';render()}});
+M.push({id:nid++,c:S.conv,a:eu(),t,anexo:S.anexo,resp:S.resp,em:hora(),lidos:[]});S.resp=null;S.anexo=null;S.err='';render()}});
 document.addEventListener('change',e=>{if(e.target.id==='arqIn'){const f=e.target.files[0];if(!f)return;if(f.size>10485760){S.err='O arquivo passa de 10 MB.';renderPainel();return}S.anexo={nome:f.name,tam:f.size>1048576?(f.size/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(f.size/1024))+' KB',url:URL.createObjectURL(f),img:f.type.startsWith('image/'),pdf:f.type==='application/pdf'};S.err='';renderPainel()}});
 $('perfil').addEventListener('change',()=>{abrir(minhas().find(c=>c.id===S.conv)?S.conv:'sala')});
 $('arq').addEventListener('change',()=>{S.resp=null;S.edit=null;S.anexo=null;render()});

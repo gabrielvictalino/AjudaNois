@@ -34,6 +34,8 @@
 <script>
 const MAT={alg:{nome:'Algoritmos e estrutura de dados',cod:'00008',prof:'Helena'},bd:{nome:'Modelagem e projeto de BD',cod:'00019',prof:'Ricardo'},poo:{nome:'Programação orientada a objetos',cod:'00118',prof:'Ricardo'}};
 const MON={lucas:'Lucas Costa',ana:'Ana Souza',carla:'Carla Dias'};
+// Aprovados nos processos seletivos (F02) do semestre atual
+const APROV=[{mon:'lucas',mat:'bd',salas:['Banco de dados · Turma A']},{mon:'ana',mat:'alg',salas:['Algoritmos · Turma A','Algoritmos · Turma B']},{mon:'carla',mat:'alg',salas:['Algoritmos · Turma B']},{mon:'carla',mat:'bd',salas:['Banco de dados · Turma B']},{mon:'ana',mat:'poo',salas:['POO · Turma B']}];
 let CFG={horas:10,limite:2},ASS={nome:'Marina Oliveira',cargo:'Coordenadora de monitorias',img:''},seq=4,nid=10;
 let C=[
 {id:1,mon:'lucas',mat:'alg',sem:'2026.1',salas:['Algoritmos · Turma A'],st:'Disponível',horas:10,cod:'AN-2026-001',data:'05/08/2026',ass:{nome:'Marina Oliveira',cargo:'Coordenadora de monitorias',img:''},por:'Marina',ver:1,hist:[{d:'05/08/2026',t:'Aprovado por Marina · 10h'}]},
@@ -57,6 +59,7 @@ function render(){const p=perfil();$('app').innerHTML=p==='publico'?vPub():(p===
 function vGestao(){const abas=coord()?[['pend','Aguardando aval'],['emit','Emitidos e recusados'],['ass','Assinatura'],['cfg','Configuração de horas']]:[['pend','Aguardando aval'],['emit','Emitidos e recusados']];if(!abas.some(a=>a[0]===S.aba))S.aba='pend';
 let h=`<div style="display:flex;gap:4px;border-bottom:0.5px solid var(--border);margin-bottom:12px;flex-wrap:wrap">${abas.map(([k,t])=>`<button class="cf-tab ${S.aba===k?'on':''}" data-aba="${k}">${t}${k==='pend'?` (${C.filter(c=>c.st==='Aguardando aval'&&podeDecidir(c)).length})`:''}</button>`).join('')}</div>`;
 if(prof())h+=`<p class="cf-meta" style="margin:0 0 8px">Você vê os certificados das matérias que leciona.</p>`;
+if(coord()&&S.aba==='pend')h+=`<div class="cf-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="cf-meta" style="margin:0">Os certificados do semestre são gerados em 31/12. Para a apresentação, dá para adiantar.</span><button data-a="gerar">Gerar certificados agora</button></div>`;
 if(S.aba==='cfg')return h+vCfg();if(S.aba==='ass')return h+vAss();
 const ls=C.filter(c=>(S.aba==='pend'?c.st==='Aguardando aval':c.st!=='Aguardando aval')&&(coord()||MAT[c.mat].prof==='Helena'));
 if(!ASS&&S.aba==='pend')h+=`<div class="cf-card" style="background:var(--bg-danger);color:var(--text-danger);font-size:13px"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Nenhuma assinatura cadastrada: os certificados não podem ser aprovados.</div>`;
@@ -81,6 +84,7 @@ if(b.dataset.aba){S.aba=b.dataset.aba;S.err={};S.decidir=null;S.ver=null;render(
 if(a==='aprovar'||a==='recusar'){if(a==='aprovar'&&!ASS){aviso('A coordenação precisa cadastrar a assinatura antes de qualquer aprovação.',1);return}S.decidir={id:c.id,tipo:a};S.err={}}
 if(a==='voltardec')S.decidir=null;
 if(a==='confirmar'){const j=$('just').value.trim();if(S.decidir.tipo==='recusar'){if(!j){S.err={just:'Escreva a justificativa da recusa.'};render();return}c.st='Recusado';c.just=j;c.hist.push({d:HOJE,t:`Recusado por ${quem()}: ${j}`});aviso(`Certificado recusado. ${MON[c.mon]} foi notificado com a justificativa.`)}else{if(!ASS){aviso('Sem assinatura cadastrada.',1);return}aprovar(c,j);aviso(`Aprovado com ${c.horas?c.horas+' horas':'sem horas (limite atingido)'}. ${MON[c.mon]} foi notificado.`)}S.decidir=null}
+if(a==='gerar'){const novos=APROV.filter(m=>!C.some(c=>c.mon===m.mon&&c.mat===m.mat&&c.sem==='2026.2'));novos.forEach(m=>C.push({id:nid++,mon:m.mon,mat:m.mat,sem:'2026.2',salas:m.salas,st:'Aguardando aval',hist:[{d:HOJE,t:'Gerado antecipadamente por Marina'}]}));aviso(novos.length?`${novos.length} certificado(s) gerado(s). Quem já tinha certificado da matéria no semestre não ganhou outro.`:'Todas as monitorias do semestre já têm certificado.',novos.length?0:2)}
 if(a==='reabrir'){c.st='Aguardando aval';c.hist.push({d:HOJE,t:`Reaberto por ${quem()} para nova análise`});aviso('Certificado voltou para "Aguardando aval".')}
 if(a==='ver')S.ver=S.ver===c.id?null:c.id;
 if(a==='baixar')aviso(`No sistema real, o PDF ${c.cod}.pdf é baixado.`);

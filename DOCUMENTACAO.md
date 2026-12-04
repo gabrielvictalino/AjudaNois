@@ -208,7 +208,7 @@ Quem gera um evento não conhece quem é avisado. Ao adicionar um usuário, a F0
 
 ## 6. Persistência com mapeamento objeto-relacional
 
-O módulo `infraestrutura` mapeia cada agregado para tabelas com JPA (Hibernate). O banco é o H2 em memória, como no tutorial do D5: as tabelas são criadas a partir das entidades a cada execução, e os dados de exemplo são carregados ao iniciar.
+O módulo `infraestrutura` mapeia cada agregado para tabelas com JPA (Hibernate). O banco é o H2 gravado em arquivo (`~/ajudanois-dados`), então os dados continuam depois de reiniciar. As tabelas são criadas e atualizadas a partir das entidades, e ao iniciar o sistema cadastra o que ainda faltar: os usuários iniciais (coordenação, professor e aluno), as 45 matérias iniciais e os tipos de postagem do sistema.
 
 | Peça | Exemplo |
 |---|---|
@@ -257,7 +257,7 @@ E, em outro terminal, em `ajudanois/ui-frontend/src/main/react`:
 npm start
 ```
 
-O sistema abre em http://localhost:4200. O coordenador inicial entra com coord@email.com e a senha `senha`; os e-mails dele vão para o endereço da variável `AJUDANOIS_COORDENADOR`.
+O sistema abre em http://localhost:4200. O coordenador inicial entra com coord@email.com e a senha `senha`.
 
 ## 10. Uso de IA
 

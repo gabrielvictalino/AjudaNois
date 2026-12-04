@@ -166,7 +166,6 @@ BoundedContext sala implements sala {
     			-SalaIdentificador sala
     		}
 
-    		// Avisa os destinatários por e-mail (EX01); implementa EventoComEmail.
     		DomainEvent ComunicadoPublicado {
     			-PostagemIdentificador postagem
     			-List<Email> destinatarios
@@ -301,7 +300,6 @@ BoundedContext sala implements sala {
     			long diasAtraso
     		}
 
-    		// Avisa os alunos da sala por e-mail (EX01); implementa EventoComEmail.
     		DomainEvent AtividadePublicada {
     			-AtividadeIdentificador atividade
     			-List<Email> destinatarios
@@ -388,14 +386,6 @@ BoundedContext sala implements sala {
     		// Calculada: "pendente" e "não entregue" valem para quem ainda não tem entrega (RN010).
     		enum SituacaoEntrega {
     			PENDENTE, AGUARDANDO_CORRECAO, CORRIGIDA, NAO_ENTREGUE
-    		}
-
-    		// A revisão mudou a nota: avisa o aluno por e-mail (RN008 e EX01).
-    		DomainEvent NotaRevisada {
-    			-EntregaIdentificador entrega
-    			-Email aluno
-    			BigDecimal notaAnterior
-    			BigDecimal notaNova
     		}
 
     		Service EntregaServico {

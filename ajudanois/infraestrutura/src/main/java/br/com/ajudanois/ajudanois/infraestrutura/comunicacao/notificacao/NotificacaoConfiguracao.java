@@ -1,7 +1,6 @@
 package br.com.ajudanois.ajudanois.infraestrutura.comunicacao.notificacao;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Properties;
 
 import org.slf4j.Logger;
@@ -11,7 +10,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
-import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioServico;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.OuvinteEventoEmail;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.spi.INotificacaoRepositorio;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.spi.INotificadorEmail;
@@ -28,8 +26,7 @@ import br.com.ajudanois.ajudanois.infraestrutura.evento.PublicadorEventos;
  * {@code AJUDANOIS_EMAIL_SENHA} estão definidas: o usuário é o endereço que envia, e a senha, a
  * senha de app da conta (no Gmail, criada em myaccount.google.com/apppasswords). O servidor padrão
  * é o do Gmail; {@code AJUDANOIS_EMAIL_SERVIDOR} e {@code AJUDANOIS_EMAIL_PORTA} trocam o servidor, e
- * {@code AJUDANOIS_SITE}, o endereço do site usado nos links, e {@code AJUDANOIS_COORDENADOR}, a
- * caixa real que recebe os e-mails do coordenador inicial (coord@email.com). Sem elas, nenhum e-mail sai: o envio fica só no
+ * {@code AJUDANOIS_SITE}, o endereço do site usado nos links. Sem usuário e senha, nenhum e-mail sai: o envio fica só no
  * histórico de envios e o log avisa.
  */
 @Configuration
@@ -46,15 +43,10 @@ public class NotificacaoConfiguracao {
 			@Value("${AJUDANOIS_EMAIL_USUARIO:}") String usuario, @Value("${AJUDANOIS_EMAIL_SENHA:}") String senha,
 			@Value("${AJUDANOIS_EMAIL_SERVIDOR:smtp.gmail.com}") String servidor,
 			@Value("${AJUDANOIS_EMAIL_PORTA:587}") int porta,
-			@Value("${AJUDANOIS_SITE:http://localhost:4200}") String site,
-			@Value("${AJUDANOIS_COORDENADOR:}") String coordenador) {
+			@Value("${AJUDANOIS_SITE:http://localhost:4200}") String site) {
 		var envio = new NotificadorEmailHistorico(historico);
 		if (!usuario.isBlank() && !senha.isBlank()) {
-			// coord@email.com não existe: os e-mails dele vão para AJUDANOIS_COORDENADOR.
-			var entregaEm = coordenador.isBlank() ? Map.<String, String>of()
-					: Map.of(UsuarioServico.COORDENADOR_INICIAL.toString(), coordenador.trim());
-			return new NotificadorEmailSmtp(envio, servidorSmtp(servidor, porta, usuario, senha), usuario, site,
-					entregaEm);
+			return new NotificadorEmailSmtp(envio, servidorSmtp(servidor, porta, usuario, senha), usuario, site);
 		}
 		LOG.warn("AJUDANOIS_EMAIL_USUARIO e AJUDANOIS_EMAIL_SENHA não foram definidas: nenhum e-mail vai sair.");
 		return envio;

@@ -101,7 +101,7 @@ BoundedContext selecao implements selecao {
     			List<String> opcoes
     		}
 
-    		// Aviso por e-mail aos candidatos (EX01).
+    		// Os candidatos são avisados por e-mail (RN005).
     		DomainEvent ProcessoSeletivoCancelado {
     			-ProcessoSeletivoIdentificador processo
     			String titulo

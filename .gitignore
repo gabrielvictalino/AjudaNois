@@ -8,3 +8,6 @@ dist/
 # Banco H2 local
 *.mv.db
 *.trace.db
+
+# Configuração local com e-mails e senha (cada um cria a sua a partir de .env.example)
+.env

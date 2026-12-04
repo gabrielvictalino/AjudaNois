@@ -194,8 +194,7 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 
 	/**
 	 * RN008: o coordenador inicial é cadastrado ao criar o site, já ativo, com o e-mail
-	 * {@link #COORDENADOR_INICIAL} e a senha {@value #SENHA_COORDENADOR_INICIAL}. Os e-mails enviados a
-	 * ele vão para o endereço definido por quem instala o site. Se ele já existe, nada muda.
+	 * {@link #COORDENADOR_INICIAL} e a senha {@value #SENHA_COORDENADOR_INICIAL}. Se ele já existe, nada muda.
 	 */
 	public void cadastrarCoordenadorInicial() {
 		cadastrarInicial(COORDENADOR_INICIAL, Autorizacao.COORDENADOR, "Coordenação", Optional.empty(), List.of(),

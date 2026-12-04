@@ -30,7 +30,7 @@ Glossário do domínio do AjudaNois (monitoria acadêmica). Os mesmos termos val
 | Conversa individual | Conversa entre exatamente duas pessoas que participam de uma mesma sala | F07 |
 | Convite de acesso | Link de primeiro acesso enviado ao e-mail do usuário adicionado, para ele criar a senha; não expira | F09 |
 | Convite para a sala | Convite por e-mail para um aluno entrar na sala; fica pendente até ser aceito ou recusado | F04 |
-| Coordenador | Usuário que administra o sistema: autoriza e-mails, cadastra matérias, tipos de postagem, horas e assinatura. Faz tudo o que o professor faz, em todas as matérias | F09 |
+| Coordenador | Usuário que administra o sistema: adiciona os usuários, cadastra matérias, tipos de postagem, horas e assinatura. Faz tudo o que o professor faz, em todas as matérias | F09 |
 | Correção | Atribuição de pontos à entrega: automática, pelo gabarito, ou manual, pelo professor ou monitor | F05 |
 | Desativação | Retirada temporária de um tipo de postagem personalizado da hora de publicar | F01 |
 | Disciplina aprovada | Disciplina com situação "Aprovado" extraída do histórico, com código, nome e média | F03 |

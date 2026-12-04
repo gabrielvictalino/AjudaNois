@@ -34,7 +34,7 @@
 <main class="secoes" id="secoes"></main>
 <script src="comum.js"></script>
 <script>
-const descGrupo={'Sala de aula':'O dia a dia da monitoria dentro de cada sala.','Seleção de monitores':'Do processo seletivo à escolha de quem vai ser monitor.','Certificados':'O reconhecimento de quem foi monitor.','Administração':'Cadastros que a coordenação mantém.','Extras':'Apoio que complementa as funcionalidades.'};
+const descGrupo={'Sala de aula':'O dia a dia da monitoria dentro de cada sala.','Seleção de monitores':'Do processo seletivo à escolha de quem vai ser monitor.','Certificados':'O reconhecimento de quem foi monitor.','Administração':'Cadastros que a coordenação mantém.'};
 document.getElementById('secoes').innerHTML=GRUPOS.map(g=>`<section class="secao"><h2>${g.nome}</h2><p class="sub">${descGrupo[g.nome]}</p><div class="grade">${g.itens.map(c=>{const f=porCodigo(c);return `<a class="cartao" href="${f.arq}"><span class="c">${f.cod}</span><h3>${f.nome}</h3><p>${f.desc}</p></a>`}).join('')}</div></section>`).join('');
 </script>
 </body>

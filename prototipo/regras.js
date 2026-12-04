@@ -344,7 +344,7 @@ const REGRAS = {
     "cod": "RN008",
     "tit": "Convite por e-mail",
     "linhas": [
-     "O professor convida alunos cadastrados pelo e-mail, vários de uma vez. O convite fica pendente até o aluno aceitar ou recusar e expira em 7 dias. Não é possível convidar quem já participa da sala nem quem já tem um convite pendente. Se o aluno entrar pelo código, o convite pendente dele é considerado aceito."
+     "O professor convida alunos cadastrados pelo e-mail, vários de uma vez. O convite fica pendente até o aluno aceitar ou recusar; ele não expira. Não é possível convidar quem já participa da sala nem quem já tem um convite pendente. Se o aluno entrar pelo código, o convite pendente dele é considerado aceito."
     ]
    },
    {
@@ -447,7 +447,7 @@ const REGRAS = {
     "cod": "RN008",
     "tit": "Revisão da correção",
     "linhas": [
-     "O professor ou o monitor pode revisar a correção depois de concluída. Quando a nota muda, o aluno é notificado."
+     "O professor ou o monitor pode revisar a correção depois de concluída."
     ]
    },
    {
@@ -732,13 +732,6 @@ const REGRAS = {
    },
    {
     "cod": "RN014",
-    "tit": "Notificações",
-    "linhas": [
-     "A pessoa recebe uma notificação quando chega uma mensagem individual e quando alguém responde uma mensagem sua."
-    ]
-   },
-   {
-    "cod": "RN015",
     "tit": "Ordem das mensagens",
     "linhas": [
      "As mensagens aparecem em ordem cronológica, da mais antiga para a mais nova, e a conversa abre na primeira mensagem não lida."
@@ -788,7 +781,7 @@ const REGRAS = {
     "cod": "RN006",
     "tit": "Geração automática",
     "linhas": [
-     "No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado \"Aguardando aval\" para cada monitoria do semestre, ou seja, para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que ele atuou."
+     "No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado \"Aguardando aval\" para cada monitoria do semestre, ou seja, para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que ele atuou. Para a apresentação do sistema, a coordenação pode adiantar essa geração para o semestre atual; quem já tem certificado da matéria no semestre não ganha outro."
     ]
    },
    {
@@ -875,44 +868,44 @@ const REGRAS = {
   "regras": [
    {
     "cod": "RN001",
-    "tit": "Acesso só por e-mail autorizado",
+    "tit": "Acesso só por usuário adicionado",
     "linhas": [
-     "Só entra na plataforma quem tem o e-mail na lista de e-mails autorizados e não foi removido. Qualquer outra tentativa de login é recusada com a mensagem \"Seu e-mail não tem acesso. Fale com a coordenação.\""
+     "Só tem acesso à plataforma quem foi adicionado pela coordenação, criou a senha pelo convite e não foi removido."
     ]
    },
    {
     "cod": "RN002",
-    "tit": "Autorizar e-mails",
+    "tit": "Adicionar usuário",
     "linhas": [
-     "Somente o coordenador autoriza e-mails. Ele pode informar vários e-mails de uma vez, separados por vírgula ou um por linha, todos com o mesmo papel. Ao autorizar um professor, o coordenador pode informar as matérias ativas que ele leciona, mas isso não é obrigatório: o professor pode ficar sem matéria até ser alocado numa matéria (RN011 e F10, RN011). Cada e-mail precisa ser válido e não pode já estar autorizado. O sistema informa quais e-mails foram aceitos e quais foram recusados, com o motivo. O papel definido na autorização é permanente: nenhum usuário tem o papel alterado depois."
+     "Somente o coordenador adiciona usuários, um por vez, num formulário com o e-mail, o papel, o nome completo e, se for aluno, a matrícula. Ao adicionar um professor, o coordenador pode informar as matérias ativas que ele leciona, mas isso não é obrigatório: o professor pode ficar sem matéria até ser alocado numa matéria (RN011 e F10, RN011). O e-mail precisa ser válido e não pode já estar cadastrado. O papel definido ao adicionar é permanente: nenhum usuário tem o papel alterado depois."
     ]
    },
    {
     "cod": "RN003",
     "tit": "Convite",
     "linhas": [
-     "Ao autorizar um e-mail, o sistema envia um convite com o link de primeiro acesso. O link vale por 7 dias. Enquanto o convite estiver pendente, o coordenador pode reenviá-lo, o que gera um novo prazo de 7 dias, ou cancelá-lo, o que retira o e-mail da lista de autorizados."
+     "Ao adicionar um usuário, o sistema envia por e-mail um convite com o link de primeiro acesso. O link não expira: vale até a pessoa criar a senha. Enquanto o convite estiver pendente, o coordenador pode reenviá-lo, o que gera um novo link e invalida o anterior, ou cancelá-lo, o que retira o usuário da lista."
     ]
    },
    {
     "cod": "RN004",
-    "tit": "Login",
+    "tit": "Primeiro acesso",
     "linhas": [
-     "A pessoa entra com o e-mail autorizado e a senha. No primeiro acesso, ela cria a senha pelo link do convite. A senha tem no mínimo 8 caracteres. A opção \"esqueci minha senha\" envia um link de redefinição para o e-mail, quando ele tem acesso."
+     "Pelo link do convite, a pessoa só cria a senha, com no mínimo 8 caracteres. O nome e a matrícula já foram informados pelo coordenador. Depois disso, o usuário fica ativo."
     ]
    },
    {
     "cod": "RN005",
-    "tit": "Primeiro acesso",
+    "tit": "Matrícula do aluno",
     "linhas": [
-     "No primeiro acesso, a pessoa informa o nome, cria a senha e aceita receber notificações por e-mail, o que é obrigatório para criar a conta (EX01). O aluno também informa a matrícula, que só tem números, é única no sistema e é usada para conferir o histórico acadêmico (F03, RN003)."
+     "A matrícula é obrigatória para aluno, só tem números, é única no sistema e é usada para conferir o histórico acadêmico (F03, RN003)."
     ]
    },
    {
     "cod": "RN006",
     "tit": "Remover usuário",
     "linhas": [
-     "O coordenador remove o acesso de um usuário, com confirmação. A pessoa não consegue mais entrar e sai de todas as salas. Todo o histórico dela é mantido: mensagens, entregas, notas, inscrições, certificados, postagens e atividades continuam no sistema com o nome dela. Se o mesmo e-mail for autorizado de novo, a pessoa recupera esse histórico. Um professor que é o único professor de alguma matéria não pode ser removido até outro professor ser alocado nela (F10, RN011)."
+     "O coordenador remove o acesso de um usuário, com confirmação. A pessoa não consegue mais entrar e sai de todas as salas. Todo o histórico dela é mantido: mensagens, entregas, notas, inscrições, certificados, postagens e atividades continuam no sistema com o nome dela. Se o mesmo e-mail for adicionado de novo, a pessoa recupera esse histórico e recebe um novo convite. Um professor que é o único professor de alguma matéria não pode ser removido até outro professor ser alocado nela (F10, RN011)."
     ]
    },
    {
@@ -924,9 +917,9 @@ const REGRAS = {
    },
    {
     "cod": "RN008",
-    "tit": "Primeiro coordenador",
+    "tit": "Usuários iniciais",
     "linhas": [
-     "Ao criar o site, o sistema cadastra automaticamente o e-mail coordenacao@ajudanois.edu como primeiro coordenador, sem convite. Ele cria a senha pela opção \"esqueci minha senha\". A partir dele, os demais usuários são cadastrados pela tela."
+     "Ao criar o site, o sistema cadastra três usuários iniciais, já ativos e com a senha \"senha\": o coordenador coord@email.com, o professor prof@email.com, que leciona todas as matérias iniciais (F10), e o aluno aluno@email.com, com a matrícula 2024200050. A partir deles, os demais usuários são cadastrados pela tela."
     ]
    },
    {
@@ -940,7 +933,7 @@ const REGRAS = {
     "cod": "RN010",
     "tit": "Histórico de alterações",
     "linhas": [
-     "Cada usuário tem um histórico de alterações: autorização, mudanças de matérias, remoção e nova autorização, com a data e o responsável."
+     "Cada usuário tem um histórico de alterações: adição, primeiro acesso, mudanças de matérias, remoção e nova adição, com a data e o responsável."
     ]
    },
    {
@@ -1069,7 +1062,7 @@ const REGRAS = {
     "cod": "RN004",
     "tit": "Presença ligada à conta",
     "linhas": [
-     "Ao abrir o link, a pessoa precisa estar logada. Se não estiver, ela faz o login (F09) e volta para a página da chamada. A página mostra a sala, o título e a data, e o botão \"Estou presente\". A presença registrada é sempre a da própria conta: ninguém marca presença por outra pessoa pelo link."
+     "Ao abrir o link, a pessoa precisa estar logada. Se não estiver, ela faz o login e volta para a página da chamada. A página mostra a sala, o título e a data, e o botão \"Estou presente\". A presença registrada é sempre a da própria conta: ninguém marca presença por outra pessoa pelo link."
     ]
    },
    {
@@ -1297,51 +1290,6 @@ const REGRAS = {
     "tit": "Sala arquivada",
     "linhas": [
      "Se a sala for arquivada (F04), as avaliações já enviadas continuam disponíveis para leitura, mas nenhuma avaliação nova pode ser enviada nem editada, e uma avaliação postada que ainda estava aberta é encerrada."
-    ]
-   }
-  ]
- },
- "EX01": {
-  "nome": "Notificações por e-mail",
-  "regras": [
-   {
-    "cod": "R001",
-    "tit": "Aceite obrigatório no primeiro acesso",
-    "linhas": [
-     "No primeiro acesso (F09, RN005), a pessoa precisa marcar a opção \"Aceito receber notificações por e-mail\" para criar a conta. Sem o aceite, a conta não é criada."
-    ]
-   },
-   {
-    "cod": "R002",
-    "tit": "Aceite permanente",
-    "linhas": [
-     "O aceite não pode ser desmarcado depois. Todos os usuários ativos recebem as notificações por e-mail enquanto tiverem acesso ao sistema."
-    ]
-   },
-   {
-    "cod": "R003",
-    "tit": "Quando o e-mail é enviado",
-    "linhas": [
-     "O usuário recebe um e-mail sempre que uma funcionalidade diz que a pessoa é notificada:",
-     "- F02: processo seletivo cancelado e resultado do processo",
-     "- F05: nota revisada pelo professor ou monitor",
-     "- F06: comunicado publicado para a pessoa",
-     "- F07: nova mensagem individual e resposta a uma mensagem da pessoa",
-     "- F08: certificado aprovado, recusado, reemitido ou cancelado"
-    ]
-   },
-   {
-    "cod": "R004",
-    "tit": "Conteúdo do e-mail",
-    "linhas": [
-     "O e-mail informa o que aconteceu e traz um link que leva direto ao item no sistema, como a postagem, a conversa ou o certificado."
-    ]
-   },
-   {
-    "cod": "R005",
-    "tit": "Outros e-mails do sistema",
-    "linhas": [
-     "O convite de acesso e a redefinição de senha (F09) e o convite para entrar numa sala (F04) também são enviados por e-mail. Os convites de acesso são enviados antes do aceite, porque é por eles que a pessoa chega ao primeiro acesso."
     ]
    }
   ]

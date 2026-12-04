@@ -16,8 +16,8 @@ const FUNCIONALIDADES = [
     passos: ['Clique no avatar da Carla para abrir uma conversa individual.', 'Responda uma mensagem pela seta e clique no trecho citado.', 'Como Helena, oculte uma mensagem no chat da sala.'] },
   { cod: 'F08', nome: 'Certificados de monitoria', arq: 'F08-certificados.html', desc: 'Assinatura, horas por monitoria, aval, PDF e verificação pública.',
     passos: ['Como Coordenação, aprove os dois certificados pendentes do Lucas: o segundo sai sem horas.', 'Altere as horas na aba "Configuração de horas".', 'Como Público, verifique o código AN-2026-001.'] },
-  { cod: 'F09', nome: 'Gerenciamento de usuários', arq: 'F09-gerenciamento-usuarios.html', desc: 'E-mails autorizados, papéis, convites e login com e-mail e senha.',
-    passos: ['Autorize vários e-mails de uma vez como Aluno.', 'Tente autorizar de novo carla@aluno.edu como Professor: o papel dela continua Aluno, porque não pode ser alterado.', 'Na tela de login, abra o convite de bruno@aluno.edu e crie a conta.', 'Em "Editar matérias", tente tirar 00008 da Helena: ninguém mais leciona essa matéria.'] },
+  { cod: 'F09', nome: 'Gerenciamento de usuários', arq: 'F09-gerenciamento-usuarios.html', desc: 'A coordenação adiciona cada usuário com papel e dados; ele recebe um convite e cria a senha.',
+    passos: ['Adicione um aluno com nome e matrícula: ele aparece como "Convite pendente".', 'Tente adicionar ana@aluno.edu: o e-mail já está cadastrado.', 'Carla foi removida: use "Adicionar de novo".', 'Em "Reenviar convite", o link antigo deixa de valer.', 'Na aba "Primeiro acesso pelo convite", escolha Bruno e crie a senha.'] },
   { cod: 'F10', nome: 'Gerenciamento de matérias', arq: 'F10-gerenciamento-materias.html', desc: 'Cadastro, professores, arquivamento e exclusão de matérias.',
     passos: ['Arquive a matéria 00008 e veja a conta da Helena.', 'Exclua "Cálculo I", a única matéria que nunca foi usada.', 'Tente cadastrar o código 00030, que já existe arquivado.', 'Edite 00008 e tire a Helena: ela ainda participa de uma sala da matéria.'] },
   { cod: 'F11', nome: 'Registro de presença', arq: 'F11-registro-presenca.html', desc: 'Chamada por link, presença manual e painel de presença do aluno.',
@@ -26,16 +26,13 @@ const FUNCIONALIDADES = [
     passos: ['Como Lucas, crie um relatório e tente pôr o fim do período no futuro: ele é recusado.', 'Ainda como Lucas, envie o rascunho "Relatório de novembro (parcial)" e veja-o como Helena.', 'Como Lucas, exclua o "Relatório de setembro" e veja como Coordenação: só aparece que ele foi excluído.', 'Como Ricardo, veja que só aparecem os relatórios de Banco de dados · Turma A.'] },
   { cod: 'F13', nome: 'Avaliação', arq: 'F13-avaliacao.html', desc: 'Alunos avaliam o monitor de forma anônima: a avaliação avulsa, só com texto, e a postada pelo professor no mural, com estrelas.',
     passos: ['Como Ana, tente fazer uma avaliação avulsa: ela já enviou uma neste mês. Mude "Hoje" para dezembro e envie.', 'Como Ana, abra "Ver avaliações anônimas", edite uma avaliação, exclua outra e oculte uma delas: depois de confirmar, ela some da lista dela de vez.', 'Como Helena, veja a avaliação editada e a excluída da Ana; depois poste a avaliação do monitor e veja o botão de postar sumir.', 'Como Bruno, na sala Banco de dados, abra "Avaliar monitor" no mural e responda com estrelas e texto.'] },
-  { cod: 'EX01', nome: 'Notificações por e-mail', arq: 'EX01-notificacoes-email.html', desc: 'E-mails enviados quando acontece algo que a pessoa precisa saber.',
-    passos: ['Clique nos eventos e acompanhe a caixa de entrada.', 'Cada e-mail traz um link direto para o item no sistema.'] }
 ];
 
 const GRUPOS = [
   { nome: 'Sala de aula', itens: ['F04', 'F06', 'F05', 'F11', 'F07', 'F12', 'F13'] },
   { nome: 'Seleção de monitores', itens: ['F02', 'F03'] },
   { nome: 'Certificados', itens: ['F08'] },
-  { nome: 'Administração', itens: ['F09', 'F10', 'F01'] },
-  { nome: 'Extras', itens: ['EX01'] }
+  { nome: 'Administração', itens: ['F09', 'F10', 'F01'] }
 ];
 
 const porCodigo = cod => FUNCIONALIDADES.find(f => f.cod === cod);

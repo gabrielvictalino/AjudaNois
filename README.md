@@ -36,20 +36,18 @@ Ao subir o backend pela primeira vez, ele cadastra os usuários iniciais (F09, R
 | Professor | prof@email.com | senha |
 | Aluno (matrícula 2024200050) | aluno@email.com | senha |
 
-O endereço coord@email.com não existe. Os e-mails enviados a ele vão para a caixa real de quem coordena, que fica numa variável de ambiente para o e-mail pessoal não ir para o repositório público. No terminal do backend, antes do `mvn spring-boot:test-run`:
-
-```powershell
-$env:AJUDANOIS_COORDENADOR = "endereco-do-coordenador@gmail.com"
-```
-
 Pela tela de usuários, o coordenador adiciona os professores e os alunos, e cada um recebe o próprio convite por e-mail.
 
 ## E-mails de verdade
-Os e-mails do sistema são os convites de acesso (F09) e de sala (F04) e os avisos do processo seletivo (F02) e dos certificados (F08). Sem configuração, nenhum deles sai, e o log do backend avisa. Para eles chegarem pelo Gmail, crie uma senha de app na conta Google que vai enviar (myaccount.google.com/apppasswords, que exige a verificação em duas etapas) e, no terminal do backend, antes do `mvn spring-boot:test-run`:
+Os e-mails do sistema são os convites de acesso (F09) e de sala (F04) e os avisos do processo seletivo (F02) e dos certificados (F08). Sem configuração, nenhum deles sai, e o log do backend avisa.
+
+Para eles chegarem pelo Gmail, crie uma senha de app na conta Google que vai enviar (myaccount.google.com/apppasswords, que exige a verificação em duas etapas). Depois, na pasta `ajudanois`, copie o modelo e preencha o e-mail e a senha de app:
 
 ```powershell
-$env:AJUDANOIS_EMAIL_USUARIO = "seu-endereco@gmail.com"
-$env:AJUDANOIS_EMAIL_SENHA = "a senha de app de 16 letras"
+Copy-Item .env.example .env
+notepad .env
 ```
+
+O backend lê o `.env` ao iniciar. Ele fica só no seu computador: o `.gitignore` impede que ele vá para o GitHub, porque o repositório é público e a senha daria acesso à conta. Cada pessoa do grupo cria o próprio `.env`. Variáveis definidas no terminal valem mais que as do arquivo.
 
 Outro servidor SMTP pode ser usado com `AJUDANOIS_EMAIL_SERVIDOR` e `AJUDANOIS_EMAIL_PORTA`.
