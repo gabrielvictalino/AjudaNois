@@ -1,6 +1,5 @@
 package br.com.ajudanois.ajudanois.aplicacao.administrativo.sala;
 
-import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -77,11 +76,10 @@ public final class SalaAplicacaoServico extends
 		sala.getConvites().forEach(convite -> todos.add(convite.aluno()));
 		var nomes = nomes(todos);
 
-		var hoje = LocalDate.now();
 		var convites = gerencia ? sala.getConvites().stream()
 				.sorted((um, outro) -> outro.enviadoEm().compareTo(um.enviadoEm()))
 				.map((ConviteSala convite) -> new ConviteDetalhe(pessoa(convite.aluno(), nomes), convite.enviadoEm(),
-						convite.validade(), convite.situacaoEm(hoje)))
+						convite.situacao()))
 				.toList() : List.<ConviteDetalhe>of();
 
 		var eu = new Email(segurancaServico.getUsuario());
@@ -108,8 +106,7 @@ public final class SalaAplicacaoServico extends
 
 	/** Convites pendentes de quem está logado (RN008). */
 	public List<ConvitePendente> meusConvites() {
-		return repositorio.convitesPendentes(segurancaServico.getUsuario(),
-				LocalDate.now().minusDays(ConviteSala.DIAS_VALIDADE));
+		return repositorio.convitesPendentes(segurancaServico.getUsuario());
 	}
 
 	/**

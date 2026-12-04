@@ -219,6 +219,11 @@ public final class CertificadoStepDefinitions {
 		aprovacoes.add(monitoria(aluno, materia, semestre));
 	}
 
+	@Dado("que {string} foi aprovado em {string} no semestre atual")
+	public void aprovadoNoSemestreAtual(String aluno, String materia) {
+		aprovado(aluno, materia, Semestre.de(LocalDate.now()).toString());
+	}
+
 	@Dado("que {string} tem um certificado aguardando aval em {string} no semestre {string}")
 	public void aguardando(String aluno, String materia, String semestre) {
 		guardar(Certificado.gerar(monitoria(aluno, materia, semestre), GERADO_EM, EventoCertificado.SISTEMA));
@@ -247,9 +252,9 @@ public final class CertificadoStepDefinitions {
 		logar(email, Autorizacao.ALUNO);
 	}
 
-	@Quando("eu gero os certificados do semestre {string}")
-	public void gerar(String semestre) {
-		executar(() -> servico.gerarDoSemestre(Semestre.ler(semestre)));
+	@Quando("eu gero agora os certificados do semestre atual")
+	public void gerarAgora() {
+		executar(servico::gerarAgora);
 	}
 
 	@Quando("o sistema roda a geração automática em {string}")

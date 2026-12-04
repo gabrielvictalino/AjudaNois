@@ -156,7 +156,8 @@ public final class InscricaoStepDefinitions {
 	private ProcessoSeletivoServico processoServico() {
 		var salaRepositorio = mock(ISalaRepositorio.class);
 		return new ProcessoSeletivoServico(segurancaServico, processoRepositorio, repositorio, materiaRepositorio,
-				salaRepositorio, new SalaServico(segurancaServico, salaRepositorio, materiaRepositorio),
+				salaRepositorio, new SalaServico(segurancaServico, salaRepositorio, materiaRepositorio, evento -> {
+				}),
 				mock(IPublicadorEventos.class), relogio());
 	}
 

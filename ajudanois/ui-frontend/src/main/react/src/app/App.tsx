@@ -5,6 +5,7 @@ import { NotificacoesProvider, sair, useAutenticacao } from '../d5';
 import { Notificacoes } from '../d5/bootstrap/Notificacoes';
 import { ReautenticacaoProvider } from '../d5/bootstrap/ReautenticacaoProvider';
 import './App.css';
+import { FaixaFuncionalidade } from './layout/FaixaFuncionalidade';
 import { MenuLateral } from './layout/MenuLateral';
 import { NOMES_PAPEIS, papeisDe } from './navegacao';
 
@@ -71,11 +72,15 @@ export function App() {
               </Offcanvas.Body>
             </Offcanvas>
             <main className="layout-conteudo">
+              <FaixaFuncionalidade />
               <Outlet />
             </main>
           </div>
         ) : (
-          <Outlet />
+          <main className="container py-3">
+            <FaixaFuncionalidade />
+            <Outlet />
+          </main>
         )}
       </ReautenticacaoProvider>
     </NotificacoesProvider>

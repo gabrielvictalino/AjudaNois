@@ -12,29 +12,28 @@ Funcionalidade: Certificados de monitoria
     E que a assinatura dos certificados é de "Marina Oliveira", "Coordenadora de monitorias"
 
   # RN006
-  Cenário: A coordenação gera os certificados de um semestre que terminou
+  Cenário: A geração cria o certificado aguardando aval
     Dado que "bruno@aluno.edu" foi aprovado em "Algoritmos" no semestre "2025.2"
-    E que sou da coordenação
-    Quando eu gero os certificados do semestre "2025.2"
-    Então a ação no certificado é concluída
-    E o certificado de "bruno@aluno.edu" em "Algoritmos" está "AGUARDANDO_AVAL" na versão 1
+    Quando o sistema roda a geração automática em "2025-12-31"
+    Então o certificado de "bruno@aluno.edu" em "Algoritmos" está "AGUARDANDO_AVAL" na versão 1
     E o histórico do certificado de "bruno@aluno.edu" em "Algoritmos" é "GERACAO"
 
   Cenário: Quem já tem certificado da matéria no semestre não ganha outro
     Dado que "bruno@aluno.edu" foi aprovado em "Algoritmos" no semestre "2025.2"
-    E que sou da coordenação
-    Quando eu gero os certificados do semestre "2025.2"
-    E eu gero os certificados do semestre "2025.2"
+    Quando o sistema roda a geração automática em "2025-12-31"
+    E o sistema roda a geração automática em "2025-12-31"
     Então "bruno@aluno.edu" tem 1 certificado
 
-  Cenário: O semestre ainda não terminou
-    Dado que sou da coordenação
-    Quando eu gero os certificados do semestre "2099.1"
-    Então a ação no certificado é recusada com a mensagem "O semestre 2099.1 ainda não terminou"
+  Cenário: A coordenação gera agora os certificados do semestre atual, para a apresentação
+    Dado que "bruno@aluno.edu" foi aprovado em "Algoritmos" no semestre atual
+    E que sou da coordenação
+    Quando eu gero agora os certificados do semestre atual
+    Então a ação no certificado é concluída
+    E "bruno@aluno.edu" tem 1 certificado
 
-  Cenário: O professor não pede a geração
+  Cenário: O professor não gera os certificados antes do fim do semestre
     Dado que sou o professor "helena@ajudanois.edu"
-    Quando eu gero os certificados do semestre "2025.2"
+    Quando eu gero agora os certificados do semestre atual
     Então a ação no certificado é recusada por falta de autorização
 
   Cenário: O sistema gera os certificados no último dia do semestre

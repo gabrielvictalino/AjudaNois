@@ -20,7 +20,6 @@ const SITUACOES_CONVITE: Record<SituacaoConvite, { texto: string; cor: string }>
   PENDENTE: { texto: 'Pendente', cor: 'warning' },
   ACEITO: { texto: 'Aceito', cor: 'success' },
   RECUSADO: { texto: 'Recusado', cor: 'secondary' },
-  EXPIRADO: { texto: 'Expirado', cor: 'light' },
 };
 
 export const loader = ({ params }: LoaderFunctionArgs) =>
@@ -98,7 +97,7 @@ export function ParticipantesSala() {
                       <thead className="table-light">
                         <tr>
                           <th>Aluno</th>
-                          <th>Vale até</th>
+                          <th>Enviado em</th>
                           <th>Situação</th>
                         </tr>
                       </thead>
@@ -106,15 +105,11 @@ export function ParticipantesSala() {
                         {sala.convites.map((convite) => (
                           <tr key={`${convite.aluno.email}-${convite.enviadoEm}`}>
                             <td>{convite.aluno.nome}</td>
-                            <td>{formatarData(convite.validade)}</td>
+                            <td>{formatarData(convite.enviadoEm)}</td>
                             <td>
                               <Badge
                                 bg={SITUACOES_CONVITE[convite.situacao].cor}
-                                text={
-                                  convite.situacao === 'EXPIRADO' || convite.situacao === 'PENDENTE'
-                                    ? 'dark'
-                                    : undefined
-                                }
+                                text={convite.situacao === 'PENDENTE' ? 'dark' : undefined}
                               >
                                 {SITUACOES_CONVITE[convite.situacao].texto}
                               </Badge>

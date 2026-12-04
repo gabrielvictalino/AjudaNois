@@ -125,30 +125,14 @@ public final class PostagemServico
 		return equipe(sala, eu);
 	}
 
-	/** A postagem é publicada agora, por quem está logado (RN001), e avisa quem precisa saber. */
+	/** A postagem é publicada agora, por quem está logado (RN001), e avisa os ouvintes da postagem nova. */
 	@Override
 	public Postagem incluir(Postagem agregado) {
 		Objects.requireNonNull(agregado);
 		var publicada = super.incluir(agregado.publicadaPor(usuario(), agora()));
 		var identificador = publicada.getIdentificador().orElseThrow();
 		publicador.publicar(new PostagemPublicada(identificador, publicada.getSala()));
-		if (publicada.ehComunicado()) {
-			avisarDestinatarios(publicada, identificador);
-		}
 		return publicada;
-	}
-
-	/** RN005 e EX01: o comunicado vai por e-mail aos alunos destinatários. */
-	private void avisarDestinatarios(Postagem comunicado, PostagemIdentificador identificador) {
-		var sala = salaRepositorio.buscarPorIdentificador(comunicado.getSala());
-		var escolhidos = comunicado.destinatariosEscolhidos();
-		var destinatarios = (escolhidos.isEmpty() ? sala.getAlunos() : escolhidos).stream()
-				.sorted(Comparator.comparing(Email::toString)).toList();
-		if (!destinatarios.isEmpty()) {
-			var dados = comunicado.getComunicado().orElseThrow();
-			publicador.publicar(new ComunicadoPublicado(identificador, sala.getNome(), comunicado.getTitulo(),
-					comunicado.getTexto().orElseThrow(), dados.urgente(), destinatarios));
-		}
 	}
 
 	/** RN011: a edição registra o momento e zera as leituras do comunicado. */

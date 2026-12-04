@@ -16,7 +16,7 @@ export const caminhoParticipantes = (id: string) =>
 
 export type SituacaoSala = 'ATIVA' | 'ARQUIVADA' | 'EXCLUIDA';
 export type Aba = 'ATIVAS' | 'ARQUIVADAS' | 'EXCLUIDAS';
-export type SituacaoConvite = 'PENDENTE' | 'ACEITO' | 'RECUSADO' | 'EXPIRADO';
+export type SituacaoConvite = 'PENDENTE' | 'ACEITO' | 'RECUSADO';
 export type PapelNaSala = 'PROFESSOR' | 'MONITOR' | 'ALUNO' | 'COORDENACAO';
 
 export interface SalaResumo {
@@ -39,7 +39,6 @@ export interface Pessoa {
 export interface Convite {
   aluno: Pessoa;
   enviadoEm: string;
-  validade: string;
   situacao: SituacaoConvite;
 }
 
@@ -93,7 +92,7 @@ export interface ConvitePendente {
   nome: string;
   materiaCodigo: string;
   materiaNome: string;
-  validade: string;
+  enviadoEm: string;
 }
 
 export interface DadosSala {

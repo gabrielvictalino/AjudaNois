@@ -3,14 +3,7 @@ import { createBrowserRouter, Navigate, type LoaderFunction, type RouteObject } 
 import { exigirAutenticacao, RotaProtegida } from '../d5';
 import { ErroRota } from '../d5/bootstrap/ErroRota';
 import { App } from './App';
-import { EmConstrucao } from './em-construcao/EmConstrucao';
-import { paginasEmConstrucao } from './navegacao';
 
-/**
- * Uma rota por página do menu e das abas da sala (ver `navegacao.ts`). Ao programar uma
- * funcionalidade, coloque as rotas dela antes de `paginasPendentes`: a primeira rota que casa com
- * o caminho é a usada, então a página real substitui a de "em construção".
- */
 /**
  * Rota que carrega com `lazy` o módulo da página, com o componente `nome` e o `loader` que ele
  * exporta (o loader busca com `clienteConsultas.ensureQueryData` os dados que o componente lê).
@@ -27,11 +20,6 @@ function pagina<M>(path: string, importar: () => Promise<M>, nome: keyof M & str
     },
   };
 }
-
-const paginasPendentes: RouteObject[] = paginasEmConstrucao().map((pagina) => ({
-  path: pagina.caminho.slice(1),
-  element: <EmConstrucao titulo={pagina.titulo} funcionalidade={pagina.funcionalidade} />,
-}));
 
 export const rotas: RouteObject[] = [
   {
@@ -75,9 +63,9 @@ export const rotas: RouteObject[] = [
             'UsuarioPesquisa',
           ),
           pagina(
-            'administrativo/usuario/autorizacao',
-            () => import('./usuario/AutorizarEmails'),
-            'AutorizarEmails',
+            'administrativo/usuario/inclusao',
+            () => import('./usuario/InclusaoUsuarios'),
+            'InclusaoUsuarios',
           ),
           pagina(
             'administrativo/usuario/:id/visualizacao',
@@ -134,21 +122,6 @@ export const rotas: RouteObject[] = [
             'administrativo/materia/:id/exclusao',
             () => import('./materia/ExclusaoMateria'),
             'ExclusaoMateria',
-          ),
-          pagina(
-            'comunicacao/preferencia-notificacao/visualizacao',
-            () => import('./notificacao/PreferenciasNotificacao'),
-            'PreferenciasNotificacao',
-          ),
-          pagina(
-            'comunicacao/notificacao/pesquisa',
-            () => import('./notificacao/CaixaSaida'),
-            'CaixaSaida',
-          ),
-          pagina(
-            'comunicacao/notificacao/:id/visualizacao',
-            () => import('./notificacao/DetalhesNotificacao'),
-            'DetalhesNotificacao',
           ),
           pagina(
             'selecao/historico-academico/visualizacao',
@@ -474,7 +447,6 @@ export const rotas: RouteObject[] = [
             () => import('./configuracao-certificado/AlteracaoHoras'),
             'AlteracaoHoras',
           ),
-          ...paginasPendentes,
         ],
       },
     ],

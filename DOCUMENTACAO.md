@@ -1,12 +1,12 @@
 # Documentação do AjudaNois
 
-O AjudaNois é um sistema web de monitoria acadêmica. A coordenação autoriza quem entra e cadastra as matérias. O professor cria as salas e escolhe os monitores por processo seletivo. Na sala, professor e monitor publicam aulas, atividades, comunicados e materiais, fazem chamadas e conversam com os alunos. Os alunos avaliam o monitor de forma anônima. No fim do semestre, o monitor recebe um certificado.
+O AjudaNois é um sistema web de monitoria acadêmica. A coordenação adiciona os usuários e cadastra as matérias. O professor cria as salas e escolhe os monitores por processo seletivo. Na sala, professor e monitor publicam aulas, atividades, comunicados e materiais, fazem chamadas e conversam com os alunos. Os alunos avaliam o monitor de forma anônima. No fim do semestre, o monitor recebe um certificado.
 
 Este arquivo resume o projeto inteiro: as funcionalidades, a arquitetura e, para cada item que o professor pede no trabalho, onde ele está no código.
 
 | Documento | Para que serve |
 |---|---|
-| [README.md](README.md) | Como compilar e rodar, e os usuários de teste |
+| [README.md](README.md) | Como compilar e rodar, e o login do coordenador inicial |
 | [funcionalidades_oficiais.md](funcionalidades_oficiais.md) | Regras completas de cada funcionalidade |
 | [REGISTRO_IA.md](REGISTRO_IA.md) | Registro do uso de IA, uma linha por commit |
 | [prototipo/](prototipo/) | Protótipos de alta fidelidade, um HTML por funcionalidade |
@@ -14,24 +14,23 @@ Este arquivo resume o projeto inteiro: as funcionalidades, a arquitetura e, para
 
 ## 1. Funcionalidades
 
-Cada integrante responde pelas funcionalidades da tabela; a EX01 é uma funcionalidade extra, sem responsável. A complexidade é a do [funcionalidades_oficiais.md](funcionalidades_oficiais.md). Todas alteram dados; nenhuma é só leitura.
+Cada integrante responde pelas funcionalidades da tabela. A complexidade é a de cada funcionalidade no [funcionalidades_oficiais.md](funcionalidades_oficiais.md). Todas alteram dados; nenhuma é só leitura.
 
 | Código | Funcionalidade | Responsável | Complexidade | O que faz |
 |---|---|---|---|---|
-| F01 | Gerenciamento de postagens | Carioca | Média | A coordenação cadastra os tipos de postagem do mural, com nome e cor; pode alterar, desativar, reativar e excluir. Os tipos do sistema (Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação, Extra) já vêm criados. |
+| F01 | Gerenciamento de postagens | Aline | Difícil | A coordenação cadastra os tipos de postagem do mural, com nome e cor; pode alterar, desativar, reativar e excluir. Os tipos do sistema (Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação, Extra) já vêm criados. |
 | F02 | Gerenciar processo seletivo | Vagner | Difícil | O professor cria o processo seletivo de uma matéria, com datas, vagas, nota mínima e salas; monta o formulário de inscrição (versionado); avalia os candidatos, aprova ou reprova, aloca os aprovados nas salas e finaliza. |
-| F03 | Executar processo seletivo | Vagner | Difícil | O aluno envia o PDF do histórico acadêmico, confere as disciplinas extraídas, se inscreve respondendo ao formulário, acompanha o resultado e pode cancelar a inscrição. |
-| F04 | Gerenciamento de salas | David | Difícil | Professor e coordenação criam e editam salas; alunos entram por código, link do QR Code ou convite por e-mail; há saída, remoção de aluno, arquivamento e exclusão com restauração em 30 dias. |
-| F05 | Atividades | Carioca | Difícil | Atividade com questões (múltipla escolha, caixas, texto curto, texto longo e PDF), pontos, gabarito, prazo e regras de atraso; entrega única do aluno; correção automática e manual, revisão e acompanhamento. |
-| F06 | Publicação de postagens | Carioca | Média | Mural da sala com aula, comunicado, material, extra e tipos personalizados; editar, fixar, excluir e marcar comunicado como lido. Atividades, chamadas e avaliações aparecem no mural com a etiqueta do tipo. |
-| F07 | Canal de comunicação | David | Difícil | Conversa individual, chat da sala e comentários das postagens; enviar com anexo, responder, editar, excluir, ocultar (moderação), confirmação de leitura e contagem de não lidas. |
-| F08 | Certificados de monitoria | David | Difícil | Certificado gerado no fim do semestre a partir das aprovações; aval do professor ou da coordenação; recusa, reabertura, reemissão e cancelamento; PDF com assinatura e horas; verificação pública pelo código. |
-| F09 | Gerenciamento de usuários | Aline | Difícil | A coordenação autoriza e-mails em lote, convida, remove e define as matérias do professor; primeiro acesso com criação de senha; login com e-mail e senha. |
-| F10 | Gerenciamento de matérias | Aline | Média | Cadastro, alteração, professores, arquivamento e exclusão das matérias. |
-| F11 | Registro de presença | Aline | Média | Chamada pelo link (o aluno marca "Estou presente") ou manual; ligada a uma aula do mural; encerrar, cancelar; painel "Minha presença" do aluno. |
-| F12 | Relatório de monitoria | Júlia | Fácil | O monitor escreve relatórios (rascunho e envio) com até 3 anexos PDF ou imagem; o professor da sala e a coordenação leem. |
+| F03 | Executar processo seletivo | Aline | Difícil | O aluno envia o PDF do histórico acadêmico, confere as disciplinas extraídas, se inscreve respondendo ao formulário, acompanha o resultado e pode cancelar a inscrição. |
+| F04 | Gerenciamento de salas | Júlia | Média | Professor e coordenação criam e editam salas; alunos entram por código, link do QR Code ou convite por e-mail; há saída, remoção de aluno, arquivamento e exclusão com restauração em 30 dias. |
+| F05 | Atividades | Vagner | Difícil | Atividade com questões (múltipla escolha, caixas, texto curto, texto longo e PDF), pontos, gabarito, prazo e regras de atraso; entrega única do aluno; correção automática e manual, revisão e acompanhamento. |
+| F06 | Publicação de postagens | Gabriel | Fácil | Mural da sala com aula, comunicado, material, extra e tipos personalizados; editar, fixar, excluir e marcar comunicado como lido. Atividades, chamadas e avaliações aparecem no mural com a etiqueta do tipo. |
+| F07 | Canal de comunicação | David | Média | Conversa individual, chat da sala e comentários das postagens; enviar com anexo, responder, editar, excluir, ocultar (moderação), confirmação de leitura e contagem de não lidas. |
+| F08 | Certificados de monitoria | David | Média | Certificado gerado no fim do semestre a partir das aprovações (a coordenação pode adiantar a geração para a apresentação); aval do professor ou da coordenação; recusa, reabertura, reemissão e cancelamento; PDF com assinatura e horas; verificação pública pelo código. |
+| F09 | Gerenciamento de usuários | Gabriel | Fácil | A coordenação adiciona um usuário por vez (e-mail, papel, nome completo e matrícula do aluno), reenvia ou cancela o convite, remove e define as matérias do professor; no primeiro acesso a pessoa só cria a senha. O login é requisito do sistema, fora da F09. |
+| F10 | Gerenciamento de matérias | Júlia | Média | Cadastro, alteração, professores, arquivamento e exclusão das matérias. |
+| F11 | Registro de presença | Gabriel | Média | Chamada pelo link (o aluno marca "Estou presente") ou manual; ligada a uma aula do mural; encerrar, cancelar; painel "Minha presença" do aluno. |
+| F12 | Relatório de monitoria | David | Fácil | O monitor escreve relatórios (rascunho e envio) com até 3 anexos PDF ou imagem; o professor da sala e a coordenação leem. |
 | F13 | Avaliação | Júlia | Fácil | Avaliação avulsa (texto, uma por mês) e avaliação postada pelo professor (1 a 5 estrelas por monitor), sempre anônimas; o aluno edita, exclui e oculta as suas. |
-| EX01 | Notificações por e-mail | Extra | — | E-mails disparados por eventos das outras funcionalidades, para quem aceitou recebê-los; caixa de saída simulada para a coordenação. |
 
 ### Quem vê o quê
 
@@ -42,9 +41,13 @@ Cada papel vê só o que pode alterar. O menu lateral, as abas da sala e os bot�
 | Aluno | Minhas salas, Minha presença, Mensagens, Ver avaliações anônimas, Notificações por e-mail, Processos abertos, Histórico acadêmico |
 | Monitor (aluno alocado em uma sala) | O mesmo do aluno, mais Relatórios de monitoria e Certificados |
 | Professor | Minhas salas, Mensagens, Relatórios de monitoria, Certificados, Notificações por e-mail, Processos seletivos |
-| Coordenação | Tudo do professor, mais a seção Administração: Usuários, Matérias, Tipos de postagem, Avaliações, Configurações de certificado e Caixa de saída de e-mails |
+| Coordenação | Tudo do professor, mais a seção Administração: Usuários, Matérias, Tipos de postagem, Avaliações e Configurações de certificado |
 
 Na sala, a aba Relatórios some para quem é só aluno, Avaliar aparece só para o aluno, e Pessoas só para quem convida, remove aluno ou gera código. Onde está: [navegacao.ts](ajudanois/ui-frontend/src/main/react/src/app/navegacao.ts), [MenuLateral.tsx](ajudanois/ui-frontend/src/main/react/src/app/layout/MenuLateral.tsx) e [AbasSala.tsx](ajudanois/ui-frontend/src/main/react/src/app/sala/AbasSala.tsx).
+
+### Funcionalidade de cada tela
+
+No topo de cada tela aparece o código e o nome da funcionalidade a que ela pertence (por exemplo, "F06 Publicação de postagens" no mural). O Início não pertence a nenhuma. A ligação entre o endereço da tela e a funcionalidade fica em `funcionalidadeDoCaminho`, em [navegacao.ts](ajudanois/ui-frontend/src/main/react/src/app/navegacao.ts), e a faixa em [FaixaFuncionalidade.tsx](ajudanois/ui-frontend/src/main/react/src/app/layout/FaixaFuncionalidade.tsx).
 
 ## 2. O que o professor pede e onde está
 
@@ -78,7 +81,7 @@ O domínio é a monitoria acadêmica de uma faculdade. Os termos abaixo são os 
 
 | Termo | Significado |
 |---|---|
-| Coordenador | Administra o sistema: autoriza e-mails, cadastra matérias, tipos de postagem, horas e assinatura dos certificados |
+| Coordenador | Administra o sistema: adiciona usuários, cadastra matérias, tipos de postagem, horas e assinatura dos certificados |
 | Professor | Leciona matérias, cria salas e processos seletivos |
 | Aluno | Participa das salas e se inscreve nos processos seletivos |
 | Monitor | Aluno aprovado em um processo seletivo e alocado em uma sala. Não é um papel de login: é a relação do aluno com a sala |
@@ -103,7 +106,7 @@ O domínio é a monitoria acadêmica de uma faculdade. Os termos abaixo são os 
 | Administrativo | Suporte | `dominio-administrativo` | Usuario, Materia, Sala | F09, F10, F04 | [administrativo/projeto.cml](ajudanois/docs/administrativo/projeto.cml) |
 | Seleção | Núcleo | `dominio-selecao` | ProcessoSeletivo, HistoricoAcademico, Inscricao | F02, F03 | [selecao/projeto.cml](ajudanois/docs/selecao/projeto.cml) |
 | Sala | Núcleo | `dominio-sala` | TipoPostagem, Postagem, Atividade, Entrega, Chamada, RelatorioMonitoria, AvaliacaoAvulsa, AvaliacaoPostada | F01, F05, F06, F11, F12, F13 | [sala/projeto.cml](ajudanois/docs/sala/projeto.cml) |
-| Comunicação | Suporte | `dominio-comunicacao` | Conversa, Mensagem, e o aceite de e-mail da EX01 | F07, EX01 | [comunicacao/projeto.cml](ajudanois/docs/comunicacao/projeto.cml) |
+| Comunicação | Suporte | `dominio-comunicacao` | Conversa, Mensagem e o envio de e-mails | F07 | [comunicacao/projeto.cml](ajudanois/docs/comunicacao/projeto.cml) |
 | Certificação | Suporte | `dominio-certificacao` | Certificado, Assinatura, ConfiguracaoHoras | F08 | [certificacao/projeto.cml](ajudanois/docs/certificacao/projeto.cml) |
 | Compartilhado | Núcleo compartilhado | `dominio-compartilhado` | Papéis e eventos de domínio | todas | [compartilhado/projeto.cml](ajudanois/docs/compartilhado/projeto.cml) |
 
@@ -119,7 +122,7 @@ Cada agregado segue as convenções do D5 ([ajudanois/AGENTS.md](ajudanois/AGENT
 | Objeto de valor | [RegraAtraso.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/RegraAtraso.java) |
 | Serviço de domínio | [AtividadeServico.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/AtividadeServico.java) |
 | Repositório (porta, SPI) | pacote [atividade/spi](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/spi/) |
-| Evento de domínio | [AtividadePublicada.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/AtividadePublicada.java) |
+| Evento de domínio (da postagem, F06) | [PostagemPublicada.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/postagem/PostagemPublicada.java) |
 
 ### Operacional: o código
 
@@ -133,7 +136,7 @@ As dependências só apontam para dentro: a interface depende da aplicação, qu
 |---|---|---|---|
 | `dominio-*` | Domínio | Agregados, objetos de valor, serviços de domínio, eventos, portas `spi` e cenários Cucumber | [dominio-sala/.../atividade](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/) |
 | `aplicacao` | Aplicação | Serviços de aplicação, consultas e projeções (CQRS: leitura separada da escrita) | [AtividadeAplicacaoServico.java](ajudanois/aplicacao/src/main/java/br/com/ajudanois/ajudanois/aplicacao/sala/atividade/AtividadeAplicacaoServico.java) |
-| `infraestrutura` | Infraestrutura | Entidades JPA, repositórios Spring Data, PDF com PDFBox, caixa de saída de e-mail, publicador de eventos | [AtividadeRepositorio.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/sala/atividade/AtividadeRepositorio.java) |
+| `infraestrutura` | Infraestrutura | Entidades JPA, repositórios Spring Data, PDF com PDFBox, envio de e-mail (SMTP), publicador de eventos | [AtividadeRepositorio.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/sala/atividade/AtividadeRepositorio.java) |
 | `ui-backend` | Interface | Controladores REST em `/backend/...` e segurança | [AtividadeControlador.java](ajudanois/ui-backend/src/main/java/br/com/ajudanois/ajudanois/ui/backend/sala/atividade/AtividadeControlador.java) |
 | `ui-frontend` | Interface | Aplicação React, uma página com URL própria por tela | [app/atividade/](ajudanois/ui-frontend/src/main/react/src/app/atividade/) |
 
@@ -155,12 +158,13 @@ Percorre uma coleção sem expor a lista interna.
 
 ### Decorator
 
-Acrescenta comportamento ao envio de e-mail sem mudar o notificador (EX01).
+Acrescenta comportamento ao envio de e-mail sem mudar o notificador.
 
 | Papel no padrão | Arquivo |
 |---|---|
 | Componente | [INotificadorEmail.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/spi/INotificadorEmail.java) |
-| Componente concreto (envio simples) | [NotificadorEmailCaixaSaida.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/comunicacao/notificacao/NotificadorEmailCaixaSaida.java) |
+| Decorador que manda o e-mail de verdade pelo SMTP (Gmail) e depois o guarda | [NotificadorEmailSmtp.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/comunicacao/notificacao/NotificadorEmailSmtp.java) |
+| Componente concreto (grava no histórico de envios) | [NotificadorEmailHistorico.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/comunicacao/notificacao/NotificadorEmailHistorico.java) |
 | Decorador abstrato | [NotificadorEmailDecorador.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/NotificadorEmailDecorador.java) |
 | Decorador que tenta de novo em caso de falha | [NotificadorEmailComNovaTentativa.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/NotificadorEmailComNovaTentativa.java) |
 | Decorador que registra no log | [NotificadorEmailComRegistro.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/NotificadorEmailComRegistro.java) |
@@ -169,7 +173,7 @@ Acrescenta comportamento ao envio de e-mail sem mudar o notificador (EX01).
 
 ### Observer
 
-Quem gera um evento não conhece quem é avisado. As funcionalidades publicam eventos de domínio, e o ouvinte de e-mail (EX01) os recebe.
+Quem gera um evento não conhece quem é avisado. As funcionalidades publicam eventos de domínio, e o ouvinte de e-mail os recebe e manda os e-mails.
 
 | Papel no padrão | Arquivo |
 |---|---|
@@ -177,7 +181,7 @@ Quem gera um evento não conhece quem é avisado. As funcionalidades publicam ev
 | Observador | [IOuvinteEvento.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IOuvinteEvento.java) |
 | Publicador (porta e implementação) | [IPublicadorEventos.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IPublicadorEventos.java) e [PublicadorEventos.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/evento/PublicadorEventos.java) |
 | Observador concreto (manda o e-mail) | [OuvinteEventoEmail.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/OuvinteEventoEmail.java) |
-| Quem publica | `ProcessoSeletivoServico` (F02: `ResultadoProcessoSeletivo`, `MonitorAprovado`, `ProcessoSeletivoCancelado`), `PostagemServico` (F06: `ComunicadoPublicado`, `PostagemPublicada`), `AtividadeServico` e `EntregaServico` (F05: `AtividadePublicada`, `NotaRevisada`), `MensagemServico` (F07: `MensagemEnviada`, `MensagemRespondida`), `CertificadoServico` (F08: `CertificadoAprovado`, `CertificadoRecusado`, `CertificadoReemitido`, `CertificadoCancelado`) |
+| Quem publica | `ProcessoSeletivoServico` (F02: `ResultadoProcessoSeletivo`, `MonitorAprovado`, `ProcessoSeletivoCancelado`), `UsuarioServico` (F09: `ConviteAcessoEnviado`), `SalaServico` (F04: `ConviteSalaEnviado`), `PostagemServico` (F06: `PostagemPublicada`), `CertificadoServico` (F08: `CertificadoAprovado`, `CertificadoRecusado`, `CertificadoReemitido`, `CertificadoCancelado`) |
 
 ### Proxy
 
@@ -232,7 +236,7 @@ Os cenários estão em português (Gherkin) e cobrem as regras do [funcionalidad
 | Administrativo | [usuario](ajudanois/dominio-administrativo/src/test/resources/features/usuario.feature), [materia](ajudanois/dominio-administrativo/src/test/resources/features/materia.feature), [sala](ajudanois/dominio-administrativo/src/test/resources/features/sala.feature) |
 | Seleção | [processo-seletivo](ajudanois/dominio-selecao/src/test/resources/features/processo-seletivo.feature), [historico_academico](ajudanois/dominio-selecao/src/test/resources/features/historico_academico.feature), [inscricao](ajudanois/dominio-selecao/src/test/resources/features/inscricao.feature) |
 | Sala | [tipo-postagem](ajudanois/dominio-sala/src/test/resources/features/tipo-postagem.feature), [postagem](ajudanois/dominio-sala/src/test/resources/features/postagem.feature), [atividade](ajudanois/dominio-sala/src/test/resources/features/atividade.feature), [chamada](ajudanois/dominio-sala/src/test/resources/features/chamada.feature), [relatorio-monitoria](ajudanois/dominio-sala/src/test/resources/features/relatorio-monitoria.feature), [avaliacao-avulsa](ajudanois/dominio-sala/src/test/resources/features/avaliacao-avulsa.feature), [avaliacao-postada](ajudanois/dominio-sala/src/test/resources/features/avaliacao-postada.feature) |
-| Comunicação | [conversa](ajudanois/dominio-comunicacao/src/test/resources/features/conversa.feature), [mensagem](ajudanois/dominio-comunicacao/src/test/resources/features/mensagem.feature), [notificacao](ajudanois/dominio-comunicacao/src/test/resources/features/notificacao.feature) |
+| Comunicação | [conversa](ajudanois/dominio-comunicacao/src/test/resources/features/conversa.feature), [mensagem](ajudanois/dominio-comunicacao/src/test/resources/features/mensagem.feature) |
 | Certificação | [certificado](ajudanois/dominio-certificacao/src/test/resources/features/certificado.feature), [configuracao-certificado](ajudanois/dominio-certificacao/src/test/resources/features/configuracao-certificado.feature) |
 
 Exemplo de automação: [AtividadeStepDefinitions.java](ajudanois/dominio-sala/src/test/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/AtividadeStepDefinitions.java).
@@ -244,7 +248,7 @@ Exemplo de automação: [AtividadeStepDefinitions.java](ajudanois/dominio-sala/s
 
 ## 9. Como rodar
 
-Os passos completos e os usuários de teste estão no [README.md](README.md). Resumo, dentro da pasta `ajudanois/`:
+Os passos completos, com o coordenador inicial e os e-mails, estão no [README.md](README.md). Resumo, dentro da pasta `ajudanois/`:
 
 ```powershell
 mvn clean install
@@ -260,7 +264,7 @@ E, em outro terminal, em `ajudanois/ui-frontend/src/main/react`:
 npm start
 ```
 
-O sistema abre em http://localhost:4200. Todos os usuários de teste usam a senha `ajudanois`.
+O sistema abre em http://localhost:4200. O coordenador inicial entra com coord@email.com e a senha `senha`; os e-mails dele vão para o endereço da variável `AJUDANOIS_COORDENADOR`.
 
 ## 10. Uso de IA
 

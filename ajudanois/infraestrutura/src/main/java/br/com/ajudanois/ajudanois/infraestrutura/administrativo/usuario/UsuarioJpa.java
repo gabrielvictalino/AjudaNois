@@ -1,6 +1,5 @@
 package br.com.ajudanois.ajudanois.infraestrutura.administrativo.usuario;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -61,9 +60,6 @@ public class UsuarioJpa implements IAgregadoJpa<Usuario> {
 	@Size(max = 64)
 	private @Nullable String conviteCodigo;
 
-	@Column(name = "USU_CONVITE_VALIDADE")
-	private @Nullable LocalDate conviteValidade;
-
 	@ElementCollection(fetch = FetchType.EAGER)
 	@CollectionTable(name = "USU_MATERIA", joinColumns = @JoinColumn(name = "USU_EMAIL"))
 	@OrderColumn(name = "MAT_ORDEM")
@@ -80,7 +76,7 @@ public class UsuarioJpa implements IAgregadoJpa<Usuario> {
 
 	public UsuarioJpa(String email, Autorizacao papel, SituacaoUsuario situacao, @Nullable String nome,
 			@Nullable String matricula, @Nullable String senha, @Nullable String conviteCodigo,
-			@Nullable LocalDate conviteValidade, List<String> materias, List<AlteracaoUsuarioJpa> historico) {
+			List<String> materias, List<AlteracaoUsuarioJpa> historico) {
 		this.email = email;
 		this.papel = papel;
 		this.situacao = situacao;
@@ -88,7 +84,6 @@ public class UsuarioJpa implements IAgregadoJpa<Usuario> {
 		this.matricula = matricula;
 		this.senha = senha;
 		this.conviteCodigo = conviteCodigo;
-		this.conviteValidade = conviteValidade;
 		this.materias = new ArrayList<>(materias);
 		this.historico = new ArrayList<>(historico);
 	}
@@ -123,10 +118,6 @@ public class UsuarioJpa implements IAgregadoJpa<Usuario> {
 
 	public @Nullable String getConviteCodigo() {
 		return conviteCodigo;
-	}
-
-	public @Nullable LocalDate getConviteValidade() {
-		return conviteValidade;
 	}
 
 	public List<String> getMaterias() {

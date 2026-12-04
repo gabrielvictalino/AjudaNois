@@ -143,10 +143,8 @@ export function consultaVerificacao(codigo: string) {
   });
 }
 
-export const gerarCertificados = (semestre: string) =>
-  chamarApi<{ gerados: number }>(`${BASE}/gerar?semestre=${encodeURIComponent(semestre)}`, {
-    method: 'POST',
-  });
+export const gerarCertificados = () =>
+  chamarApi<{ gerados: number }>(`${BASE}/gerar`, { method: 'POST' });
 
 export const aprovarCertificado = (identificador: string, observacao: string) =>
   chamarApi(`${BASE}/${encodeURIComponent(identificador)}/aprovar`, {
@@ -196,14 +194,4 @@ export function textoHoras(horas: number | null): string {
 /** O semestre em que a data cai: 1º de janeiro a 31 de julho é o 1; o resto, o 2. */
 export function semestreDe(data: Date): string {
   return `${data.getFullYear()}.${data.getMonth() < 7 ? 1 : 2}`;
-}
-
-/** O último semestre que já terminou, sugerido na geração (RN006). */
-export function ultimoSemestreTerminado(hoje: Date = new Date()): string {
-  const ano = hoje.getFullYear();
-  const mes = hoje.getMonth() + 1;
-  const dia = hoje.getDate();
-  if (mes === 12 && dia === 31) return `${ano}.2`;
-  if (mes > 7 || (mes === 7 && dia === 31)) return `${ano}.1`;
-  return `${ano - 1}.2`;
 }

@@ -9,11 +9,10 @@ Funcionalidade: Mensagens do canal de comunicação (F07)
     E a conversa individual de "ana@aluno.edu" com "bruno@aluno.edu"
     E o chat da sala 1
 
-  Cenário: Enviar mensagem individual avisa a outra pessoa por e-mail (RN005, RN014)
+  Cenário: Enviar mensagem individual (RN005)
     Dado que "ana@aluno.edu" está escrevendo com o papel "ALUNO"
     Quando envio "  Bruno, você fez a lista 3?  " na conversa individual
     Então a última mensagem tem o texto "Bruno, você fez a lista 3?"
-    E "bruno@aluno.edu" recebe um e-mail com o link da conversa
 
   Cenário: Mensagem só com espaços e sem anexo (RN005)
     Dado que "ana@aluno.edu" está escrevendo com o papel "ALUNO"
@@ -35,18 +34,12 @@ Funcionalidade: Mensagens do canal de comunicação (F07)
     Quando envio só o anexo "video.mp4" com 11 MB na conversa individual
     Então a mensagem é recusada com a mensagem "O anexo tem no máximo 10 MB"
 
-  Cenário: Responder no chat da sala avisa o autor da original (RN006, RN014)
+  Cenário: Responder no chat da sala (RN006)
     Dado que "lucas@aluno.edu" está escrevendo com o papel "ALUNO"
     E envio "Professora, a prova é com consulta?" no chat da sala
     E que "helena@ajudanois.edu" está escrevendo com o papel "PROFESSOR"
     Quando respondo a última mensagem com "Não, Lucas."
     Então a última mensagem responde a mensagem anterior
-    E "lucas@aluno.edu" recebe um e-mail com o link da conversa
-
-  Cenário: Mensagem no chat da sala sem resposta não manda e-mail (RN014)
-    Dado que "lucas@aluno.edu" está escrevendo com o papel "ALUNO"
-    Quando envio "Bom dia, turma!" no chat da sala
-    Então ninguém recebe e-mail da mensagem
 
   Cenário: O autor edita a mensagem e as leituras são zeradas (RN007)
     Dado que "ana@aluno.edu" está escrevendo com o papel "ALUNO"

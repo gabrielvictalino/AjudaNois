@@ -6,7 +6,7 @@ import java.util.Objects;
 import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.evento.IEventoComEmail;
 
-/** RN005: os candidatos do processo cancelado são avisados por e-mail (EX01). */
+/** RN005: os candidatos do processo cancelado são avisados por e-mail. */
 public record ProcessoSeletivoCancelado(ProcessoSeletivoIdentificador processo, String titulo,
 		List<Email> destinatarios) implements IEventoComEmail {
 	public ProcessoSeletivoCancelado {

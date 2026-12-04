@@ -16,7 +16,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** Caixa de saída simulada: cada linha é um e-mail "enviado" (EX01). */
+/** Histórico de envios: cada linha é um e-mail enviado. */
 @Entity
 @Table(name = "COM_NOTIFICACAO")
 public class NotificacaoJpa implements IAgregadoJpa<Notificacao> {

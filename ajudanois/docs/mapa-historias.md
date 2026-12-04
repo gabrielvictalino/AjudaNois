@@ -20,11 +20,11 @@ Mapa do AjudaNois, montado a partir do [funcionalidades_oficiais.md](../../funci
 
 | 1. Entrar na plataforma | 2. Preparar o semestre | 3. Escolher monitores | 4. Participar da sala | 5. Publicar e estudar | 6. Registrar presença | 7. Conversar | 8. Acompanhar a monitoria | 9. Certificar |
 |---|---|---|---|---|---|---|---|---|
-| Autorizar e-mails (F09) | Cadastrar matérias (F10) | Criar processo seletivo (F02) | Convidar alunos (F04) | Publicar no mural (F06) | Abrir chamada (F11) | Conversar em particular (F07) | Escrever relatório (F12) | Configurar assinatura e horas (F08) |
-| Fazer o primeiro acesso (F09, EX01) | Definir professores (F10, F09) | Montar formulário (F02) | Entrar por código ou QR Code (F04) | Publicar atividade (F05) | Marcar presença pelo link (F11) | Comentar postagens (F07) | Ler relatórios (F12) | Gerar certificados (F08) |
-| Entrar e recuperar a senha (F09) | Criar salas (F04) | Enviar histórico (F03) | Responder convite (F04) | Entregar atividade (F05) | Marcar presença manual (F11) | Usar o chat da sala (F07) | Avaliar o monitor (F13) | Dar o aval (F08) |
+| Adicionar usuário (F09) | Cadastrar matérias (F10) | Criar processo seletivo (F02) | Convidar alunos (F04) | Publicar no mural (F06) | Abrir chamada (F11) | Conversar em particular (F07) | Escrever relatório (F12) | Configurar assinatura e horas (F08) |
+| Fazer o primeiro acesso (F09) | Definir professores (F10, F09) | Montar formulário (F02) | Entrar por código ou QR Code (F04) | Publicar atividade (F05) | Marcar presença pelo link (F11) | Comentar postagens (F07) | Ler relatórios (F12) | Gerar certificados (F08) |
+| Entrar com e-mail e senha (requisito) | Criar salas (F04) | Enviar histórico (F03) | Responder convite (F04) | Entregar atividade (F05) | Marcar presença manual (F11) | Usar o chat da sala (F07) | Avaliar o monitor (F13) | Dar o aval (F08) |
 | Gerenciar usuários (F09) | Cadastrar tipos de postagem (F01) | Inscrever-se (F03) | Sair ou remover alunos (F04) | Corrigir e ver a nota (F05) | Acompanhar frequência (F11) | Moderar mensagens (F07) | Postar e responder avaliação (F13) | Baixar o certificado (F08) |
-| | Arquivar e excluir (F10, F04) | Avaliar, alocar e finalizar (F02) | | Ler o mural e comunicados (F06) | | Receber e-mails (EX01) | Ver avaliações anônimas (F13) | Verificar autenticidade (F08) |
+| | Arquivar e excluir (F10, F04) | Avaliar, alocar e finalizar (F02) | | Ler o mural e comunicados (F06) | | Receber e-mails (F02, F08) | Ver avaliações anônimas (F13) | Verificar autenticidade (F08) |
 
 ## Diagrama
 
@@ -32,7 +32,7 @@ Mapa do AjudaNois, montado a partir do [funcionalidades_oficiais.md](../../funci
 flowchart LR
     subgraph A1["1. Entrar na plataforma"]
         direction TB
-        a11["Autorizar e-mails<br/>Coordenação · F09"] ~~~ a12["Fazer o primeiro acesso<br/>Todos · F09, EX01"] ~~~ a13["Entrar e recuperar a senha<br/>Todos · F09"] ~~~ a14["Gerenciar usuários<br/>Coordenação · F09"]
+        a11["Adicionar usuário<br/>Coordenação · F09"] ~~~ a12["Fazer o primeiro acesso<br/>Todos · F09"] ~~~ a13["Entrar com e-mail e senha<br/>Todos · requisito"] ~~~ a14["Gerenciar usuários<br/>Coordenação · F09"]
     end
     subgraph A2["2. Preparar o semestre"]
         direction TB
@@ -56,7 +56,7 @@ flowchart LR
     end
     subgraph A7["7. Conversar"]
         direction TB
-        a71["Conversar, comentar e usar o chat<br/>Todos · F07"] ~~~ a72["Moderar mensagens<br/>Professor, Coordenação · F07"] ~~~ a73["Receber e-mails<br/>Todos · EX01"]
+        a71["Conversar, comentar e usar o chat<br/>Todos · F07"] ~~~ a72["Moderar mensagens<br/>Professor, Coordenação · F07"] ~~~ a73["Receber e-mails<br/>Todos · F02, F08"]
     end
     subgraph A8["8. Acompanhar a monitoria"]
         direction TB
@@ -75,10 +75,10 @@ flowchart LR
 
 | História | Funcionalidade | Papel | Como…, quero…, para… |
 |---|---|---|---|
-| H01 | F09 | Coordenação | Como coordenação, quero autorizar vários e-mails com um papel e enviar o convite, para que só entre quem eu liberar |
+| H01 | F09 | Coordenação | Como coordenação, quero adicionar um usuário com e-mail, papel, nome completo e matrícula e enviar o convite, para que só entre quem eu liberar |
 | H02 | F09 | Coordenação | Como coordenação, quero reenviar ou cancelar um convite pendente, para resolver quem não conseguiu entrar |
-| H03 | F09, EX01 | Aluno, Professor | Como pessoa convidada, quero informar meu nome, criar a senha e aceitar os e-mails, para ativar minha conta |
-| H04 | F09 | Todos | Como usuário, quero entrar com e-mail e senha e redefinir a senha esquecida, para acessar o que é meu |
+| H03 | F09 | Aluno, Professor | Como pessoa convidada, quero só criar a minha senha pelo link do convite, para ativar minha conta |
+| H04 | Requisito | Todos | Como usuário, quero entrar com e-mail e senha, para acessar o que é meu (requisito do sistema, fora da F09) |
 | H05 | F09 | Coordenação | Como coordenação, quero buscar, filtrar e remover usuários mantendo o histórico, para controlar o acesso |
 
 ### 2. Preparar o semestre
@@ -142,7 +142,7 @@ flowchart LR
 | H35 | F07 | Todos | Como participante, quero comentar postagens e usar o chat da sala, para conversar com a turma |
 | H36 | F07 | Todos | Como autor, quero responder, editar, apagar e ver quem leu, para controlar minhas mensagens |
 | H37 | F07 | Professor, Coordenação | Como professor, quero ocultar mensagens dos comentários e do chat, para moderar a sala |
-| H38 | EX01 | Todos | Como usuário, quero receber um e-mail com o link quando algo me envolve, para não precisar ficar conferindo o sistema |
+| H38 | F02, F08 | Todos | Como usuário, quero receber um e-mail com o link quando um processo seletivo ou um certificado me envolve, para não precisar ficar conferindo o sistema |
 
 ### 8. Acompanhar a monitoria
 
@@ -175,5 +175,5 @@ As funcionalidades e quem responde por cada uma estão na seção 1 da [document
 | 2. Seleção de monitores | F02, F03 | H13 a H20 |
 | 3. Mural | F01, F06 | H12, H24 a H26 |
 | 4. Dia a dia da sala | F05, F11, F12, F13 | H27 a H33, H39 a H44 |
-| 5. Comunicação | F07, EX01 | H34 a H38 |
+| 5. Comunicação | F07, e-mails da F02 e da F08 | H34 a H38 |
 | 6. Certificados | F08 | H45 a H49 |

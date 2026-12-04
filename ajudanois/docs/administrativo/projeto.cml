@@ -28,11 +28,11 @@ BoundedContext administrativo implements administrativo {
     			-List<AlteracaoUsuario> historico
 
     			// Método estático.
-    			def @Usuario autorizar(@Email ^email, @Autorizacao papel, List<String> materias, @Convite convite, @AlteracaoUsuario alteracao);
-    			def @Usuario reautorizar(@Autorizacao papel, List<String> materias, @Convite convite, @AlteracaoUsuario alteracao);
+    			def @Usuario autorizar(@Email ^email, @Autorizacao papel, String nome, String matricula, List<String> materias, @Convite convite, @AlteracaoUsuario alteracao);
+    			def @Usuario reautorizar(@Autorizacao papel, String nome, String matricula, List<String> materias, @Convite convite, @AlteracaoUsuario alteracao);
     			def @Usuario reenviarConvite(@Convite convite, @AlteracaoUsuario alteracao);
     			def @Usuario cancelarConvite(@AlteracaoUsuario alteracao);
-    			def @Usuario concluirPrimeiroAcesso(String codigo, String nome, String matricula, boolean aceitaNotificacoes, Date hoje, @AlteracaoUsuario alteracao);
+    			def @Usuario concluirPrimeiroAcesso(String codigo, @AlteracaoUsuario alteracao);
     			def @Usuario remover(@AlteracaoUsuario alteracao);
     			def @Usuario alterarMaterias(List<String> materias, @AlteracaoUsuario alteracao);
 
@@ -54,14 +54,9 @@ BoundedContext administrativo implements administrativo {
     			CONVITE_PENDENTE, ATIVO, REMOVIDO
     		}
 
-    		// Convite de primeiro acesso; o link vale por 7 dias (RN003).
+    		// Convite de primeiro acesso; o link não expira (RN003).
     		ValueObject Convite {
     			String codigo
-    			Date validade
-
-    			// Método estático.
-    			def @Convite novo(String codigo, Date hoje);
-    			def boolean vencido(Date hoje);
     		}
 
     		// Uma linha do histórico de alterações (RN010).
@@ -71,25 +66,15 @@ BoundedContext administrativo implements administrativo {
     			String responsavel
     		}
 
-    		// Resposta da autorização de e-mails em lote (RN002).
-    		ValueObject ResultadoAutorizacao {
-    			List<String> aceitos
-    			-List<EmailRecusado> recusados
-    		}
-
-    		ValueObject EmailRecusado {
-    			String ^email
-    			String motivo
-    		}
-
     		Service UsuarioServico {
     			@Usuario buscar(@Email identificador);
-    			@ResultadoAutorizacao autorizar(String emails, @Autorizacao papel, List<String> materias);
+    			// Um usuário por vez, com nome completo e, se for aluno, matrícula (RN002).
+    			void adicionar(@Email ^email, @Autorizacao papel, String nome, String matricula, List<String> materias);
     			void reenviarConvite(@Email ^email);
     			void cancelarConvite(@Email ^email);
     			void remover(@Email ^email);
     			void alterarMaterias(@Email ^email, List<String> materias);
-    			void concluirPrimeiroAcesso(@Email ^email, String codigo, String nome, String matricula, String senha, boolean aceitaNotificacoes);
+    			void concluirPrimeiroAcesso(@Email ^email, String codigo, String senha);
     		}
 
     		// SPI: codifica a senha antes de guardá-la.
@@ -222,15 +207,13 @@ BoundedContext administrativo implements administrativo {
     			String valor
     		}
 
-    		// Convite por e-mail, que vale 7 dias (RN008).
+    		// Convite por e-mail; fica pendente até ser aceito ou recusado (RN008).
     		ValueObject ConviteSala {
     			-Email aluno
     			Date enviadoEm
     			-SituacaoConvite situacao
 
-    			def Date validade();
-    			def boolean pendente(Date hoje);
-    			def @SituacaoConvite situacaoEm(Date hoje);
+    			def boolean pendente();
     		}
 
     		// Resultado do convite em lote: quem foi convidado e quem foi recusado, com o motivo.
@@ -245,7 +228,7 @@ BoundedContext administrativo implements administrativo {
     		}
 
     		enum SituacaoConvite {
-    			PENDENTE, ACEITO, RECUSADO, EXPIRADO
+    			PENDENTE, ACEITO, RECUSADO
     		}
 
     		// Calculada a partir de arquivada e excluidaEm.
@@ -254,7 +237,7 @@ BoundedContext administrativo implements administrativo {
     		}
 
     		// Eventos previstos: ainda não são publicados pelo código; entram com a F07 (chat da sala),
-    		// a F11 e a F13 (encerrar chamadas e avaliações abertas) e o EX01 (convite por e-mail).
+    		// a F11 e a F13 (encerrar chamadas e avaliações abertas).
     		DomainEvent SalaCriada {
     			-SalaIdentificador sala
     		}

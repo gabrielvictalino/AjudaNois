@@ -336,15 +336,6 @@ public final class PostagemStepDefinitions {
 		assertEquals(new Link(link), aula.linkExterno());
 	}
 
-	@Entao("um e-mail com o assunto {string} é enviado para {string}")
-	public void um_email_e_enviado(String assunto, String destinatarios) {
-		var comunicado = eventos.stream().filter(ComunicadoPublicado.class::isInstance)
-				.map(ComunicadoPublicado.class::cast).filter(evento -> evento.getAssunto().equals(assunto))
-				.findFirst().orElseThrow();
-		assertEquals(emails(destinatarios), new HashSet<>(comunicado.getDestinatarios()));
-		assertTrue(comunicado.getLink().startsWith("/sala/postagem/"));
-	}
-
 	private boolean visivel(String pessoa, String titulo) {
 		usuario = pessoa;
 		return servico.criarAutorizacoes(Optional.of(identificador(titulo))).getBuscar();

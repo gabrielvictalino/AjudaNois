@@ -1,6 +1,6 @@
 package br.com.ajudanois.ajudanois.dominio.administrativo.sala;
 
-/** Situação de um convite por e-mail (RN008). O convite pendente vencido aparece como expirado. */
+/** Situação de um convite por e-mail (RN008). */
 public enum SituacaoConvite {
-	PENDENTE, ACEITO, RECUSADO, EXPIRADO
+	PENDENTE, ACEITO, RECUSADO
 }

@@ -2,6 +2,7 @@ package br.com.ajudanois.ajudanois.ui.backend.administrativo.usuario;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,7 +16,6 @@ import br.com.ajudanois.ajudanois.aplicacao.administrativo.usuario.UsuarioConsul
 import br.com.ajudanois.ajudanois.aplicacao.administrativo.usuario.UsuarioProjecao;
 import br.com.ajudanois.ajudanois.dominio.Autorizacao;
 import br.com.ajudanois.ajudanois.dominio.Email;
-import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.ResultadoAutorizacao;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.Usuario;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioServico;
@@ -28,8 +28,9 @@ import dev.sauloaraujo.d5.framework.ui.Backend;
 @RequestMapping(Backend.PREFIXO + "administrativo/usuario")
 public class UsuarioControlador extends
 		AgregadoControladorAbstrato<Email, Usuario, UsuarioAutorizacoes, UsuarioProjecao, UsuarioConsulta> {
-	/** E-mails separados por vírgula ou um por linha, todos com o mesmo papel. */
-	public record PedidoAutorizacao(String emails, Autorizacao papel, @Nullable List<String> materias) {
+	/** Um usuário por vez: e-mail, papel, nome completo e, se for aluno, a matrícula (RN002). */
+	public record PedidoAdicao(String email, Autorizacao papel, String nome, @Nullable String matricula,
+			@Nullable List<String> materias) {
 	}
 
 	private final UsuarioServico servico;
@@ -40,12 +41,13 @@ public class UsuarioControlador extends
 		this.servico = Objects.requireNonNull(servico);
 	}
 
-	@PostMapping("autorizar")
-	public ResultadoAutorizacao autorizar(@RequestBody PedidoAutorizacao pedido) {
+	@PostMapping("adicionar")
+	public void adicionar(@RequestBody PedidoAdicao pedido) {
 		Objects.requireNonNull(pedido);
 
 		var materias = pedido.materias() == null ? List.<String>of() : pedido.materias();
-		return servico.autorizar(pedido.emails(), pedido.papel(), materias);
+		servico.adicionar(new Email(pedido.email().strip()), pedido.papel(), pedido.nome(),
+				Optional.ofNullable(pedido.matricula()), materias);
 	}
 
 	@PostMapping("{identificador}/reenviar-convite")

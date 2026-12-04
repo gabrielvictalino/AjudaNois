@@ -24,13 +24,12 @@ import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 
 /**
  * Regras da F08 - Certificados de monitoria. As monitorias vêm da seleção (F02), o professor da
- * matéria vem da F10 e os avisos por e-mail vão pela EX01.
+ * matéria vem da F10 e os avisos vão por e-mail.
  */
 public final class CertificadoServico
 		extends AgregadoServicoAbstrato<CertificadoIdentificador, Certificado, CertificadoAutorizacoes> {
 	public static final String IDENTIFICADOR_INEXISTENTE_MODELO = "Não existe certificado com o identificador %s";
 	public static final String IDENTIFICADOR_EXISTENTE_MODELO = "Já existe um certificado com o identificador %s";
-	public static final String SEMESTRE_NAO_TERMINOU_MODELO = "O semestre %s ainda não terminou";
 	public static final String SEM_ASSINATURA = "Cadastre a assinatura dos certificados antes de aprovar ou reemitir";
 	public static final String SEM_CONFIGURACAO = "A coordenação ainda não configurou as horas dos certificados";
 	public static final String JA_ATIVO = "O monitor já tem um certificado aguardando aval ou disponível desta matéria neste semestre";
@@ -90,8 +89,8 @@ public final class CertificadoServico
 			var avaliador = coordenador || possui(Autorizacao.PROFESSOR);
 			var buscar = avaliador || (possui(Autorizacao.ALUNO)
 					&& (repositorio.existePorMonitor(eu) || monitorias.ehMonitor(eu)));
-			return new CertificadoAutorizacoes(buscar, coordenador, avaliador, avaliador, false, false, false,
-					false, avaliador);
+			return new CertificadoAutorizacoes(buscar, coordenador, avaliador, avaliador, false, false, false, false,
+					avaliador);
 		}
 
 		var atual = certificado.get();
@@ -125,12 +124,14 @@ public final class CertificadoServico
 		return gerados;
 	}
 
-	/** RN006: a coordenação pede a geração de um semestre que já terminou. Devolve quantos foram gerados. */
-	public int gerarDoSemestre(Semestre semestre) {
-		Objects.requireNonNull(semestre);
+	/**
+	 * Geração antecipada, para a apresentação do sistema: a coordenação gera agora os certificados das
+	 * monitorias do semestre atual, sem esperar o último dia (RN006). Quem já tem o certificado da
+	 * matéria no semestre não ganha outro. Devolve quantos foram gerados.
+	 */
+	public int gerarAgora() {
 		validarAutorizacao(Optional.empty(), CertificadoAutorizacoes::getGerar);
-		Validate.validState(!LocalDate.now().isBefore(ultimoDia(semestre)), SEMESTRE_NAO_TERMINOU_MODELO, semestre);
-		return gerar(semestre, usuario().toString());
+		return gerar(Semestre.de(LocalDate.now()), usuario().toString());
 	}
 
 	/**

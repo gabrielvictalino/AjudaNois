@@ -1,6 +1,5 @@
 package br.com.ajudanois.ajudanois.infraestrutura.administrativo.sala;
 
-import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -76,10 +75,9 @@ public class SalaAplicacaoRepositorio
 	}
 
 	@Override
-	public List<ConvitePendente> convitesPendentes(String aluno, LocalDate enviadosDesde) {
+	public List<ConvitePendente> convitesPendentes(String aluno) {
 		Objects.requireNonNull(aluno);
-		Objects.requireNonNull(enviadosDesde);
-		return repositorioJpa.convitesPendentes(aluno, SituacaoConvite.PENDENTE, enviadosDesde);
+		return repositorioJpa.convitesPendentes(aluno, SituacaoConvite.PENDENTE);
 	}
 
 	@Override

@@ -5,7 +5,6 @@ Glossário do domínio do AjudaNois (monitoria acadêmica). Os mesmos termos val
 | Termo | Significado | Funcionalidade |
 |---|---|---|
 | Aba | Divisão de uma lista ou página por situação ou assunto, como Ativas, Arquivadas e Excluídas recentemente | F04, F10, F13 |
-| Aceite de notificações | Concordância obrigatória e permanente em receber e-mails, dada no primeiro acesso | F09, EX01 |
 | Alocação | Colocação do monitor aprovado em uma ou mais salas do processo seletivo | F02, F04 |
 | Aluno | Usuário que participa das salas e se inscreve nos processos seletivos | F09 |
 | Aluno anônimo | Como o autor de uma avaliação aparece para quem a lê | F13 |
@@ -29,8 +28,8 @@ Glossário do domínio do AjudaNois (monitoria acadêmica). Os mesmos termos val
 | Comunicado | Postagem de aviso para a sala toda ou alunos específicos, com leituras, podendo ser urgente ou fixada | F06 |
 | Configuração de horas | Horas complementares por monitoria e quantas monitorias rendem horas | F08 |
 | Conversa individual | Conversa entre exatamente duas pessoas que participam de uma mesma sala | F07 |
-| Convite de acesso | Link de primeiro acesso enviado ao e-mail autorizado, válido por 7 dias | F09 |
-| Convite para a sala | Convite por e-mail para um aluno entrar na sala, que expira em 7 dias | F04 |
+| Convite de acesso | Link de primeiro acesso enviado ao e-mail do usuário adicionado, para ele criar a senha; não expira | F09 |
+| Convite para a sala | Convite por e-mail para um aluno entrar na sala; fica pendente até ser aceito ou recusado | F04 |
 | Coordenador | Usuário que administra o sistema: autoriza e-mails, cadastra matérias, tipos de postagem, horas e assinatura. Faz tudo o que o professor faz, em todas as matérias | F09 |
 | Correção | Atribuição de pontos à entrega: automática, pelo gabarito, ou manual, pelo professor ou monitor | F05 |
 | Desativação | Retirada temporária de um tipo de postagem personalizado da hora de publicar | F01 |
@@ -60,7 +59,7 @@ Glossário do domínio do AjudaNois (monitoria acadêmica). Os mesmos termos val
 | Nota | Resultado da atividade, de 0 a 10, calculado pelos pontos e pela penalidade de atraso | F05 |
 | Nota em estrelas | Nota de 1 a 5 dada ao monitor na resposta à avaliação postada | F13 |
 | Nota mínima | Média exigida na matéria para se inscrever num processo seletivo | F02, F03 |
-| Notificação | E-mail enviado quando um evento envolve a pessoa, com o link direto ao item | EX01 |
+| Notificação | E-mail enviado quando um evento envolve a pessoa, com o link direto ao item | F02, F04, F08, F09 |
 | Ocultar avaliação | O aluno esconde de vez uma avaliação sua da própria lista, sem mudar o que os outros veem | F13 |
 | Papel | Perfil de acesso permanente do usuário: aluno, professor ou coordenador | F09 |
 | Participante | Pessoa que está numa sala como professor, monitor ou aluno | F04, F07 |

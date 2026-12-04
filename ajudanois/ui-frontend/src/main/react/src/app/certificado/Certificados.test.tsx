@@ -106,7 +106,6 @@ describe('F08 - Certificados de monitoria', () => {
     expect(await screen.findByText('1 de 2')).toBeInTheDocument();
     expect(screen.getByText('10 horas')).toBeInTheDocument();
     expect(screen.getByText('Em análise')).toBeInTheDocument();
-    expect(screen.queryByText('Gerar certificados')).not.toBeInTheDocument();
     expect(screen.queryByText('Monitor')).not.toBeInTheDocument();
   });
 
@@ -114,7 +113,6 @@ describe('F08 - Certificados de monitoria', () => {
     const chamadas = simularBackend('ALUNO', {});
     renderizar('/certificacao/certificado/pesquisa');
     expect(await screen.findByText(/Os certificados são dos monitores/)).toBeInTheDocument();
-    expect(screen.queryByText('Gerar certificados')).not.toBeInTheDocument();
     expect(chamadas.some((caminho) => caminho.includes('/pesquisa'))).toBe(false);
   });
 
@@ -128,9 +126,8 @@ describe('F08 - Certificados de monitoria', () => {
     });
     renderizar('/certificacao/certificado/pesquisa');
     expect(await screen.findByText('Bruno Costa')).toBeInTheDocument();
-    expect(screen.getByText('Gerar certificados')).toBeInTheDocument();
-    // O filtro e a situação do certificado na tabela.
-    expect(screen.getAllByText('Aguardando aval')).toHaveLength(2);
+    expect(screen.getByText('Aguardando aval')).toBeInTheDocument();
+    expect(screen.getByText('Gerar certificados agora')).toBeInTheDocument();
   });
 
   it('mostra ao professor a prévia do aval, o histórico e os botões de decisão', async () => {

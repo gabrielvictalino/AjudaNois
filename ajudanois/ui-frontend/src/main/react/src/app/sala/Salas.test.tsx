@@ -40,7 +40,7 @@ function simularBackend(usuario: string, papel: string) {
           nome: 'Cálculo · Turma B',
           materiaCodigo: '00030',
           materiaNome: 'Cálculo I',
-          validade: '2026-12-10',
+          enviadoEm: '2026-12-03',
         },
       ]);
     }

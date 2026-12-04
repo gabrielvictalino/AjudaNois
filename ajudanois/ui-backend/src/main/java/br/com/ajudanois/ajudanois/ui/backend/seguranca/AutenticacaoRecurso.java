@@ -9,7 +9,6 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioAutoriza
 import br.com.ajudanois.ajudanois.dominio.certificacao.assinatura.AssinaturaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.certificacao.certificado.CertificadoAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaAutorizacoes;
-import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.RelatorioMonitoriaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.ChamadaAutorizacoes;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemAutorizacoes;
@@ -32,7 +31,6 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final SalaAutorizacoes sala;
 	private final TipoPostagemAutorizacoes tipoPostagem;
 	private final HistoricoAcademicoAutorizacoes historicoAcademico;
-	private final NotificacaoAutorizacoes notificacao;
 	private final RelatorioMonitoriaAutorizacoes relatorioMonitoria;
 	private final ProcessoSeletivoAutorizacoes processoSeletivo;
 	private final ConversaAutorizacoes conversa;
@@ -43,7 +41,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public AutenticacaoRecurso(String usuario, List<String> autorizacoes, UsuarioAutorizacoes usuarioAgregado,
 			MateriaAutorizacoes materia, SalaAutorizacoes sala, TipoPostagemAutorizacoes tipoPostagem,
-			HistoricoAcademicoAutorizacoes historicoAcademico, NotificacaoAutorizacoes notificacao,
+			HistoricoAcademicoAutorizacoes historicoAcademico,
 			RelatorioMonitoriaAutorizacoes relatorioMonitoria,
 			ProcessoSeletivoAutorizacoes processoSeletivo,
 			ConversaAutorizacoes conversa,
@@ -57,7 +55,6 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.sala = Objects.requireNonNull(sala);
 		this.tipoPostagem = Objects.requireNonNull(tipoPostagem);
 		this.historicoAcademico = Objects.requireNonNull(historicoAcademico);
-		this.notificacao = Objects.requireNonNull(notificacao);
 		this.relatorioMonitoria = Objects.requireNonNull(relatorioMonitoria);
 		this.processoSeletivo = Objects.requireNonNull(processoSeletivo);
 		this.conversa = Objects.requireNonNull(conversa);
@@ -96,9 +93,6 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		return historicoAcademico;
 	}
 
-	public NotificacaoAutorizacoes getNotificacao() {
-		return notificacao;
-	}
 
 	public RelatorioMonitoriaAutorizacoes getRelatorioMonitoria() {
 		return relatorioMonitoria;

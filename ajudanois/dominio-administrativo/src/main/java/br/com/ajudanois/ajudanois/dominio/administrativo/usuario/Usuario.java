@@ -1,6 +1,5 @@
 package br.com.ajudanois.ajudanois.dominio.administrativo.usuario;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -15,18 +14,17 @@ import dev.sauloaraujo.d5.framework.dominio.IAgregado;
 
 /**
  * Usuário da plataforma (F09). É identificado pelo e-mail autorizado pela coordenação; o papel
- * definido na autorização é permanente. Nome, matrícula e senha são informados pela própria pessoa
- * no primeiro acesso. A senha não faz parte do agregado: fica só no repositório, já codificada.
+ * definido na autorização é permanente. Nome e matrícula (aluno) são informados pela coordenação ao
+ * adicionar o usuário; a senha, pela própria pessoa no primeiro acesso. A senha não faz parte do agregado: fica só no repositório, já codificada.
  */
 public final class Usuario implements IAgregado<Email> {
 	public static final String PAPEL_PERMANENTE = "O papel do usuário não pode ser alterado";
 	public static final String MATERIAS_SO_PROFESSOR = "Só professor tem matérias que leciona";
 	public static final String MATRICULA_INVALIDA = "A matrícula só tem números";
-	public static final String MATRICULA_OBRIGATORIA = "O aluno informa a matrícula no primeiro acesso";
+	public static final String MATRICULA_OBRIGATORIA = "Informe a matrícula do aluno";
 	public static final String NOME_OBRIGATORIO = "Informe o nome";
-	public static final String ACEITE_OBRIGATORIO = "É preciso aceitar receber notificações por e-mail para criar a conta";
 	public static final String CONVITE_INVALIDO = "O link de primeiro acesso é inválido";
-	public static final String CONVITE_VENCIDO = "O link de primeiro acesso venceu. Peça à coordenação para reenviar o convite";
+	public static final String PRIMEIRO_ACESSO = "Primeiro acesso";
 	public static final String NAO_PENDENTE_MODELO = "O usuário %s não tem convite pendente";
 	public static final String REMOVIDO_MODELO = "O usuário %s foi removido";
 	public static final String NAO_REMOVIDO_MODELO = "O e-mail %s já está autorizado";
@@ -57,29 +55,32 @@ public final class Usuario implements IAgregado<Email> {
 		this.matricula.ifPresent(valor -> Validate.isTrue(valor.matches("\\d+"), MATRICULA_INVALIDA));
 	}
 
-	/** Autorização de um e-mail novo (RN002): o convite fica pendente até o primeiro acesso. */
-	public static Usuario autorizar(Email email, Autorizacao papel, List<String> materias, Convite convite,
-			AlteracaoUsuario alteracao) {
-		return new Usuario(email, papel, SituacaoUsuario.CONVITE_PENDENTE, Optional.empty(), Optional.empty(),
-				materias, Optional.of(convite), List.of(alteracao));
+	/**
+	 * Usuário novo, adicionado pela coordenação com o nome e, se for aluno, a matrícula (RN002). O
+	 * convite fica pendente até o primeiro acesso.
+	 */
+	public static Usuario autorizar(Email email, Autorizacao papel, String nome, Optional<String> matricula,
+			List<String> materias, Convite convite, AlteracaoUsuario alteracao) {
+		return new Usuario(email, papel, SituacaoUsuario.CONVITE_PENDENTE, Optional.of(validarNome(nome)),
+				validarMatricula(papel, matricula), materias, Optional.of(convite), List.of(alteracao));
 	}
 
 	/**
 	 * Nova autorização de um e-mail removido (RN006): a pessoa recupera o histórico. Quem já tinha
 	 * entrado volta ativo; quem nunca entrou recebe um convite novo.
 	 */
-	public Usuario reautorizar(Autorizacao novoPapel, List<String> novasMaterias, Convite novoConvite,
-			AlteracaoUsuario alteracao) {
+	public Usuario reautorizar(Autorizacao novoPapel, String novoNome, Optional<String> novaMatricula,
+			List<String> novasMaterias, Convite novoConvite, AlteracaoUsuario alteracao) {
 		Validate.validState(situacao == SituacaoUsuario.REMOVIDO, NAO_REMOVIDO_MODELO, email);
 		Validate.isTrue(novoPapel == papel, PAPEL_PERMANENTE);
 
-		var jaEntrou = nome.isPresent();
-		return new Usuario(email, papel, jaEntrou ? SituacaoUsuario.ATIVO : SituacaoUsuario.CONVITE_PENDENTE, nome,
-				matricula, novasMaterias, jaEntrou ? Optional.empty() : Optional.of(novoConvite),
+		var jaEntrou = historico.stream().anyMatch(item -> PRIMEIRO_ACESSO.equals(item.descricao()));
+		return new Usuario(email, papel, jaEntrou ? SituacaoUsuario.ATIVO : SituacaoUsuario.CONVITE_PENDENTE,
+				Optional.of(validarNome(novoNome)), validarMatricula(papel, novaMatricula), novasMaterias, jaEntrou ? Optional.empty() : Optional.of(novoConvite),
 				comAlteracao(alteracao));
 	}
 
-	/** Reenvio do convite (RN003): gera um novo prazo de 7 dias. */
+	/** Reenvio do convite (RN003): gera um código novo. */
 	public Usuario reenviarConvite(Convite novoConvite, AlteracaoUsuario alteracao) {
 		validarPendente();
 
@@ -95,28 +96,31 @@ public final class Usuario implements IAgregado<Email> {
 				comAlteracao(alteracao));
 	}
 
-	/** Primeiro acesso pelo link do convite (RN004 e RN005). A senha é guardada pelo serviço. */
-	public Usuario concluirPrimeiroAcesso(String codigo, String novoNome, Optional<String> novaMatricula,
-			boolean aceitaNotificacoes, LocalDate hoje, AlteracaoUsuario alteracao) {
+	/** Primeiro acesso pelo link do convite (RN004): a pessoa só cria a senha, guardada pelo serviço. */
+	public Usuario concluirPrimeiroAcesso(String codigo, AlteracaoUsuario alteracao) {
 		Objects.requireNonNull(codigo);
-		Objects.requireNonNull(novoNome);
-		Objects.requireNonNull(novaMatricula);
-		Objects.requireNonNull(hoje);
 
 		validarPendente();
 		var conviteAtual = convite.orElseThrow(() -> new IllegalStateException(CONVITE_INVALIDO));
 		Validate.isTrue(conviteAtual.codigo().equals(codigo), CONVITE_INVALIDO);
-		Validate.validState(!conviteAtual.vencido(hoje), CONVITE_VENCIDO);
-		Validate.notBlank(novoNome, NOME_OBRIGATORIO);
-		Validate.isTrue(aceitaNotificacoes, ACEITE_OBRIGATORIO);
 
-		var matriculaFinal = papel == Autorizacao.ALUNO ? novaMatricula : Optional.<String>empty();
-		if (papel == Autorizacao.ALUNO) {
-			Validate.isTrue(novaMatricula.filter(valor -> !valor.isBlank()).isPresent(), MATRICULA_OBRIGATORIA);
+		return new Usuario(email, papel, SituacaoUsuario.ATIVO, nome, matricula, materias, Optional.empty(),
+				comAlteracao(alteracao));
+	}
+
+	private static String validarNome(String nome) {
+		Validate.notBlank(nome, NOME_OBRIGATORIO);
+		return nome;
+	}
+
+	/** Só aluno tem matrícula, e ela é obrigatória para ele (RN002). */
+	private static Optional<String> validarMatricula(Autorizacao papel, Optional<String> matricula) {
+		if (papel != Autorizacao.ALUNO) {
+			return Optional.empty();
 		}
-
-		return new Usuario(email, papel, SituacaoUsuario.ATIVO, Optional.of(novoNome), matriculaFinal, materias,
-				Optional.empty(), comAlteracao(alteracao));
+		var valor = matricula.map(String::strip).filter(texto -> !texto.isEmpty());
+		Validate.isTrue(valor.isPresent(), MATRICULA_OBRIGATORIA);
+		return valor;
 	}
 
 	/** Remoção do acesso (RN006): o histórico fica, as matérias que lecionava saem. */

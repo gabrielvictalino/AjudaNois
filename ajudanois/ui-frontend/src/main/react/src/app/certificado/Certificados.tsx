@@ -1,5 +1,5 @@
 import { Alert } from 'react-bootstrap';
-import { Link, type LoaderFunctionArgs } from 'react-router';
+import { Link } from 'react-router';
 import { clienteConsultas, consultaAutenticacao, useAutenticacao } from '../../d5';
 import { consultaDaPagina, PainelCertificados } from './PainelCertificados';
 import { ResumoMonitor } from './ResumoMonitor';
@@ -11,13 +11,11 @@ import {
   type AutorizacoesCertificado,
 } from './api';
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader() {
   const usuario = await clienteConsultas.ensureQueryData(consultaAutenticacao);
   const autorizacoes = usuario?.[AGREGADO] as AutorizacoesCertificado | undefined;
   if (autorizacoes?.buscar) {
-    const espera: Promise<unknown>[] = [
-      clienteConsultas.ensureQueryData(consultaDaPagina(new URL(request.url).searchParams)),
-    ];
+    const espera: Promise<unknown>[] = [clienteConsultas.ensureQueryData(consultaDaPagina())];
     // Quem não dá o aval é o monitor: ele vê também o resumo das horas.
     if (!autorizacoes.aprovar) {
       espera.push(clienteConsultas.ensureQueryData(consultaResumo));
@@ -54,7 +52,7 @@ export function Certificados() {
           </Link>
           {autorizacoes?.gerar && (
             <Link to={CAMINHO_GERACAO} className="btn btn-primary">
-              Gerar certificados
+              Gerar certificados agora
             </Link>
           )}
         </div>

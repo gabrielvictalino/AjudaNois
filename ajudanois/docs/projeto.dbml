@@ -68,7 +68,6 @@ Table USU_USUARIO {
   USU_MATRICULA varchar(30) [unique]
   USU_SENHA varchar(200)
   USU_CONVITE_CD varchar(64)
-  USU_CONVITE_VALIDADE date
 }
 
 Table USU_MATERIA {

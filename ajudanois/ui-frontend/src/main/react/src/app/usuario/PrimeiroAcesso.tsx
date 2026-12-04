@@ -8,8 +8,8 @@ import { concluirPrimeiroAcesso, type PrimeiroAcessoDados } from './api';
 type Campos = Omit<PrimeiroAcessoDados, 'email' | 'codigo'> & { confirmacao: string };
 
 /**
- * Primeiro acesso pelo link do convite (F09, RN004 e RN005), fora do login: a pessoa informa o
- * nome, a matrícula (aluno), cria a senha e aceita receber notificações por e-mail.
+ * Primeiro acesso pelo link do convite (F09, RN004): o nome e a matrícula já foram informados
+ * pela coordenação, então a pessoa só cria a senha.
  */
 export function PrimeiroAcesso() {
   const [parametros] = useSearchParams();
@@ -23,11 +23,8 @@ export function PrimeiroAcesso() {
     formState: { errors },
   } = useForm<Campos>({
     defaultValues: {
-      nome: '',
-      matricula: '',
       senha: '',
       confirmacao: '',
-      aceitaNotificacoes: false,
     },
   });
 
@@ -36,10 +33,7 @@ export function PrimeiroAcesso() {
       concluirPrimeiroAcesso({
         email,
         codigo,
-        nome: campos.nome,
-        matricula: campos.matricula,
         senha: campos.senha,
-        aceitaNotificacoes: campos.aceitaNotificacoes,
       }),
     onSuccess: () => {
       publicar('sucesso', 'Conta criada. Entre com o seu e-mail e a senha.');
@@ -69,31 +63,6 @@ export function PrimeiroAcesso() {
             </Alert>
           )}
           <Form onSubmit={handleSubmit((campos) => mutate(campos))} noValidate>
-            <Form.Group className="mb-3" controlId="nome">
-              <Form.Label>Nome</Form.Label>
-              <Form.Control
-                autoComplete="name"
-                {...register('nome', {
-                  validate: (valor) => valor.trim().length > 0 || 'Informe o seu nome',
-                })}
-                isInvalid={!!errors.nome}
-              />
-              <Form.Control.Feedback type="invalid">{errors.nome?.message}</Form.Control.Feedback>
-            </Form.Group>
-            <Form.Group className="mb-3" controlId="matricula">
-              <Form.Label>Matrícula</Form.Label>
-              <Form.Control
-                inputMode="numeric"
-                {...register('matricula', {
-                  pattern: { value: /^\d*$/, message: 'A matrícula só tem números' },
-                })}
-                isInvalid={!!errors.matricula}
-              />
-              <Form.Text>Obrigatória para alunos.</Form.Text>
-              <Form.Control.Feedback type="invalid">
-                {errors.matricula?.message}
-              </Form.Control.Feedback>
-            </Form.Group>
             <Form.Group className="mb-3" controlId="senha">
               <Form.Label>Senha</Form.Label>
               <Form.Control
@@ -122,17 +91,6 @@ export function PrimeiroAcesso() {
                 {errors.confirmacao?.message}
               </Form.Control.Feedback>
             </Form.Group>
-            <Form.Check
-              className="mb-3"
-              id="aceitaNotificacoes"
-              label="Aceito receber notificações da plataforma por e-mail"
-              feedback={errors.aceitaNotificacoes?.message}
-              feedbackType="invalid"
-              isInvalid={!!errors.aceitaNotificacoes}
-              {...register('aceitaNotificacoes', {
-                validate: (valor) => valor || 'É preciso aceitar para criar a conta',
-              })}
-            />
             <Button type="submit" className="w-100" disabled={isPending || !email || !codigo}>
               {isPending ? 'Criando conta...' : 'Criar conta'}
             </Button>

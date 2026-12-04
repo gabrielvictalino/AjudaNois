@@ -1,8 +1,6 @@
 /**
  * Mapa de navegação do site: cada botão do menu e de cada aba da sala leva a uma página própria.
- * Enquanto uma funcionalidade não é programada, a página dela mostra "Em construção" (ver
- * `EmConstrucao`). Ao programar a funcionalidade, a rota dela em `rotas.tsx` passa a carregar as
- * telas reais, e o item continua aqui.
+ * A rota de cada página fica em `rotas.tsx`.
  */
 
 import type { Sala } from './sala/api';
@@ -27,7 +25,7 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
   F01: {
     codigo: 'F01',
     nome: 'Gerenciamento de postagens',
-    responsavel: 'Carioca',
+    responsavel: 'Aline',
     fase: 3,
     resumo: 'A coordenação cadastra os tipos de postagem do mural, com nome e cor.',
   },
@@ -42,7 +40,7 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
   F03: {
     codigo: 'F03',
     nome: 'Executar processo seletivo',
-    responsavel: 'Vagner',
+    responsavel: 'Aline',
     fase: 2,
     resumo:
       'O aluno envia o histórico do semestre, se inscreve respondendo ao formulário, acompanha o resultado e pode cancelar.',
@@ -50,7 +48,7 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
   F04: {
     codigo: 'F04',
     nome: 'Gerenciamento de salas',
-    responsavel: 'David',
+    responsavel: 'Júlia',
     fase: 1,
     resumo:
       'Professores e coordenação criam as salas; alunos entram por convite, código ou QR Code.',
@@ -58,14 +56,14 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
   F05: {
     codigo: 'F05',
     nome: 'Atividades',
-    responsavel: 'Carioca',
+    responsavel: 'Vagner',
     fase: 4,
     resumo: 'Questões com pontos, entrega única, regras de atraso, correção e notas.',
   },
   F06: {
     codigo: 'F06',
     nome: 'Publicação de postagens',
-    responsavel: 'Carioca',
+    responsavel: 'Gabriel',
     fase: 3,
     resumo: 'O mural da sala com aula, atividade, comunicado, material didático, chamada e avaliação.',
   },
@@ -86,28 +84,28 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
   F09: {
     codigo: 'F09',
     nome: 'Gerenciamento de usuários',
-    responsavel: 'Aline',
+    responsavel: 'Gabriel',
     fase: 1,
     resumo: 'E-mails autorizados, papéis, convites e login com e-mail e senha.',
   },
   F10: {
     codigo: 'F10',
     nome: 'Gerenciamento de matérias',
-    responsavel: 'Aline',
+    responsavel: 'Júlia',
     fase: 1,
     resumo: 'Cadastro, professores, arquivamento e exclusão das matérias.',
   },
   F11: {
     codigo: 'F11',
     nome: 'Registro de presença',
-    responsavel: 'Aline',
+    responsavel: 'Gabriel',
     fase: 4,
     resumo: 'Chamada pelo link ou manual, e painel de presença do aluno.',
   },
   F12: {
     codigo: 'F12',
     nome: 'Relatório de monitoria',
-    responsavel: 'Júlia',
+    responsavel: 'David',
     fase: 4,
     resumo: 'O monitor escreve relatórios da monitoria, lidos pelo professor da sala e pela coordenação.',
   },
@@ -118,13 +116,6 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
     fase: 4,
     resumo:
       'Alunos avaliam o monitor de forma anônima e podem editar, excluir e ocultar as próprias avaliações.',
-  },
-  EX01: {
-    codigo: 'EX01',
-    nome: 'Notificações por e-mail',
-    responsavel: 'Extra',
-    fase: 5,
-    resumo: 'Avisos do sistema enviados por e-mail a quem aceitou recebê-los.',
   },
 };
 
@@ -211,13 +202,6 @@ export const MENU: SecaoMenu[] = [
         funcionalidade: 'F08',
         papeis: TODOS,
       },
-      {
-        rotulo: 'Notificações por e-mail',
-        caminho: '/comunicacao/preferencia-notificacao/visualizacao',
-        titulo: 'Notificações por e-mail',
-        funcionalidade: 'EX01',
-        papeis: TODOS,
-      },
     ],
   },
   {
@@ -296,15 +280,6 @@ export const MENU: SecaoMenu[] = [
         funcionalidade: 'F08',
         papeis: ['COORDENADOR'],
       },
-      {
-        rotulo: 'Caixa de saída de e-mails',
-        caminho: '/comunicacao/notificacao/pesquisa',
-        agregado: 'notificacao',
-        gestao: true,
-        titulo: 'Caixa de saída de e-mails',
-        funcionalidade: 'EX01',
-        papeis: ['COORDENADOR'],
-      },
     ],
   },
 ];
@@ -335,21 +310,51 @@ export const ABAS_SALA: AbaSala[] = [
   { rotulo: 'Pessoas', caminho: '/administrativo/sala/participantes', titulo: 'Pessoas da sala', funcionalidade: 'F04', papeis: TODOS, naSala: ({ autorizacoes: a }) => a.convidar || a.removerAluno || a.gerarCodigo },
 ];
 
-/** Todas as páginas ainda em construção, para gerar as rotas sem repetir caminhos. */
-export function paginasEmConstrucao(): { caminho: string; titulo: string; funcionalidade: string }[] {
-  const vistas = new Map<string, { caminho: string; titulo: string; funcionalidade: string }>();
-  for (const pagina of [...MENU.flatMap((secao) => secao.paginas), ...ABAS_SALA]) {
-    if (!vistas.has(pagina.caminho)) {
-      vistas.set(pagina.caminho, pagina);
-    }
-  }
-  return [...vistas.values()];
-}
-
 export function papeisDe(autorizacoes: string[]): Papel[] {
   return autorizacoes.filter((a): a is Papel => a in NOMES_PAPEIS);
 }
 
 export function podeVer(papeis: Papel[], permitidos: Papel[]): boolean {
   return papeis.some((papel) => permitidos.includes(papel));
+}
+
+/** Funcionalidade de cada parte do site, pelo agregado no caminho (`/contexto/agregado/...`). */
+const FUNCIONALIDADE_DO_AGREGADO: Record<string, string> = {
+  'tipo-postagem': 'F01',
+  'processo-seletivo': 'F02',
+  inscricao: 'F03',
+  'historico-academico': 'F03',
+  sala: 'F04',
+  atividade: 'F05',
+  entrega: 'F05',
+  postagem: 'F06',
+  conversa: 'F07',
+  'chat-sala': 'F07',
+  mensagem: 'F07',
+  certificado: 'F08',
+  configuracao: 'F08',
+  assinatura: 'F08',
+  'configuracao-horas': 'F08',
+  usuario: 'F09',
+  materia: 'F10',
+  chamada: 'F11',
+  'relatorio-monitoria': 'F12',
+  avaliacao: 'F13',
+  'avaliacao-avulsa': 'F13',
+  'avaliacao-postada': 'F13',
+};
+
+/** Telas fora do padrão `/contexto/agregado/...`. */
+const FUNCIONALIDADE_DO_CAMINHO: Record<string, string> = {
+  '/primeiro-acesso': 'F09',
+};
+
+/** A funcionalidade a que pertence a tela do caminho; o Início não pertence a nenhuma. */
+export function funcionalidadeDoCaminho(caminho: string): Funcionalidade | undefined {
+  // As matérias do professor ficam na tela do usuário, mas são da F10 (professores da matéria).
+  const codigo = /^\/administrativo\/usuario\/[^/]+\/materias$/.test(caminho)
+    ? 'F10'
+    : (FUNCIONALIDADE_DO_CAMINHO[caminho] ??
+      FUNCIONALIDADE_DO_AGREGADO[caminho.split('/')[2] ?? '']);
+  return codigo ? FUNCIONALIDADES[codigo] : undefined;
 }

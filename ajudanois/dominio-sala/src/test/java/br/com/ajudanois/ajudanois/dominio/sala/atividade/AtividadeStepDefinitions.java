@@ -45,7 +45,6 @@ import br.com.ajudanois.ajudanois.dominio.sala.entrega.ArquivoPdf;
 import br.com.ajudanois.ajudanois.dominio.sala.entrega.Entrega;
 import br.com.ajudanois.ajudanois.dominio.sala.entrega.EntregaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.sala.entrega.EntregaServico;
-import br.com.ajudanois.ajudanois.dominio.sala.entrega.NotaRevisada;
 import br.com.ajudanois.ajudanois.dominio.sala.entrega.RespostaQuestao;
 import br.com.ajudanois.ajudanois.dominio.sala.entrega.SituacaoEntrega;
 import br.com.ajudanois.ajudanois.dominio.sala.entrega.spi.IEntregaRepositorio;
@@ -86,7 +85,6 @@ public final class AtividadeStepDefinitions {
 	private final Map<String, Sala> salas = new LinkedHashMap<>();
 	private final Map<String, Atividade> atividades = new LinkedHashMap<>();
 	private final Map<String, Entrega> entregas = new LinkedHashMap<>();
-	private final List<IEventoDominio> eventos = new ArrayList<>();
 	private int proximaAtividade = 1;
 	private int proximaEntrega = 1;
 
@@ -94,11 +92,10 @@ public final class AtividadeStepDefinitions {
 	private final IAtividadeRepositorio repositorio = mock(IAtividadeRepositorio.class);
 	private final IEntregaRepositorio entregaRepositorio = mock(IEntregaRepositorio.class);
 	private final ISalaRepositorio salaRepositorio = mock(ISalaRepositorio.class);
-	private final IPublicadorEventos publicador = eventos::add;
 	private final AtividadeServico servico = new AtividadeServico(segurancaServico, repositorio, salaRepositorio,
-			publicador, relogio);
+			relogio);
 	private final EntregaServico entregaServico = new EntregaServico(segurancaServico, entregaRepositorio, repositorio,
-			salaRepositorio, publicador, relogio);
+			salaRepositorio, relogio);
 
 	private @Nullable RuntimeException excecaoCapturada;
 
@@ -430,15 +427,6 @@ public final class AtividadeStepDefinitions {
 		assertTrue(atividades.values().stream().noneMatch(atividade -> atividade.getTitulo().equals(titulo)));
 	}
 
-	@Entao("os alunos da sala recebem o aviso da atividade {string}")
-	public void os_alunos_recebem_o_aviso(String titulo) {
-		var aviso = eventos.stream().filter(AtividadePublicada.class::isInstance).map(AtividadePublicada.class::cast)
-				.findFirst().orElseThrow(() -> new AssertionError("Nenhum aviso de atividade"));
-		assertEquals(titulo, aviso.titulo());
-		assertEquals(sala("Algoritmos").getAlunos(), Set.copyOf(aviso.getDestinatarios()));
-		assertEquals("/sala/atividade/" + identificador(titulo) + "/visualizacao", aviso.getLink());
-	}
-
 	private static String rotulo(SituacaoEntrega situacao) {
 		return switch (situacao) {
 		case PENDENTE -> "pendente";
@@ -481,17 +469,4 @@ public final class AtividadeStepDefinitions {
 		assertFalse(atividade(titulo).atrasada(entrega(aluno, titulo).orElseThrow().getEntregueEm()));
 	}
 
-	@Entao("{string} recebe o aviso de nota revisada de {string} para {string}")
-	public void recebe_o_aviso_de_nota(String aluno, String anterior, String nova) {
-		var aviso = eventos.stream().filter(NotaRevisada.class::isInstance).map(NotaRevisada.class::cast).findFirst()
-				.orElseThrow(() -> new AssertionError("Nenhum aviso de nota revisada"));
-		assertEquals(List.of(new Email(aluno)), aviso.getDestinatarios());
-		assertEquals(anterior, formatar(aviso.notaAnterior()));
-		assertEquals(nova, formatar(aviso.notaNova()));
-	}
-
-	@Entao("nenhum aviso de nota revisada é enviado")
-	public void nenhum_aviso_de_nota() {
-		assertTrue(eventos.stream().noneMatch(NotaRevisada.class::isInstance));
-	}
 }

@@ -16,7 +16,6 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.sala.Sala;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SituacaoSala;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.spi.ISalaRepositorio;
-import br.com.ajudanois.ajudanois.dominio.evento.IPublicadorEventos;
 import br.com.ajudanois.ajudanois.dominio.sala.atividade.Atividade;
 import br.com.ajudanois.ajudanois.dominio.sala.atividade.AtividadeIdentificador;
 import br.com.ajudanois.ajudanois.dominio.sala.atividade.AtividadeServico;
@@ -43,25 +42,20 @@ public final class EntregaServico extends AgregadoServicoAbstrato<EntregaIdentif
 	private final IEntregaRepositorio repositorio;
 	private final IAtividadeRepositorio atividadeRepositorio;
 	private final ISalaRepositorio salaRepositorio;
-	private final IPublicadorEventos publicador;
 	private final Clock relogio;
 
 	public EntregaServico(ISegurancaServico segurancaServico, IEntregaRepositorio repositorio,
-			IAtividadeRepositorio atividadeRepositorio, ISalaRepositorio salaRepositorio,
-			IPublicadorEventos publicador) {
-		this(segurancaServico, repositorio, atividadeRepositorio, salaRepositorio, publicador,
-				Clock.systemDefaultZone());
+			IAtividadeRepositorio atividadeRepositorio, ISalaRepositorio salaRepositorio) {
+		this(segurancaServico, repositorio, atividadeRepositorio, salaRepositorio, Clock.systemDefaultZone());
 	}
 
 	/** Com o relógio dado, para os testes avançarem o tempo (RN005 e RN015). */
 	public EntregaServico(ISegurancaServico segurancaServico, IEntregaRepositorio repositorio,
-			IAtividadeRepositorio atividadeRepositorio, ISalaRepositorio salaRepositorio,
-			IPublicadorEventos publicador, Clock relogio) {
+			IAtividadeRepositorio atividadeRepositorio, ISalaRepositorio salaRepositorio, Clock relogio) {
 		super(segurancaServico, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 		this.repositorio = Objects.requireNonNull(repositorio);
 		this.atividadeRepositorio = Objects.requireNonNull(atividadeRepositorio);
 		this.salaRepositorio = Objects.requireNonNull(salaRepositorio);
-		this.publicador = Objects.requireNonNull(publicador);
 		this.relogio = Objects.requireNonNull(relogio);
 	}
 
@@ -158,15 +152,8 @@ public final class EntregaServico extends AgregadoServicoAbstrato<EntregaIdentif
 		validarExistencia(identificador);
 		var entrega = repositorio.buscarPorIdentificador(identificador);
 		var atividade = atividade(entrega.getAtividade());
-		var antes = entrega.nota(atividade).map(Nota::valor);
 		var corrigida = entrega.corrigir(atividade, pontos, comentario, agora());
 		repositorio.alterar(corrigida);
-		var depois = corrigida.nota(atividade).map(Nota::valor);
-		if (antes.isPresent() && depois.isPresent() && antes.get().compareTo(depois.get()) != 0) {
-			var nomeSala = sala(atividade.getSala()).map(Sala::getNome).orElse("excluída");
-			publicador.publicar(new NotaRevisada(identificador, entrega.getAluno(), nomeSala, atividade.getTitulo(),
-					antes.get(), depois.get()));
-		}
 		return corrigida;
 	}
 

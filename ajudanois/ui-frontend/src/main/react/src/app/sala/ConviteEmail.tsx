@@ -44,7 +44,7 @@ export function ConviteEmail({ sala }: { sala: Sala }) {
                 validate: (valor) => valor.trim().length > 0 || 'Digite pelo menos um e-mail.',
               })}
             />
-            <Form.Text>Separe por vírgula ou um por linha. O convite vale por 7 dias.</Form.Text>
+            <Form.Text>Separe por vírgula ou um por linha.</Form.Text>
             <Form.Control.Feedback type="invalid">{errors.emails?.message}</Form.Control.Feedback>
           </Form.Group>
           <Button type="submit" disabled={convidar.isPending}>

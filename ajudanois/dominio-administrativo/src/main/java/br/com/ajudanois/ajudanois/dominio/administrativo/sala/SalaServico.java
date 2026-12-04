@@ -15,6 +15,7 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.materia.Materia;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.spi.IMateriaRepositorio;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.spi.ISalaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.evento.IPublicadorEventos;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 
@@ -49,12 +50,14 @@ public final class SalaServico extends AgregadoServicoAbstrato<SalaIdentificador
 
 	private final ISalaRepositorio repositorio;
 	private final IMateriaRepositorio materiaRepositorio;
+	private final IPublicadorEventos publicador;
 
 	public SalaServico(ISegurancaServico segurancaServico, ISalaRepositorio repositorio,
-			IMateriaRepositorio materiaRepositorio) {
+			IMateriaRepositorio materiaRepositorio, IPublicadorEventos publicador) {
 		super(segurancaServico, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 		this.repositorio = Objects.requireNonNull(repositorio);
 		this.materiaRepositorio = Objects.requireNonNull(materiaRepositorio);
+		this.publicador = Objects.requireNonNull(publicador);
 	}
 
 	private boolean possui(Autorizacao autorizacao) {
@@ -255,8 +258,8 @@ public final class SalaServico extends AgregadoServicoAbstrato<SalaIdentificador
 
 	/**
 	 * RN008: convida vários alunos de uma vez, pelos e-mails separados por vírgula, espaço ou linha.
-	 * Quem não pode ser convidado volta com o motivo; os outros são convidados. O envio do e-mail é
-	 * simulado até o EX01.
+	 * Quem não pode ser convidado volta com o motivo; os outros são convidados e recebem o convite
+	 * por e-mail.
 	 */
 	public ResultadoConvite convidar(SalaIdentificador identificador, String emails) {
 		Objects.requireNonNull(identificador);
@@ -291,7 +294,7 @@ public final class SalaServico extends AgregadoServicoAbstrato<SalaIdentificador
 				recusados.add(new ConviteRecusado(email.toString(), NAO_E_ALUNO));
 			} else if (sala.participa(email)) {
 				recusados.add(new ConviteRecusado(email.toString(), JA_PARTICIPA));
-			} else if (sala.temConvitePendente(email, hoje)) {
+			} else if (sala.temConvitePendente(email)) {
 				recusados.add(new ConviteRecusado(email.toString(), JA_CONVIDADO));
 			} else {
 				sala = sala.convidar(email, hoje);
@@ -300,6 +303,7 @@ public final class SalaServico extends AgregadoServicoAbstrato<SalaIdentificador
 		}
 		if (!convidados.isEmpty()) {
 			repositorio.alterar(sala);
+			publicador.publicar(new ConviteSalaEnviado(sala.getNome(), convidados));
 		}
 		return new ResultadoConvite(convidados, recusados);
 	}

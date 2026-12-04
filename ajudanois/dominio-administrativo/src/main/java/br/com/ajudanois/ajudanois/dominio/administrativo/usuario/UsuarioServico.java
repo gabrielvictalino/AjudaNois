@@ -1,14 +1,10 @@
 package br.com.ajudanois.ajudanois.dominio.administrativo.usuario;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.Validate;
 
@@ -16,6 +12,7 @@ import br.com.ajudanois.ajudanois.dominio.Autorizacao;
 import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.spi.ICodificadorSenha;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.spi.IUsuarioRepositorio;
+import br.com.ajudanois.ajudanois.dominio.evento.IPublicadorEventos;
 
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
@@ -25,10 +22,7 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 	public static final String IDENTIFICADOR_INEXISTENTE_MODELO = "Não existe usuário com o e-mail %s";
 	public static final String IDENTIFICADOR_EXISTENTE_MODELO = "Já existe um usuário com o e-mail %s";
 	public static final String SEM_ACESSO = "Seu e-mail não tem acesso. Fale com a coordenação.";
-	public static final String NENHUM_EMAIL = "Informe pelo menos um e-mail";
-	public static final String EMAIL_INVALIDO = "E-mail inválido";
 	public static final String EMAIL_JA_AUTORIZADO = "E-mail já autorizado";
-	public static final String EMAIL_REPETIDO = "E-mail repetido na lista";
 	public static final String PAPEL_DIFERENTE = "E-mail removido com outro papel; o papel não pode ser alterado";
 	public static final String SENHA_CURTA = "A senha tem no mínimo " + UsuarioServico.TAMANHO_MINIMO_SENHA
 			+ " caracteres";
@@ -38,17 +32,21 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 	public static final String ULTIMO_COORDENADOR = "O último coordenador ativo não pode ser removido";
 	public static final String UNICO_PROFESSOR_MODELO = "O professor é o único da matéria %s e não pode sair dela até outro professor ser alocado";
 
-	private static final Pattern SEPARADOR_EMAILS = Pattern.compile("[,;\\s]+");
-
 	private final IUsuarioRepositorio repositorio;
+	/** RN008: o login do coordenador inicial. */
+	public static final Email COORDENADOR_INICIAL = new Email("coord@email.com");
+	public static final String SENHA_COORDENADOR_INICIAL = "senha";
+
 	private final ICodificadorSenha codificadorSenha;
+	private final IPublicadorEventos publicador;
 
 	public UsuarioServico(ISegurancaServico segurancaServico, IUsuarioRepositorio repositorio,
-			ICodificadorSenha codificadorSenha) {
+			ICodificadorSenha codificadorSenha, IPublicadorEventos publicador) {
 		super(segurancaServico, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 
 		this.repositorio = Objects.requireNonNull(repositorio);
 		this.codificadorSenha = Objects.requireNonNull(codificadorSenha);
+		this.publicador = Objects.requireNonNull(publicador);
 	}
 
 	@Override
@@ -62,65 +60,48 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 	}
 
 	/**
-	 * Autoriza vários e-mails de uma vez, separados por vírgula ou um por linha, todos com o mesmo
-	 * papel (RN002). Cada e-mail aceito recebe um convite (RN003); um e-mail removido é autorizado de
-	 * novo e recupera o histórico (RN006).
+	 * A coordenação adiciona um usuário com o e-mail, o papel, o nome e, se for aluno, a matrícula
+	 * (RN002). Ele recebe o convite por e-mail (RN003); um e-mail removido é autorizado de novo e
+	 * recupera o histórico (RN006).
 	 */
-	public ResultadoAutorizacao autorizar(String emails, Autorizacao papel, List<String> materias) {
-		Objects.requireNonNull(emails);
+	public void adicionar(Email email, Autorizacao papel, String nome, Optional<String> matricula,
+			List<String> materias) {
+		Objects.requireNonNull(email);
 		Objects.requireNonNull(papel);
+		Objects.requireNonNull(nome);
+		Objects.requireNonNull(matricula);
 		Objects.requireNonNull(materias);
 
 		validarAutorizacao(Optional.empty(), UsuarioAutorizacoes::getAutorizar);
 		Validate.isTrue(papel == Autorizacao.PROFESSOR || materias.isEmpty(), Usuario.MATERIAS_SO_PROFESSOR);
 
-		var textos = SEPARADOR_EMAILS.splitAsStream(emails.strip()).filter(texto -> !texto.isBlank()).toList();
-		Validate.isTrue(!textos.isEmpty(), NENHUM_EMAIL);
-
-		var aceitos = new ArrayList<String>();
-		var recusados = new ArrayList<EmailRecusado>();
-		var vistos = new HashSet<Email>();
-		for (var texto : textos) {
-			Email email;
-			try {
-				email = new Email(texto);
-			} catch (IllegalArgumentException excecao) {
-				recusados.add(new EmailRecusado(texto, EMAIL_INVALIDO));
-				continue;
-			}
-			if (!vistos.add(email)) {
-				recusados.add(new EmailRecusado(email.toString(), EMAIL_REPETIDO));
-				continue;
-			}
-			var motivo = autorizar(email, papel, materias);
-			if (motivo.isPresent()) {
-				recusados.add(new EmailRecusado(email.toString(), motivo.get()));
-			} else {
-				aceitos.add(email.toString());
-			}
+		var convite = novoConvite();
+		var existe = repositorio.existePorIdentificador(email);
+		Usuario novo;
+		if (!existe) {
+			novo = Usuario.autorizar(email, papel, nome, matricula, materias, convite,
+					alteracao("Usuário adicionado como " + papel.name().toLowerCase()));
+		} else {
+			var usuario = repositorio.buscarPorIdentificador(email);
+			Validate.validState(usuario.getSituacao() == SituacaoUsuario.REMOVIDO, EMAIL_JA_AUTORIZADO);
+			Validate.validState(usuario.getPapel() == papel, PAPEL_DIFERENTE);
+			novo = usuario.reautorizar(papel, nome, matricula, materias, convite,
+					alteracao("Usuário adicionado de novo como " + papel.name().toLowerCase()));
 		}
-		return new ResultadoAutorizacao(aceitos, recusados);
+		novo.getMatricula().ifPresent(valor -> Validate.validState(!repositorio.existePorMatricula(valor, email),
+				MATRICULA_EXISTENTE));
+
+		if (existe) {
+			repositorio.alterar(novo);
+		} else {
+			repositorio.incluir(novo);
+		}
+		if (novo.getSituacao() == SituacaoUsuario.CONVITE_PENDENTE) {
+			enviarConvite(email, papel, convite);
+		}
 	}
 
-	private Optional<String> autorizar(Email email, Autorizacao papel, List<String> materias) {
-		var alteracao = alteracao("E-mail autorizado como " + papel.name().toLowerCase());
-		if (!repositorio.existePorIdentificador(email)) {
-			repositorio.incluir(Usuario.autorizar(email, papel, materias, novoConvite(), alteracao));
-			return Optional.empty();
-		}
-		var usuario = repositorio.buscarPorIdentificador(email);
-		if (usuario.getSituacao() != SituacaoUsuario.REMOVIDO) {
-			return Optional.of(EMAIL_JA_AUTORIZADO);
-		}
-		if (usuario.getPapel() != papel) {
-			return Optional.of(PAPEL_DIFERENTE);
-		}
-		repositorio.alterar(usuario.reautorizar(papel, materias, novoConvite(),
-				alteracao("E-mail autorizado de novo como " + papel.name().toLowerCase())));
-		return Optional.empty();
-	}
-
-	/** Reenvia o convite pendente, com um novo prazo de 7 dias (RN003). O envio é simulado. */
+	/** Reenvia o convite pendente por e-mail, com um código novo (RN003). */
 	public void reenviarConvite(Email email) {
 		Objects.requireNonNull(email);
 
@@ -128,7 +109,9 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 		validarExistencia(email);
 
 		var usuario = repositorio.buscarPorIdentificador(email);
-		repositorio.alterar(usuario.reenviarConvite(novoConvite(), alteracao("Convite reenviado")));
+		var convite = novoConvite();
+		repositorio.alterar(usuario.reenviarConvite(convite, alteracao("Convite reenviado")));
+		enviarConvite(email, usuario.getPapel(), convite);
 	}
 
 	/** Cancela o convite pendente, o que retira o e-mail da lista de autorizados (RN003). */
@@ -184,16 +167,10 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 		repositorio.alterar(usuario.alterarMaterias(novas, alteracao(descricao)));
 	}
 
-	/**
-	 * Primeiro acesso pelo link do convite (RN004 e RN005): a pessoa informa o nome, a matrícula
-	 * (aluno), cria a senha e aceita receber notificações. Não exige login.
-	 */
-	public void concluirPrimeiroAcesso(Email email, String codigo, String nome, Optional<String> matricula,
-			String senha, boolean aceitaNotificacoes) {
+	/** Primeiro acesso pelo link do convite (RN004): a pessoa cria a senha. Não exige login. */
+	public void concluirPrimeiroAcesso(Email email, String codigo, String senha) {
 		Objects.requireNonNull(email);
 		Objects.requireNonNull(codigo);
-		Objects.requireNonNull(nome);
-		Objects.requireNonNull(matricula);
 		Objects.requireNonNull(senha);
 
 		Validate.validState(repositorio.existePorIdentificador(email), SEM_ACESSO);
@@ -201,12 +178,8 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 		Validate.validState(usuario.getSituacao() != SituacaoUsuario.REMOVIDO, SEM_ACESSO);
 		Validate.isTrue(senha.length() >= TAMANHO_MINIMO_SENHA, SENHA_CURTA);
 
-		var ativo = usuario.concluirPrimeiroAcesso(codigo, nome, matricula, aceitaNotificacoes, LocalDate.now(),
-				new AlteracaoUsuario(LocalDateTime.now(), "Primeiro acesso", email.toString()));
-		ativo.getMatricula().ifPresent(valor -> Validate.validState(!repositorio.existePorMatricula(valor, email),
-				MATRICULA_EXISTENTE));
-
-		repositorio.alterar(ativo);
+		repositorio.alterar(usuario.concluirPrimeiroAcesso(codigo,
+				new AlteracaoUsuario(LocalDateTime.now(), Usuario.PRIMEIRO_ACESSO, email.toString())));
 		repositorio.definirSenha(email, codificadorSenha.codificar(senha));
 	}
 
@@ -214,8 +187,28 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 		Validate.validState(repositorio.existeOutroProfessor(materia, email), UNICO_PROFESSOR_MODELO, materia);
 	}
 
+	/**
+	 * RN008: o coordenador inicial é cadastrado ao criar o site, já ativo, com o e-mail
+	 * {@link #COORDENADOR_INICIAL} e a senha {@value #SENHA_COORDENADOR_INICIAL}. Os e-mails enviados a
+	 * ele vão para o endereço definido por quem instala o site. Se ele já existe, nada muda.
+	 */
+	public void cadastrarCoordenadorInicial() {
+		if (repositorio.existePorIdentificador(COORDENADOR_INICIAL)) {
+			return;
+		}
+		repositorio.incluir(new Usuario(COORDENADOR_INICIAL, Autorizacao.COORDENADOR, SituacaoUsuario.ATIVO,
+				Optional.of("Coordenação"), Optional.empty(), List.of(), Optional.empty(),
+				List.of(new AlteracaoUsuario(LocalDateTime.now(), "Coordenador inicial cadastrado ao criar o site",
+						"sistema"))));
+		repositorio.definirSenha(COORDENADOR_INICIAL, codificadorSenha.codificar(SENHA_COORDENADOR_INICIAL));
+	}
+
+	private void enviarConvite(Email email, Autorizacao papel, Convite convite) {
+		publicador.publicar(new ConviteAcessoEnviado(email, papel, convite));
+	}
+
 	private Convite novoConvite() {
-		return Convite.novo(UUID.randomUUID().toString(), LocalDate.now());
+		return new Convite(UUID.randomUUID().toString());
 	}
 
 	private AlteracaoUsuario alteracao(String descricao) {

@@ -177,7 +177,7 @@ public final class Sala implements IAgregado<SalaIdentificador> {
 		var novosAlunos = new HashSet<>(alunos);
 		novosAlunos.add(aluno);
 		var novosConvites = convites.stream()
-				.map(convite -> convite.aluno().equals(aluno) && convite.pendente(hoje)
+				.map(convite -> convite.aluno().equals(aluno) && convite.pendente()
 						? convite.respondido(SituacaoConvite.ACEITO)
 						: convite)
 				.toList();
@@ -197,21 +197,21 @@ public final class Sala implements IAgregado<SalaIdentificador> {
 	public Sala convidar(Email aluno, LocalDate hoje) {
 		validarAtiva();
 		Validate.validState(!participa(aluno), ALUNO_JA_PARTICIPA_MODELO, aluno);
-		Validate.validState(!temConvitePendente(aluno, hoje), CONVITE_PENDENTE_MODELO, aluno);
+		Validate.validState(!temConvitePendente(aluno), CONVITE_PENDENTE_MODELO, aluno);
 		var novosConvites = new ArrayList<>(convites);
 		novosConvites.add(new ConviteSala(aluno, hoje, SituacaoConvite.PENDENTE));
 		return comParticipantes(monitores, alunos, novosConvites);
 	}
 
 	public Sala aceitarConvite(Email aluno, LocalDate hoje) {
-		Validate.validState(temConvitePendente(aluno, hoje), SEM_CONVITE);
+		Validate.validState(temConvitePendente(aluno), SEM_CONVITE);
 		return entrar(aluno, hoje);
 	}
 
 	public Sala recusarConvite(Email aluno, LocalDate hoje) {
-		Validate.validState(temConvitePendente(aluno, hoje), SEM_CONVITE);
+		Validate.validState(temConvitePendente(aluno), SEM_CONVITE);
 		var novosConvites = convites.stream()
-				.map(convite -> convite.aluno().equals(aluno) && convite.pendente(hoje)
+				.map(convite -> convite.aluno().equals(aluno) && convite.pendente()
 						? convite.respondido(SituacaoConvite.RECUSADO)
 						: convite)
 				.toList();
@@ -233,8 +233,8 @@ public final class Sala implements IAgregado<SalaIdentificador> {
 		return comParticipantes(novosMonitores, novosAlunos, convites);
 	}
 
-	public boolean temConvitePendente(Email aluno, LocalDate hoje) {
-		return convites.stream().anyMatch(convite -> convite.aluno().equals(aluno) && convite.pendente(hoje));
+	public boolean temConvitePendente(Email aluno) {
+		return convites.stream().anyMatch(convite -> convite.aluno().equals(aluno) && convite.pendente());
 	}
 
 	public boolean participa(Email pessoa) {

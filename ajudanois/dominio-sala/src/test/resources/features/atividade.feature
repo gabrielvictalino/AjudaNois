@@ -10,7 +10,7 @@ Funcionalidade: Atividades
     E que o relógio das atividades marca "2026-11-20T10:00"
 
   # RN001
-  Cenário: O professor da sala publica uma atividade e os alunos são avisados
+  Cenário: O professor da sala publica uma atividade
     Dado que acesso as atividades como professor "helena@ajudanois.edu"
     Quando eu publico na sala "Algoritmos" a atividade "Lista 03" com prazo "2026-11-25T23:59", regra "aceita atraso com 10% por dia" e as questões:
       | tipo             | enunciado                          | pontos | opcoes              | gabarito |
@@ -18,7 +18,6 @@ Funcionalidade: Atividades
       | TEXTO_LONGO      | Explique a diferença               | 7,5    |                     |          |
     Então a atividade aceita a operação
     E a atividade "Lista 03" existe com 2 questões e 10 pontos no total
-    E os alunos da sala recebem o aviso da atividade "Lista 03"
 
   Cenário: O monitor alocado na sala publica uma atividade
     Dado que acesso as atividades como aluno "carla@aluno.edu"
@@ -233,7 +232,6 @@ Funcionalidade: Atividades
     Então a atividade aceita a operação
     E a entrega de "lucas@aluno.edu" na atividade "Lista 03" está "corrigida"
     E a nota de "lucas@aluno.edu" na atividade "Lista 03" é "8,50"
-    E nenhum aviso de nota revisada é enviado
 
   Cenário: Os pontos da questão vão de zero até o valor dela
     Dado que existe na sala "Algoritmos" a atividade "Lista 03" com prazo "2026-11-25T23:59", regra "não aceita atraso" e as questões:
@@ -276,7 +274,6 @@ Funcionalidade: Atividades
     Quando eu corrijo a entrega de "lucas@aluno.edu" na atividade "Lista 03" com "7" pontos na questão 2 e o comentário "Revisei a questão 2"
     Então a atividade aceita a operação
     E a nota de "lucas@aluno.edu" na atividade "Lista 03" é "9,50"
-    E "lucas@aluno.edu" recebe o aviso de nota revisada de "8,50" para "9,50"
 
   # RN009
   Cenário: Depois da primeira entrega, os pontos não mudam

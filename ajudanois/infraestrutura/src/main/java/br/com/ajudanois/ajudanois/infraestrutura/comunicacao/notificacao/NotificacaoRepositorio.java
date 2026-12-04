@@ -6,7 +6,6 @@ import java.util.Optional;
 import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.Notificacao;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoIdentificador;
-import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoServico;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.spi.INotificacaoRepositorio;
 import dev.sauloaraujo.d5.framework.dominio.AgregadoInexistenteExcecao;
 import dev.sauloaraujo.d5.framework.infraestrutura.AgregadoRepositorioAbstrato;
@@ -15,7 +14,7 @@ public class NotificacaoRepositorio
 		extends AgregadoRepositorioAbstrato<NotificacaoIdentificador, Notificacao, Long, NotificacaoJpa>
 		implements INotificacaoRepositorio {
 	public NotificacaoRepositorio(INotificacaoRepositorioJpa repositorioJpa) {
-		super(repositorioJpa, NotificacaoServico.IDENTIFICADOR_INEXISTENTE_MODELO);
+		super(repositorioJpa, Notificacao.IDENTIFICADOR_INEXISTENTE_MODELO);
 	}
 
 	private static Optional<Long> converter(NotificacaoIdentificador identificador) {
@@ -46,7 +45,7 @@ public class NotificacaoRepositorio
 	protected Long paraIdentificadorJpa(NotificacaoIdentificador identificador) {
 		Objects.requireNonNull(identificador);
 		return converter(identificador).orElseThrow(() -> new AgregadoInexistenteExcecao(
-				NotificacaoServico.IDENTIFICADOR_INEXISTENTE_MODELO.formatted(identificador)));
+				Notificacao.IDENTIFICADOR_INEXISTENTE_MODELO.formatted(identificador)));
 	}
 
 	@Override

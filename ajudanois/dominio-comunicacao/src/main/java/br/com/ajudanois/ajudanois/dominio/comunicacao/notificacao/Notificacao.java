@@ -10,11 +10,11 @@ import br.com.ajudanois.ajudanois.dominio.Email;
 import dev.sauloaraujo.d5.framework.dominio.IAgregado;
 
 /**
- * E-mail de notificação (EX01). Não há servidor de e-mail: o envio é simulado e o e-mail fica
- * guardado na caixa de saída, que a coordenação consulta. Traz o que aconteceu e o link que leva
- * direto ao item no sistema (R004).
+ * E-mail de aviso (F02, F04, F08 e F09), gravado no histórico de envios. Traz o que aconteceu e o link que
+ * leva direto ao item no sistema (R004).
  */
 public final class Notificacao implements IAgregado<NotificacaoIdentificador> {
+	public static final String IDENTIFICADOR_INEXISTENTE_MODELO = "Não existe e-mail com o identificador %s";
 	public static final int ASSUNTO_TAMANHO = 200;
 	public static final int TEXTO_TAMANHO = 4000;
 	public static final int LINK_TAMANHO = 500;

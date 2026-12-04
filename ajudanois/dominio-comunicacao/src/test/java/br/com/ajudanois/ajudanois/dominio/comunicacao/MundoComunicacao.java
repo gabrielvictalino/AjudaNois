@@ -34,8 +34,6 @@ import br.com.ajudanois.ajudanois.dominio.comunicacao.mensagem.Mensagem;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.mensagem.MensagemIdentificador;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.mensagem.MensagemServico;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.mensagem.spi.IMensagemRepositorio;
-import br.com.ajudanois.ajudanois.dominio.evento.IEventoDominio;
-import br.com.ajudanois.ajudanois.dominio.evento.IPublicadorEventos;
 import dev.sauloaraujo.d5.framework.dominio.AgregadoInexistenteExcecao;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 
@@ -47,17 +45,15 @@ public final class MundoComunicacao {
 	public final Map<SalaIdentificador, Sala> salas = new LinkedHashMap<>();
 	public final Map<ConversaIdentificador, Conversa> conversas = new LinkedHashMap<>();
 	public final Map<MensagemIdentificador, Mensagem> mensagens = new LinkedHashMap<>();
-	public final List<IEventoDominio> eventos = new ArrayList<>();
 
 	public final ISegurancaServico seguranca = mock(ISegurancaServico.class);
 	public final ISalaRepositorio salaRepositorio = mock(ISalaRepositorio.class);
 	public final IConversaRepositorio conversaRepositorio = mock(IConversaRepositorio.class);
 	public final IMensagemRepositorio mensagemRepositorio = mock(IMensagemRepositorio.class);
-	public final IPublicadorEventos publicador = mock(IPublicadorEventos.class);
 	public final ConversaServico conversaServico = new ConversaServico(seguranca, conversaRepositorio,
 			salaRepositorio);
 	public final MensagemServico mensagemServico = new MensagemServico(seguranca, mensagemRepositorio,
-			conversaRepositorio, conversaServico, publicador);
+			conversaRepositorio, conversaServico);
 
 	private int proximaConversa = 1;
 	private int proximaMensagem = 1;
@@ -125,7 +121,6 @@ public final class MundoComunicacao {
 						&& !mensagem.getAutor().equals(inv.getArgument(1)) && !mensagem.lidaPor(inv.getArgument(1)))
 				.map(mensagem -> mensagem.getIdentificador().orElseThrow()).toList());
 
-		doAnswer(inv -> eventos.add(inv.getArgument(0))).when(publicador).publicar(any());
 	}
 
 	private Optional<Conversa> individual(Email pessoa, Email outra) {

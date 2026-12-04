@@ -62,10 +62,10 @@ describe('F09 - Gerenciamento de usuários', () => {
       '/administrativo/usuario/pesquisa?situacao=REMOVIDO',
     );
 
-    await userEvent.click(screen.getByRole('link', { name: 'Autorizar e-mails' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Adicionar usuário' }));
 
-    expect(await screen.findByRole('heading', { name: 'Autorizar e-mails' })).toBeInTheDocument();
-    expect(roteador.state.location.pathname).toBe('/administrativo/usuario/autorizacao');
+    expect(await screen.findByRole('heading', { name: 'Adicionar usuário' })).toBeInTheDocument();
+    expect(roteador.state.location.pathname).toBe('/administrativo/usuario/inclusao');
   });
 
   it('abre o primeiro acesso sem login', async () => {

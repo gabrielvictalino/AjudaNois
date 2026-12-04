@@ -18,7 +18,7 @@ Domain ajudanois {
         domainVisionStatement = "Apoiar a monitoria na sala: mural, atividades, presença, relatórios e avaliações."
     }
 
-    // F07 e EX01.
+    // F07 e o envio dos e-mails.
     Subdomain comunicacao {
         type = SUPPORTING_DOMAIN
         domainVisionStatement = "Permitir a conversa entre os participantes das salas e avisar as pessoas por e-mail."
@@ -64,15 +64,13 @@ BoundedContext compartilhado {
     			long tamanhoEmBytes
     		}
 
-    		// Evento de domínio que pede e-mail (EX01, R003 e R004): quem gera o evento monta o aviso,
+    		// Evento de domínio que pede e-mail (F02, F04, F08 e F09): quem gera o evento monta o aviso,
     		// com o link direto ao item, e só o publica; a comunicação o envia (padrão Observer).
     		DomainEvent EventoComEmail {
     			-List<Email> destinatarios
     			String assunto
     			String texto
     			String link
-    			// Falso só para convites, enviados antes do aceite (EX01).
-    			boolean exigeAceite
     		}
     	}
     }

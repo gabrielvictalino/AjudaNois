@@ -126,7 +126,7 @@ BoundedContext certificacao implements certificacao {
     			String codigo
     		}
 
-    		// Avisos por e-mail ao monitor (RN017), enviados pela EX01.
+    		// Avisos por e-mail ao monitor (RN017), enviados pelo ouvinte de e-mail da comunicação.
     		DomainEvent CertificadoAprovado {
     			-CertificadoIdentificador certificado
     			-Email monitor

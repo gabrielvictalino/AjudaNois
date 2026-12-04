@@ -8,7 +8,7 @@ Existem dois grupos de tipos:
 - **Tipos do sistema**: Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação e Extra. Eles já vêm cadastrados. Aula, Atividade, Comunicado, Material didático, Chamada e Avaliação têm comportamento próprio (a aula pode ter uma chamada de presença ligada, a atividade recebe entregas, o comunicado controla leituras, a chamada registra presenças pela F11, a avaliação recebe as avaliações dos alunos sobre o monitor pela F13). O Extra é a postagem genérica, com título, texto e anexos, para o que não se encaixa nos outros tipos.
 - **Tipos personalizados**: criados pelo coordenador, como "Evento", "Dica da semana", "Vídeo" ou "Enquete". Funcionam como a postagem Extra, com título, texto e anexos, mas com nome e cor próprios.
 
-**Complexidade:** Média.
+**Complexidade:** Difícil.
 
 ### Campos do tipo de postagem
 | Campo | Obrigatório | Exemplo |
@@ -204,7 +204,7 @@ O professor ou o coordenador cria as salas do Classroom, onde a monitoria aconte
 
 Nesta funcionalidade, "professor" significa professor ou coordenador. Os monitores entram na sala pelo processo seletivo (F02).
 
-**Complexidade:** Difícil.
+**Complexidade:** Média.
 
 ### Campos da sala
 | Campo | Obrigatório | Exemplo |
@@ -249,7 +249,7 @@ Ao criar a sala, o sistema gera um código de convite único. O professor pode g
 O aluno entra na sala digitando o código de convite ou lendo o QR Code da sala, que leva ao mesmo código. Um código inválido, antigo ou de uma sala arquivada ou excluída é recusado com uma mensagem explicando o motivo.
 
 #### RN008 - Convite por e-mail
-O professor convida alunos cadastrados pelo e-mail, vários de uma vez. O convite fica pendente até o aluno aceitar ou recusar e expira em 7 dias. Não é possível convidar quem já participa da sala nem quem já tem um convite pendente. Se o aluno entrar pelo código, o convite pendente dele é considerado aceito.
+O professor convida alunos cadastrados pelo e-mail, vários de uma vez. O convite fica pendente até o aluno aceitar ou recusar; ele não expira. Não é possível convidar quem já participa da sala nem quem já tem um convite pendente. Se o aluno entrar pelo código, o convite pendente dele é considerado aceito.
 
 #### RN009 - Participação única
 O aluno não pode entrar duas vezes na mesma sala. Se tentar entrar numa sala de que já participa, o sistema avisa.
@@ -361,7 +361,7 @@ A nota só sai automaticamente quando todas as questões da atividade são de ma
 Se a atividade tiver pelo menos uma questão escrita ou de envio de PDF, não existe nota automática. O professor ou o monitor dá os pontos de cada questão escrita ou de PDF, de zero até o valor da questão, e pode deixar um comentário de correção. As questões de marcar continuam pontuadas pelo gabarito. A nota só é liberada para o aluno quando todas as questões da entrega tiverem pontos.
 
 #### RN008 - Revisão da correção
-O professor ou o monitor pode revisar a correção depois de concluída. Quando a nota muda, o aluno é notificado.
+O professor ou o monitor pode revisar a correção depois de concluída.
 
 #### RN009 - Edição da atividade
 Depois da primeira entrega, as questões, os pontos e o gabarito não podem mais ser alterados. O título, as instruções e o prazo continuam editáveis. A mudança de prazo segue a RN018, e as regras de atraso seguem a RN017.
@@ -392,7 +392,7 @@ Responder uma atividade não registra presença. A presença dos alunos é regis
 ## F06 - Publicação de postagens
 Coordenadores, professores e monitores publicam postagens no mural da sala. Ao publicar, a pessoa escolhe o tipo da postagem (F01), e cada tipo exige campos próprios. Os participantes da sala veem as postagens em ordem, podendo filtrar por tipo.
 
-**Complexidade:** Média.
+**Complexidade:** Fácil.
 
 ### Campos por tipo
 | Tipo | Obrigatórios | Opcionais | Como aparece no mural |
@@ -460,7 +460,7 @@ Os comentários em cada postagem estão especificados na F07.
 ## F07 - Canal de comunicação
 Os participantes de uma sala conversam de três formas: em particular, nos comentários de cada postagem e no chat geral da sala. As mensagens têm texto e podem ter um anexo. Toda mensagem pode responder outra, mostrando um trecho da mensagem original. O autor edita e exclui as próprias mensagens, e o remetente vê quem já leu.
 
-**Complexidade:** Difícil.
+**Complexidade:** Média.
 
 ### Os três canais
 | Canal | Como começa | Quem participa |
@@ -521,10 +521,7 @@ Numa sala arquivada (F04), os comentários e o chat da sala ficam somente para l
 #### RN013 - Saída da sala
 Quem sai ou é removido da sala perde o acesso aos comentários e ao chat dela. As mensagens que a pessoa enviou continuam no histórico.
 
-#### RN014 - Notificações
-A pessoa recebe uma notificação quando chega uma mensagem individual e quando alguém responde uma mensagem sua.
-
-#### RN015 - Ordem das mensagens
+#### RN014 - Ordem das mensagens
 As mensagens aparecem em ordem cronológica, da mais antiga para a mais nova, e a conversa abre na primeira mensagem não lida.
 
 ### Fica de fora (por enquanto)
@@ -540,7 +537,7 @@ Ao fim de cada semestre, o sistema gera automaticamente um certificado para cada
 
 Esta funcionalidade reúne o cadastro da assinatura, a configuração de horas, a emissão e o gerenciamento dos certificados pelo monitor.
 
-**Complexidade:** Difícil.
+**Complexidade:** Média.
 
 ### Configuração de horas (coordenação)
 | Campo | Exemplo | Significado |
@@ -591,7 +588,7 @@ Ao ser aprovado, o certificado copia as horas por monitoria vigentes naquele mom
 O limite vale para todo o curso do aluno. As horas são dadas às primeiras monitorias do aluno, pela ordem de aprovação dos certificados, até o limite. As monitorias além do limite também recebem certificado, com a indicação "Sem horas complementares: limite de monitorias atingido".
 
 #### RN006 - Geração automática
-No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado "Aguardando aval" para cada monitoria do semestre, ou seja, para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que ele atuou.
+No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado "Aguardando aval" para cada monitoria do semestre, ou seja, para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que ele atuou. Para a apresentação do sistema, a coordenação pode adiantar essa geração para o semestre atual; quem já tem certificado da matéria no semestre não ganha outro.
 
 #### RN007 - Quem dá o aval
 A coordenação aprova ou recusa qualquer certificado. O professor aprova ou recusa os certificados das matérias que leciona. Antes de decidir, a pessoa vê quantas horas o certificado vai receber e quantas monitorias com horas o aluno já usou.
@@ -629,9 +626,9 @@ O monitor é notificado quando o certificado é aprovado, recusado, reemitido ou
 ---
 
 ## F09 - Gerenciamento de usuários
-Só entra na plataforma quem tem o e-mail autorizado pela coordenação. O coordenador cadastra os e-mails permitidos, define o papel de cada um (aluno, professor ou coordenador) e o sistema envia um convite. O papel cadastrado é sempre o mesmo e não pode ser alterado. A pessoa entra com o e-mail autorizado e uma senha criada por ela. O coordenador também remove usuários.
+Só tem acesso à plataforma quem foi adicionado pela coordenação. O coordenador adiciona um usuário por vez, com o e-mail, o papel (aluno, professor ou coordenador), o nome completo e, se for aluno, a matrícula. O sistema envia um convite por e-mail, e a pessoa só cria a senha. O papel cadastrado é sempre o mesmo e não pode ser alterado. O coordenador também remove usuários. O login com e-mail e senha é um requisito do sistema e não faz parte desta funcionalidade.
 
-**Complexidade:** Difícil.
+**Complexidade:** Fácil.
 
 ### Papéis
 | Papel | O que pode fazer |
@@ -643,8 +640,8 @@ Só entra na plataforma quem tem o e-mail autorizado pela coordenação. O coord
 ### Situação do usuário
 | Situação | Quando |
 |---|---|
-| Convite pendente | o e-mail foi autorizado, mas a pessoa ainda não entrou |
-| Ativo | a pessoa já entrou pelo menos uma vez |
+| Convite pendente | o usuário foi adicionado, mas ainda não criou a senha |
+| Ativo | a pessoa já criou a senha pelo convite |
 | Removido | o coordenador removeu o acesso |
 
 ### Campos do usuário
@@ -653,41 +650,41 @@ Só entra na plataforma quem tem o e-mail autorizado pela coordenação. O coord
 | E-mail | sim | coordenador | ana@aluno.edu |
 | Papel | sim | coordenador | Aluno |
 | Matérias que leciona | não, só para professor | coordenador | 00008 · Algoritmos e estrutura de dados |
-| Nome | sim | a própria pessoa, no primeiro acesso | Ana Souza |
-| Matrícula | sim, para aluno | o aluno, no primeiro acesso | 2024100011 |
+| Nome completo | sim | coordenador | Ana Souza |
+| Matrícula | sim, para aluno | coordenador | 2024100011 |
 | Senha | sim | a própria pessoa, no primeiro acesso | — |
 
 ### Regras de negócio
 
-#### RN001 - Acesso só por e-mail autorizado
-Só entra na plataforma quem tem o e-mail na lista de e-mails autorizados e não foi removido. Qualquer outra tentativa de login é recusada com a mensagem "Seu e-mail não tem acesso. Fale com a coordenação."
+#### RN001 - Acesso só por usuário adicionado
+Só tem acesso à plataforma quem foi adicionado pela coordenação, criou a senha pelo convite e não foi removido.
 
-#### RN002 - Autorizar e-mails
-Somente o coordenador autoriza e-mails. Ele pode informar vários e-mails de uma vez, separados por vírgula ou um por linha, todos com o mesmo papel. Ao autorizar um professor, o coordenador pode informar as matérias ativas que ele leciona, mas isso não é obrigatório: o professor pode ficar sem matéria até ser alocado numa matéria (RN011 e F10, RN011). Cada e-mail precisa ser válido e não pode já estar autorizado. O sistema informa quais e-mails foram aceitos e quais foram recusados, com o motivo. O papel definido na autorização é permanente: nenhum usuário tem o papel alterado depois.
+#### RN002 - Adicionar usuário
+Somente o coordenador adiciona usuários, um por vez, num formulário com o e-mail, o papel, o nome completo e, se for aluno, a matrícula. Ao adicionar um professor, o coordenador pode informar as matérias ativas que ele leciona, mas isso não é obrigatório: o professor pode ficar sem matéria até ser alocado numa matéria (RN011 e F10, RN011). O e-mail precisa ser válido e não pode já estar cadastrado. O papel definido ao adicionar é permanente: nenhum usuário tem o papel alterado depois.
 
 #### RN003 - Convite
-Ao autorizar um e-mail, o sistema envia um convite com o link de primeiro acesso. O link vale por 7 dias. Enquanto o convite estiver pendente, o coordenador pode reenviá-lo, o que gera um novo prazo de 7 dias, ou cancelá-lo, o que retira o e-mail da lista de autorizados.
+Ao adicionar um usuário, o sistema envia por e-mail um convite com o link de primeiro acesso. O link não expira: vale até a pessoa criar a senha. Enquanto o convite estiver pendente, o coordenador pode reenviá-lo, o que gera um novo link e invalida o anterior, ou cancelá-lo, o que retira o usuário da lista.
 
-#### RN004 - Login
-A pessoa entra com o e-mail autorizado e a senha. No primeiro acesso, ela cria a senha pelo link do convite. A senha tem no mínimo 8 caracteres. A opção "esqueci minha senha" envia um link de redefinição para o e-mail, quando ele tem acesso.
+#### RN004 - Primeiro acesso
+Pelo link do convite, a pessoa só cria a senha, com no mínimo 8 caracteres. O nome e a matrícula já foram informados pelo coordenador. Depois disso, o usuário fica ativo.
 
-#### RN005 - Primeiro acesso
-No primeiro acesso, a pessoa informa o nome, cria a senha e aceita receber notificações por e-mail, o que é obrigatório para criar a conta (EX01). O aluno também informa a matrícula, que só tem números, é única no sistema e é usada para conferir o histórico acadêmico (F03, RN003).
+#### RN005 - Matrícula do aluno
+A matrícula é obrigatória para aluno, só tem números, é única no sistema e é usada para conferir o histórico acadêmico (F03, RN003).
 
 #### RN006 - Remover usuário
-O coordenador remove o acesso de um usuário, com confirmação. A pessoa não consegue mais entrar e sai de todas as salas. Todo o histórico dela é mantido: mensagens, entregas, notas, inscrições, certificados, postagens e atividades continuam no sistema com o nome dela. Se o mesmo e-mail for autorizado de novo, a pessoa recupera esse histórico. Um professor que é o único professor de alguma matéria não pode ser removido até outro professor ser alocado nela (F10, RN011).
+O coordenador remove o acesso de um usuário, com confirmação. A pessoa não consegue mais entrar e sai de todas as salas. Todo o histórico dela é mantido: mensagens, entregas, notas, inscrições, certificados, postagens e atividades continuam no sistema com o nome dela. Se o mesmo e-mail for adicionado de novo, a pessoa recupera esse histórico e recebe um novo convite. Um professor que é o único professor de alguma matéria não pode ser removido até outro professor ser alocado nela (F10, RN011).
 
 #### RN007 - Sempre um coordenador
 O sistema precisa ter sempre pelo menos um coordenador ativo. O último coordenador ativo não pode ser removido. Nenhum coordenador remove a si mesmo.
 
-#### RN008 - Primeiro coordenador
-Ao criar o site, o sistema cadastra automaticamente o e-mail coordenacao@ajudanois.edu como primeiro coordenador, sem convite. Ele cria a senha pela opção "esqueci minha senha". A partir dele, os demais usuários são cadastrados pela tela.
+#### RN008 - Coordenador inicial
+Ao criar o site, o sistema cadastra o coordenador inicial, já ativo, com o e-mail coord@email.com e a senha "senha". Os e-mails enviados a ele vão para a caixa de e-mail real definida por quem instala o site. A partir dele, os demais usuários são cadastrados pela tela.
 
 #### RN009 - Busca e filtros
 A lista de usuários pode ser buscada por nome, e-mail ou matrícula e filtrada por papel e por situação.
 
 #### RN010 - Histórico de alterações
-Cada usuário tem um histórico de alterações: autorização, mudanças de matérias, remoção e nova autorização, com a data e o responsável.
+Cada usuário tem um histórico de alterações: adição, primeiro acesso, mudanças de matérias, remoção e nova adição, com a data e o responsável.
 
 #### RN011 - Matérias do professor
 O coordenador gerencia as matérias que cada professor leciona, adicionando ou retirando matérias a qualquer momento. Só podem ser adicionadas matérias ativas. A retirada segue as regras da F10: a matéria precisa continuar com pelo menos um professor (F10, RN011), e o professor não pode estar em nenhuma sala ativa dessa matéria (F10, RN012). Um professor sem matéria não cria salas nem processos seletivos.
@@ -794,7 +791,7 @@ Cada sala pode ter no máximo uma chamada por dia. Uma chamada cancelada não co
 Cada chamada pelo link tem um link único, gerado ao abrir a chamada. A chamada manual não tem link (RN014). A chamada pode ser ligada a uma aula da sala, mostrando o botão "Marcar presença" no cartão da aula, ou ser avulsa, apenas com o link para copiar e enviar.
 
 #### RN004 - Presença ligada à conta
-Ao abrir o link, a pessoa precisa estar logada. Se não estiver, ela faz o login (F09) e volta para a página da chamada. A página mostra a sala, o título e a data, e o botão "Estou presente". A presença registrada é sempre a da própria conta: ninguém marca presença por outra pessoa pelo link.
+Ao abrir o link, a pessoa precisa estar logada. Se não estiver, ela faz o login e volta para a página da chamada. A página mostra a sala, o título e a data, e o botão "Estou presente". A presença registrada é sempre a da própria conta: ninguém marca presença por outra pessoa pelo link.
 
 #### RN005 - Quem marca presença pelo link
 Somente alunos ativos da sala marcam presença pelo link. Quem não participa da sala vê a mensagem "Você não faz parte desta sala". Cada aluno marca presença uma única vez por chamada, e o sistema guarda a data e a hora.
@@ -947,36 +944,3 @@ O aluno tem a aba "Ver avaliações anônimas", onde vê as avaliações que ele
 
 #### RN012 - Sala arquivada
 Se a sala for arquivada (F04), as avaliações já enviadas continuam disponíveis para leitura, mas nenhuma avaliação nova pode ser enviada nem editada, e uma avaliação postada que ainda estava aberta é encerrada.
-
----
-
-# Extras
-Itens de apoio que não são funcionalidades próprias, mas complementam as funcionalidades acima.
-
-## EX01 - Notificações por e-mail
-As notificações do sistema são enviadas por e-mail para todos os usuários. Aceitar recebê-las é obrigatório para criar a conta. Não existe uma central de notificações dentro da plataforma.
-
-### Regras
-
-#### R001 - Aceite obrigatório no primeiro acesso
-No primeiro acesso (F09, RN005), a pessoa precisa marcar a opção "Aceito receber notificações por e-mail" para criar a conta. Sem o aceite, a conta não é criada.
-
-#### R002 - Aceite permanente
-O aceite não pode ser desmarcado depois. Todos os usuários ativos recebem as notificações por e-mail enquanto tiverem acesso ao sistema.
-
-#### R003 - Quando o e-mail é enviado
-O usuário recebe um e-mail sempre que uma funcionalidade diz que a pessoa é notificada:
-
-| Funcionalidade | Evento |
-|---|---|
-| F02 | processo seletivo cancelado e resultado do processo |
-| F05 | nota revisada pelo professor ou monitor |
-| F06 | comunicado publicado para a pessoa |
-| F07 | nova mensagem individual e resposta a uma mensagem da pessoa |
-| F08 | certificado aprovado, recusado, reemitido ou cancelado |
-
-#### R004 - Conteúdo do e-mail
-O e-mail informa o que aconteceu e traz um link que leva direto ao item no sistema, como a postagem, a conversa ou o certificado.
-
-#### R005 - Outros e-mails do sistema
-O convite de acesso e a redefinição de senha (F09) e o convite para entrar numa sala (F04) também são enviados por e-mail. Os convites de acesso são enviados antes do aceite, porque é por eles que a pessoa chega ao primeiro acesso.

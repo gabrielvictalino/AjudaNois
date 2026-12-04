@@ -75,10 +75,10 @@ export function UsuarioPesquisa() {
     <div>
       <CabecalhoPagina
         titulo="Usuários"
-        descricao="Só entra na plataforma quem tem o e-mail autorizado pela coordenação."
+        descricao="Só entra na plataforma quem foi adicionado pela coordenação."
         acoes={
-          <Link to="/administrativo/usuario/autorizacao" className="btn btn-primary">
-            Autorizar e-mails
+          <Link to="/administrativo/usuario/inclusao" className="btn btn-primary">
+            Adicionar usuário
           </Link>
         }
       />

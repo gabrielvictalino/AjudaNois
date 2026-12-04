@@ -14,7 +14,6 @@ import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaIdentific
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaServico;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.spi.IConversaRepositorio;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.mensagem.spi.IMensagemRepositorio;
-import br.com.ajudanois.ajudanois.dominio.evento.IPublicadorEventos;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 
@@ -39,21 +38,15 @@ public final class MensagemServico extends AgregadoServicoAbstrato<MensagemIdent
 	private final IMensagemRepositorio repositorio;
 	private final IConversaRepositorio conversaRepositorio;
 	private final ConversaServico conversaServico;
-	private final IPublicadorEventos publicador;
 
 	public MensagemServico(ISegurancaServico segurancaServico, IMensagemRepositorio repositorio,
-			IConversaRepositorio conversaRepositorio, ConversaServico conversaServico, IPublicadorEventos publicador) {
+			IConversaRepositorio conversaRepositorio, ConversaServico conversaServico) {
 		super(segurancaServico, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 		this.repositorio = Objects.requireNonNull(repositorio);
 		this.conversaRepositorio = Objects.requireNonNull(conversaRepositorio);
 		this.conversaServico = Objects.requireNonNull(conversaServico);
-		this.publicador = Objects.requireNonNull(publicador);
 	}
 
-	/** Caminho da conversa no site, para o link do e-mail (EX01, R004). */
-	public static String linkConversa(ConversaIdentificador conversa) {
-		return "/comunicacao/conversa/" + conversa + "/visualizacao";
-	}
 
 	private Email usuario() {
 		return new Email(getSegurancaServico().getUsuario());
@@ -116,24 +109,13 @@ public final class MensagemServico extends AgregadoServicoAbstrato<MensagemIdent
 	}
 
 	/**
-	 * Envia a mensagem (RN005, RN006) e avisa por e-mail (RN014): na individual, a outra pessoa; no
-	 * chat e nos comentários, o autor da mensagem respondida, se não for quem respondeu.
+	 * Envia a mensagem (RN005, RN006).
 	 */
 	public Mensagem enviar(ConversaIdentificador conversa, Optional<String> texto, Optional<AnexoMensagem> anexo,
 			Optional<MensagemIdentificador> respostaA) {
 		Objects.requireNonNull(conversa);
 		var eu = usuario();
-		var enviada = incluir(Mensagem.nova(conversa, eu, texto, anexo, respostaA, LocalDateTime.now()));
-		var atual = conversaRepositorio.buscarPorIdentificador(conversa);
-		if (atual.individual()) {
-			publicador.publicar(new MensagemEnviada(atual.outraPessoa(eu), eu, conversa, enviada.trecho()));
-		} else if (respostaA.isPresent()) {
-			var autorDaOriginal = repositorio.buscarPorIdentificador(respostaA.get()).getAutor();
-			if (!autorDaOriginal.equals(eu)) {
-				publicador.publicar(new MensagemRespondida(autorDaOriginal, eu, conversa, enviada.trecho()));
-			}
-		}
-		return enviada;
+		return incluir(Mensagem.nova(conversa, eu, texto, anexo, respostaA, LocalDateTime.now()));
 	}
 
 	/** RN007 e RN012. */

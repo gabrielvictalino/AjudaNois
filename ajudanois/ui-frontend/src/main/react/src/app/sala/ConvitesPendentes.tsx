@@ -47,8 +47,8 @@ export function ConvitesPendentes() {
             <div>
               <div className="fw-semibold">{convite.nome}</div>
               <small className="text-secondary">
-                {convite.materiaCodigo} · {convite.materiaNome} · vale até{' '}
-                {formatarData(convite.validade)}
+                {convite.materiaCodigo} · {convite.materiaNome} · enviado em{' '}
+                {formatarData(convite.enviadoEm)}
               </small>
             </div>
             <div className="d-flex gap-2">

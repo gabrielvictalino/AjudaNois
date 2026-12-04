@@ -66,7 +66,9 @@ public final class ProcessoSeletivoStepDefinitions {
 	private final IMateriaRepositorio materiaRepositorio = mock(IMateriaRepositorio.class);
 	private final ISalaRepositorio salaRepositorio = mock(ISalaRepositorio.class);
 	private final IPublicadorEventos publicador = mock(IPublicadorEventos.class);
-	private final SalaServico salaServico = new SalaServico(segurancaServico, salaRepositorio, materiaRepositorio);
+	private final SalaServico salaServico = new SalaServico(segurancaServico, salaRepositorio, materiaRepositorio,
+			evento -> {
+			});
 
 	private int proximaSala = 1;
 	private int proximoProcesso = 1;

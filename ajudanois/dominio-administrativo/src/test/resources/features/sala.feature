@@ -129,6 +129,7 @@ Funcionalidade: Gerenciamento de salas (F04)
     E que estou logado como "helena@ajudanois.edu" com o papel "PROFESSOR"
     Quando eu convido "lucas@aluno.edu, ana@aluno.edu, diego@aluno.edu" para a sala "Algoritmos · Turma A"
     Então são convidados "lucas@aluno.edu"
+    E "lucas@aluno.edu" recebe por e-mail o convite para a sala "Algoritmos · Turma A"
     E "ana@aluno.edu" não é convidado porque "já participa da sala"
     E "diego@aluno.edu" não é convidado porque "não é um aluno cadastrado"
     Quando eu convido "lucas@aluno.edu" para a sala "Algoritmos · Turma A"
@@ -140,14 +141,6 @@ Funcionalidade: Gerenciamento de salas (F04)
     E que estou logado como "lucas@aluno.edu" com o papel "ALUNO"
     Quando eu entro com o código da sala "Algoritmos · Turma A"
     Então o convite de "lucas@aluno.edu" para a sala "Algoritmos · Turma A" fica "ACEITO"
-
-  Cenário: O convite expira em 7 dias e o aluno pode ser convidado de novo (RN008)
-    Dado que existe a sala "Algoritmos · Turma A" da matéria "00008" com o professor "helena@ajudanois.edu"
-    E que "lucas@aluno.edu" foi convidado para a sala "Algoritmos · Turma A" há 8 dias
-    E que estou logado como "helena@ajudanois.edu" com o papel "PROFESSOR"
-    Então o convite de "lucas@aluno.edu" para a sala "Algoritmos · Turma A" fica "EXPIRADO"
-    Quando eu convido "lucas@aluno.edu" para a sala "Algoritmos · Turma A"
-    Então são convidados "lucas@aluno.edu"
 
   Cenário: Aluno recusa o convite (RN008)
     Dado que existe a sala "Algoritmos · Turma A" da matéria "00008" com o professor "helena@ajudanois.edu"

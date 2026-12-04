@@ -42,4 +42,4 @@ export function ListaPessoas({
   );
 }
 
-/** Convite por e-mail de vários alunos de uma vez (RN008); o envio do e-mail é simulado. */
+/** Convite por e-mail de vários alunos de uma vez (RN008); cada aluno recebe o convite por e-mail. */

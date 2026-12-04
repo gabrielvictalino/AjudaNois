@@ -11,8 +11,8 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -22,6 +22,7 @@ import java.util.Optional;
 import br.com.ajudanois.ajudanois.dominio.Autorizacao;
 import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.spi.IUsuarioRepositorio;
+import br.com.ajudanois.ajudanois.dominio.evento.IEventoDominio;
 
 import dev.sauloaraujo.d5.framework.dominio.AgregadoInexistenteExcecao;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
@@ -37,12 +38,12 @@ public final class UsuarioStepDefinitions {
 	private final Map<Email, String> senhas = new HashMap<>();
 	private final ISegurancaServico segurancaServico = mock(ISegurancaServico.class);
 	private final IUsuarioRepositorio repositorio = mock(IUsuarioRepositorio.class);
+	private final List<IEventoDominio> eventos = new ArrayList<>();
 	private final UsuarioServico servico = new UsuarioServico(segurancaServico, repositorio,
-			senha -> "{codificada}" + senha);
+			senha -> "{codificada}" + senha, eventos::add);
 
 	private String usuarioAtual = "";
 	private Autorizacao papelAtual = Autorizacao.ALUNO;
-	private ResultadoAutorizacao resultado;
 	private RuntimeException excecao;
 
 	public UsuarioStepDefinitions() {
@@ -119,13 +120,7 @@ public final class UsuarioStepDefinitions {
 	@Dado("que existe o usuário pendente {string} com o papel {string}")
 	public void queExisteOUsuarioPendente(String email, String papel) {
 		guardar(email, papel, SituacaoUsuario.CONVITE_PENDENTE, Optional.empty(), List.of(),
-				Optional.of(Convite.novo(CODIGO, LocalDate.now())));
-	}
-
-	@Dado("que existe o usuário pendente {string} com o papel {string} e o convite vencido")
-	public void queExisteOUsuarioPendenteComConviteVencido(String email, String papel) {
-		guardar(email, papel, SituacaoUsuario.CONVITE_PENDENTE, Optional.empty(), List.of(),
-				Optional.of(Convite.novo(CODIGO, LocalDate.now().minusDays(8))));
+				Optional.of(new Convite(CODIGO)));
 	}
 
 	@Dado("que existe o professor {string} com as matérias {string}")
@@ -138,19 +133,21 @@ public final class UsuarioStepDefinitions {
 		servico.remover(new Email(email));
 	}
 
-	@Quando("eu autorizo os e-mails {string} como {string}")
-	public void euAutorizoOsEmails(String emails, String papel) {
-		resultado = servico.autorizar(emails, Autorizacao.valueOf(papel), List.of());
+	@Quando("eu adiciono o aluno {string} com o nome {string} e a matrícula {string}")
+	public void adicionarAluno(String email, String nome, String matricula) {
+		executar(() -> servico.adicionar(new Email(email), Autorizacao.ALUNO, nome, Optional.of(matricula), List.of()));
 	}
 
-	@Quando("eu tento autorizar os e-mails {string} como {string}")
-	public void euTentoAutorizarOsEmails(String emails, String papel) {
-		executar(() -> servico.autorizar(emails, Autorizacao.valueOf(papel), List.of()));
+	@Quando("eu adiciono {string} como {string} com o nome {string}, a matrícula {string} e as matérias {string}")
+	public void adicionar(String email, String papel, String nome, String matricula, String materias) {
+		executar(() -> servico.adicionar(new Email(email), Autorizacao.valueOf(papel), nome, Optional.of(matricula),
+				lista(materias)));
 	}
 
-	@Quando("eu tento autorizar os e-mails {string} como {string} com as matérias {string}")
-	public void euTentoAutorizarOsEmailsComMaterias(String emails, String papel, String materias) {
-		executar(() -> servico.autorizar(emails, Autorizacao.valueOf(papel), lista(materias)));
+	@Entao("o usuário {string} tem o nome {string} e a matrícula {string}")
+	public void temNomeEMatricula(String email, String nome, String matricula) {
+		assertEquals(Optional.of(nome), usuario(email).getNome());
+		assertEquals(Optional.of(matricula), usuario(email).getMatricula());
 	}
 
 	@Quando("eu reenvio o convite de {string}")
@@ -163,16 +160,9 @@ public final class UsuarioStepDefinitions {
 		servico.cancelarConvite(new Email(email));
 	}
 
-	@Quando("{string} faz o primeiro acesso com o nome {string}, a matrícula {string} e a senha {string}")
-	public void fazOPrimeiroAcesso(String email, String nome, String matricula, String senha) {
-		executar(() -> servico.concluirPrimeiroAcesso(new Email(email), CODIGO, nome, Optional.of(matricula), senha,
-				true));
-	}
-
-	@Quando("{string} tenta o primeiro acesso sem aceitar notificações")
-	public void tentarPrimeiroAcessoSemAceite(String email) {
-		executar(() -> servico.concluirPrimeiroAcesso(new Email(email), CODIGO, "Ana", Optional.of("2024100011"),
-				"senha-segura", false));
+	@Quando("{string} faz o primeiro acesso com a senha {string}")
+	public void fazOPrimeiroAcesso(String email, String senha) {
+		executar(() -> servico.concluirPrimeiroAcesso(new Email(email), CODIGO, senha));
 	}
 
 	@Entao("o convite de {string} continua pendente")
@@ -190,26 +180,10 @@ public final class UsuarioStepDefinitions {
 		executar(() -> servico.alterarMaterias(new Email(email), lista(materias)));
 	}
 
-	@Entao("os e-mails aceitos são {string}")
-	public void osEmailsAceitosSao(String emails) {
-		assertEquals(lista(emails), resultado.aceitos());
-	}
-
-	@Entao("o e-mail {string} é recusado com o motivo {string}")
-	public void oEmailERecusado(String email, String motivo) {
-		assertTrue(resultado.recusados().contains(new EmailRecusado(email, motivo)), resultado.recusados()::toString);
-	}
-
 	@Entao("o usuário {string} fica com a situação {string}")
 	public void oUsuarioFicaComASituacao(String email, String situacao) {
 		semExcecao();
 		assertEquals(SituacaoUsuario.valueOf(situacao), usuario(email).getSituacao());
-	}
-
-	@Entao("o usuário {string} tem um convite que vale por 7 dias")
-	public void temUmConvite(String email) {
-		var convite = usuario(email).getConvite().orElseThrow();
-		assertEquals(LocalDate.now().plusDays(7), convite.validade());
 	}
 
 	@Entao("o histórico de {string} termina com {string}")
@@ -255,7 +229,8 @@ public final class UsuarioStepDefinitions {
 			List<String> materias, Optional<Convite> convite) {
 		var nome = situacao == SituacaoUsuario.ATIVO ? Optional.of("Nome de " + email) : Optional.<String>empty();
 		var usuario = new Usuario(new Email(email), Autorizacao.valueOf(papel), situacao, nome, matricula, materias,
-				convite, List.of(new AlteracaoUsuario(LocalDateTime.now(), "E-mail autorizado", "coordenacao")));
+				convite, List.of(new AlteracaoUsuario(LocalDateTime.now(),
+				situacao == SituacaoUsuario.ATIVO ? Usuario.PRIMEIRO_ACESSO : "E-mail autorizado", "coordenacao")));
 		usuarios.put(usuario.getEmail(), usuario);
 	}
 
@@ -279,5 +254,22 @@ public final class UsuarioStepDefinitions {
 
 	private static List<String> lista(String texto) {
 		return Arrays.stream(texto.split(",")).map(String::strip).filter(item -> !item.isEmpty()).toList();
+	}
+
+	@Entao("{string} recebe por e-mail o convite de primeiro acesso")
+	public void recebeConviteDeAcesso(String email) {
+		var convite = usuario(email).getConvite().orElseThrow();
+		assertTrue(eventos.stream().anyMatch(evento -> evento instanceof ConviteAcessoEnviado enviado
+				&& enviado.email().equals(new Email(email)) && enviado.getLink().contains(convite.codigo())));
+	}
+
+	@Quando("o site é criado")
+	public void criarSite() {
+		servico.cadastrarCoordenadorInicial();
+	}
+
+	@Entao("{string} entra com a senha {string}")
+	public void entraComASenha(String email, String senha) {
+		assertEquals("{codificada}" + senha, senhas.get(new Email(email)));
 	}
 }

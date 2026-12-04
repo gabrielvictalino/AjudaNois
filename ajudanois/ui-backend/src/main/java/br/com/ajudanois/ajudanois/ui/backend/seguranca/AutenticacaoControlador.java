@@ -12,7 +12,6 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioServico;
 import br.com.ajudanois.ajudanois.dominio.certificacao.assinatura.AssinaturaServico;
 import br.com.ajudanois.ajudanois.dominio.certificacao.certificado.CertificadoServico;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaServico;
-import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificacaoServico;
 import br.com.ajudanois.ajudanois.dominio.sala.relatoriomonitoria.RelatorioMonitoriaServico;
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.ChamadaServico;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemServico;
@@ -32,7 +31,6 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final TipoPostagemServico tipoPostagemServico;
 	private final HistoricoAcademicoServico historicoAcademicoServico;
 	private final ProcessoSeletivoServico processoSeletivoServico;
-	private final NotificacaoServico notificacaoServico;
 	private final RelatorioMonitoriaServico relatorioMonitoriaServico;
 	private final ConversaServico conversaServico;
 	private final ChamadaServico chamadaServico;
@@ -42,7 +40,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 
 	public AutenticacaoControlador(ISegurancaServico segurancaServico, UsuarioServico usuarioServico,
 			MateriaServico materiaServico, SalaServico salaServico, TipoPostagemServico tipoPostagemServico,
-			HistoricoAcademicoServico historicoAcademicoServico, NotificacaoServico notificacaoServico,
+			HistoricoAcademicoServico historicoAcademicoServico,
 			RelatorioMonitoriaServico relatorioMonitoriaServico,
 			ProcessoSeletivoServico processoSeletivoServico,
 			ConversaServico conversaServico,
@@ -55,7 +53,6 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.salaServico = Objects.requireNonNull(salaServico);
 		this.tipoPostagemServico = Objects.requireNonNull(tipoPostagemServico);
 		this.historicoAcademicoServico = Objects.requireNonNull(historicoAcademicoServico);
-		this.notificacaoServico = Objects.requireNonNull(notificacaoServico);
 		this.relatorioMonitoriaServico = Objects.requireNonNull(relatorioMonitoriaServico);
 		this.processoSeletivoServico = Objects.requireNonNull(processoSeletivoServico);
 		this.conversaServico = Objects.requireNonNull(conversaServico);
@@ -71,7 +68,6 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 				usuarioServico.criarAutorizacoes(Optional.empty()), materiaServico.criarAutorizacoes(Optional.empty()),
 				salaServico.criarAutorizacoes(Optional.empty()), tipoPostagemServico.criarAutorizacoes(Optional.empty()),
 				historicoAcademicoServico.criarAutorizacoes(Optional.empty()),
-				notificacaoServico.criarAutorizacoes(Optional.empty()),
 				relatorioMonitoriaServico.criarAutorizacoes(Optional.empty()),
 				processoSeletivoServico.criarAutorizacoes(Optional.empty()),
 				conversaServico.criarAutorizacoes(Optional.empty()),

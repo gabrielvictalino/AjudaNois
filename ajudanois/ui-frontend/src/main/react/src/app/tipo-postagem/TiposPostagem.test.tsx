@@ -81,20 +81,6 @@ describe('F01 - Tipos de postagem', () => {
     );
   });
 
-  it('filtra pelos desativados pela URL', async () => {
-    const roteador = renderizar('/sala/tipo-postagem/pesquisa');
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Desativados' }));
-
-    expect(roteador.state.location.search).toBe('?situacao=desativados');
-    await vi.waitFor(() =>
-      expect(fetchFalso).toHaveBeenCalledWith(
-        expect.stringContaining('ativo=false'),
-        expect.anything(),
-      ),
-    );
-  });
-
   it('leva o botão "Novo tipo de postagem" à página de cadastro', async () => {
     const roteador = renderizar('/sala/tipo-postagem/pesquisa');
 

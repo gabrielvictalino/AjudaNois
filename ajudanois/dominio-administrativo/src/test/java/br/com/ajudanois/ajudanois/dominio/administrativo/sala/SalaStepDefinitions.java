@@ -28,6 +28,7 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaCodigo;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.spi.IMateriaRepositorio;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.spi.ISalaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.evento.IEventoDominio;
 import dev.sauloaraujo.d5.framework.dominio.AgregadoInexistenteExcecao;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 import dev.sauloaraujo.d5.framework.dominio.spi.NaoAutorizadoExcecao;
@@ -45,7 +46,9 @@ public final class SalaStepDefinitions {
 	private final ISegurancaServico segurancaServico = mock(ISegurancaServico.class);
 	private final ISalaRepositorio repositorio = mock(ISalaRepositorio.class);
 	private final IMateriaRepositorio materiaRepositorio = mock(IMateriaRepositorio.class);
-	private final SalaServico servico = new SalaServico(segurancaServico, repositorio, materiaRepositorio);
+	private final List<IEventoDominio> eventos = new ArrayList<>();
+	private final SalaServico servico = new SalaServico(segurancaServico, repositorio, materiaRepositorio,
+			eventos::add);
 	private int proximoIdentificador = 1;
 	private String usuario = "";
 	private String papel = "";
@@ -403,7 +406,7 @@ public final class SalaStepDefinitions {
 		var convites = new ArrayList<>(porNome(nome).getConvites());
 		var convite = convites.stream().filter(item -> item.aluno().equals(new Email(aluno))).findFirst()
 				.orElseThrow();
-		assertEquals(SituacaoConvite.valueOf(situacao), convite.situacaoEm(LocalDate.now()));
+		assertEquals(SituacaoConvite.valueOf(situacao), convite.situacao());
 	}
 
 	@Entao("a sala {string} fica na situação {string}")
@@ -435,5 +438,11 @@ public final class SalaStepDefinitions {
 	public void recusada_com_mensagem(String mensagem) {
 		assertNotNull(excecaoCapturada, "Era esperada a mensagem: " + mensagem);
 		assertEquals(mensagem, excecaoCapturada.getMessage());
+	}
+
+	@Entao("{string} recebe por e-mail o convite para a sala {string}")
+	public void recebeConviteDaSala(String aluno, String sala) {
+		assertTrue(eventos.stream().anyMatch(evento -> evento instanceof ConviteSalaEnviado convite
+				&& convite.sala().equals(sala) && convite.getDestinatarios().contains(new Email(aluno))));
 	}
 }

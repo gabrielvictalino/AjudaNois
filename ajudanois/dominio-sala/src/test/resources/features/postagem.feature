@@ -100,19 +100,17 @@ Funcionalidade: Publicar postagens no mural da sala
     E a aula "Revisão de ponteiros" acontece em "2026-12-10" às "19:00" pelo link "https://meet.google.com/abc-def"
 
   # RN005
-  Cenário: O comunicado para a sala toda avisa todos os alunos por e-mail
+  Cenário: O comunicado para a sala toda
     Quando "helena@ajudanois.edu" publica no mural uma postagem do tipo "Comunicado":
       | título        | Prova adiada                 |
       | texto         | A prova passou para dia 15.  |
       | destinatários | sala toda                    |
       | urgente       | sim                          |
     Então a postagem "Prova adiada" está no mural, do tipo "Comunicado", com o autor "helena@ajudanois.edu"
-    E um e-mail com o assunto "[Urgente] Novo comunicado em Algoritmos: Prova adiada" é enviado para "lucas@aluno.edu, ana@aluno.edu, bruno@aluno.edu"
 
   Cenário: O comunicado para alunos específicos só é visto por eles e pela equipe
     Dado que "helena@ajudanois.edu" publicou o comunicado "Recado" para "ana@aluno.edu"
-    Então um e-mail com o assunto "Novo comunicado em Algoritmos: Recado" é enviado para "ana@aluno.edu"
-    E a postagem "Recado" é visível para "ana@aluno.edu, carlos@aluno.edu, helena@ajudanois.edu, coordenacao@ajudanois.edu"
+    Então a postagem "Recado" é visível para "ana@aluno.edu, carlos@aluno.edu, helena@ajudanois.edu, coordenacao@ajudanois.edu"
     E a postagem "Recado" não é visível para "lucas@aluno.edu, bruno@aluno.edu"
 
   Cenário: Os destinatários precisam ser alunos da sala

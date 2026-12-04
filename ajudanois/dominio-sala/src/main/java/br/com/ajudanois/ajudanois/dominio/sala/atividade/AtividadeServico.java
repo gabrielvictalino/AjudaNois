@@ -15,7 +15,6 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.sala.Sala;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SituacaoSala;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.spi.ISalaRepositorio;
-import br.com.ajudanois.ajudanois.dominio.evento.IPublicadorEventos;
 import br.com.ajudanois.ajudanois.dominio.sala.atividade.spi.IAtividadeRepositorio;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
@@ -44,21 +43,19 @@ public final class AtividadeServico
 
 	private final IAtividadeRepositorio repositorio;
 	private final ISalaRepositorio salaRepositorio;
-	private final IPublicadorEventos publicador;
 	private final Clock relogio;
 
 	public AtividadeServico(ISegurancaServico segurancaServico, IAtividadeRepositorio repositorio,
-			ISalaRepositorio salaRepositorio, IPublicadorEventos publicador) {
-		this(segurancaServico, repositorio, salaRepositorio, publicador, Clock.systemDefaultZone());
+			ISalaRepositorio salaRepositorio) {
+		this(segurancaServico, repositorio, salaRepositorio, Clock.systemDefaultZone());
 	}
 
 	/** Com o relógio dado, para os testes avançarem o tempo (RN005 e RN018). */
 	public AtividadeServico(ISegurancaServico segurancaServico, IAtividadeRepositorio repositorio,
-			ISalaRepositorio salaRepositorio, IPublicadorEventos publicador, Clock relogio) {
+			ISalaRepositorio salaRepositorio, Clock relogio) {
 		super(segurancaServico, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 		this.repositorio = Objects.requireNonNull(repositorio);
 		this.salaRepositorio = Objects.requireNonNull(salaRepositorio);
-		this.publicador = Objects.requireNonNull(publicador);
 		this.relogio = Objects.requireNonNull(relogio);
 	}
 
@@ -120,18 +117,7 @@ public final class AtividadeServico
 		Objects.requireNonNull(sala);
 		var publicada = incluir(Atividade.publicar(sala, titulo, instrucoes, prazo, questoes, atraso, usuario(),
 				agora()));
-		avisarAlunos(publicada);
 		return publicada;
-	}
-
-	/** EX01: o aviso da atividade nova vai por e-mail aos alunos da sala. */
-	private void avisarAlunos(Atividade atividade) {
-		var sala = salaRepositorio.buscarPorIdentificador(atividade.getSala());
-		var alunos = sala.getAlunos().stream().sorted(Comparator.comparing(Email::toString)).toList();
-		if (!alunos.isEmpty()) {
-			publicador.publicar(new AtividadePublicada(atividade.getIdentificador().orElseThrow(), sala.getNome(),
-					atividade.getTitulo(), atividade.getPrazo(), alunos));
-		}
 	}
 
 	/** RN009, RN017 e RN018: o que pode mudar é conferido em {@link #validarAlteracao(Atividade)}. */

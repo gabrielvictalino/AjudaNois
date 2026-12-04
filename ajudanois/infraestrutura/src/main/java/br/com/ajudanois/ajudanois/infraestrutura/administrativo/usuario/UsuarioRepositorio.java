@@ -38,7 +38,7 @@ public class UsuarioRepositorio extends AgregadoRepositorioAbstrato<Email, Usuar
 				.toList();
 		return new UsuarioJpa(email, agregado.getPapel(), agregado.getSituacao(), agregado.getNome().orElse(null),
 				agregado.getMatricula().orElse(null), senha, convite.map(Convite::codigo).orElse(null),
-				convite.map(Convite::validade).orElse(null), agregado.getMaterias(), historico);
+				agregado.getMaterias(), historico);
 	}
 
 	@Override
@@ -46,8 +46,7 @@ public class UsuarioRepositorio extends AgregadoRepositorioAbstrato<Email, Usuar
 		Objects.requireNonNull(agregadoJpa);
 
 		var codigo = agregadoJpa.getConviteCodigo();
-		var validade = agregadoJpa.getConviteValidade();
-		var convite = codigo != null && validade != null ? Optional.of(new Convite(codigo, validade))
+		var convite = codigo != null ? Optional.of(new Convite(codigo))
 				: Optional.<Convite>empty();
 		var historico = agregadoJpa.getHistorico().stream()
 				.map(alteracao -> new AlteracaoUsuario(alteracao.getData(), alteracao.getDescricao(),

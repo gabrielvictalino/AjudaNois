@@ -92,10 +92,9 @@ public interface ISalaRepositorioJpa extends JpaRepository<SalaJpa, Long> {
 			  join MateriaJpa m on m.identificador = s.materia
 			 where c.aluno = :aluno
 			   and c.situacao = :pendente
-			   and c.enviadoEm >= :desde
 			   and s.arquivada = false
 			   and s.excluidaEm is null
 			 order by c.enviadoEm desc
 			""")
-	List<ConvitePendente> convitesPendentes(String aluno, SituacaoConvite pendente, LocalDate desde);
+	List<ConvitePendente> convitesPendentes(String aluno, SituacaoConvite pendente);
 }

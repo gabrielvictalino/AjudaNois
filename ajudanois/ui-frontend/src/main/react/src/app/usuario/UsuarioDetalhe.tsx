@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, Badge, Button, Card, Row } from 'react-bootstrap';
 import { Link, useNavigate, useParams, type LoaderFunctionArgs } from 'react-router';
 import { clienteConsultas as cliente, mensagemErro, useNotificacoes } from '../../d5';
-import { acaoUsuario, caminhoUsuario, consultaUsuario, linkConvite } from './api';
+import { acaoUsuario, caminhoUsuario, consultaUsuario } from './api';
 import { CampoUsuario } from './CampoUsuario';
 import { BadgePapel } from './BadgePapel';
 import { BadgeSituacao } from './BadgeSituacao';
@@ -13,14 +13,14 @@ import { Confirmacao } from './Confirmacao';
 const ACOES = {
   'reenviar-convite': {
     titulo: 'Reenviar convite',
-    mensagem: 'Um novo convite será enviado e o prazo volta a ser de 7 dias.',
+    mensagem: 'Um novo convite será enviado e o link do convite anterior deixa de valer.',
     rotulo: 'Reenviar',
     sucesso: 'Convite reenviado.',
     perigosa: false,
   },
   'cancelar-convite': {
     titulo: 'Cancelar convite',
-    mensagem: 'O convite deixa de valer e o e-mail sai da lista de autorizados.',
+    mensagem: 'O convite deixa de valer e o usuário sai da lista.',
     rotulo: 'Cancelar convite',
     sucesso: 'Convite cancelado.',
     perigosa: true,
@@ -28,7 +28,7 @@ const ACOES = {
   remover: {
     titulo: 'Remover usuário',
     mensagem:
-      'A pessoa não consegue mais entrar e sai de todas as salas. Todo o histórico dela é mantido e volta se o e-mail for autorizado de novo.',
+      'A pessoa não consegue mais entrar e sai de todas as salas. Todo o histórico dela é mantido e volta se o e-mail for adicionado de novo.',
     rotulo: 'Remover',
     sucesso: 'Usuário removido.',
     perigosa: true,
@@ -103,8 +103,8 @@ export function UsuarioDetalhe() {
       {removido && (
         <Alert variant="secondary">
           Este usuário foi removido e não consegue entrar. Para devolver o acesso,{' '}
-          <Link to="/administrativo/usuario/autorizacao">autorize o e-mail de novo</Link> com o
-          mesmo papel; o histórico é recuperado.
+          <Link to="/administrativo/usuario/inclusao">adicione o e-mail de novo</Link> com o mesmo
+          papel; o histórico é recuperado.
         </Alert>
       )}
 
@@ -113,15 +113,7 @@ export function UsuarioDetalhe() {
           <Card.Body>
             <Card.Title className="h6">Convite pendente</Card.Title>
             <p className="mb-2">
-              Válido até{' '}
-              <strong>
-                {new Date(`${usuario.convite.validade}T00:00`).toLocaleDateString('pt-BR')}
-              </strong>
-              . A pessoa cria a conta pelo link do convite.
-            </p>
-            <p className="small text-secondary mb-3">
-              O envio de e-mail ainda é simulado. Link do convite:{' '}
-              <Link to={linkConvite(usuario.email, usuario.convite.codigo)}>primeiro acesso</Link>
+              O convite foi enviado por e-mail; a pessoa cria a senha pelo link que recebeu.
             </p>
             {autorizacoes.gerenciarConvite && (
               <div className="d-flex gap-2">
@@ -154,7 +146,7 @@ export function UsuarioDetalhe() {
             <CampoUsuario rotulo="E-mail">{usuario.email}</CampoUsuario>
             <CampoUsuario rotulo="Papel">
               <BadgePapel papel={usuario.papel} />{' '}
-              <span className="small text-secondary">(definido na autorização, não muda)</span>
+              <span className="small text-secondary">(definido ao adicionar, não muda)</span>
             </CampoUsuario>
             <CampoUsuario rotulo="Nome">
               {usuario.nome ?? <span className="text-secondary">Informado no primeiro acesso</span>}

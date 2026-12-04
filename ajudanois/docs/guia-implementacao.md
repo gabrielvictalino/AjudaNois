@@ -42,8 +42,9 @@ Antes de escrever o frontend, leia essa pasta inteira e repita o visual e a divi
 
 ## Como avisar por e-mail
 - Crie um evento que implemente `IEventoComEmail` (`dominio-compartilhado`, pacote `dominio.evento`), com destinatários, assunto, texto e o link do item, e receba `IPublicadorEventos` no construtor do serviço.
-- Publique depois da ação: `publicador.publicar(new ComunicadoPublicado(alunos, postagem));`. O `OuvinteEventoEmail` (Observer) envia pelo notificador com log e nova tentativa (Decorator) só a usuários ativos que aceitaram; convites respondem `isExigeAceite() == false`.
-- Nos testes Cucumber, use um `IPublicadorEventos` em mock e confira o evento publicado. O e-mail aparece em `/comunicacao/notificacao/pesquisa` (coordenação).
+- Só avise por e-mail o que a funcionalidade oficial manda avisar (hoje F02, F04, F08 e F09).
+- Publique depois da ação: `publicador.publicar(new ConviteSalaEnviado(sala.getNome(), convidados));`. O `OuvinteEventoEmail` (Observer) envia a cada destinatário pelo notificador com log e nova tentativa (Decorator).
+- Nos testes Cucumber, use um `IPublicadorEventos` em mock e confira o evento publicado.
 
 ## Entrega
 - Atualize a funcionalidade no `DOCUMENTACAO.md` se mudar o que ela faz ou onde um padrão é usado.

@@ -39,7 +39,7 @@ export interface Usuario {
   nome: string | null;
   matricula: string | null;
   materias: string[];
-  convite: { codigo: string; validade: string } | null;
+  convite: { codigo: string } | null;
   historico: Alteracao[];
 }
 
@@ -49,11 +49,6 @@ export interface Autorizacoes {
   gerenciarConvite: boolean;
   remover: boolean;
   alterarMaterias: boolean;
-}
-
-export interface ResultadoAutorizacao {
-  aceitos: string[];
-  recusados: { email: string; motivo: string }[];
 }
 
 export interface Filtros {
@@ -101,11 +96,16 @@ export function consultaUsuario(email: string) {
   });
 }
 
-export function autorizarEmails(emails: string, papel: Papel, materias: string[]) {
-  return chamarApi<ResultadoAutorizacao>(`${BASE}/autorizar`, {
-    method: 'POST',
-    corpo: { emails, papel, materias },
-  });
+export interface NovoUsuario {
+  email: string;
+  papel: Papel;
+  nome: string;
+  matricula: string | null;
+  materias: string[];
+}
+
+export function adicionarUsuario(dados: NovoUsuario) {
+  return chamarApi(`${BASE}/adicionar`, { method: 'POST', corpo: dados });
 }
 
 export function acaoUsuario(
@@ -122,26 +122,9 @@ export function alterarMaterias(email: string, materias: string[]) {
 export interface PrimeiroAcessoDados {
   email: string;
   codigo: string;
-  nome: string;
-  matricula: string;
   senha: string;
-  aceitaNotificacoes: boolean;
 }
 
 export function concluirPrimeiroAcesso(dados: PrimeiroAcessoDados) {
   return chamarApi('/backend/acesso/primeiro-acesso', { method: 'POST', corpo: dados });
-}
-
-/** Link de primeiro acesso que iria no e-mail do convite (o envio é simulado). */
-export function linkConvite(email: string, codigo: string): string {
-  const parametros = new URLSearchParams({ email, codigo });
-  return `/primeiro-acesso?${parametros}`;
-}
-
-/** Separa a lista de matérias digitada (por vírgula ou uma por linha). */
-export function separarMaterias(texto: string): string[] {
-  return texto
-    .split(/[,;\n]+/)
-    .map((materia) => materia.trim())
-    .filter((materia) => materia.length > 0);
 }

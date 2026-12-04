@@ -140,19 +140,6 @@ public final class MensagemStepDefinitions {
 		assertEquals(anterior.getIdentificador(), mundo.ultimaMensagem().getRespostaA());
 	}
 
-	@Entao("{string} recebe um e-mail com o link da conversa")
-	public void conferirEmail(String email) {
-		assertEquals(1, mundo.eventos.size());
-		var evento = (IEventoComEmail) mundo.eventos.getFirst();
-		assertEquals(java.util.List.of(new Email(email)), evento.getDestinatarios());
-		assertEquals(MensagemServico.linkConversa(mundo.ultimaMensagem().getConversa()), evento.getLink());
-	}
-
-	@Entao("ninguém recebe e-mail da mensagem")
-	public void semEmail() {
-		assertTrue(mundo.eventos.isEmpty());
-	}
-
 	@Entao("a última mensagem tem o texto {string} e aparece como editada")
 	public void conferirEdicao(String texto) {
 		conferirTexto(texto);

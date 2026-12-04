@@ -26,7 +26,6 @@ import br.com.ajudanois.ajudanois.dominio.certificacao.certificado.CertificadoAu
 import br.com.ajudanois.ajudanois.dominio.certificacao.certificado.CertificadoIdentificador;
 import br.com.ajudanois.ajudanois.dominio.certificacao.certificado.CertificadoServico;
 import br.com.ajudanois.ajudanois.dominio.certificacao.certificado.ResumoHoras;
-import br.com.ajudanois.ajudanois.dominio.selecao.historico.Semestre;
 import dev.sauloaraujo.d5.framework.ui.AgregadoControladorAbstrato;
 import dev.sauloaraujo.d5.framework.ui.Backend;
 
@@ -75,8 +74,8 @@ public class CertificadoControlador extends
 	}
 
 	@PostMapping("gerar")
-	public Gerados gerar(@RequestParam String semestre) {
-		return new Gerados(servico.gerarDoSemestre(Semestre.ler(semestre)));
+	public Gerados gerar() {
+		return new Gerados(servico.gerarAgora());
 	}
 
 	@PostMapping("{identificador}/aprovar")

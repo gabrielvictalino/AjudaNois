@@ -25,12 +25,29 @@ Em outro terminal, execute o frontend dentro da pasta `ajudanois/ui-frontend/src
 
 `npm start`
 
-Para acessar o sistema, visite o endereço http://localhost:4200. O banco é o H2 em memória, carregado com dados de exemplo a cada execução.
+Para acessar o sistema, visite o endereço http://localhost:4200. O banco é o H2, guardado no arquivo `~/ajudanois-dados/ajudanois.mv.db` (fora do repositório), então os dados continuam depois de reiniciar o backend. Outro caminho pode ser usado com `AJUDANOIS_BANCO`.
 
-Usuários de exemplo, todos com a senha `ajudanois`:
+## Coordenador inicial
+O site não vem com dados de exemplo. Ao subir o backend pela primeira vez, ele cadastra o coordenador inicial (F09, RN008), já ativo:
 
-| Papel | E-mail |
+| E-mail | Senha |
 |---|---|
-| Coordenação | coordenacao@ajudanois.edu |
-| Professores | helena@ajudanois.edu, ricardo@ajudanois.edu |
-| Alunos | lucas@aluno.edu, ana@aluno.edu, bruno@aluno.edu (monitor da sala de exemplo) |
+| coord@email.com | senha |
+
+O endereço coord@email.com não existe. Os e-mails enviados a ele vão para a caixa real de quem coordena, que fica numa variável de ambiente para o e-mail pessoal não ir para o repositório público. No terminal do backend, antes do `mvn spring-boot:test-run`:
+
+```powershell
+$env:AJUDANOIS_COORDENADOR = "endereco-do-coordenador@gmail.com"
+```
+
+Pela tela de usuários, o coordenador adiciona os professores e os alunos, e cada um recebe o próprio convite por e-mail.
+
+## E-mails de verdade
+Os e-mails do sistema são os convites de acesso (F09) e de sala (F04) e os avisos do processo seletivo (F02) e dos certificados (F08). Sem configuração, nenhum deles sai, e o log do backend avisa. Para eles chegarem pelo Gmail, crie uma senha de app na conta Google que vai enviar (myaccount.google.com/apppasswords, que exige a verificação em duas etapas) e, no terminal do backend, antes do `mvn spring-boot:test-run`:
+
+```powershell
+$env:AJUDANOIS_EMAIL_USUARIO = "seu-endereco@gmail.com"
+$env:AJUDANOIS_EMAIL_SENHA = "a senha de app de 16 letras"
+```
+
+Outro servidor SMTP pode ser usado com `AJUDANOIS_EMAIL_SERVIDOR` e `AJUDANOIS_EMAIL_PORTA`.

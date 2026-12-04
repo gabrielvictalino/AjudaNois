@@ -23,6 +23,12 @@
 			<version>${project.version}</version>
 		</dependency>
 
+		<!-- Envio real dos e-mails pelo SMTP (EX01) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
+
 		<!-- Leitura do texto do PDF do histórico acadêmico (F03) -->
 		<dependency>
 			<groupId>org.apache.pdfbox</groupId>
