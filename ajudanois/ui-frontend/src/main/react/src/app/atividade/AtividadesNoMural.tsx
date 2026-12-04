@@ -13,6 +13,7 @@ import {
   formatarMomento,
   formatarNumero,
 } from './api';
+import { ComentariosNoCartao, referenciaComentarios } from '../conversa/ComentariosNoCartao';
 
 /**
  * Atividades no mural da sala (F05, RN014): cada uma com a etiqueta do tipo "Atividade" (F01), o
@@ -71,6 +72,10 @@ export function AtividadesNoMural({ sala }: { sala: string }) {
               </Link>
             </div>
           </Card.Body>
+          <ComentariosNoCartao
+            sala={sala}
+            postagem={referenciaComentarios.atividade(atividade.identificador)}
+          />
         </Card>
       ))}
     </>

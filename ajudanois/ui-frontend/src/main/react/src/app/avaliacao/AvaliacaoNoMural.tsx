@@ -11,6 +11,7 @@ import {
   formatarData,
 } from './api';
 import { BadgeSituacaoPostada } from './BadgeSituacaoPostada';
+import { ComentariosNoCartao, referenciaComentarios } from '../conversa/ComentariosNoCartao';
 
 /**
  * Cartão da avaliação postada (F13) no mural da sala (F06), com a etiqueta e a cor do tipo
@@ -66,6 +67,7 @@ export function AvaliacaoNoMural({ sala, aluno }: { sala: string; aluno: boolean
           </Link>
         )}
       </Card.Body>
+      <ComentariosNoCartao sala={sala} postagem={referenciaComentarios.avaliacao(id)} />
     </Card>
   );
 }

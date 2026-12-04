@@ -10,6 +10,7 @@ import {
   consultaChamadasNoMural,
   formatarData,
 } from './api';
+import { ComentariosNoCartao, referenciaComentarios } from '../conversa/ComentariosNoCartao';
 
 /**
  * Chamadas no mural da sala (F11, RN013): cada uma com a etiqueta e a cor do tipo "Chamada" (F01),
@@ -52,6 +53,10 @@ export function ChamadasNoMural({ sala, aluno }: { sala: string; aluno: boolean 
               </Link>
             )}
           </Card.Body>
+          <ComentariosNoCartao
+            sala={sala}
+            postagem={referenciaComentarios.chamada(chamada.identificador)}
+          />
         </Card>
       ))}
     </>

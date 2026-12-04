@@ -9,6 +9,7 @@ import {
 import { caminhoPostagem, formatarDataHora, type PostagemResumo } from './api';
 import { ConteudoPostagem } from './ConteudoPostagem';
 import { EtiquetaPostagem } from './EtiquetaPostagem';
+import { ComentariosNoCartao, referenciaComentarios } from '../conversa/ComentariosNoCartao';
 
 interface Props {
   postagem: PostagemResumo;
@@ -88,6 +89,10 @@ export function CartaoPostagem({ postagem: p, equipe, chamada, abreChamada = fal
           </div>
         )}
       </Card.Body>
+      <ComentariosNoCartao
+        sala={p.sala}
+        postagem={referenciaComentarios.postagem(p.identificador)}
+      />
     </Card>
   );
 }
