@@ -219,6 +219,15 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 				SENHA_INICIAL, "Aluno inicial cadastrado ao criar o site");
 	}
 
+	/**
+	 * Usuário dos dados de teste, já ativo e com a senha {@value #SENHA_INICIAL}. Se ele já existe,
+	 * nada muda.
+	 */
+	public void cadastrarUsuarioTeste(Email email, Autorizacao papel, String nome, Optional<String> matricula) {
+		cadastrarInicial(email, papel, nome, matricula, List.of(), SENHA_INICIAL,
+				"Usuário de teste cadastrado ao criar o site");
+	}
+
 	private void cadastrarInicial(Email email, Autorizacao papel, String nome, Optional<String> matricula,
 			List<String> materias, String senha, String descricao) {
 		if (repositorio.existePorIdentificador(email)) {
