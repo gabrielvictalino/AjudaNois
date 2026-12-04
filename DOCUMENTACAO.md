@@ -68,7 +68,7 @@ Fonte: slides "Trabalho em grupo" da disciplina.
 | Automação dos cenários com Cucumber | Step definitions em Java em cada `dominio-*/src/test/java` ([seção 7](#7-cenários-bdd-e-cucumber)) |
 | Níveis preliminar, estratégico, tático e operacional do DDD | [Seção 3](#3-ddd-os-quatro-níveis) |
 | Arquitetura limpa | Módulos Maven por camada ([seção 4](#4-arquitetura-limpa)) |
-| 4 ou mais padrões entre Iterator, Decorator, Observer, Proxy, Strategy e Template method | Os 6 estão no código ([seção 5](#5-padrões-de-projeto)) |
+| 4 ou mais padrões entre Iterator, Decorator, Observer, Proxy, Strategy e Template method | 5 no código, um por integrante ([seção 5](#5-padrões-de-projeto)) |
 | Persistência com mapeamento objeto-relacional | Entidades `*Jpa` e repositórios Spring Data JPA ([seção 6](#6-persistência-com-mapeamento-objeto-relacional)) |
 | Camada de apresentação web | Backend REST e frontend React ([seção 8](#8-camada-de-apresentação-web)) |
 | IA: declaração de não uso ou entrega das interações | [REGISTRO_IA.md](REGISTRO_IA.md), com o que a IA fez e o que o integrante decidiu em cada commit |
@@ -144,48 +144,48 @@ Os nomes `ui-backend` e `ui-frontend` seguem as convenções do site do D5 (d5.s
 
 ## 5. Padrões de projeto
 
-O professor pede pelo menos 4. O projeto usa os 6.
+O professor pede pelo menos 4. O projeto usa 5, um para cada integrante, dentro de uma funcionalidade dele.
 
-### Iterator
+| Integrante | Padrão | Funcionalidade |
+|---|---|---|
+| Aline | Strategy | F03 - Executar processo seletivo (leitura do histórico em PDF) |
+| Vagner | Iterator | F02 - Gerenciar processo seletivo (perguntas do formulário) |
+| David | Template method | F08 - Certificados de monitoria (PDF do certificado) |
+| Júlia | Proxy | F13 - Avaliação (anonimato) |
+| Gabriel | Observer | F09 - Gerenciamento de usuários (convite de acesso por e-mail) |
 
-Percorre uma coleção sem expor a lista interna.
+### Strategy (Aline, F03)
 
-| Onde | Arquivo |
-|---|---|
-| Perguntas do formulário do processo seletivo (F02 e F03) | [IteradorPerguntas.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/processoseletivo/IteradorPerguntas.java), criado por `Formulario.iterator()` em [Formulario.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/processoseletivo/Formulario.java) |
-| Uso do iterador das perguntas | [ProcessoSeletivoAplicacaoServico.java](ajudanois/aplicacao/src/main/java/br/com/ajudanois/ajudanois/aplicacao/selecao/processoseletivo/ProcessoSeletivoAplicacaoServico.java) e [InscricaoAplicacaoServico.java](ajudanois/aplicacao/src/main/java/br/com/ajudanois/ajudanois/aplicacao/selecao/inscricao/InscricaoAplicacaoServico.java) |
-| Questões da atividade, com o número de cada uma (F05) | [IteradorQuestoes.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/IteradorQuestoes.java), criado por `Atividade.percorrerQuestoes()` |
-
-### Decorator
-
-Acrescenta comportamento ao envio de e-mail sem mudar o notificador.
+O histórico acadêmico em PDF vem em mais de um formato. Cada formato tem a sua extração, e o serviço tenta cada uma sem `if` espalhado.
 
 | Papel no padrão | Arquivo |
 |---|---|
-| Componente | [INotificadorEmail.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/spi/INotificadorEmail.java) |
-| Decorador que manda o e-mail de verdade pelo SMTP (Gmail) e depois o guarda | [NotificadorEmailSmtp.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/comunicacao/notificacao/NotificadorEmailSmtp.java) |
-| Componente concreto (grava no histórico de envios) | [NotificadorEmailHistorico.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/comunicacao/notificacao/NotificadorEmailHistorico.java) |
-| Decorador abstrato | [NotificadorEmailDecorador.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/NotificadorEmailDecorador.java) |
-| Decorador que tenta de novo em caso de falha | [NotificadorEmailComNovaTentativa.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/NotificadorEmailComNovaTentativa.java) |
-| Decorador que registra no log | [NotificadorEmailComRegistro.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/NotificadorEmailComRegistro.java) |
-| Montagem da pilha de decoradores | [NotificacaoConfiguracao.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/comunicacao/notificacao/NotificacaoConfiguracao.java) |
-| Testes | [NotificadorEmailDecoradoresTest.java](ajudanois/dominio-comunicacao/src/test/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/NotificadorEmailDecoradoresTest.java) |
+| Estratégia | [IFormatoHistorico.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/historico/IFormatoHistorico.java) |
+| Estratégias concretas | [FormatoHistoricoAtual.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/historico/FormatoHistoricoAtual.java) e [FormatoHistoricoAnterior.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/historico/FormatoHistoricoAnterior.java) |
+| Contexto que usa as estratégias | [HistoricoAcademicoServico.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/historico/HistoricoAcademicoServico.java) |
 
-### Observer
+### Iterator (Vagner, F02)
 
-Quem gera um evento não conhece quem é avisado. As funcionalidades publicam eventos de domínio, e o ouvinte de e-mail os recebe e manda os e-mails.
+Percorre as perguntas do formulário do processo seletivo sem expor a lista interna.
 
 | Papel no padrão | Arquivo |
 |---|---|
-| Evento (assunto) | [IEventoDominio.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IEventoDominio.java) |
-| Observador | [IOuvinteEvento.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IOuvinteEvento.java) |
-| Publicador (porta e implementação) | [IPublicadorEventos.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IPublicadorEventos.java) e [PublicadorEventos.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/evento/PublicadorEventos.java) |
-| Observador concreto (manda o e-mail) | [OuvinteEventoEmail.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/OuvinteEventoEmail.java) |
-| Quem publica | `ProcessoSeletivoServico` (F02: `ResultadoProcessoSeletivo`, `MonitorAprovado`, `ProcessoSeletivoCancelado`), `UsuarioServico` (F09: `ConviteAcessoEnviado`), `SalaServico` (F04: `ConviteSalaEnviado`), `PostagemServico` (F06: `PostagemPublicada`), `CertificadoServico` (F08: `CertificadoAprovado`, `CertificadoRecusado`, `CertificadoReemitido`, `CertificadoCancelado`) |
+| Iterador | [IteradorPerguntas.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/processoseletivo/IteradorPerguntas.java) |
+| Coleção que cria o iterador | `Formulario.iterator()` em [Formulario.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/processoseletivo/Formulario.java) |
+| Quem percorre | [ProcessoSeletivoAplicacaoServico.java](ajudanois/aplicacao/src/main/java/br/com/ajudanois/ajudanois/aplicacao/selecao/processoseletivo/ProcessoSeletivoAplicacaoServico.java) |
 
-### Proxy
+### Template method (David, F08)
 
-Proxy de proteção do anonimato das avaliações (F13): quem lê recebe a avaliação sem o autor; só o serviço de domínio vê o autor, para o limite mensal e para o aluno mexer nas suas.
+O roteiro do PDF do certificado é fixo na classe-mãe: página em paisagem, título, texto, dados, assinatura e código, sempre nessa ordem. A subclasse preenche cada passo.
+
+| Papel no padrão | Arquivo |
+|---|---|
+| Classe-mãe (roteiro) | [ModeloPdfCertificado.java](ajudanois/dominio-certificacao/src/main/java/br/com/ajudanois/ajudanois/dominio/certificacao/certificado/ModeloPdfCertificado.java) |
+| Subclasse (passos) | [PdfCertificadoPdfBox.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/certificacao/certificado/PdfCertificadoPdfBox.java) |
+
+### Proxy (Júlia, F13)
+
+Proxy de proteção do anonimato das avaliações: quem lê recebe a avaliação sem o autor; só o serviço de domínio vê o autor, para o limite mensal e para o aluno mexer nas suas.
 
 | Papel no padrão | Arquivo |
 |---|---|
@@ -194,24 +194,17 @@ Proxy de proteção do anonimato das avaliações (F13): quem lê recebe a avali
 | Assuntos reais | [AvaliacaoAvulsa.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/avaliacaoavulsa/AvaliacaoAvulsa.java) e [RespostaAvaliacao.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/avaliacaopostada/RespostaAvaliacao.java) |
 | Quem entrega pelo proxy | [AvaliacaoAvulsaServico.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/avaliacaoavulsa/AvaliacaoAvulsaServico.java) e [AvaliacaoPostadaServico.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/avaliacaopostada/AvaliacaoPostadaServico.java) |
 
-### Strategy
+### Observer (Gabriel, F09)
 
-Comportamentos que variam são trocados sem `if` espalhado.
+Quem gera um evento não conhece quem é avisado. Ao adicionar um usuário, a F09 publica o evento `ConviteAcessoEnviado`, e o ouvinte de e-mail o recebe e manda o convite. As outras funcionalidades que mandam e-mail (F02, F04, F06 e F08) só publicam os seus eventos pelo mesmo publicador.
 
-| Onde | Interface (estratégia) | Estratégias concretas |
-|---|---|---|
-| Penalidade por atraso da atividade (F05) | [IPenalidadeAtraso.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/IPenalidadeAtraso.java), escolhida por [TipoPenalidade.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/TipoPenalidade.java) | [SemPenalidade.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/SemPenalidade.java), [PenalidadePorDia.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/PenalidadePorDia.java), [PenalidadeNotaMaxima.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/PenalidadeNotaMaxima.java) |
-| Forma de registro da chamada (F11) | [IRegistroPresenca.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/chamada/IRegistroPresenca.java), escolhida por [FormaRegistro.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/chamada/FormaRegistro.java) | [RegistroPeloLink.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/chamada/RegistroPeloLink.java), [RegistroManual.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/chamada/RegistroManual.java) |
-| Extração do histórico por formato de PDF (F03) | [IFormatoHistorico.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/historico/IFormatoHistorico.java), usada por [HistoricoAcademicoServico.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/historico/HistoricoAcademicoServico.java) | [FormatoHistoricoAtual.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/historico/FormatoHistoricoAtual.java), [FormatoHistoricoAnterior.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/historico/FormatoHistoricoAnterior.java) |
-
-### Template method
-
-O roteiro é fixo na classe-mãe, e as subclasses preenchem os passos.
-
-| Onde | Classe-mãe (roteiro) | Subclasses (passos) |
-|---|---|---|
-| PDF do certificado (F08): página em paisagem, título, texto, dados, assinatura e código, sempre nessa ordem | [ModeloPdfCertificado.java](ajudanois/dominio-certificacao/src/main/java/br/com/ajudanois/ajudanois/dominio/certificacao/certificado/ModeloPdfCertificado.java) | [PdfCertificadoPdfBox.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/certificacao/certificado/PdfCertificadoPdfBox.java) |
-| Ações dos agregados: `incluir`, `alterar` e `excluir` validam e gravam sempre na mesma ordem | `AgregadoServicoAbstrato`, do framework D5 | Os 17 serviços de domínio, que sobrescrevem `validarInclusao`, `validarAlteracao` e `validarExclusao`; por exemplo [MateriaServico.java](ajudanois/dominio-administrativo/src/main/java/br/com/ajudanois/ajudanois/dominio/administrativo/materia/MateriaServico.java) e [ProcessoSeletivoServico.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/processoseletivo/ProcessoSeletivoServico.java) |
+| Papel no padrão | Arquivo |
+|---|---|
+| Evento (assunto) | [IEventoDominio.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IEventoDominio.java) |
+| Observador | [IOuvinteEvento.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IOuvinteEvento.java) |
+| Publicador (porta e implementação) | [IPublicadorEventos.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IPublicadorEventos.java) e [PublicadorEventos.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/evento/PublicadorEventos.java) |
+| Observador concreto (manda o e-mail) | [OuvinteEventoEmail.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/OuvinteEventoEmail.java) |
+| Quem publica na F09 | [UsuarioServico.java](ajudanois/dominio-administrativo/src/main/java/br/com/ajudanois/ajudanois/dominio/administrativo/usuario/UsuarioServico.java) |
 
 ## 6. Persistência com mapeamento objeto-relacional
 

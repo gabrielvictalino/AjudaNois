@@ -74,8 +74,7 @@ public final class EntregaAplicacaoServico extends AgregadoAplicacaoServicoAbstr
 		var aluno = new Pessoa(entrega.getAluno().toString(),
 				nomes.getOrDefault(entrega.getAluno().toString(), entrega.getAluno().toString()));
 		var respostas = new ArrayList<RespostaDetalhe>();
-		for (var iterador = atividade.percorrerQuestoes(); iterador.hasNext();) {
-			var atual = iterador.next();
+		for (var atual : atividade.questoesNumeradas()) {
 			var questao = atual.questao();
 			var resposta = entrega.getRespostas().get(atual.indice());
 			respostas.add(new RespostaDetalhe(atual.numero(), questao.getEnunciado(), questao.getTipo(),

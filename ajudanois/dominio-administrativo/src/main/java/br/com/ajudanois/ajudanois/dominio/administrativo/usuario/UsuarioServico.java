@@ -36,6 +36,11 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 	/** RN008: o login do coordenador inicial. */
 	public static final Email COORDENADOR_INICIAL = new Email("coord@email.com");
 	public static final String SENHA_COORDENADOR_INICIAL = "senha";
+	/** Professor e aluno iniciais, para testar o site sem depender de convites. */
+	public static final Email PROFESSOR_INICIAL = new Email("prof@email.com");
+	public static final Email ALUNO_INICIAL = new Email("aluno@email.com");
+	public static final String MATRICULA_ALUNO_INICIAL = "2024200050";
+	public static final String SENHA_INICIAL = "senha";
 
 	private final ICodificadorSenha codificadorSenha;
 	private final IPublicadorEventos publicador;
@@ -193,14 +198,37 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 	 * ele vão para o endereço definido por quem instala o site. Se ele já existe, nada muda.
 	 */
 	public void cadastrarCoordenadorInicial() {
-		if (repositorio.existePorIdentificador(COORDENADOR_INICIAL)) {
+		cadastrarInicial(COORDENADOR_INICIAL, Autorizacao.COORDENADOR, "Coordenação", Optional.empty(), List.of(),
+				SENHA_COORDENADOR_INICIAL, "Coordenador inicial cadastrado ao criar o site");
+	}
+
+	/**
+	 * O professor inicial ({@link #PROFESSOR_INICIAL}) é cadastrado ao criar o site, já ativo, lecionando
+	 * as matérias informadas. Se ele já existe, nada muda.
+	 */
+	public void cadastrarProfessorInicial(List<String> materias) {
+		cadastrarInicial(PROFESSOR_INICIAL, Autorizacao.PROFESSOR, "Professor", Optional.empty(), materias,
+				SENHA_INICIAL, "Professor inicial cadastrado ao criar o site");
+	}
+
+	/**
+	 * O aluno inicial ({@link #ALUNO_INICIAL}) é cadastrado ao criar o site, já ativo, com a matrícula
+	 * {@value #MATRICULA_ALUNO_INICIAL}. Se ele já existe, nada muda.
+	 */
+	public void cadastrarAlunoInicial() {
+		cadastrarInicial(ALUNO_INICIAL, Autorizacao.ALUNO, "Aluno", Optional.of(MATRICULA_ALUNO_INICIAL), List.of(),
+				SENHA_INICIAL, "Aluno inicial cadastrado ao criar o site");
+	}
+
+	private void cadastrarInicial(Email email, Autorizacao papel, String nome, Optional<String> matricula,
+			List<String> materias, String senha, String descricao) {
+		if (repositorio.existePorIdentificador(email)) {
 			return;
 		}
-		repositorio.incluir(new Usuario(COORDENADOR_INICIAL, Autorizacao.COORDENADOR, SituacaoUsuario.ATIVO,
-				Optional.of("Coordenação"), Optional.empty(), List.of(), Optional.empty(),
-				List.of(new AlteracaoUsuario(LocalDateTime.now(), "Coordenador inicial cadastrado ao criar o site",
-						"sistema"))));
-		repositorio.definirSenha(COORDENADOR_INICIAL, codificadorSenha.codificar(SENHA_COORDENADOR_INICIAL));
+		repositorio.incluir(new Usuario(email, papel, SituacaoUsuario.ATIVO, Optional.of(nome), matricula,
+				List.copyOf(materias), Optional.empty(),
+				List.of(new AlteracaoUsuario(LocalDateTime.now(), descricao, "sistema"))));
+		repositorio.definirSenha(email, codificadorSenha.codificar(senha));
 	}
 
 	private void enviarConvite(Email email, Autorizacao papel, Convite convite) {

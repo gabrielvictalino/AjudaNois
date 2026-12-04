@@ -180,10 +180,9 @@ BoundedContext comunicacao implements comunicacao {
     			void receber(@EventoComEmail evento);
     		}
 
-    		// SPI de envio. O envio simples grava no histórico de envios; o NotificadorEmailSmtp manda pelo
-    		// servidor de e-mail (sem ele configurado, nenhum e-mail sai), e os decoradores
-    		// NotificadorEmailComRegistro (log) e NotificadorEmailComNovaTentativa (nova tentativa em
-    		// caso de falha) se empilham sobre ele (padrão Decorator).
+    		// SPI de envio. Sem servidor de e-mail configurado, só grava no histórico de envios (nenhum
+    		// e-mail sai); com ele, o NotificadorEmailSmtp manda o e-mail, tentando até 3 vezes, registra
+    		// no log e grava no histórico.
     		Service NotificadorEmail {
     			void enviar(@Notificacao notificacao);
     		}

@@ -75,8 +75,7 @@ public final class Entrega implements IAgregado<EntregaIdentificador> {
 		Objects.requireNonNull(agora);
 		Validate.isTrue(respostas.size() == atividade.quantidadeQuestoes(), RESPONDA_TODAS);
 		var normalizadas = new ArrayList<RespostaQuestao>();
-		for (var iterador = atividade.percorrerQuestoes(); iterador.hasNext();) {
-			var atual = iterador.next();
+		for (var atual : atividade.questoesNumeradas()) {
 			var resposta = Objects.requireNonNull(respostas.get(atual.indice()), RESPONDA_TODAS);
 			normalizadas.add(normalizar(atual.questao(), atual.numero(), resposta));
 		}

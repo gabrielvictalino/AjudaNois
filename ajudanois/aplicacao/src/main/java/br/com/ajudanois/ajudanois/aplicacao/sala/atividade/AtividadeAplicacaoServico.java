@@ -92,8 +92,7 @@ public final class AtividadeAplicacaoServico extends AgregadoAplicacaoServicoAbs
 
 	private static List<QuestaoDetalhe> questoes(Atividade atividade, boolean comGabarito) {
 		var questoes = new ArrayList<QuestaoDetalhe>();
-		for (var iterador = atividade.percorrerQuestoes(); iterador.hasNext();) {
-			var atual = iterador.next();
+		for (var atual : atividade.questoesNumeradas()) {
 			var questao = atual.questao();
 			questoes.add(new QuestaoDetalhe(atual.numero(), questao.getEnunciado(), questao.getTipo(),
 					questao.getPontos(), questao.getOpcoes(), comGabarito ? questao.getGabarito() : Set.of()));
@@ -223,8 +222,7 @@ public final class AtividadeAplicacaoServico extends AgregadoAplicacaoServicoAbs
 						.divide(BigDecimal.valueOf(notas.size()), 2, RoundingMode.HALF_UP));
 
 		var acertos = new ArrayList<AcertoQuestao>();
-		for (var iterador = atividade.percorrerQuestoes(); iterador.hasNext();) {
-			var atual = iterador.next();
+		for (var atual : atividade.questoesNumeradas()) {
 			if (!atual.questao().deMarcar()) {
 				continue;
 			}

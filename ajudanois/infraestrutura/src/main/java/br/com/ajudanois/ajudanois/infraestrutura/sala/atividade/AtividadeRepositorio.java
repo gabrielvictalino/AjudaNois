@@ -49,8 +49,7 @@ public class AtividadeRepositorio
 		var identificador = agregado.getIdentificador().map(this::paraIdentificadorJpa).orElse(null);
 		var questoes = new ArrayList<QuestaoJpa>();
 		var opcoes = new ArrayList<OpcaoJpa>();
-		for (var iterador = agregado.percorrerQuestoes(); iterador.hasNext();) {
-			var atual = iterador.next();
+		for (var atual : agregado.questoesNumeradas()) {
 			var questao = atual.questao();
 			questoes.add(new QuestaoJpa(questao.getEnunciado(), questao.getTipo(), questao.getPontos()));
 			for (var indice = 0; indice < questao.getOpcoes().size(); indice++) {

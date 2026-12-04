@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -86,9 +87,13 @@ public final class Atividade implements IAgregado<AtividadeIdentificador> {
 				novoAtraso, publicadaEm, Optional.of(agora));
 	}
 
-	/** Percorre as questões na ordem, com o número de cada uma (Iterator). */
-	public IteradorQuestoes percorrerQuestoes() {
-		return new IteradorQuestoes(questoes);
+	/** As questões na ordem, com o número de cada uma. */
+	public List<QuestaoNumerada> questoesNumeradas() {
+		var numeradas = new ArrayList<QuestaoNumerada>();
+		for (var indice = 0; indice < questoes.size(); indice++) {
+			numeradas.add(new QuestaoNumerada(indice, questoes.get(indice)));
+		}
+		return List.copyOf(numeradas);
 	}
 
 	public int quantidadeQuestoes() {

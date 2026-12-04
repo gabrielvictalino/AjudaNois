@@ -7,10 +7,9 @@ import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.spi.INotificac
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.spi.INotificadorEmail;
 
 /**
- * Componente concreto do padrão Decorator: grava cada e-mail enviado no histórico de envios
- * (tabela COM_NOTIFICACAO). Não há tela que o mostre: o site não tem central de notificações. O
- * envio de verdade fica no decorador {@link NotificadorEmailSmtp}, quando o servidor de e-mail está
- * configurado.
+ * Grava cada e-mail no histórico de envios (tabela COM_NOTIFICACAO). Não há tela que o mostre: o site
+ * não tem central de notificações. Sem servidor de e-mail configurado, é só isso que acontece; com
+ * ele, o {@link NotificadorEmailSmtp} manda o e-mail e depois grava aqui.
  */
 public class NotificadorEmailHistorico implements INotificadorEmail {
 	private final INotificacaoRepositorio historico;

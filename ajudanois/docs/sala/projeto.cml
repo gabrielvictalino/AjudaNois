@@ -206,7 +206,7 @@ BoundedContext sala implements sala {
     			String instrucoes nullable
     			// Na publicação, depois de agora; na edição, pelo menos 1 hora depois de agora (RN018).
     			DateTime prazo
-    			// De 1 a 50, percorridas pelo IteradorQuestoes (Iterator) (RN002).
+    			// De 1 a 50, na ordem (RN002).
     			-List<Questao> questoes
     			-RegraAtraso atraso
     			DateTime publicadaEm
@@ -215,7 +215,7 @@ BoundedContext sala implements sala {
     			// publicar é estático.
     			def @Atividade publicar(@SalaIdentificador sala, String titulo, String instrucoes, DateTime prazo, List<@Questao> questoes, @RegraAtraso atraso, @Email autor, DateTime agora);
     			def @Atividade editada(String titulo, String instrucoes, DateTime prazo, List<@Questao> questoes, @RegraAtraso atraso, DateTime agora);
-    			def @IteradorQuestoes percorrerQuestoes();
+    			def List<@QuestaoNumerada> questoesNumeradas();
     			def BigDecimal totalPontos();
     			def boolean correcaoAutomatica();
     			// O atraso é sempre pelo prazo atual (RN018).
@@ -264,15 +264,15 @@ BoundedContext sala implements sala {
     			def BigDecimal pontosPeloGabarito(Set<Integer> marcadas);
     		}
 
-    		// Iterator das questões, com a posição de cada uma (RN002).
-    		ValueObject IteradorQuestoes {
-    			int proxima
+    		// A questão com a posição dela na atividade, começando em 0 (RN002).
+    		ValueObject QuestaoNumerada {
+    			int indice
+    			-Questao questao
 
-    			def boolean hasNext();
-    			def @Questao next();
+    			def int numero();
     		}
 
-    		// Cada penalidade entrega a sua estratégia (IPenalidadeAtraso) (RN015).
+    		// Penalidade das entregas atrasadas; o cálculo fica em RegraAtraso.aplicar (RN015).
     		enum TipoPenalidade {
     			NENHUMA, PERCENTUAL_POR_DIA, NOTA_MAXIMA
     		}
@@ -299,21 +299,6 @@ BoundedContext sala implements sala {
     			BigDecimal desconto
     			BigDecimal valor
     			long diasAtraso
-    		}
-
-    		// Strategy (IPenalidadeAtraso): a entrega atrasada vale a nota normal.
-    		Service SemPenalidade {
-    			BigDecimal aplicar(BigDecimal nota, long diasAtraso, @RegraAtraso regra);
-    		}
-
-    		// Strategy (IPenalidadeAtraso): nota × (1 − percentual × dias), nunca abaixo de zero.
-    		Service PenalidadePorDia {
-    			BigDecimal aplicar(BigDecimal nota, long diasAtraso, @RegraAtraso regra);
-    		}
-
-    		// Strategy (IPenalidadeAtraso): no máximo a nota fixa.
-    		Service PenalidadeNotaMaxima {
-    			BigDecimal aplicar(BigDecimal nota, long diasAtraso, @RegraAtraso regra);
     		}
 
     		// Avisa os alunos da sala por e-mail (EX01); implementa EventoComEmail.
@@ -497,7 +482,7 @@ BoundedContext sala implements sala {
     			String valor
     		}
 
-    		// Cada forma entrega a sua estratégia (RegistroPeloLink ou RegistroManual); não muda
+    		// Só a chamada pelo link tem link e deixa o aluno marcar a própria presença; não muda
     		// depois de aberta (RN014).
     		enum FormaRegistro {
     			PELO_LINK, MANUAL
@@ -523,23 +508,6 @@ BoundedContext sala implements sala {
     			int chamadas
 
     			def int percentual();
-    		}
-
-    		// Strategy (IRegistroPresenca): chamada pelo link, que gera o link e deixa o aluno marcar
-    		// a própria presença (RN003 a RN005).
-    		Service RegistroPeloLink {
-    			@CodigoPresenca gerarCodigo();
-    			void validarCodigo(@CodigoPresenca codigo);
-    			void validarPresencaDoAluno();
-    			boolean alunoMarcaPresenca();
-    		}
-
-    		// Strategy (IRegistroPresenca): chamada manual, sem link; só quem gerencia marca (RN014).
-    		Service RegistroManual {
-    			@CodigoPresenca gerarCodigo();
-    			void validarCodigo(@CodigoPresenca codigo);
-    			void validarPresencaDoAluno();
-    			boolean alunoMarcaPresenca();
     		}
 
     		Service ChamadaServico {

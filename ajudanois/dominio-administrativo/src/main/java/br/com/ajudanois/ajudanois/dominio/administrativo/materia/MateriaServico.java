@@ -2,10 +2,12 @@ package br.com.ajudanois.ajudanois.dominio.administrativo.materia;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 import org.apache.commons.lang3.Validate;
 
 import br.com.ajudanois.ajudanois.dominio.Autorizacao;
+import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.spi.IMateriaRepositorio;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
@@ -94,5 +96,20 @@ public final class MateriaServico
 		validarAutorizacao(Optional.of(identificador), MateriaAutorizacoes::getDesarquivar);
 		validarExistencia(identificador);
 		repositorio.alterar(repositorio.buscarPorIdentificador(identificador).desarquivar());
+	}
+
+	/**
+	 * Cadastra, ao criar o site, as {@link MateriasIniciais} que ainda não existem, com o professor
+	 * inicial lecionando todas (RN011). As que já existem ficam como estão.
+	 */
+	public void cadastrarMateriasIniciais(Email professor) {
+		Objects.requireNonNull(professor);
+		for (var inicial : MateriasIniciais.TODAS) {
+			var codigo = new MateriaCodigo(inicial.codigo());
+			if (!repositorio.existePorCodigo(codigo, Optional.empty())) {
+				repositorio.incluir(new Materia(Optional.empty(), codigo, inicial.nome(), Optional.empty(),
+						Set.of(professor), Optional.of(false)));
+			}
+		}
 	}
 }

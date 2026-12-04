@@ -677,8 +677,8 @@ O coordenador remove o acesso de um usuário, com confirmação. A pessoa não c
 #### RN007 - Sempre um coordenador
 O sistema precisa ter sempre pelo menos um coordenador ativo. O último coordenador ativo não pode ser removido. Nenhum coordenador remove a si mesmo.
 
-#### RN008 - Coordenador inicial
-Ao criar o site, o sistema cadastra o coordenador inicial, já ativo, com o e-mail coord@email.com e a senha "senha". Os e-mails enviados a ele vão para a caixa de e-mail real definida por quem instala o site. A partir dele, os demais usuários são cadastrados pela tela.
+#### RN008 - Usuários iniciais
+Ao criar o site, o sistema cadastra três usuários iniciais, já ativos e com a senha "senha": o coordenador coord@email.com, o professor prof@email.com, que leciona todas as matérias iniciais (F10), e o aluno aluno@email.com, com a matrícula 2024200050. Os e-mails enviados ao coordenador vão para a caixa de e-mail real definida por quem instala o site. A partir deles, os demais usuários são cadastrados pela tela.
 
 #### RN009 - Busca e filtros
 A lista de usuários pode ser buscada por nome, e-mail ou matrícula e filtrada por papel e por situação.
@@ -692,7 +692,7 @@ O coordenador gerencia as matérias que cada professor leciona, adicionando ou r
 ---
 
 ## F10 - Gerenciamento de matérias
-A coordenação cadastra as matérias usadas em todo o sistema: nas salas (F04), nos processos seletivos (F02), no histórico acadêmico (F03) e nas matérias que cada professor leciona (F09). Uma matéria que não é mais oferecida pode ser arquivada: as salas que já existem continuam ligadas a ela e funcionando, mas não é possível criar novas salas nem novos processos seletivos com ela. Ao criar ou editar uma matéria, o coordenador escolhe os professores que a lecionam, e toda matéria tem sempre pelo menos um professor.
+A coordenação cadastra as matérias usadas em todo o sistema: nas salas (F04), nos processos seletivos (F02), no histórico acadêmico (F03) e nas matérias que cada professor leciona (F09). Uma matéria que não é mais oferecida pode ser arquivada: as salas que já existem continuam ligadas a ela e funcionando, mas não é possível criar novas salas nem novos processos seletivos com ela. Ao criar ou editar uma matéria, o coordenador escolhe os professores que a lecionam, e toda matéria tem sempre pelo menos um professor. Ao criar o site, o sistema já cadastra as 45 matérias da grade do Bacharelado em Ciência da Computação, com o professor inicial (F09, RN008) lecionando todas.
 
 **Complexidade:** Média.
 

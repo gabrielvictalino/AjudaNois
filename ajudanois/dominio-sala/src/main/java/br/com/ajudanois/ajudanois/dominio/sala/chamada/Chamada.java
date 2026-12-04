@@ -31,6 +31,9 @@ public final class Chamada implements IAgregado<ChamadaIdentificador> {
 	public static final int LIMITE_MINIMO_HORAS = 1;
 	public static final int LIMITE_MAXIMO_HORAS = 24;
 
+	public static final String SEM_LINK = "A chamada pelo link precisa ter o link de presença";
+	public static final String COM_LINK = "A chamada manual não tem link de presença";
+	public static final String SOMENTE_MANUAL = "Nesta chamada a presença é marcada pelo monitor ou pelo professor";
 	public static final String TITULO_EM_BRANCO = "Informe o título da chamada";
 	public static final String TITULO_LONGO = "O título da chamada tem no máximo " + TITULO_TAMANHO + " caracteres";
 	public static final String LIMITE_FORA = "O tempo limite da chamada vai de " + LIMITE_MINIMO_HORAS + " a "
@@ -73,7 +76,7 @@ public final class Chamada implements IAgregado<ChamadaIdentificador> {
 				horas >= LIMITE_MINIMO_HORAS && horas <= LIMITE_MAXIMO_HORAS, LIMITE_FORA));
 		this.codigo = Objects.requireNonNull(codigo);
 		// RN003 e RN014: só a chamada pelo link tem link.
-		forma.estrategia().validarCodigo(codigo);
+		Validate.isTrue(forma.temLink() == codigo.isPresent(), forma.temLink() ? SEM_LINK : COM_LINK);
 		this.abertaPor = Objects.requireNonNull(abertaPor);
 		this.abertaEm = Objects.requireNonNull(abertaEm);
 		// RN002: a data é o dia da abertura.
@@ -109,8 +112,9 @@ public final class Chamada implements IAgregado<ChamadaIdentificador> {
 			Supplier<CodigoPresenca> gerador, Optional<PostagemIdentificador> aula) {
 		Objects.requireNonNull(forma);
 		Objects.requireNonNull(agora);
+		Objects.requireNonNull(gerador);
 		return new Chamada(Optional.empty(), sala, titulo, agora.toLocalDate(), forma, limiteHoras,
-				forma.estrategia().gerarCodigo(gerador), abertaPor, agora, Optional.empty(), false, alunos, List.of(),
+				forma.temLink() ? Optional.of(Objects.requireNonNull(gerador.get())) : Optional.empty(), abertaPor, agora, Optional.empty(), false, alunos, List.of(),
 				aula);
 	}
 
@@ -166,7 +170,7 @@ public final class Chamada implements IAgregado<ChamadaIdentificador> {
 
 	/** Se o botão "Estou presente" aparece para os alunos (RN013 e RN014). */
 	public boolean alunoMarcaPresenca(LocalDateTime agora) {
-		return forma.estrategia().alunoMarcaPresenca() && abertaEm(agora);
+		return forma.temLink() && abertaEm(agora);
 	}
 
 	/** Edição: só o título muda (RN001). */
@@ -181,7 +185,7 @@ public final class Chamada implements IAgregado<ChamadaIdentificador> {
 	 */
 	public Chamada marcarPeloLink(Email aluno, LocalDateTime agora) {
 		validarNaoCancelada();
-		forma.estrategia().validarPresencaDoAluno();
+		Validate.validState(forma.temLink(), SOMENTE_MANUAL);
 		Validate.validState(abertaEm(agora), ENCERRADA);
 		Validate.validState(!presente(aluno), JA_PRESENTE_LINK);
 		return comPresenca(Presenca.peloLink(aluno, agora));

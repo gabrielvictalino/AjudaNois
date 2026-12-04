@@ -1,6 +1,7 @@
 package br.com.ajudanois.ajudanois.dominio.sala.atividade;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
@@ -58,11 +59,23 @@ public record RegraAtraso(boolean aceita, TipoPenalidade penalidade, Optional<In
 		return new RegraAtraso(false, TipoPenalidade.NENHUMA, Optional.empty(), Optional.empty(), Optional.empty());
 	}
 
-	/** RN015: a nota final da entrega atrasada, pela estratégia da penalidade. */
+	/**
+	 * RN015: a nota final da entrega atrasada, de 0 a 10. Sem penalidade vale a nota normal; por dia, a
+	 * nota perde o percentual a cada dia de atraso, nunca abaixo de zero; com nota máxima, vale no
+	 * máximo a nota fixa.
+	 */
 	public BigDecimal aplicar(BigDecimal nota, long diasAtraso) {
 		Objects.requireNonNull(nota);
 		Validate.isTrue(diasAtraso > 0, "A penalidade só vale para entregas atrasadas");
-		return penalidade.estrategia().aplicar(nota, diasAtraso, this);
+		return switch (penalidade) {
+			case NENHUMA -> nota;
+			case PERCENTUAL_POR_DIA -> {
+				var perda = BigDecimal.valueOf(percentualPorDia.orElseThrow()).multiply(BigDecimal.valueOf(diasAtraso));
+				var fator = BigDecimal.valueOf(100).subtract(perda).max(BigDecimal.ZERO);
+				yield nota.multiply(fator).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+			}
+			case NOTA_MAXIMA -> nota.min(notaMaxima.orElseThrow());
+		};
 	}
 
 	/** RN017: as regras que ficam bloqueadas depois da primeira entrega atrasada (todas, menos o prazo final). */

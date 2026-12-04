@@ -1,19 +1,13 @@
 package br.com.ajudanois.ajudanois.dominio.sala.chamada;
 
 /**
- * Forma de registro escolhida ao abrir a chamada (RN014), que não muda depois. Cada forma entrega a
- * sua estratégia ({@link IRegistroPresenca}).
+ * Forma de registro escolhida ao abrir a chamada (RN014), que não muda depois. Só a chamada pelo
+ * link tem link de presença, e só nela o próprio aluno marca a presença.
  */
 public enum FormaRegistro {
-	PELO_LINK(new RegistroPeloLink()), MANUAL(new RegistroManual());
+	PELO_LINK, MANUAL;
 
-	private final IRegistroPresenca estrategia;
-
-	FormaRegistro(IRegistroPresenca estrategia) {
-		this.estrategia = estrategia;
-	}
-
-	public IRegistroPresenca estrategia() {
-		return estrategia;
+	public boolean temLink() {
+		return this == PELO_LINK;
 	}
 }

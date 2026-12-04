@@ -12,8 +12,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.UsuarioServico;
-import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificadorEmailComNovaTentativa;
-import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.NotificadorEmailComRegistro;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.OuvinteEventoEmail;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.spi.INotificacaoRepositorio;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.notificacao.spi.INotificadorEmail;
@@ -23,9 +21,8 @@ import br.com.ajudanois.ajudanois.infraestrutura.evento.PublicadorEventos;
 
 /**
  * Monta as peças dos avisos por e-mail (F02, F08 e F09) que o D5 não registra sozinho: o publicador de eventos (Observer), com
- * todos os ouvintes do contexto, e o notificador de e-mail (Decorator), com o registro em log por
- * fora, as novas tentativas no meio, o envio pelo SMTP (quando configurado) e o histórico de envios por
- * dentro.
+ * todos os ouvintes do contexto, e o notificador de e-mail, que manda pelo SMTP (quando configurado)
+ * e grava o histórico de envios.
  *
  * <p>O envio real fica ligado quando as variáveis de ambiente {@code AJUDANOIS_EMAIL_USUARIO} e
  * {@code AJUDANOIS_EMAIL_SENHA} estão definidas: o usuário é o endereço que envia, e a senha, a
@@ -37,9 +34,6 @@ import br.com.ajudanois.ajudanois.infraestrutura.evento.PublicadorEventos;
  */
 @Configuration
 public class NotificacaoConfiguracao {
-	/** Quantas vezes o envio é tentado antes de desistir. */
-	static final int TENTATIVAS_ENVIO = 3;
-
 	private static final Logger LOG = LoggerFactory.getLogger(NotificacaoConfiguracao.class);
 
 	@Bean
@@ -54,17 +48,16 @@ public class NotificacaoConfiguracao {
 			@Value("${AJUDANOIS_EMAIL_PORTA:587}") int porta,
 			@Value("${AJUDANOIS_SITE:http://localhost:4200}") String site,
 			@Value("${AJUDANOIS_COORDENADOR:}") String coordenador) {
-		INotificadorEmail envio = new NotificadorEmailHistorico(historico);
+		var envio = new NotificadorEmailHistorico(historico);
 		if (!usuario.isBlank() && !senha.isBlank()) {
 			// coord@email.com não existe: os e-mails dele vão para AJUDANOIS_COORDENADOR.
 			var entregaEm = coordenador.isBlank() ? Map.<String, String>of()
 					: Map.of(UsuarioServico.COORDENADOR_INICIAL.toString(), coordenador.trim());
-			envio = new NotificadorEmailSmtp(envio, servidorSmtp(servidor, porta, usuario, senha), usuario, site,
+			return new NotificadorEmailSmtp(envio, servidorSmtp(servidor, porta, usuario, senha), usuario, site,
 					entregaEm);
-		} else {
-			LOG.warn("AJUDANOIS_EMAIL_USUARIO e AJUDANOIS_EMAIL_SENHA não foram definidas: nenhum e-mail vai sair.");
 		}
-		return new NotificadorEmailComRegistro(new NotificadorEmailComNovaTentativa(envio, TENTATIVAS_ENVIO));
+		LOG.warn("AJUDANOIS_EMAIL_USUARIO e AJUDANOIS_EMAIL_SENHA não foram definidas: nenhum e-mail vai sair.");
+		return envio;
 	}
 
 	private static JavaMailSenderImpl servidorSmtp(String servidor, int porta, String usuario, String senha) {

@@ -27,12 +27,14 @@ Em outro terminal, execute o frontend dentro da pasta `ajudanois/ui-frontend/src
 
 Para acessar o sistema, visite o endereço http://localhost:4200. O banco é o H2, guardado no arquivo `~/ajudanois-dados/ajudanois.mv.db` (fora do repositório), então os dados continuam depois de reiniciar o backend. Outro caminho pode ser usado com `AJUDANOIS_BANCO`.
 
-## Coordenador inicial
-O site não vem com dados de exemplo. Ao subir o backend pela primeira vez, ele cadastra o coordenador inicial (F09, RN008), já ativo:
+## Usuários e matérias iniciais
+Ao subir o backend pela primeira vez, ele cadastra os usuários iniciais (F09, RN008), já ativos, e as 45 matérias da grade de Ciência da Computação (F10), todas lecionadas pelo professor inicial:
 
-| E-mail | Senha |
-|---|---|
-| coord@email.com | senha |
+| Papel | E-mail | Senha |
+|---|---|---|
+| Coordenador | coord@email.com | senha |
+| Professor | prof@email.com | senha |
+| Aluno (matrícula 2024200050) | aluno@email.com | senha |
 
 O endereço coord@email.com não existe. Os e-mails enviados a ele vão para a caixa real de quem coordena, que fica numa variável de ambiente para o e-mail pessoal não ir para o repositório público. No terminal do backend, antes do `mvn spring-boot:test-run`:
 

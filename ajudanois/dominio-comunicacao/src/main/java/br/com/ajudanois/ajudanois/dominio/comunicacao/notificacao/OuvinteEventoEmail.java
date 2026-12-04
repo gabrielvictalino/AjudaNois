@@ -36,8 +36,8 @@ public final class OuvinteEventoEmail implements IOuvinteEvento<IEventoComEmail>
 			try {
 				notificador.enviar(notificacao);
 			} catch (RuntimeException falha) {
-				// A falha no e-mail não desfaz a ação de quem publicou o evento; o decorador de
-				// registro já guardou a falha no log.
+				// A falha no e-mail não desfaz a ação de quem publicou o evento; o notificador já
+				// guardou a falha no log.
 				REGISTRO.log(Level.WARNING, "E-mail não enviado para {0}", destinatario);
 			}
 		}
