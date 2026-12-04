@@ -22,6 +22,14 @@ Este projeto tem a seguinte divisão de funcionalidades:
 | Vagner | [F02 - Gerenciar processo seletivo](ajudanois/docs/selecao/funcionalidades/F02.md) | Difícil |
 | Vagner | [F05 - Atividades](ajudanois/docs/sala/funcionalidades/F05.md) | Difícil |
 
+Cada integrante tem também um documento no Google Docs com as suas funcionalidades:
+
+- [Funcionalidades de Júlia](https://docs.google.com/document/d/1Evfd3VkcjGCK-ymhoXcf6OuU2TA3nmxDPbySZfj2Cho/edit)
+- [Funcionalidades de David](https://docs.google.com/document/d/1Y2W39CFyfOKObvCJFbh5eun2T5BJwciqM4Obf_wpJ3M/edit)
+- [Funcionalidades de Aline](https://docs.google.com/document/d/1UdssXy--2jsugOpTaSwagbjAR-v1iK1F0oNVOXyjdko/edit)
+- [Funcionalidades de Gabriel](https://docs.google.com/document/d/1QBoAATyl43c6waZ9o-q1ZxzjN88eUTiHoA8no6I1Tew/edit)
+- [Funcionalidades de Vagner](https://docs.google.com/document/d/1Jx6m8YjiG3cwRD5UWBSJL9XjA_Nm6Y94RKAtwesPMLo/edit)
+
 Cada funcionalidade está descrita na pasta `funcionalidades` do seu subdomínio, dentro de `ajudanois/docs/` (os links da tabela levam a elas). As regras de negócio de todas estão reunidas no [funcionalidades_oficiais.md](funcionalidades_oficiais.md).
 
 ## Padrões de projeto
