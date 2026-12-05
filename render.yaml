@@ -1,0 +1,20 @@
+# Blueprint do Render: o AjudaNois no ar a partir da branch producao.
+services:
+  - type: web
+    name: ajudanois
+    runtime: docker
+    plan: free
+    branch: producao
+    rootDir: ajudanois
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      # Conta que envia os e-mails e a senha de app dela: preencha no painel do Render, nunca aqui.
+      - key: AJUDANOIS_EMAIL_USUARIO
+        sync: false
+      - key: AJUDANOIS_EMAIL_SENHA
+        sync: false
+      # true cria os usuários e dados de teste quando o banco está vazio.
+      - key: AJUDANOIS_DADOS_TESTE
+        value: "true"

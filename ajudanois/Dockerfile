@@ -1,0 +1,22 @@
+# Imagem do AjudaNois para o Render: o frontend é compilado e entregue pelo próprio backend.
+
+FROM node:24-alpine AS frontend
+WORKDIR /frontend
+COPY ui-frontend/src/main/react/package.json ui-frontend/src/main/react/package-lock.json ./
+RUN npm ci
+COPY ui-frontend/src/main/react/ ./
+RUN npm run build
+
+FROM maven:3.9-eclipse-temurin-25 AS backend
+WORKDIR /app
+COPY . .
+COPY --from=frontend /frontend/dist ui-backend/src/main/resources/static
+RUN mvn -B -q -pl ui-backend -am package -DskipTests
+
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY --from=backend /app/ui-backend/target/ajudanois-ui-backend-*.jar app.jar
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
+EXPOSE 8080
+# Os links dos e-mails usam o endereço que o Render dá ao serviço, se AJUDANOIS_SITE não vier definida.
+CMD ["sh", "-c", "if [ -z \"$AJUDANOIS_SITE\" ] && [ -n \"$RENDER_EXTERNAL_URL\" ]; then export AJUDANOIS_SITE=\"$RENDER_EXTERNAL_URL\"; fi; exec java -Dserver.port=${PORT:-8080} -jar app.jar"]

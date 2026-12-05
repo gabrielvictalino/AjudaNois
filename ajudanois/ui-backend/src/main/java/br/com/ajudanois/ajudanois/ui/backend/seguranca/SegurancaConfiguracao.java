@@ -25,6 +25,9 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 	@Override
 	protected void autorizar(
 			AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorizacao) {
+		// As telas do frontend, entregues pelo próprio backend quando o sistema está no ar.
+		autorizacao.requestMatchers(requisicao -> !requisicao.getRequestURI().startsWith("/" + Backend.PREFIXO))
+				.permitAll();
 		// Primeiro acesso pelo link do convite: a pessoa ainda não tem senha (F09, RN004).
 		autorizacao.requestMatchers("/" + Backend.PREFIXO + PrimeiroAcessoControlador.CAMINHO + "/**").permitAll();
 		// Verificação pública do certificado pelo código (F08, RN015).
