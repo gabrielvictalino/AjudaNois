@@ -40,7 +40,6 @@ export function ItemMensagem({
       {primeiraNaoLida && (
         <div
           className="d-flex align-items-center gap-2 my-2 text-primary small"
-          id="primeira-nao-lida"
         >
           <hr className="flex-grow-1 my-0" /> Mensagens novas <hr className="flex-grow-1 my-0" />
         </div>

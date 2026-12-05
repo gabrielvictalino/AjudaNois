@@ -62,7 +62,7 @@ function Comentarios({ sala, postagem }: Props) {
   }
   return (
     <div className="mt-3">
-      <PainelConversa conversa={data} />
+      <PainelConversa key={data.identificador} conversa={data} />
     </div>
   );
 }

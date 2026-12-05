@@ -32,13 +32,13 @@ export function PainelConversa({ conversa }: { conversa: Conversa }) {
   useEffect(() => {
     const alvo =
       (hash && document.getElementById(hash.slice(1))) ||
-      document.getElementById('primeira-nao-lida') ||
+      document.getElementById(`mensagem-${conversa.primeiraNaoLida}`) ||
       document.getElementById(`mensagem-${conversa.mensagens.at(-1)?.identificador}`);
     alvo?.scrollIntoView?.({ block: 'center' });
     if (conversa.primeiraNaoLida) {
-      void marcarComoLida(conversa.identificador).then(() =>
-        clienteConsultas.invalidateQueries({ queryKey: [...chaveConversas, 'pesquisa'] }),
-      );
+      void marcarComoLida(conversa.identificador)
+        .then(() => clienteConsultas.invalidateQueries({ queryKey: [...chaveConversas, 'pesquisa'] }))
+        .catch((erro) => publicar('erro', mensagemErro(erro)));
     }
     // Só ao abrir a conversa.
     // eslint-disable-next-line react-hooks/exhaustive-deps

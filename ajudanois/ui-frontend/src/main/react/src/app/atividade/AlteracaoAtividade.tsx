@@ -7,7 +7,6 @@ import {
   dadosDosCampos,
   FormularioAtividade,
   questoesDosCampos,
-  regraDosCampos,
 } from './FormularioAtividade';
 import { Voltar } from './Voltar';
 
@@ -48,10 +47,13 @@ export function AlteracaoAtividade() {
           const dados = dadosDosCampos(campos);
           salvar.mutate({
             ...dados,
+            prazo: campos.prazo === inicial.prazo ? edicao.prazo : dados.prazo,
             questoes: edicao.questoesBloqueadas ? questoesDosCampos(inicial) : dados.questoes,
-            atraso: edicao.regrasBloqueadas
-              ? { ...regraDosCampos(inicial), prazoFinal: dados.atraso.prazoFinal ?? null }
-              : dados.atraso,
+            atraso: {
+              ...(edicao.regrasBloqueadas ? edicao.atraso : dados.atraso),
+              prazoFinal: (edicao.regrasBloqueadas || dados.atraso.aceita) && campos.prazoFinal === inicial.prazoFinal
+                ? edicao.atraso.prazoFinal : (edicao.regrasBloqueadas ? campos.prazoFinal || null : dados.atraso.prazoFinal),
+            },
           });
         }}
       />

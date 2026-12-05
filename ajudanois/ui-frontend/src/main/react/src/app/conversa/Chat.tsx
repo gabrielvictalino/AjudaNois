@@ -5,5 +5,5 @@ import { PainelConversa } from './PainelConversa';
 /** RN004: as mensagens do chat da sala. */
 export function Chat({ sala }: { sala: string }) {
   const { data: conversa } = useSuspenseQuery(consultaChatSala(sala));
-  return <PainelConversa conversa={conversa} />;
+  return <PainelConversa key={conversa.identificador} conversa={conversa} />;
 }
