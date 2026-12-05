@@ -85,7 +85,7 @@ sai.forEach(c=>{if(profsAtivos(c).length<=1)prob.push(`${nomeMat(c)}: ninguém m
 if(prob.length){S.err={edit:prob.join(' ')};render();return}u.mats=sel;S.edit=null;aviso(`Matérias de ${u.nome} atualizadas.`)}
 if(a==='remover'){if(u.papel==='Professor'){const so=u.mats.filter(c=>profsAtivos(c).length<=1);if(so.length){aviso(`Ninguém mais leciona ${so.map(nomeMat).join(', ')} além de ${u.nome}. Aloque outro professor antes de remover.`,1);return}}if(u.papel==='Coordenador'&&U.filter(x=>x.papel==='Coordenador'&&x.st==='Ativo').length<=1){aviso('O último coordenador ativo não pode ser removido.',1);return}S.conf=u.email;S.edit=null}
 if(a==='cancrem')S.conf=null;
-if(a==='confrem'){u.st='Removido';S.conf=null;aviso(`Acesso de ${u.nome} removido. O histórico foi preservado.`,2)}
+if(a==='confrem'){u.st='Removido';u.mats=[];S.conf=null;aviso(`Acesso de ${u.nome} removido. Saiu das salas e das matérias que lecionava; o histórico foi preservado.`,2)}
 if(a==='readicionar'){u.st='Convite pendente';u.conv='30/10/2026';aviso(`${u.nome} adicionado de novo como ${u.papel}. Um novo convite foi enviado; ao criar a senha, a pessoa recupera o histórico.`)}
 if(a==='abrirconvite'){S.convite={passo:'senha',email:$('cU').value};S.err={}}
 if(a==='voltarconvite'){S.convite={passo:'abrir',email:''};S.err={}}
