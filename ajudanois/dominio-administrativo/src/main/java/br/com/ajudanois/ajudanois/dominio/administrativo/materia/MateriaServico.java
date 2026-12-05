@@ -22,6 +22,7 @@ public final class MateriaServico
 	public static final String CODIGO_EM_USO = "O código não pode ser alterado porque a matéria já é usada por salas ou processos seletivos";
 	public static final String EXCLUSAO_EM_USO = "A matéria já foi usada por salas ou processos seletivos: ela só pode ser arquivada";
 	public static final String RETIRADA_PROFESSOR_MODELO = "%s não pode ser retirado da matéria porque participa das salas ativas: %s";
+	public static final String PROFESSORES_ARQUIVADA = "Os professores de uma matéria arquivada não podem ser alterados";
 	public static final String ARQUIVAMENTO_INDEVIDO = "A matéria só é arquivada ou desarquivada pelas ações próprias";
 
 	private final IMateriaRepositorio repositorio;
@@ -52,6 +53,11 @@ public final class MateriaServico
 		var atual = repositorio.buscarPorIdentificador(identificador);
 
 		Validate.isTrue(agregado.isArquivada() == atual.isArquivada(), ARQUIVAMENTO_INDEVIDO);
+
+		// RN008: a matéria arquivada não pode ser atribuída a professores nem retirada deles.
+		if (atual.isArquivada()) {
+			Validate.validState(agregado.getProfessores().equals(atual.getProfessores()), PROFESSORES_ARQUIVADA);
+		}
 
 		// RN004: o código só muda enquanto a matéria não está em uso.
 		if (!agregado.getCodigo().equals(atual.getCodigo())) {

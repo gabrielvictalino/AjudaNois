@@ -1,5 +1,7 @@
 package br.com.ajudanois.ajudanois.infraestrutura.administrativo.usuario;
 
+import java.util.List;
+
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,15 +21,15 @@ public interface IUsuarioRepositorioJpa extends JpaRepository<UsuarioJpa, String
 			""")
 	long contar(Autorizacao papel, SituacaoUsuario situacao);
 
+	/** F09 e F10: os códigos das matérias ativas que o professor leciona, guardadas só na matéria. */
 	@Query("""
-			select count(u) > 0
-			  from UsuarioJpa u
-			  join u.materias m
-			 where m = :materia
-			   and u.situacao <> :removido
-			   and u.email <> :ignorado
+			select m.codigo
+			  from MateriaJpa m
+			 where :professor member of m.professores
+			   and m.arquivada = false
+			 order by m.codigo
 			""")
-	boolean existeOutroComMateria(String materia, SituacaoUsuario removido, String ignorado);
+	List<String> materiasAtivasDoProfessor(String professor);
 
 	@Query("""
 			select count(u) > 0

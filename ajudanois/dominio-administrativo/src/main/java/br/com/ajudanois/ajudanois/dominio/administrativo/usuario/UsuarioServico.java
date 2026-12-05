@@ -1,6 +1,7 @@
 package br.com.ajudanois.ajudanois.dominio.administrativo.usuario;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -10,6 +11,10 @@ import org.apache.commons.lang3.Validate;
 
 import br.com.ajudanois.ajudanois.dominio.Autorizacao;
 import br.com.ajudanois.ajudanois.dominio.Email;
+import br.com.ajudanois.ajudanois.dominio.administrativo.materia.Materia;
+import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaCodigo;
+import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaServico;
+import br.com.ajudanois.ajudanois.dominio.administrativo.materia.spi.IMateriaRepositorio;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.spi.ICodificadorSenha;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.spi.IUsuarioRepositorio;
 import br.com.ajudanois.ajudanois.dominio.evento.IPublicadorEventos;
@@ -31,6 +36,7 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 	public static final String REMOVER_A_SI_MESMO = "Nenhum coordenador remove a si mesmo";
 	public static final String ULTIMO_COORDENADOR = "O último coordenador ativo não pode ser removido";
 	public static final String UNICO_PROFESSOR_MODELO = "O professor é o único da matéria %s e não pode sair dela até outro professor ser alocado";
+	public static final String MATERIA_INDISPONIVEL_MODELO = "A matéria %s não existe ou está arquivada";
 
 	private final IUsuarioRepositorio repositorio;
 	/** RN008: o login do coordenador inicial. */
@@ -42,14 +48,16 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 	public static final String MATRICULA_ALUNO_INICIAL = "2024200050";
 	public static final String SENHA_INICIAL = "senha";
 
+	private final IMateriaRepositorio materias;
 	private final ICodificadorSenha codificadorSenha;
 	private final IPublicadorEventos publicador;
 
 	public UsuarioServico(ISegurancaServico segurancaServico, IUsuarioRepositorio repositorio,
-			ICodificadorSenha codificadorSenha, IPublicadorEventos publicador) {
+			IMateriaRepositorio materias, ICodificadorSenha codificadorSenha, IPublicadorEventos publicador) {
 		super(segurancaServico, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 
 		this.repositorio = Objects.requireNonNull(repositorio);
+		this.materias = Objects.requireNonNull(materias);
 		this.codificadorSenha = Objects.requireNonNull(codificadorSenha);
 		this.publicador = Objects.requireNonNull(publicador);
 	}
@@ -82,6 +90,7 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 
 		var convite = novoConvite();
 		var existe = repositorio.existePorIdentificador(email);
+		List<String> atuais = List.of();
 		Usuario novo;
 		if (!existe) {
 			novo = Usuario.autorizar(email, papel, nome, matricula, materias, convite,
@@ -90,17 +99,21 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 			var usuario = repositorio.buscarPorIdentificador(email);
 			Validate.validState(usuario.getSituacao() == SituacaoUsuario.REMOVIDO, EMAIL_JA_AUTORIZADO);
 			Validate.validState(usuario.getPapel() == papel, PAPEL_DIFERENTE);
+			atuais = usuario.getMaterias();
 			novo = usuario.reautorizar(papel, nome, matricula, materias, convite,
 					alteracao("Usuário adicionado de novo como " + papel.name().toLowerCase()));
 		}
 		novo.getMatricula().ifPresent(valor -> Validate.validState(!repositorio.existePorMatricula(valor, email),
 				MATRICULA_EXISTENTE));
 
+		var mudancas = mudancasNasMaterias(email, atuais, novo.getMaterias());
+
 		if (existe) {
 			repositorio.alterar(novo);
 		} else {
 			repositorio.incluir(novo);
 		}
+		mudancas.forEach(this.materias::alterar);
 		if (novo.getSituacao() == SituacaoUsuario.CONVITE_PENDENTE) {
 			enviarConvite(email, papel, convite);
 		}
@@ -128,6 +141,7 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 
 		var usuario = repositorio.buscarPorIdentificador(email);
 		var cancelado = usuario.cancelarConvite(alteracao("Convite cancelado"));
+		var saidas = saidaDasMaterias(email);
 		if (usuario.getHistorico().size() == 1) {
 			// Só tinha a autorização: o e-mail sai da lista sem deixar rastro.
 			repositorio.excluir(email);
@@ -135,6 +149,7 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 			// Já tinha histórico (foi removido antes): o histórico é mantido (RN006).
 			repositorio.alterar(cancelado);
 		}
+		saidas.forEach(materias::alterar);
 	}
 
 	/** Remove o acesso do usuário, mantendo o histórico (RN006 e RN007). */
@@ -149,9 +164,10 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 		if (usuario.getPapel() == Autorizacao.COORDENADOR && usuario.getSituacao() == SituacaoUsuario.ATIVO) {
 			Validate.validState(repositorio.contarCoordenadoresAtivos() > 1, ULTIMO_COORDENADOR);
 		}
-		usuario.getMaterias().forEach(materia -> validarOutroProfessor(materia, email));
+		var saidas = saidaDasMaterias(email);
 
 		repositorio.alterar(usuario.remover(alteracao("Acesso removido")));
+		saidas.forEach(materias::alterar);
 	}
 
 	/** Define as matérias que o professor leciona (RN011). */
@@ -164,12 +180,13 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 
 		var usuario = repositorio.buscarPorIdentificador(email);
 		var novas = materias.stream().map(String::strip).filter(materia -> !materia.isEmpty()).distinct().toList();
-		usuario.getMaterias().stream().filter(materia -> !novas.contains(materia))
-				.forEach(materia -> validarOutroProfessor(materia, email));
-
 		var descricao = novas.isEmpty() ? "Matérias alteradas: nenhuma"
 				: "Matérias alteradas: " + String.join(", ", novas);
-		repositorio.alterar(usuario.alterarMaterias(novas, alteracao(descricao)));
+		var alterado = usuario.alterarMaterias(novas, alteracao(descricao));
+		var mudancas = mudancasNasMaterias(email, usuario.getMaterias(), novas);
+
+		repositorio.alterar(alterado);
+		mudancas.forEach(this.materias::alterar);
 	}
 
 	/** Primeiro acesso pelo link do convite (RN004): a pessoa cria a senha. Não exige login. */
@@ -188,8 +205,48 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 		repositorio.definirSenha(email, codificadorSenha.codificar(senha));
 	}
 
-	private void validarOutroProfessor(String materia, Email email) {
-		Validate.validState(repositorio.existeOutroProfessor(materia, email), UNICO_PROFESSOR_MODELO, materia);
+	/**
+	 * RN011 e F10 (RN011): as matérias do professor são guardadas nos professores de cada matéria, então o
+	 * que muda aqui muda na matéria. Só entram matérias ativas; a matéria retirada continua com outro
+	 * professor (F10, RN011), e o professor não pode estar em sala ativa dela (F10, RN012). As matérias
+	 * arquivadas não aparecem entre as atuais e não mudam (F10, RN008).
+	 */
+	private List<Materia> mudancasNasMaterias(Email email, List<String> atuais, List<String> novas) {
+		var mudancas = new ArrayList<Materia>();
+		for (var codigo : novas) {
+			if (!atuais.contains(codigo)) {
+				mudancas.add(materiaAtiva(codigo).comProfessor(email));
+			}
+		}
+		for (var codigo : atuais) {
+			if (!novas.contains(codigo)) {
+				var materia = materiaAtiva(codigo);
+				validarOutroProfessor(materia, email);
+				var salas = materias.salasAtivasDoProfessor(materia.getIdentificador().orElseThrow(), email);
+				Validate.validState(salas.isEmpty(), MateriaServico.RETIRADA_PROFESSOR_MODELO, email,
+						String.join(", ", salas));
+				mudancas.add(materia.semProfessor(email));
+			}
+		}
+		return mudancas;
+	}
+
+	/** RN006: quem sai da plataforma sai de todas as matérias, desde que nenhuma fique sem professor. */
+	private List<Materia> saidaDasMaterias(Email email) {
+		var lecionadas = materias.lecionadasPor(email);
+		lecionadas.forEach(materia -> validarOutroProfessor(materia, email));
+		return lecionadas.stream().map(materia -> materia.semProfessor(email)).toList();
+	}
+
+	private Materia materiaAtiva(String codigo) {
+		var materia = materias.buscarPorCodigo(new MateriaCodigo(codigo)).filter(achada -> !achada.isArquivada());
+		Validate.validState(materia.isPresent(), MATERIA_INDISPONIVEL_MODELO, codigo);
+		return materia.get();
+	}
+
+	private static void validarOutroProfessor(Materia materia, Email email) {
+		Validate.validState(materia.getProfessores().stream().anyMatch(professor -> !professor.equals(email)),
+				UNICO_PROFESSOR_MODELO, materia.getCodigo());
 	}
 
 	/**

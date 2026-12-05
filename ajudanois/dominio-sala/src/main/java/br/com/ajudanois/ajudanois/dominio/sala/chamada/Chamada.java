@@ -20,7 +20,7 @@ import dev.sauloaraujo.d5.framework.dominio.IAgregado;
 /**
  * Chamada de uma monitoria (F11), ligada a uma única sala (RN001). Guarda os alunos da sala no
  * momento da abertura (RN010) e as presenças registradas pelo link ou à mão (RN005 e RN007). A forma
- * de registro (pelo link ou manual) decide o link e quem marca a presença, pela estratégia de
+ * de registro (pelo link ou manual) decide o link e quem marca a presença, conforme
  * {@link FormaRegistro} (RN014).
  *
  * <p>A chamada aberta passa a contar como encerrada quando alguém a encerra ou quando termina o tempo

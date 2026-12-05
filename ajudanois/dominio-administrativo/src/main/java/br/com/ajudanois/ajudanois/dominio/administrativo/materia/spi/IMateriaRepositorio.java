@@ -21,4 +21,10 @@ public interface IMateriaRepositorio extends IAgregadoRepositorio<MateriaIdentif
 
 	/** RN012: nomes das salas ativas da matéria de que o professor participa. */
 	List<String> salasAtivasDoProfessor(MateriaIdentificador identificador, Email professor);
+
+	/** F09 (RN011): a matéria com o código, ativa ou arquivada. */
+	Optional<Materia> buscarPorCodigo(MateriaCodigo codigo);
+
+	/** F09 (RN006): as matérias, ativas ou arquivadas, que o professor leciona. */
+	List<Materia> lecionadasPor(Email professor);
 }

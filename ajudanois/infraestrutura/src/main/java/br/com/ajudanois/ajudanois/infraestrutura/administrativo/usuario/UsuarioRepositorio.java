@@ -37,8 +37,7 @@ public class UsuarioRepositorio extends AgregadoRepositorioAbstrato<Email, Usuar
 						alteracao.responsavel()))
 				.toList();
 		return new UsuarioJpa(email, agregado.getPapel(), agregado.getSituacao(), agregado.getNome().orElse(null),
-				agregado.getMatricula().orElse(null), senha, convite.map(Convite::codigo).orElse(null),
-				agregado.getMaterias(), historico);
+				agregado.getMatricula().orElse(null), senha, convite.map(Convite::codigo).orElse(null), historico);
 	}
 
 	@Override
@@ -52,9 +51,11 @@ public class UsuarioRepositorio extends AgregadoRepositorioAbstrato<Email, Usuar
 				.map(alteracao -> new AlteracaoUsuario(alteracao.getData(), alteracao.getDescricao(),
 						alteracao.getResponsavel()))
 				.toList();
+		// F10 (RN008 e RN011): as matérias do professor são as ativas em que ele está entre os professores.
+		var materias = repositorioJpa.materiasAtivasDoProfessor(agregadoJpa.getEmail());
 		return new Usuario(new Email(agregadoJpa.getEmail()), agregadoJpa.getPapel(), agregadoJpa.getSituacao(),
 				Optional.ofNullable(agregadoJpa.getNome()), Optional.ofNullable(agregadoJpa.getMatricula()),
-				agregadoJpa.getMaterias(), convite, historico);
+				materias, convite, historico);
 	}
 
 	@Override
@@ -67,14 +68,6 @@ public class UsuarioRepositorio extends AgregadoRepositorioAbstrato<Email, Usuar
 	@Override
 	public long contarCoordenadoresAtivos() {
 		return repositorioJpa.contar(Autorizacao.COORDENADOR, SituacaoUsuario.ATIVO);
-	}
-
-	@Override
-	public boolean existeOutroProfessor(String materia, Email ignorado) {
-		Objects.requireNonNull(materia);
-		Objects.requireNonNull(ignorado);
-
-		return repositorioJpa.existeOutroComMateria(materia, SituacaoUsuario.REMOVIDO, ignorado.toString());
 	}
 
 	@Override

@@ -940,7 +940,7 @@ Todas as avaliações são anônimas, tanto as avulsas quanto as respostas à av
 As avaliações são lidas pelos professores da sala e pelo coordenador. O monitor avaliado não vê as avaliações sobre si, e os alunos não veem as avaliações dos outros alunos.
 
 #### RN010 - Edição e exclusão pelo aluno
-O aluno pode editar ou excluir as próprias avaliações: a avulsa a qualquer momento e a resposta à avaliação postada enquanto ela estiver aberta. A exclusão pede confirmação e não pode ser desfeita. Uma avaliação editada aparece para quem lê com o texto novo (e, na resposta, a nota nova) e a marca "Editada em [data]". Uma avaliação excluída continua na lista de quem lê apenas como "Excluída pelo aluno em [data]", sem texto nem nota.
+O aluno pode editar ou excluir as próprias avaliações: a avulsa a qualquer momento e a resposta à avaliação postada enquanto ela estiver aberta. A exclusão pede confirmação e não pode ser desfeita. Uma avaliação editada aparece para quem lê com o texto novo (e, na resposta, a nota nova) e a marca "Avaliação editada em [data]". Uma avaliação excluída continua na lista de quem lê apenas como "Avaliação excluída pelo aluno em [data]", sem texto nem nota.
 
 #### RN011 - Ver avaliações anônimas
 O aluno tem a aba "Ver avaliações anônimas", onde vê as avaliações que ele mesmo enviou, avulsas e respostas, com a sala, o monitor, a data e a situação (Enviada, Editada ou Excluída). Por ali ele edita ou exclui cada avaliação (RN010). Cada avaliação tem o botão "Ocultar": o sistema pergunta se o aluno tem certeza e, se ele confirmar, a avaliação some da lista dele e não pode mais ser vista por ele. Ocultar não pode ser desfeito e não muda o que o professor e a coordenação veem.

@@ -27,7 +27,7 @@ Funcionalidade: Histórico acadêmico (F03 - Executar processo seletivo)
       | 00031  | CÁLCULO II                      | 8.50  |
     E eu ainda não tenho histórico válido no semestre atual
 
-  Cenário: Envio no formato anterior também é reconhecido (RN002, padrão Strategy)
+  Cenário: Envio no formato anterior também é reconhecido (RN002)
     Dado que o PDF enviado tem o texto:
       """
       HISTORICO ESCOLAR

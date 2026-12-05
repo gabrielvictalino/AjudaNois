@@ -61,12 +61,6 @@ public class UsuarioJpa implements IAgregadoJpa<Usuario> {
 	private @Nullable String conviteCodigo;
 
 	@ElementCollection(fetch = FetchType.EAGER)
-	@CollectionTable(name = "USU_MATERIA", joinColumns = @JoinColumn(name = "USU_EMAIL"))
-	@OrderColumn(name = "MAT_ORDEM")
-	@Column(name = "MAT_ID")
-	private List<String> materias = new ArrayList<>();
-
-	@ElementCollection(fetch = FetchType.EAGER)
 	@CollectionTable(name = "USU_HISTORICO", joinColumns = @JoinColumn(name = "USU_EMAIL"))
 	@OrderColumn(name = "HIS_ORDEM")
 	private List<AlteracaoUsuarioJpa> historico = new ArrayList<>();
@@ -76,7 +70,7 @@ public class UsuarioJpa implements IAgregadoJpa<Usuario> {
 
 	public UsuarioJpa(String email, Autorizacao papel, SituacaoUsuario situacao, @Nullable String nome,
 			@Nullable String matricula, @Nullable String senha, @Nullable String conviteCodigo,
-			List<String> materias, List<AlteracaoUsuarioJpa> historico) {
+			List<AlteracaoUsuarioJpa> historico) {
 		this.email = email;
 		this.papel = papel;
 		this.situacao = situacao;
@@ -84,7 +78,6 @@ public class UsuarioJpa implements IAgregadoJpa<Usuario> {
 		this.matricula = matricula;
 		this.senha = senha;
 		this.conviteCodigo = conviteCodigo;
-		this.materias = new ArrayList<>(materias);
 		this.historico = new ArrayList<>(historico);
 	}
 
@@ -118,10 +111,6 @@ public class UsuarioJpa implements IAgregadoJpa<Usuario> {
 
 	public @Nullable String getConviteCodigo() {
 		return conviteCodigo;
-	}
-
-	public List<String> getMaterias() {
-		return materias;
 	}
 
 	public List<AlteracaoUsuarioJpa> getHistorico() {

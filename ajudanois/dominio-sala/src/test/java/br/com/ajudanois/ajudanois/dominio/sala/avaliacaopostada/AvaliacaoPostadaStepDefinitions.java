@@ -25,9 +25,12 @@ import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.CodigoConvite;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.Sala;
+import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaArquivada;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.spi.ISalaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.sala.EncerramentoNaSalaArquivada;
 import br.com.ajudanois.ajudanois.dominio.sala.avaliacaopostada.spi.IAvaliacaoPostadaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.sala.chamada.spi.IChamadaRepositorio;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 import dev.sauloaraujo.d5.framework.dominio.spi.NaoAutorizadoExcecao;
 import io.cucumber.java.pt.Dado;
@@ -83,7 +86,7 @@ public final class AvaliacaoPostadaStepDefinitions {
 
 	private static AvaliacaoPostada comPrazo(AvaliacaoPostada base, LocalDate prazo) {
 		return new AvaliacaoPostada(Optional.of(IDENTIFICADOR), base.getSala(), base.getProfessor(), base.getTitulo(),
-				prazo, base.getInstrucoes(), base.getPostadaEm(), base.getRespostas());
+				prazo, base.getInstrucoes(), base.getPostadaEm(), base.getRespostas(), base.getEncerradaEm());
 	}
 
 	private void executar(Runnable acao) {
@@ -110,6 +113,14 @@ public final class AvaliacaoPostadaStepDefinitions {
 	@Dado("que a sala da avaliação postada foi arquivada")
 	public void arquivada() {
 		sala = Objects.requireNonNull(sala).arquivar();
+		// F04 publica o arquivamento; o ouvinte da F13 encerra a avaliação aberta (RN012).
+		new EncerramentoNaSalaArquivada(mock(IChamadaRepositorio.class), repositorio)
+				.receber(new SalaArquivada(SALA, LocalDateTime.now()));
+	}
+
+	@Dado("que a sala da avaliação postada foi desarquivada")
+	public void desarquivada() {
+		sala = Objects.requireNonNull(sala).desarquivar();
 	}
 
 	@Dado("que {string} usa a avaliação postada")
@@ -121,7 +132,8 @@ public final class AvaliacaoPostadaStepDefinitions {
 	public void postada(int dias) {
 		avaliacao = new AvaliacaoPostada(Optional.of(IDENTIFICADOR), SALA,
 				Objects.requireNonNull(sala).getProfessores().iterator().next(), "Avaliação do monitor",
-				LocalDate.now().plusDays(dias), Optional.empty(), LocalDateTime.now().minusDays(20), List.of());
+				LocalDate.now().plusDays(dias), Optional.empty(), LocalDateTime.now().minusDays(20), List.of(),
+				Optional.empty());
 	}
 
 	@Dado("que o prazo da avaliação postada já passou")

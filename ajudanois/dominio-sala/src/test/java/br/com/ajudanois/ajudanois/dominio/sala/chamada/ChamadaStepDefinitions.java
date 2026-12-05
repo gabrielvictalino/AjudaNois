@@ -35,8 +35,11 @@ import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.CodigoConvite;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.Sala;
+import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaArquivada;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.spi.ISalaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.sala.EncerramentoNaSalaArquivada;
+import br.com.ajudanois.ajudanois.dominio.sala.avaliacaopostada.spi.IAvaliacaoPostadaRepositorio;
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.spi.IChamadaRepositorio;
 import br.com.ajudanois.ajudanois.dominio.sala.postagem.Postagem;
 import br.com.ajudanois.ajudanois.dominio.sala.postagem.PostagemIdentificador;
@@ -252,6 +255,14 @@ public final class ChamadaStepDefinitions {
 	@Dado("que a coordenação arquivou a sala {string}")
 	public void que_a_coordenacao_arquivou(String nome) {
 		trocarSala(sala(nome).arquivar());
+		// F04 publica o arquivamento; o ouvinte da F11 encerra a chamada aberta (RN012).
+		new EncerramentoNaSalaArquivada(repositorio, mock(IAvaliacaoPostadaRepositorio.class))
+				.receber(new SalaArquivada(identificadorSala(nome), agora()));
+	}
+
+	@Dado("que a coordenação desarquivou a sala {string}")
+	public void que_a_coordenacao_desarquivou(String nome) {
+		trocarSala(sala(nome).desarquivar());
 	}
 
 	@Dado("que {string} entrou depois na sala {string}")

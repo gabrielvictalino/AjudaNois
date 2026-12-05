@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,9 +28,11 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.sala.spi.ISalaRepositor
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.Conversa;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.ConversaServico;
+import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.PostagemDoMural;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.PostagemReferencia;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.TipoConversa;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.spi.IConversaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.spi.IPostagensDoMural;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.mensagem.Mensagem;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.mensagem.MensagemIdentificador;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.mensagem.MensagemServico;
@@ -45,13 +48,15 @@ public final class MundoComunicacao {
 	public final Map<SalaIdentificador, Sala> salas = new LinkedHashMap<>();
 	public final Map<ConversaIdentificador, Conversa> conversas = new LinkedHashMap<>();
 	public final Map<MensagemIdentificador, Mensagem> mensagens = new LinkedHashMap<>();
+	public final Map<PostagemReferencia, PostagemDoMural> postagens = new HashMap<>();
 
 	public final ISegurancaServico seguranca = mock(ISegurancaServico.class);
 	public final ISalaRepositorio salaRepositorio = mock(ISalaRepositorio.class);
 	public final IConversaRepositorio conversaRepositorio = mock(IConversaRepositorio.class);
 	public final IMensagemRepositorio mensagemRepositorio = mock(IMensagemRepositorio.class);
+	public final IPostagensDoMural postagensDoMural = referencia -> Optional.ofNullable(postagens.get(referencia));
 	public final ConversaServico conversaServico = new ConversaServico(seguranca, conversaRepositorio,
-			salaRepositorio);
+			salaRepositorio, postagensDoMural);
 	public final MensagemServico mensagemServico = new MensagemServico(seguranca, mensagemRepositorio,
 			conversaRepositorio, conversaServico);
 

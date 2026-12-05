@@ -92,12 +92,34 @@ Funcionalidade: Gerenciar usuários (F09)
     Quando eu removo o usuário "helena@ajudanois.edu"
     Então a ação é rejeitada com a mensagem "O professor é o único da matéria 00008 e não pode sair dela até outro professor ser alocado"
 
-  Cenário: Alterar as matérias do professor (RN011)
+  Cenário: Alterar as matérias do professor muda os professores da matéria (RN011)
     Dado que existe o professor "helena@ajudanois.edu" com as matérias "00008"
     E que existe o professor "ricardo@ajudanois.edu" com as matérias "00008"
+    E que existem as matérias ativas "00010, 00011" com o professor "ana@ajudanois.edu"
     Quando eu altero as matérias de "helena@ajudanois.edu" para "00010, 00011"
     Então o professor "helena@ajudanois.edu" leciona "00010, 00011"
+    E a matéria "00008" fica só com o professor "ricardo@ajudanois.edu"
     E o histórico de "helena@ajudanois.edu" termina com "Matérias alteradas: 00010, 00011"
+
+  Cenário: Só matérias ativas são adicionadas ao professor (RN011)
+    Dado que existe o professor "helena@ajudanois.edu" com as matérias "00008"
+    E que existe a matéria arquivada "00030" com o professor "ricardo@ajudanois.edu"
+    Quando eu altero as matérias de "helena@ajudanois.edu" para "00008, 00030"
+    Então a ação é rejeitada com a mensagem "A matéria 00030 não existe ou está arquivada"
+
+  Cenário: Professor em sala ativa não sai da matéria (RN011)
+    Dado que existe o professor "helena@ajudanois.edu" com as matérias "00008"
+    E que existe o professor "ricardo@ajudanois.edu" com as matérias "00008"
+    E que o professor "helena@ajudanois.edu" está na sala ativa "Algoritmos · Turma A" da matéria "00008"
+    Quando eu altero as matérias de "helena@ajudanois.edu" para ""
+    Então a ação é rejeitada com a mensagem "helena@ajudanois.edu não pode ser retirado da matéria porque participa das salas ativas: Algoritmos · Turma A"
+
+  Cenário: O professor removido sai das matérias que leciona (RN006)
+    Dado que existe o professor "helena@ajudanois.edu" com as matérias "00008"
+    E que existe o professor "ricardo@ajudanois.edu" com as matérias "00008"
+    Quando eu removo o usuário "helena@ajudanois.edu"
+    Então o usuário "helena@ajudanois.edu" fica com a situação "REMOVIDO"
+    E a matéria "00008" fica só com o professor "ricardo@ajudanois.edu"
 
   Cenário: A matéria precisa continuar com pelo menos um professor (RN011)
     Dado que existe o professor "helena@ajudanois.edu" com as matérias "00008"

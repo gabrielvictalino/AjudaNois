@@ -93,7 +93,36 @@ Funcionalidade: Conversas do canal de comunicação (F07)
     Então a conversa é recusada por falta de autorização
 
   Cenário: Os comentários de uma postagem ficam numa conversa própria (RN003)
-    Dado que "ana@aluno.edu" usa o sistema com o papel "ALUNO"
+    Dado a sala 1 tem a postagem "7"
+    E que "ana@aluno.edu" usa o sistema com o papel "ALUNO"
     Quando abro os comentários da postagem "7" da sala 1
     E abro os comentários da postagem "7" da sala 1
     Então existem 1 conversas de comentários da postagem "7"
+
+  Cenário: Os comentários são de uma postagem da própria sala (RN003)
+    Dado a sala 2 tem a postagem "8"
+    E que "ana@aluno.edu" usa o sistema com o papel "ALUNO"
+    Quando abro os comentários da postagem "8" da sala 1
+    Então a conversa é recusada com a mensagem "A postagem não existe nesta sala"
+
+  Cenário: Postagem que não existe não tem comentários (RN003)
+    Dado que "ana@aluno.edu" usa o sistema com o papel "ALUNO"
+    Quando abro os comentários da postagem "atividade-99" da sala 1
+    Então a conversa é recusada com a mensagem "A postagem não existe nesta sala"
+
+  Cenário: No comunicado para alunos específicos, comentam só eles e a equipe da sala (RN003)
+    Dado a sala 1 tem o comunicado "9" para os alunos "ana@aluno.edu"
+    E que "bruno@aluno.edu" usa o sistema com o papel "ALUNO"
+    Quando abro os comentários da postagem "9" da sala 1
+    Então a conversa é recusada com a mensagem "Só comenta quem pode ver a postagem"
+    Dado que "carla@aluno.edu" usa o sistema com o papel "ALUNO"
+    Quando abro os comentários da postagem "9" da sala 1
+    Então existem 1 conversas de comentários da postagem "9"
+
+  Cenário: Quem não vê o comunicado não lê os comentários dele (RN003)
+    Dado a sala 1 tem o comunicado "9" para os alunos "ana@aluno.edu"
+    E que "ana@aluno.edu" usa o sistema com o papel "ALUNO"
+    E abro os comentários da postagem "9" da sala 1
+    E que "bruno@aluno.edu" usa o sistema com o papel "ALUNO"
+    Quando abro a última conversa
+    Então a conversa é recusada por falta de autorização

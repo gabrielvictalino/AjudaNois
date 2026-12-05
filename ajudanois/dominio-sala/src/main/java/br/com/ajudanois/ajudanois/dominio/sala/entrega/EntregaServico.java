@@ -36,6 +36,7 @@ public final class EntregaServico extends AgregadoServicoAbstrato<EntregaIdentif
 	public static final String SALA_ARQUIVADA = "A sala está arquivada: não recebe entregas";
 	public static final String JA_ENTREGUE = "Você já entregou esta atividade";
 	public static final String INCLUSAO_INDEVIDA = "A entrega é feita agora, pelo próprio aluno, sem correção";
+	public static final String RESPOSTAS_INDEVIDAS = "As respostas não conferem com as questões da atividade";
 	public static final String SOMENTE_PELA_CORRECAO = "As respostas não mudam depois da entrega; os pontos mudam pela correção";
 	public static final String NAO_EXCLUIDA = "A entrega não é excluída";
 
@@ -129,6 +130,11 @@ public final class EntregaServico extends AgregadoServicoAbstrato<EntregaIdentif
 		Validate.validState(sala.get().getSituacao() == SituacaoSala.ATIVA, SALA_ARQUIVADA);
 		Validate.validState(repositorio.buscarPorAtividadeEAluno(agregado.getAtividade(), eu).isEmpty(), JA_ENTREGUE);
 		atividade.validarEntregaEm(agora);
+		// RN004 e RN006: as respostas são conferidas contra as questões, e os pontos saem só do gabarito.
+		// Uma entrega que chega pronta (com pontos ou já corrigida) é recusada.
+		var conferida = Entrega.entregar(atividade, eu, agregado.getRespostas(), agregado.getEntregueEm());
+		Validate.isTrue(conferida.getRespostas().equals(agregado.getRespostas())
+				&& conferida.getCorrigidaEm().equals(agregado.getCorrigidaEm()), RESPOSTAS_INDEVIDAS);
 	}
 
 	@Override

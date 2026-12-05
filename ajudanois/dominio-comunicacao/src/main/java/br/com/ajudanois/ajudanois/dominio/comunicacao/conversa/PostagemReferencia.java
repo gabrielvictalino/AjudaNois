@@ -5,12 +5,15 @@ import org.apache.commons.lang3.Validate;
 import dev.sauloaraujo.d5.framework.dominio.impl.ObjetoValorStringAbstrato;
 
 /**
- * Identificador da postagem (F06) cujos comentários a conversa guarda (RN003). Provisório: a F06
- * ainda não está pronta, então a conversa guarda só o identificador. Quando ela chegar, este objeto
- * de valor dá lugar ao identificador da postagem do subdomínio sala.
+ * Referência do cartão do mural cujos comentários a conversa guarda (RN003). Comunicados, materiais,
+ * aulas e os demais tipos da F06 usam o próprio identificador da postagem; a atividade (F05), a
+ * chamada (F11) e a avaliação postada (F13), que têm identificadores próprios, levam um prefixo.
  */
 public final class PostagemReferencia extends ObjetoValorStringAbstrato {
 	public static final int TAMANHO = 40;
+	public static final String PREFIXO_ATIVIDADE = "atividade-";
+	public static final String PREFIXO_CHAMADA = "chamada-";
+	public static final String PREFIXO_AVALIACAO = "avaliacao-";
 
 	public PostagemReferencia(String valor) {
 		super(Validate.notBlank(valor, "Identificador da postagem em branco").strip());

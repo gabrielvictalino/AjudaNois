@@ -341,6 +341,22 @@ public final class AtividadeStepDefinitions {
 		executar(() -> entregaServico.entregar(identificador(titulo), respostas(texto)));
 	}
 
+	/** A entrega montada à mão e enviada direto, como pela rota genérica de inclusão. */
+	@Quando("eu envio direto a entrega da atividade {string} respondendo {string}")
+	public void eu_envio_direto(String titulo, String texto) {
+		var agora = entregaServico.agora();
+		executar(() -> entregaServico.incluir(new Entrega(Optional.empty(), identificador(titulo),
+				new Email(segurancaServico.getUsuario()), agora, respostas(texto), Optional.empty(), Optional.empty())));
+	}
+
+	@Quando("eu envio direto a entrega da atividade {string} respondendo {string} já com {string} pontos em cada questão")
+	public void eu_envio_direto_corrigida(String titulo, String texto, String pontos) {
+		var agora = entregaServico.agora();
+		var prontas = respostas(texto).stream().map(resposta -> resposta.comPontos(numero(pontos))).toList();
+		executar(() -> entregaServico.incluir(new Entrega(Optional.empty(), identificador(titulo),
+				new Email(segurancaServico.getUsuario()), agora, prontas, Optional.empty(), Optional.of(agora))));
+	}
+
 	@Quando("eu corrijo a entrega de {string} na atividade {string} com {string} pontos na questão {int} e o comentário {string}")
 	public void eu_corrijo(String aluno, String titulo, String pontos, int questao, String comentario) {
 		var entrega = entrega(aluno, titulo).orElseThrow().getIdentificador().orElseThrow();

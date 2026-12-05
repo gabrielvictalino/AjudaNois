@@ -77,3 +77,15 @@ Funcionalidade: Gerenciamento de matérias (F10)
     E que "helena@ajudanois.edu" está na sala ativa "Algoritmos · Turma A" da matéria "00008"
     Quando eu deixo só o professor "ricardo@ajudanois.edu" na matéria "00008"
     Então a ação é recusada com a mensagem "helena@ajudanois.edu não pode ser retirado da matéria porque participa das salas ativas: Algoritmos · Turma A"
+
+  Cenário: Os professores da matéria arquivada não mudam (RN008)
+    Dado que sou coordenador
+    E que existe a matéria arquivada "00030" "Cálculo I" com o professor "ricardo@ajudanois.edu"
+    Quando eu deixo só o professor "helena@ajudanois.edu" na matéria "00030"
+    Então a ação é recusada com a mensagem "Os professores de uma matéria arquivada não podem ser alterados"
+
+  Cenário: O nome da matéria arquivada ainda pode mudar (RN008)
+    Dado que sou coordenador
+    E que existe a matéria arquivada "00030" "Cálculo I" com o professor "ricardo@ajudanois.edu"
+    Quando eu altero o nome da matéria "00030" para "Cálculo 1"
+    Então a matéria "00030" passa a se chamar "Cálculo 1"

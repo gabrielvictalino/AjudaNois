@@ -1,5 +1,6 @@
 package br.com.ajudanois.ajudanois.dominio.administrativo.materia;
 
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -55,6 +56,20 @@ public final class Materia implements IAgregado<MateriaIdentificador> {
 	public Materia desarquivar() {
 		Validate.validState(arquivada, NAO_ARQUIVADA);
 		return new Materia(identificador, codigo, nome, descricao, professores, Optional.of(false));
+	}
+
+	/** F09 (RN011): o professor passa a lecionar a matéria. */
+	public Materia comProfessor(Email professor) {
+		var novos = new HashSet<>(professores);
+		novos.add(Objects.requireNonNull(professor));
+		return new Materia(identificador, codigo, nome, descricao, novos, Optional.of(arquivada));
+	}
+
+	/** F09 (RN006 e RN011): o professor deixa de lecionar a matéria. */
+	public Materia semProfessor(Email professor) {
+		var novos = new HashSet<>(professores);
+		novos.remove(Objects.requireNonNull(professor));
+		return new Materia(identificador, codigo, nome, descricao, novos, Optional.of(arquivada));
 	}
 
 	public boolean lecionadaPor(Email professor) {

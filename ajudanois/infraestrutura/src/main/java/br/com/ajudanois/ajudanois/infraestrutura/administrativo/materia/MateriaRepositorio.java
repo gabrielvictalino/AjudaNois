@@ -89,4 +89,16 @@ public class MateriaRepositorio extends AgregadoRepositorioAbstrato<MateriaIdent
 				.map(materia -> repositorioJpa.salasAtivasDoProfessor(materia, professor.toString()))
 				.orElse(List.of());
 	}
+
+	@Override
+	public Optional<Materia> buscarPorCodigo(MateriaCodigo codigo) {
+		Objects.requireNonNull(codigo);
+		return repositorioJpa.buscarPorCodigo(codigo.toString()).map(this::paraAgregado);
+	}
+
+	@Override
+	public List<Materia> lecionadasPor(Email professor) {
+		Objects.requireNonNull(professor);
+		return repositorioJpa.lecionadasPor(professor.toString()).stream().map(this::paraAgregado).toList();
+	}
 }

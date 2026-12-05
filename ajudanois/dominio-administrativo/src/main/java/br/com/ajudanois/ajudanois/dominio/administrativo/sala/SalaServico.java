@@ -1,6 +1,7 @@
 package br.com.ajudanois.ajudanois.dominio.administrativo.sala;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Objects;
@@ -221,6 +222,7 @@ public final class SalaServico extends AgregadoServicoAbstrato<SalaIdentificador
 		validarExistencia(identificador);
 		validarForaDeProcessoSeletivo(identificador);
 		repositorio.alterar(repositorio.buscarPorIdentificador(identificador).arquivar());
+		publicador.publicar(new SalaArquivada(identificador, LocalDateTime.now()));
 	}
 
 	/** RN011. */

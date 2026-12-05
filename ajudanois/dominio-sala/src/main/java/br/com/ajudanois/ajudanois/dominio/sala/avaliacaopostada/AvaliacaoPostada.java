@@ -44,10 +44,12 @@ public final class AvaliacaoPostada implements IAgregado<AvaliacaoPostadaIdentif
 	private final Optional<String> instrucoes;
 	private final LocalDateTime postadaEm;
 	private final List<RespostaAvaliacao> respostas;
+	/** RN012: quando a sala foi arquivada com a avaliação aberta. */
+	private final Optional<LocalDateTime> encerradaEm;
 
 	public AvaliacaoPostada(Optional<AvaliacaoPostadaIdentificador> identificador, SalaIdentificador sala,
 			Email professor, String titulo, LocalDate prazo, Optional<String> instrucoes, LocalDateTime postadaEm,
-			List<RespostaAvaliacao> respostas) {
+			List<RespostaAvaliacao> respostas, Optional<LocalDateTime> encerradaEm) {
 		this.identificador = Objects.requireNonNull(identificador);
 		this.sala = Objects.requireNonNull(sala);
 		this.professor = Objects.requireNonNull(professor);
@@ -62,6 +64,7 @@ public final class AvaliacaoPostada implements IAgregado<AvaliacaoPostadaIdentif
 		this.instrucoes = instrucoesLimpas;
 		this.postadaEm = Objects.requireNonNull(postadaEm);
 		this.respostas = List.copyOf(Objects.requireNonNull(respostas));
+		this.encerradaEm = Objects.requireNonNull(encerradaEm);
 	}
 
 	/** RN004: a avaliação recém-postada, sem respostas, com prazo a partir de hoje. */
@@ -70,13 +73,28 @@ public final class AvaliacaoPostada implements IAgregado<AvaliacaoPostadaIdentif
 		Objects.requireNonNull(prazo);
 		Objects.requireNonNull(agora);
 		Validate.isTrue(!prazo.isBefore(agora.toLocalDate()), PRAZO_PASSADO);
-		return new AvaliacaoPostada(Optional.empty(), sala, professor, titulo, prazo, instrucoes, agora, List.of());
+		return new AvaliacaoPostada(Optional.empty(), sala, professor, titulo, prazo, instrucoes, agora, List.of(),
+				Optional.empty());
 	}
 
-	/** RN005: aberta até o fim do dia do prazo, se a sala ainda está ativa (RN012). */
+	/**
+	 * RN005: aberta até o fim do dia do prazo, se a sala está ativa e não foi arquivada com ela aberta
+	 * (RN012).
+	 */
 	public SituacaoAvaliacaoPostada situacao(LocalDate hoje, boolean salaAtiva) {
 		Objects.requireNonNull(hoje);
-		return salaAtiva && !hoje.isAfter(prazo) ? SituacaoAvaliacaoPostada.ABERTA : SituacaoAvaliacaoPostada.ENCERRADA;
+		return salaAtiva && encerradaEm.isEmpty() && !hoje.isAfter(prazo) ? SituacaoAvaliacaoPostada.ABERTA
+				: SituacaoAvaliacaoPostada.ENCERRADA;
+	}
+
+	/** RN012: a sala foi arquivada; a avaliação aberta se encerra e não reabre com o desarquivamento. */
+	public AvaliacaoPostada encerrarPeloArquivamento(LocalDateTime agora) {
+		Objects.requireNonNull(agora);
+		if (encerradaEm.isPresent() || agora.toLocalDate().isAfter(prazo)) {
+			return this;
+		}
+		return new AvaliacaoPostada(identificador, sala, professor, titulo, prazo, instrucoes, postadaEm, respostas,
+				Optional.of(agora));
 	}
 
 	private void validarAberta(LocalDate hoje, boolean salaAtiva) {
@@ -141,7 +159,8 @@ public final class AvaliacaoPostada implements IAgregado<AvaliacaoPostadaIdentif
 	}
 
 	private AvaliacaoPostada comRespostas(List<RespostaAvaliacao> novas) {
-		return new AvaliacaoPostada(identificador, sala, professor, titulo, prazo, instrucoes, postadaEm, novas);
+		return new AvaliacaoPostada(identificador, sala, professor, titulo, prazo, instrucoes, postadaEm, novas,
+				encerradaEm);
 	}
 
 	/** RN007: quantos alunos têm alguma resposta não excluída. */
@@ -184,6 +203,10 @@ public final class AvaliacaoPostada implements IAgregado<AvaliacaoPostadaIdentif
 
 	public LocalDateTime getPostadaEm() {
 		return postadaEm;
+	}
+
+	public Optional<LocalDateTime> getEncerradaEm() {
+		return encerradaEm;
 	}
 
 	public List<RespostaAvaliacao> getRespostas() {

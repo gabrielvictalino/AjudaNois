@@ -50,7 +50,8 @@ public class AvaliacaoPostadaRepositorio extends
 				.toList();
 		return new AvaliacaoPostadaJpa(agregado.getIdentificador().map(this::paraIdentificadorJpa).orElse(null),
 				salaRepositorioJpa.getReferenceById(sala), agregado.getProfessor().toString(), agregado.getTitulo(),
-				agregado.getPrazo(), agregado.getInstrucoes().orElse(null), agregado.getPostadaEm(), respostas);
+				agregado.getPrazo(), agregado.getInstrucoes().orElse(null), agregado.getPostadaEm(), respostas,
+				agregado.getEncerradaEm().orElse(null));
 	}
 
 	@Override
@@ -66,7 +67,7 @@ public class AvaliacaoPostadaRepositorio extends
 				Optional.of(new AvaliacaoPostadaIdentificador(Objects.requireNonNull(jpa.getIdentificador()).toString())),
 				new SalaIdentificador(Objects.requireNonNull(jpa.getSala().getIdentificador()).toString()),
 				new Email(jpa.getProfessor()), jpa.getTitulo(), jpa.getPrazo(), Optional.ofNullable(jpa.getInstrucoes()),
-				jpa.getPostadaEm(), respostas);
+				jpa.getPostadaEm(), respostas, Optional.ofNullable(jpa.getEncerradaEm()));
 	}
 
 	@Override

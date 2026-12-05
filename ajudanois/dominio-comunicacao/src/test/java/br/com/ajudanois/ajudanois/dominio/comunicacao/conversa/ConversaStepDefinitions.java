@@ -47,6 +47,17 @@ public final class ConversaStepDefinitions {
 		mundo.criarSala(numero, Set.of(new Email(professora)), Set.of(), MundoComunicacao.emails(alunos));
 	}
 
+	@Dado("a sala {int} tem a postagem {string}")
+	public void postagem(int numero, String postagem) {
+		mundo.postagens.put(new PostagemReferencia(postagem), new PostagemDoMural(mundo.sala(numero), Set.of()));
+	}
+
+	@Dado("a sala {int} tem o comunicado {string} para os alunos {string}")
+	public void comunicado(int numero, String postagem, String alunos) {
+		mundo.postagens.put(new PostagemReferencia(postagem),
+				new PostagemDoMural(mundo.sala(numero), MundoComunicacao.emails(alunos)));
+	}
+
 	@Dado("que {string} usa o sistema com o papel {string}")
 	public void logar(String email, String papel) {
 		mundo.logar(email, papel);

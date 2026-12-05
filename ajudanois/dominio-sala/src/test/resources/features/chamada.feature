@@ -272,6 +272,15 @@ Funcionalidade: Registro de presença
     Então a chamada recusa a operação com a mensagem "A chamada já foi encerrada"
     E a chamada "Monitoria" está encerrada
 
+  Cenário: A chamada encerrada pelo arquivamento não reabre quando a sala é desarquivada
+    Dado que existe na sala "Algoritmos" a chamada "Monitoria" pelo link
+    E que a coordenação arquivou a sala "Algoritmos"
+    E que a coordenação desarquivou a sala "Algoritmos"
+    E que acesso a presença como aluno "lucas@aluno.edu"
+    Quando eu marco presença pelo link da chamada "Monitoria"
+    Então a chamada recusa a operação com a mensagem "A chamada já foi encerrada"
+    E a chamada "Monitoria" está encerrada
+
   Cenário: O aluno que saiu da sala continua com o histórico de presença
     Dado que existe na sala "Algoritmos" a chamada "Monitoria" pelo link
     E que "ana@aluno.edu" marcou presença pelo link da chamada "Monitoria"

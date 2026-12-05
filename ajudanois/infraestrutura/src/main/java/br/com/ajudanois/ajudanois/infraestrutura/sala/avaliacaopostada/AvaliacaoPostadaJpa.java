@@ -63,6 +63,10 @@ public class AvaliacaoPostadaJpa implements IAgregadoJpa<AvaliacaoPostada> {
 	@NotNull
 	private LocalDateTime postadaEm;
 
+	/** F13 (RN012): quando a sala foi arquivada com a avaliação aberta. */
+	@Column(name = "AVP_ENCERRADA_EM")
+	private @Nullable LocalDateTime encerradaEm;
+
 	/** Uma resposta por aluno e monitor (RN006). */
 	@ElementCollection(fetch = FetchType.EAGER)
 	@CollectionTable(name = "AVR_RESPOSTA_AVALIACAO", joinColumns = @JoinColumn(name = "AVP_ID"),
@@ -75,7 +79,7 @@ public class AvaliacaoPostadaJpa implements IAgregadoJpa<AvaliacaoPostada> {
 
 	public AvaliacaoPostadaJpa(@Nullable Long identificador, SalaJpa sala, String professor, String titulo,
 			LocalDate prazo, @Nullable String instrucoes, LocalDateTime postadaEm,
-			List<RespostaAvaliacaoJpa> respostas) {
+			List<RespostaAvaliacaoJpa> respostas, @Nullable LocalDateTime encerradaEm) {
 		this.identificador = identificador;
 		this.sala = sala;
 		this.professor = professor;
@@ -84,6 +88,7 @@ public class AvaliacaoPostadaJpa implements IAgregadoJpa<AvaliacaoPostada> {
 		this.instrucoes = instrucoes;
 		this.postadaEm = postadaEm;
 		this.respostas = new ArrayList<>(respostas);
+		this.encerradaEm = encerradaEm;
 	}
 
 	public @Nullable Long getIdentificador() {
@@ -116,5 +121,9 @@ public class AvaliacaoPostadaJpa implements IAgregadoJpa<AvaliacaoPostada> {
 
 	public List<RespostaAvaliacaoJpa> getRespostas() {
 		return respostas;
+	}
+
+	public @Nullable LocalDateTime getEncerradaEm() {
+		return encerradaEm;
 	}
 }

@@ -197,7 +197,7 @@ Proxy de proteção do anonimato das avaliações: quem lê recebe a avaliação
 
 ### Observer (Gabriel, F09)
 
-Quem gera um evento não conhece quem é avisado. Ao adicionar um usuário, a F09 publica o evento `ConviteAcessoEnviado`, e o ouvinte de e-mail o recebe e manda o convite. As outras funcionalidades que mandam e-mail (F02, F04, F06 e F08) só publicam os seus eventos pelo mesmo publicador.
+Quem gera um evento não conhece quem é avisado. Ao adicionar um usuário, a F09 publica o evento `ConviteAcessoEnviado`, e o ouvinte de e-mail o recebe e manda o convite. As outras funcionalidades que mandam e-mail (F02, F04 e F08) só publicam os seus eventos pelo mesmo publicador. O mesmo publicador leva o arquivamento da sala (`SalaArquivada`, da F04) ao ouvinte `EncerramentoNaSalaArquivada`, que encerra a chamada (F11) e a avaliação postada (F13) abertas.
 
 | Papel no padrão | Arquivo |
 |---|---|

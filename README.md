@@ -50,6 +50,11 @@ Para o projeto funcionar, por enquanto o e-mail que envia as mensagens do sistem
 
 Na pasta `ajudanois`, crie o arquivo `.env` a partir do modelo [ajudanois/.env.example](ajudanois/.env.example) e coloque nele o seu e-mail do Gmail e uma senha de app criada para ele (em myaccount.google.com/apppasswords, que exige a verificação em duas etapas):
 
+```
+AJUDANOIS_EMAIL_USUARIO=seu-endereco@gmail.com
+AJUDANOIS_EMAIL_SENHA=a senha de app de 16 letras, sem espaços
+```
+
 O `.env` fica só no seu computador: o `.gitignore` impede que ele vá para o GitHub, porque o repositório é público e a senha daria acesso à conta. Sem ele o sistema funciona, mas nenhum e-mail sai, e o log do backend avisa.
 
 ## Testando os e-mails enviados
@@ -96,6 +101,8 @@ Ao subir o backend pela primeira vez, ele cadastra os usuários iniciais (F09, R
 | Professor | prof@email.com | senha |
 | Aluno (matrícula 2024200050) | aluno@email.com | senha |
 | Monitor (aluno, matrícula 2024200051) | monitor@email.com | senha |
+
+O coordenador, o professor e o aluno são os três usuários iniciais da F09. O monitor vem dos dados de teste e não é criado quando o backend sobe com `AJUDANOIS_DADOS_TESTE=false`.
 
 Pela tela de usuários, o coordenador adiciona os professores e os alunos, e cada um recebe o próprio convite por e-mail.
 

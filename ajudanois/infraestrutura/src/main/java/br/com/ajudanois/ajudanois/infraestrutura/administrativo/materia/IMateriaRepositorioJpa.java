@@ -1,6 +1,7 @@
 package br.com.ajudanois.ajudanois.infraestrutura.administrativo.materia;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
@@ -40,6 +41,13 @@ public interface IMateriaRepositorioJpa extends JpaRepository<MateriaJpa, Long> 
 			 order by s.nome
 			""")
 	List<String> salasAtivasDoProfessor(Long materia, String professor);
+
+	@Query("select m from MateriaJpa m where m.codigo = :codigo")
+	Optional<MateriaJpa> buscarPorCodigo(String codigo);
+
+	/** F09: as matérias que o professor leciona, ativas ou arquivadas. */
+	@Query("select m from MateriaJpa m where :professor member of m.professores order by m.codigo")
+	List<MateriaJpa> lecionadasPor(String professor);
 
 	@Query("""
 			select count(u) > 0

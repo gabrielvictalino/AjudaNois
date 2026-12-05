@@ -1275,7 +1275,7 @@ const REGRAS = {
     "cod": "RN010",
     "tit": "Edição e exclusão pelo aluno",
     "linhas": [
-     "O aluno pode editar ou excluir as próprias avaliações: a avulsa a qualquer momento e a resposta à avaliação postada enquanto ela estiver aberta. A exclusão pede confirmação e não pode ser desfeita. Uma avaliação editada aparece para quem lê com o texto novo (e, na resposta, a nota nova) e a marca \"Editada em [data]\". Uma avaliação excluída continua na lista de quem lê apenas como \"Excluída pelo aluno em [data]\", sem texto nem nota."
+     "O aluno pode editar ou excluir as próprias avaliações: a avulsa a qualquer momento e a resposta à avaliação postada enquanto ela estiver aberta. A exclusão pede confirmação e não pode ser desfeita. Uma avaliação editada aparece para quem lê com o texto novo (e, na resposta, a nota nova) e a marca \"Avaliação editada em [data]\". Uma avaliação excluída continua na lista de quem lê apenas como \"Avaliação excluída pelo aluno em [data]\", sem texto nem nota."
     ]
    },
    {

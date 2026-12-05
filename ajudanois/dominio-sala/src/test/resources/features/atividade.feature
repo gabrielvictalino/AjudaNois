@@ -157,6 +157,24 @@ Funcionalidade: Atividades
     Quando eu entrego a atividade "Projeto" respondendo "arquivo: notas.txt"
     Então a atividade recusa a operação com a mensagem "O arquivo enviado precisa ser um PDF"
 
+  Cenário: A entrega que já chega com pontos é recusada
+    Dado que existe na sala "Algoritmos" a atividade "Lista 03" com prazo "2026-11-25T23:59", regra "não aceita atraso" e as questões:
+      | tipo        | enunciado | pontos | opcoes | gabarito |
+      | TEXTO_LONGO | Q1        | 10     |        |          |
+    E que acesso as atividades como aluno "lucas@aluno.edu"
+    Quando eu envio direto a entrega da atividade "Lista 03" respondendo "texto: Minha resposta" já com "10" pontos em cada questão
+    Então a atividade recusa a operação com a mensagem "As respostas não conferem com as questões da atividade"
+
+  Cenário: A entrega enviada direto também responde todas as questões
+    Dado que existe na sala "Algoritmos" a atividade "Lista 03" com prazo "2026-11-25T23:59", regra "não aceita atraso" e as questões:
+      | tipo             | enunciado | pontos | opcoes  | gabarito |
+      | MULTIPLA_ESCOLHA | Q1        | 5      | a; b; c | 1        |
+      | TEXTO_LONGO      | Q2        | 5      |         |          |
+    E que acesso as atividades como aluno "lucas@aluno.edu"
+    Quando eu envio direto a entrega da atividade "Lista 03" respondendo "opções 1"
+    Então a atividade recusa a operação com a mensagem "Responda todas as questões da atividade"
+
+
   # RN005
   Cenário: Sem aceitar atraso, a entrega depois do prazo é bloqueada
     Dado que existe na sala "Algoritmos" a atividade "Quiz" com prazo "2026-11-25T23:59", regra "não aceita atraso" e as questões:

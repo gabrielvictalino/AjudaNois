@@ -7,10 +7,12 @@ import org.apache.commons.lang3.Validate;
 
 import br.com.ajudanois.ajudanois.dominio.Autorizacao;
 import br.com.ajudanois.ajudanois.dominio.Email;
+import br.com.ajudanois.ajudanois.dominio.administrativo.sala.Sala;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SituacaoSala;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.spi.ISalaRepositorio;
 import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.spi.IConversaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.comunicacao.conversa.spi.IPostagensDoMural;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 
@@ -28,15 +30,19 @@ public final class ConversaServico
 	public static final String SALA_EXCLUIDA = "A sala foi excluída";
 	public static final String CONVERSA_EXISTENTE = "Esta conversa já existe";
 	public static final String INCLUSAO_INDEVIDA = "Você só abre conversas de que participa";
+	public static final String POSTAGEM_INEXISTENTE = "A postagem não existe nesta sala";
+	public static final String POSTAGEM_NAO_VISIVEL = "Só comenta quem pode ver a postagem";
 
 	private final IConversaRepositorio repositorio;
 	private final ISalaRepositorio salaRepositorio;
+	private final IPostagensDoMural postagens;
 
 	public ConversaServico(ISegurancaServico segurancaServico, IConversaRepositorio repositorio,
-			ISalaRepositorio salaRepositorio) {
+			ISalaRepositorio salaRepositorio, IPostagensDoMural postagens) {
 		super(segurancaServico, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 		this.repositorio = Objects.requireNonNull(repositorio);
 		this.salaRepositorio = Objects.requireNonNull(salaRepositorio);
+		this.postagens = Objects.requireNonNull(postagens);
 	}
 
 	private boolean possui(Autorizacao autorizacao) {
@@ -79,6 +85,11 @@ public final class ConversaServico
 		if (!participa && !coordenador) {
 			return AcessoConversa.NENHUM;
 		}
+		// RN003: nos comentários, só entra quem pode ver a postagem, que precisa continuar na sala.
+		var postagem = conversa.getPostagem();
+		if (postagem.isPresent() && !postagemVisivel(sala, postagem.get())) {
+			return AcessoConversa.NENHUM;
+		}
 		var ativa = sala.getSituacao() == SituacaoSala.ATIVA;
 		var moderador = coordenador || (possui(Autorizacao.PROFESSOR) && sala.ehProfessor(eu));
 		return new AcessoConversa(true, participa && ativa, moderador);
@@ -99,11 +110,31 @@ public final class ConversaServico
 	}
 
 	/** Sala existente, não excluída, de que quem está logado participa (ou é coordenador). */
-	private void validarSala(SalaIdentificador identificador) {
+	private Sala validarSala(SalaIdentificador identificador) {
 		validarExistencia(salaRepositorio::existePorIdentificador, identificador, SALA_INEXISTENTE_MODELO);
 		var sala = salaRepositorio.buscarPorIdentificador(identificador);
 		Validate.validState(sala.getSituacao() != SituacaoSala.EXCLUIDA, SALA_EXCLUIDA);
 		Validate.validState(sala.participa(usuario()) || possui(Autorizacao.COORDENADOR), NAO_PARTICIPA_DA_SALA);
+		return sala;
+	}
+
+	/**
+	 * RN003: os comentários são de uma postagem que existe na sala e que quem está logado pode ver. Num
+	 * comunicado para alunos específicos (F06, RN006), comentam só esses alunos e a equipe da sala.
+	 */
+	private void validarPostagem(Sala sala, PostagemReferencia referencia) {
+		var postagem = postagens.buscar(referencia);
+		Validate.validState(postagem.filter(achada -> achada.sala().equals(sala.getIdentificador().orElseThrow()))
+				.isPresent(), POSTAGEM_INEXISTENTE);
+		Validate.validState(postagemVisivel(sala, referencia), POSTAGEM_NAO_VISIVEL);
+	}
+
+	private boolean postagemVisivel(Sala sala, PostagemReferencia referencia) {
+		var eu = usuario();
+		return postagens.buscar(referencia)
+				.filter(postagem -> postagem.sala().equals(sala.getIdentificador().orElseThrow()))
+				.filter(postagem -> possui(Autorizacao.COORDENADOR) || !sala.ehAluno(eu) || postagem.visivelPara(eu))
+				.isPresent();
 	}
 
 	/** Toda conversa nova passa por aqui, inclusive a do incluir padrão do D5. */
@@ -124,7 +155,7 @@ public final class ConversaServico
 			Validate.validState(!repositorio.existeChatDaSala(sala), CONVERSA_EXISTENTE);
 		}
 		case COMENTARIOS -> {
-			validarSala(agregado.getSala().orElseThrow());
+			validarPostagem(validarSala(agregado.getSala().orElseThrow()), agregado.getPostagem().orElseThrow());
 			Validate.validState(!repositorio.existeComentarios(agregado.getPostagem().orElseThrow()),
 					CONVERSA_EXISTENTE);
 		}
@@ -157,11 +188,11 @@ public final class ConversaServico
 		return incluir(Conversa.chatDaSala(sala));
 	}
 
-	/** RN003: os comentários da postagem, criados junto com ela (F06) ou na primeira vez que alguém os abre. */
+	/** RN003: os comentários da postagem, criados na primeira vez que alguém os abre. */
 	public Conversa abrirComentarios(SalaIdentificador sala, PostagemReferencia postagem) {
 		Objects.requireNonNull(sala);
 		Objects.requireNonNull(postagem);
-		validarSala(sala);
+		validarPostagem(validarSala(sala), postagem);
 		if (repositorio.existeComentarios(postagem)) {
 			return buscar(repositorio.buscarComentarios(postagem).getIdentificador().orElseThrow());
 		}

@@ -38,7 +38,9 @@ import br.com.ajudanois.ajudanois.dominio.sala.entrega.EntregaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.sala.entrega.EntregaServico;
 import br.com.ajudanois.ajudanois.dominio.sala.entrega.RespostaQuestao;
 import dev.sauloaraujo.d5.framework.ui.AgregadoControladorAbstrato;
+import dev.sauloaraujo.d5.framework.dominio.spi.NaoAutorizadoExcecao;
 import dev.sauloaraujo.d5.framework.ui.Backend;
+import dev.sauloaraujo.d5.framework.ui.IAgregadoRecurso;
 
 /**
  * F05 - Gerenciamento de atividades. A atividade é publicada e editada pelos dados do formulário ({@link DadosAtividade}):
@@ -130,6 +132,19 @@ public class AtividadeControlador extends AgregadoControladorAbstrato<AtividadeI
 		} catch (IllegalArgumentException excecao) {
 			throw new IllegalArgumentException(ARQUIVO_INVALIDO, excecao);
 		}
+	}
+
+	/**
+	 * A atividade inteira, com o gabarito, só para quem gerencia (RN013): o aluno vê a atividade pela
+	 * {@link #visualizacao(AtividadeIdentificador)}, sem o gabarito.
+	 */
+	@Override
+	protected IAgregadoRecurso<Atividade, AtividadeAutorizacoes> alteracao(Atividade agregado,
+			AtividadeAutorizacoes autorizacoes) {
+		if (!Objects.requireNonNull(autorizacoes).getGerenciar()) {
+			throw new NaoAutorizadoExcecao(AtividadeAplicacaoServico.NAO_AUTORIZADO);
+		}
+		return super.alteracao(agregado, autorizacoes);
 	}
 
 	@GetMapping("sala")

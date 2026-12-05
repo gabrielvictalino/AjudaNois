@@ -18,9 +18,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
 
 import br.com.ajudanois.ajudanois.dominio.Autorizacao;
 import br.com.ajudanois.ajudanois.dominio.Email;
+import br.com.ajudanois.ajudanois.dominio.administrativo.materia.Materia;
+import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaCodigo;
+import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaIdentificador;
+import br.com.ajudanois.ajudanois.dominio.administrativo.materia.spi.IMateriaRepositorio;
 import br.com.ajudanois.ajudanois.dominio.administrativo.usuario.spi.IUsuarioRepositorio;
 import br.com.ajudanois.ajudanois.dominio.evento.IEventoDominio;
 
@@ -38,8 +44,12 @@ public final class UsuarioStepDefinitions {
 	private final Map<Email, String> senhas = new HashMap<>();
 	private final ISegurancaServico segurancaServico = mock(ISegurancaServico.class);
 	private final IUsuarioRepositorio repositorio = mock(IUsuarioRepositorio.class);
+	/** As matérias por código; o identificador de cada uma é o próprio código. */
+	private final Map<String, Materia> materias = new TreeMap<>();
+	private final Map<String, List<String>> salasAtivas = new HashMap<>();
+	private final IMateriaRepositorio materiaRepositorio = mock(IMateriaRepositorio.class);
 	private final List<IEventoDominio> eventos = new ArrayList<>();
-	private final UsuarioServico servico = new UsuarioServico(segurancaServico, repositorio,
+	private final UsuarioServico servico = new UsuarioServico(segurancaServico, repositorio, materiaRepositorio,
 			senha -> "{codificada}" + senha, eventos::add);
 
 	private String usuarioAtual = "";
@@ -77,14 +87,17 @@ public final class UsuarioStepDefinitions {
 				.filter(usuario -> usuario.getPapel() == Autorizacao.COORDENADOR
 						&& usuario.getSituacao() == SituacaoUsuario.ATIVO)
 				.count());
-		when(repositorio.existeOutroProfessor(anyString(), any())).thenAnswer(chamada -> {
-			String materia = chamada.getArgument(0);
-			Email ignorado = chamada.getArgument(1);
-			return usuarios.values().stream()
-					.anyMatch(usuario -> !usuario.getEmail().equals(ignorado)
-							&& usuario.getSituacao() != SituacaoUsuario.REMOVIDO
-							&& usuario.getMaterias().contains(materia));
-		});
+		when(materiaRepositorio.buscarPorCodigo(any())).thenAnswer(
+				chamada -> Optional.ofNullable(materias.get(chamada.getArgument(0).toString())));
+		when(materiaRepositorio.lecionadasPor(any())).thenAnswer(chamada -> materias.values().stream()
+				.filter(materia -> materia.lecionadaPor(chamada.getArgument(0))).toList());
+		when(materiaRepositorio.salasAtivasDoProfessor(any(), any())).thenAnswer(chamada -> salasAtivas
+				.getOrDefault(chamada.getArgument(0).toString() + " " + chamada.getArgument(1), List.of()));
+		doAnswer(chamada -> {
+			Materia materia = chamada.getArgument(0);
+			materias.put(materia.getCodigo().toString(), materia);
+			return null;
+		}).when(materiaRepositorio).alterar(any());
 		when(repositorio.existePorMatricula(anyString(), any())).thenAnswer(chamada -> {
 			String matricula = chamada.getArgument(0);
 			Email ignorado = chamada.getArgument(1);
@@ -124,8 +137,28 @@ public final class UsuarioStepDefinitions {
 	}
 
 	@Dado("que existe o professor {string} com as matérias {string}")
-	public void queExisteOProfessor(String email, String materias) {
-		guardar(email, "PROFESSOR", SituacaoUsuario.ATIVO, Optional.empty(), lista(materias), Optional.empty());
+	public void queExisteOProfessor(String email, String codigos) {
+		guardar(email, "PROFESSOR", SituacaoUsuario.ATIVO, Optional.empty(), lista(codigos), Optional.empty());
+		for (var codigo : lista(codigos)) {
+			var professor = new Email(email);
+			materias.compute(codigo, (chave, materia) -> materia == null ? materia(codigo, false, professor)
+					: materia.comProfessor(professor));
+		}
+	}
+
+	@Dado("que existem as matérias ativas {string} com o professor {string}")
+	public void queExistemAsMateriasAtivas(String codigos, String professor) {
+		lista(codigos).forEach(codigo -> materias.put(codigo, materia(codigo, false, new Email(professor))));
+	}
+
+	@Dado("que existe a matéria arquivada {string} com o professor {string}")
+	public void queExisteAMateriaArquivada(String codigo, String professor) {
+		materias.put(codigo, materia(codigo, true, new Email(professor)));
+	}
+
+	@Dado("que o professor {string} está na sala ativa {string} da matéria {string}")
+	public void queEstaNaSalaAtiva(String professor, String sala, String codigo) {
+		salasAtivas.computeIfAbsent(codigo + " " + professor, chave -> new ArrayList<>()).add(sala);
 	}
 
 	@Dado("que eu removi o usuário {string}")
@@ -208,10 +241,20 @@ public final class UsuarioStepDefinitions {
 		assertEquals("{codificada}senha-segura", senhas.get(new Email(email)));
 	}
 
+	/** F10 (RN011): as matérias do professor são as mesmas em que ele aparece entre os professores. */
 	@Entao("o professor {string} leciona {string}")
-	public void oProfessorLeciona(String email, String materias) {
+	public void oProfessorLeciona(String email, String codigos) {
 		semExcecao();
-		assertEquals(lista(materias), usuario(email).getMaterias());
+		assertEquals(lista(codigos), usuario(email).getMaterias());
+		assertEquals(lista(codigos), materias.values().stream()
+				.filter(materia -> materia.lecionadaPor(new Email(email)))
+				.map(materia -> materia.getCodigo().toString()).toList());
+	}
+
+	@Entao("a matéria {string} fica só com o professor {string}")
+	public void aMateriaFicaSoComOProfessor(String codigo, String professor) {
+		semExcecao();
+		assertEquals(Set.of(new Email(professor)), materias.get(codigo).getProfessores());
 	}
 
 	@Entao("a ação é negada por falta de autorização")
@@ -232,6 +275,11 @@ public final class UsuarioStepDefinitions {
 				convite, List.of(new AlteracaoUsuario(LocalDateTime.now(),
 				situacao == SituacaoUsuario.ATIVO ? Usuario.PRIMEIRO_ACESSO : "E-mail autorizado", "coordenacao")));
 		usuarios.put(usuario.getEmail(), usuario);
+	}
+
+	private static Materia materia(String codigo, boolean arquivada, Email professor) {
+		return new Materia(Optional.of(new MateriaIdentificador(codigo)), new MateriaCodigo(codigo),
+				"Matéria " + codigo, Optional.empty(), Set.of(professor), Optional.of(arquivada));
 	}
 
 	private Usuario usuario(String email) {

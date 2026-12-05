@@ -141,3 +141,12 @@ Funcionalidade: Avaliação postada pelo professor
     Quando são respondidas 4 estrelas para "bruno@aluno.edu" e 5 estrelas para "carla@aluno.edu"
     Então a ação na avaliação postada é negada por falta de autorização
     E a avaliação postada está "ENCERRADA"
+
+  Cenário: A avaliação encerrada pelo arquivamento não reabre quando a sala é desarquivada
+    Dado que a avaliação postada da sala está aberta até daqui a 10 dias
+    E que a sala da avaliação postada foi arquivada
+    E que a sala da avaliação postada foi desarquivada
+    E que "lucas@aluno.edu" usa a avaliação postada
+    Quando são respondidas 4 estrelas para "bruno@aluno.edu" e 5 estrelas para "carla@aluno.edu"
+    Então a ação na avaliação postada é negada por falta de autorização
+    E a avaliação postada está "ENCERRADA"
