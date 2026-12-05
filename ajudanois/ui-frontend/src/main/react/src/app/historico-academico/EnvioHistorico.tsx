@@ -3,7 +3,7 @@ import { Button, Card, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 import { mensagemErro, useNotificacoes } from '../../d5';
-import { chaveHistorico, enviarHistorico, TAMANHO_MAXIMO } from './api';
+import { chaveHistorico, enviarHistorico, PDF_TESTE, TAMANHO_MAXIMO } from './api';
 import { CAMINHO_CONFERENCIA, CAMINHO_HISTORICO, Voltar } from './Voltar';
 
 interface DadosEnvio {
@@ -68,6 +68,15 @@ export function EnvioHistorico() {
               <Form.Text>Arquivo PDF de até 5 MB.</Form.Text>
               <Form.Control.Feedback type="invalid">{errors.arquivos?.message}</Form.Control.Feedback>
             </Form.Group>
+            <div className="border rounded p-2 mb-3">
+              <a href={PDF_TESTE} download="historico-teste.pdf" className="btn btn-outline-primary btn-sm">
+                Baixar histórico teste
+              </a>
+              <Form.Text className="d-block">
+                Histórico de exemplo, de João Ricardo de Moura, matrícula 2024300050 (a do aluno de teste
+                aluno@email.com). Baixe e escolha esse arquivo acima para testar o envio.
+              </Form.Text>
+            </div>
             <div className="d-flex gap-2">
               <Button type="submit" disabled={enviar.isPending}>
                 {enviar.isPending ? 'Lendo o histórico…' : 'Enviar e conferir'}

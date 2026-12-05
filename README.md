@@ -99,7 +99,7 @@ Ao subir o backend pela primeira vez, ele cadastra os usuários iniciais (F09, R
 |---|---|---|
 | Coordenador | coord@email.com | senha |
 | Professor | prof@email.com | senha |
-| Aluno (matrícula 2024200050) | aluno@email.com | senha |
+| Aluno (matrícula 2024300050) | aluno@email.com | senha |
 | Monitor (aluno, matrícula 2024200051) | monitor@email.com | senha |
 
 O coordenador, o professor e o aluno são os três usuários iniciais da F09. O monitor vem dos dados de teste e não é criado quando o backend sobe com `AJUDANOIS_DADOS_TESTE=false`.

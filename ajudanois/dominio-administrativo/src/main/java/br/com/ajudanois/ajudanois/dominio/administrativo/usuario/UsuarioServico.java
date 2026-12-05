@@ -45,7 +45,7 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 	/** Professor e aluno iniciais, para testar o site sem depender de convites. */
 	public static final Email PROFESSOR_INICIAL = new Email("prof@email.com");
 	public static final Email ALUNO_INICIAL = new Email("aluno@email.com");
-	public static final String MATRICULA_ALUNO_INICIAL = "2024200050";
+	public static final String MATRICULA_ALUNO_INICIAL = "2024300050";
 	public static final String SENHA_INICIAL = "senha";
 
 	private final IMateriaRepositorio materias;

@@ -919,7 +919,7 @@ const REGRAS = {
     "cod": "RN008",
     "tit": "Usuários iniciais",
     "linhas": [
-     "Ao criar o site, o sistema cadastra três usuários iniciais, já ativos e com a senha \"senha\": o coordenador coord@email.com, o professor prof@email.com, que leciona todas as matérias iniciais (F10), e o aluno aluno@email.com, com a matrícula 2024200050. A partir deles, os demais usuários são cadastrados pela tela."
+     "Ao criar o site, o sistema cadastra três usuários iniciais, já ativos e com a senha \"senha\": o coordenador coord@email.com, o professor prof@email.com, que leciona todas as matérias iniciais (F10), e o aluno aluno@email.com, com a matrícula 2024300050. A partir deles, os demais usuários são cadastrados pela tela."
     ]
    },
    {

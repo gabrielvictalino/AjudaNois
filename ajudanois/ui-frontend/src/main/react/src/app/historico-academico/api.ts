@@ -46,6 +46,9 @@ export async function enviarHistorico(arquivo: File) {
   });
 }
 
+/** PDF de teste entregue junto com as telas: histórico de João Ricardo de Moura, matrícula 2024300050. */
+export const PDF_TESTE = '/historico-teste.pdf';
+
 export function confirmarHistorico() {
   return chamarApi(`${BASE}/confirmar`, { method: 'POST' });
 }

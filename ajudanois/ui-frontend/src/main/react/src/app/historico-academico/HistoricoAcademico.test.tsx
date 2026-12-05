@@ -85,6 +85,15 @@ describe('F03 - Histórico acadêmico', () => {
     expect(screen.getByRole('link', { name: 'Enviar novo histórico' })).toBeInTheDocument();
   });
 
+  it('oferece o histórico teste para baixar embaixo da escolha do PDF', async () => {
+    historico = SEM_HISTORICO;
+    renderizar('/selecao/historico-academico/envio');
+
+    const link = await screen.findByRole('link', { name: 'Baixar histórico teste' });
+    expect(link).toHaveAttribute('href', '/historico-teste.pdf');
+    expect(link).toHaveAttribute('download', 'historico-teste.pdf');
+  });
+
   it('mostra na conferência as disciplinas extraídas com os botões de confirmar e descartar', async () => {
     historico = { ...SEM_HISTORICO, pendente: ENVIO };
     renderizar('/selecao/historico-academico/conferencia');
