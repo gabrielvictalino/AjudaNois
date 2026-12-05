@@ -349,13 +349,27 @@ export function FormularioAtividade({
                     </Form.Control.Feedback>
                   </Form.Group>
                 )}
-                <Form.Group className="mt-2" style={{ maxWidth: '18rem' }} controlId="prazo-final">
-                  <Form.Label>Prazo final para atrasadas (opcional)</Form.Label>
-                  <Form.Control type="datetime-local" {...register('prazoFinal')} />
-                </Form.Group>
               </div>
             )}
           </fieldset>
+          {aceita && (
+            <Form.Group className="mt-2" style={{ maxWidth: '18rem' }} controlId="prazo-final">
+              <Form.Label>Prazo final para atrasadas (opcional)</Form.Label>
+              <Form.Control type="datetime-local" isInvalid={!!errors.prazoFinal}
+                {...register('prazoFinal', {
+                  validate: (valor, campos) => {
+                    if (!valor) return true;
+                    if (valor <= campos.prazo && !(valor === inicial.prazoFinal && campos.prazo === inicial.prazo)) {
+                      return 'O prazo final precisa ser posterior ao prazo de entrega';
+                    }
+                    return !regrasBloqueadas || (!!inicial.prazoFinal && valor >= inicial.prazoFinal)
+                      || 'Depois da primeira entrega atrasada, o prazo final só pode ser prorrogado ou retirado';
+                  },
+                })}
+              />
+              <Form.Control.Feedback type="invalid">{errors.prazoFinal?.message}</Form.Control.Feedback>
+            </Form.Group>
+          )}
         </Card.Body>
       </Card>
 
