@@ -37,7 +37,7 @@ export function ConversaVisualizacao() {
           </span>
         </div>
       </div>
-      <PainelConversa conversa={conversa} />
+      <PainelConversa key={conversa.identificador} conversa={conversa} />
     </div>
   );
 }

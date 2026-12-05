@@ -92,7 +92,7 @@ public final class ConversaServico
 		}
 		var ativa = sala.getSituacao() == SituacaoSala.ATIVA;
 		var moderador = coordenador || (possui(Autorizacao.PROFESSOR) && sala.ehProfessor(eu));
-		return new AcessoConversa(true, participa && ativa, moderador);
+		return new AcessoConversa(true, participa && ativa, moderador && ativa);
 	}
 
 	@Override

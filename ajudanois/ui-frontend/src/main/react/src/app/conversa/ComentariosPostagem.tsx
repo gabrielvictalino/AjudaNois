@@ -15,7 +15,7 @@ export function ComentariosPostagem({ sala, postagem }: Props) {
     <Card className="shadow-sm mt-3">
       <Card.Body>
         <h2 className="h6 mb-3">Comentários</h2>
-        <PainelConversa conversa={conversa} />
+        <PainelConversa key={conversa.identificador} conversa={conversa} />
       </Card.Body>
     </Card>
   );
