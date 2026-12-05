@@ -42,6 +42,28 @@ Funcionalidade: Histórico acadêmico (F03 - Executar processo seletivo)
       | 00008  | ALGORITMOS E ESTRUTURA DE DADOS | 7.86  |
     E o formato reconhecido é "Histórico escolar (modelo anterior)"
 
+  Cenário: Envio no modelo com período e série também é reconhecido (RN002, RN004)
+    Dado que o PDF enviado tem o texto:
+      """
+      Histórico
+      Dados do Aluno:
+      Matrícula: 2024100010 Ingresso em: 19/02/2024 por ENEM
+      Índice de Rendimento: 7,90
+      Disciplinas:
+      Período Série Disciplina Créditos CH Média Situação
+      1/2024 1 00005 - PROJETO 1 1 60 8.75 Aprovado
+      1/2024 1 00030 - CÁLCULO I 1 60 4.20 Reprovado
+      2/2025 3 00008 - ALGORITMOS E ESTRUTURA DE DADOS 1 60 7.86 Aprovado
+      2/2026 5 00025 - TEORIA DOS GRAFOS 1 60 - Matriculado
+      - - 6 00026 - APRENDIZADO DE MÁQUINA 1 60 - Pendente
+      """
+    Quando eu envio o histórico
+    Então o envio aguarda a minha conferência com as disciplinas:
+      | codigo | nome                            | media |
+      | 00005  | PROJETO 1                       | 8.75  |
+      | 00008  | ALGORITMOS E ESTRUTURA DE DADOS | 7.86  |
+    E o formato reconhecido é "Histórico (modelo com período e série)"
+
   Cenário: Confirmar a extração faz o histórico valer no semestre (RN001, RN005)
     Dado que enviei um histórico com a disciplina "00008" "ALGORITMOS E ESTRUTURA DE DADOS" e média "7,86"
     Quando eu confirmo as disciplinas extraídas

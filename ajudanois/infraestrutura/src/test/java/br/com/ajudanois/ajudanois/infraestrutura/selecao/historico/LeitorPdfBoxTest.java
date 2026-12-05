@@ -50,6 +50,22 @@ class LeitorPdfBoxTest {
 	}
 
 	@Test
+	void extraiDoPdfNoModeloComPeriodoESerie() {
+		var texto = leitor.lerTexto(HistoricoPdfExemplo.gerar(List.of("Histórico", "Dados do Aluno:",
+				"Nome: LUCAS LIMA", "Matrícula: 2024100010 Ingresso em: 19/02/2024 por ENEM",
+				"Índice de Rendimento: 7,90", "Disciplinas:", "Período Série Disciplina Créditos CH Média Situação",
+				"1/2024 1 00005 - PROJETO 1 1 60 8.75 Aprovado", "1/2024 1 00030 - CÁLCULO I 1 60 4.20 Reprovado",
+				"2/2025 3 00008 - ALGORITMOS E ESTRUTURA DE DADOS 1 60 10.00 Aprovado",
+				"2/2026 5 00025 - TEORIA DOS GRAFOS 1 60 - Matriculado",
+				"- - 6 00026 - APRENDIZADO DE MÁQUINA 1 60 - Pendente")));
+		assertEquals(Optional.of(ExtratorHistorico.MODELO_PERIODO_SERIE), ExtratorHistorico.formato(texto));
+		var extraido = ExtratorHistorico.extrair(texto, ExtratorHistorico.MODELO_PERIODO_SERIE);
+		assertEquals("2024100010", extraido.matricula());
+		assertEquals(List.of("00005 PROJETO 1 8.75", "00008 ALGORITMOS E ESTRUTURA DE DADOS 10.00"),
+				resumo(extraido.aprovadas()));
+	}
+
+	@Test
 	void pdfSemTextoDevolveTextoEmBranco() {
 		assertTrue(leitor.lerTexto(HistoricoPdfExemplo.gerar(List.of())).isBlank());
 	}
