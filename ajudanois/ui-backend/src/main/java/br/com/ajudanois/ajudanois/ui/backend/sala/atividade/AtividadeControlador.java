@@ -41,7 +41,7 @@ import dev.sauloaraujo.d5.framework.ui.AgregadoControladorAbstrato;
 import dev.sauloaraujo.d5.framework.ui.Backend;
 
 /**
- * F05 - Atividades. A atividade é publicada e editada pelos dados do formulário ({@link DadosAtividade}):
+ * F05 - Gerenciamento de atividades. A atividade é publicada e editada pelos dados do formulário ({@link DadosAtividade}):
  * o autor, a sala e as datas de publicação e edição são do sistema. A entrega do aluno chega por
  * {@link DadosEntrega}, com o PDF em base64.
  */

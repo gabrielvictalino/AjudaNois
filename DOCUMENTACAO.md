@@ -18,18 +18,18 @@ Cada integrante responde pelas funcionalidades da tabela. A complexidade é a de
 
 | Código | Funcionalidade | Responsável | Complexidade | O que faz |
 |---|---|---|---|---|
-| F01 | Gerenciamento de postagens | Aline | Difícil | A coordenação cadastra os tipos de postagem do mural, com nome e cor; pode alterar, desativar, reativar e excluir. Os tipos do sistema (Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação, Extra) já vêm criados. |
+| F01 | Gerenciamento de postagens | Aline | Fácil | A coordenação cadastra os tipos de postagem do mural, com nome e cor; pode alterar, desativar, reativar e excluir. Os tipos do sistema (Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação, Extra) já vêm criados. |
 | F02 | Gerenciar processo seletivo | Vagner | Difícil | O professor cria o processo seletivo de uma matéria, com datas, vagas, nota mínima e salas; monta o formulário de inscrição (versionado); avalia os candidatos, aprova ou reprova, aloca os aprovados nas salas e finaliza. |
-| F03 | Executar processo seletivo | Aline | Difícil | O aluno envia o PDF do histórico acadêmico, confere as disciplinas extraídas, se inscreve respondendo ao formulário, acompanha o resultado e pode cancelar a inscrição. |
-| F04 | Gerenciamento de salas | Júlia | Média | Professor e coordenação criam e editam salas; alunos entram por código, link do QR Code ou convite por e-mail; há saída, remoção de aluno, arquivamento e exclusão com restauração em 30 dias. |
-| F05 | Atividades | Vagner | Difícil | Atividade com questões (múltipla escolha, caixas, texto curto, texto longo e PDF), pontos, gabarito, prazo e regras de atraso; entrega única do aluno; correção automática e manual, revisão e acompanhamento. |
-| F06 | Publicação de postagens | Gabriel | Fácil | Mural da sala com aula, comunicado, material, extra e tipos personalizados; editar, fixar, excluir e marcar comunicado como lido. Atividades, chamadas e avaliações aparecem no mural com a etiqueta do tipo. |
-| F07 | Canal de comunicação | David | Média | Conversa individual, chat da sala e comentários das postagens; enviar com anexo, responder, editar, excluir, ocultar (moderação), confirmação de leitura e contagem de não lidas. |
-| F08 | Certificados de monitoria | David | Média | Certificado gerado no fim do semestre a partir das aprovações (a coordenação pode adiantar a geração para a apresentação); aval do professor ou da coordenação; recusa, reabertura, reemissão e cancelamento; PDF com assinatura e horas; verificação pública pelo código. |
+| F03 | Executar processo seletivo | Vagner | Difícil | O aluno envia o PDF do histórico acadêmico, confere as disciplinas extraídas, se inscreve respondendo ao formulário, acompanha o resultado e pode cancelar a inscrição. |
+| F04 | Gerenciamento de salas | Gabriel | Média | Professor e coordenação criam e editam salas; alunos entram por código, link do QR Code ou convite por e-mail; há saída, remoção de aluno, arquivamento e exclusão com restauração em 30 dias. |
+| F05 | Gerenciamento de atividades | David | Difícil | Atividade com questões (múltipla escolha, caixas, texto curto, texto longo e PDF), pontos, gabarito, prazo e regras de atraso; entrega única do aluno; correção automática e manual, revisão e acompanhamento. |
+| F06 | Publicação de postagens | Aline | Média | Mural da sala com aula, comunicado, material, extra e tipos personalizados; editar, fixar, excluir e marcar comunicado como lido. Atividades, chamadas e avaliações aparecem no mural com a etiqueta do tipo. |
+| F07 | Canal de comunicação | David | Difícil | Conversa individual, chat da sala e comentários das postagens; enviar com anexo, responder, editar, excluir, ocultar (moderação), confirmação de leitura e contagem de não lidas. |
+| F08 | Certificados de monitoria | Aline | Média | Certificado gerado no fim do semestre a partir das aprovações (a coordenação pode adiantar a geração para a apresentação); aval do professor ou da coordenação; recusa, reabertura, reemissão e cancelamento; PDF com assinatura e horas; verificação pública pelo código. |
 | F09 | Gerenciamento de usuários | Gabriel | Fácil | A coordenação adiciona um usuário por vez (e-mail, papel, nome completo e matrícula do aluno), reenvia ou cancela o convite, remove e define as matérias do professor; no primeiro acesso a pessoa só cria a senha. O login é requisito do sistema, fora da F09. |
-| F10 | Gerenciamento de matérias | Júlia | Média | Cadastro, alteração, professores, arquivamento e exclusão das matérias. |
-| F11 | Registro de presença | Gabriel | Média | Chamada pelo link (o aluno marca "Estou presente") ou manual; ligada a uma aula do mural; encerrar, cancelar; painel "Minha presença" do aluno. |
-| F12 | Relatório de monitoria | David | Fácil | O monitor escreve relatórios (rascunho e envio) com até 3 anexos PDF ou imagem; o professor da sala e a coordenação leem. |
+| F10 | Gerenciamento de matérias | Gabriel | Média | Cadastro, alteração, professores, arquivamento e exclusão das matérias. |
+| F11 | Registro de presença | Júlia | Média | Chamada pelo link (o aluno marca "Estou presente") ou manual; ligada a uma aula do mural; encerrar, cancelar; painel "Minha presença" do aluno. |
+| F12 | Relatório de monitoria | Júlia | Fácil | O monitor escreve relatórios (rascunho e envio) com até 3 anexos PDF ou imagem; o professor da sala e a coordenação leem. |
 | F13 | Avaliação | Júlia | Fácil | Avaliação avulsa (texto, uma por mês) e avaliação postada pelo professor (1 a 5 estrelas por monitor), sempre anônimas; o aluno edita, exclui e oculta as suas. |
 
 ### Quem vê o quê
@@ -148,21 +148,22 @@ O professor pede pelo menos 4. O projeto usa 5, um para cada integrante, dentro 
 
 | Integrante | Padrão | Funcionalidade |
 |---|---|---|
-| Aline | Strategy | F03 - Executar processo seletivo (leitura do histórico em PDF) |
-| Vagner | Iterator | F02 - Gerenciar processo seletivo (perguntas do formulário) |
-| David | Template method | F08 - Certificados de monitoria (PDF do certificado) |
 | Júlia | Proxy | F13 - Avaliação (anonimato) |
+| David | Strategy | F05 - Gerenciamento de atividades (penalidade por atraso) |
+| Aline | Template method | F08 - Certificados de monitoria (PDF do certificado) |
 | Gabriel | Observer | F09 - Gerenciamento de usuários (convite de acesso por e-mail) |
+| Vagner | Iterator | F02 - Gerenciar processo seletivo (perguntas do formulário) |
 
-### Strategy (Aline, F03)
+### Strategy (David, F05)
 
-O histórico acadêmico em PDF vem em mais de um formato. Cada formato tem a sua extração, e o serviço tenta cada uma sem `if` espalhado.
+Quando a atividade aceita entregas atrasadas, o professor ou o monitor escolhe uma penalidade (RN015): nenhuma, percentual por dia ou nota máxima. Cada uma é uma estratégia de cálculo da nota final. A regra de atraso escolhe a estratégia pela penalidade marcada e só pede a ela a nota, sem `switch` no cálculo. Uma penalidade nova é só uma estratégia nova.
 
 | Papel no padrão | Arquivo |
 |---|---|
-| Estratégia | [IFormatoHistorico.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/historico/IFormatoHistorico.java) |
-| Estratégias concretas | [FormatoHistoricoAtual.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/historico/FormatoHistoricoAtual.java) e [FormatoHistoricoAnterior.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/historico/FormatoHistoricoAnterior.java) |
-| Contexto que usa as estratégias | [HistoricoAcademicoServico.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/historico/HistoricoAcademicoServico.java) |
+| Estratégia | [IPenalidadeAtraso.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/IPenalidadeAtraso.java) |
+| Estratégias concretas | [SemPenalidade.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/SemPenalidade.java), [PenalidadePorDia.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/PenalidadePorDia.java) e [PenalidadeNotaMaxima.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/PenalidadeNotaMaxima.java) |
+| Contexto que escolhe e usa a estratégia | `estrategia()` e `aplicar()` em [RegraAtraso.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/RegraAtraso.java) |
+| Quem pede a nota final | `nota()` em [Atividade.java](ajudanois/dominio-sala/src/main/java/br/com/ajudanois/ajudanois/dominio/sala/atividade/Atividade.java) |
 
 ### Iterator (Vagner, F02)
 
@@ -174,7 +175,7 @@ Percorre as perguntas do formulário do processo seletivo sem expor a lista inte
 | Coleção que cria o iterador | `Formulario.iterator()` em [Formulario.java](ajudanois/dominio-selecao/src/main/java/br/com/ajudanois/ajudanois/dominio/selecao/processoseletivo/Formulario.java) |
 | Quem percorre | [ProcessoSeletivoAplicacaoServico.java](ajudanois/aplicacao/src/main/java/br/com/ajudanois/ajudanois/aplicacao/selecao/processoseletivo/ProcessoSeletivoAplicacaoServico.java) |
 
-### Template method (David, F08)
+### Template method (Aline, F08)
 
 O roteiro do PDF do certificado é fixo na classe-mãe: página em paisagem, título, texto, dados, assinatura e código, sempre nessa ordem. A subclasse preenche cada passo.
 

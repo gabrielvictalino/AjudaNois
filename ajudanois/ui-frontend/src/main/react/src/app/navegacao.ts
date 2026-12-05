@@ -40,7 +40,7 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
   F03: {
     codigo: 'F03',
     nome: 'Executar processo seletivo',
-    responsavel: 'Aline',
+    responsavel: 'Vagner',
     fase: 2,
     resumo:
       'O aluno envia o histórico do semestre, se inscreve respondendo ao formulário, acompanha o resultado e pode cancelar.',
@@ -48,22 +48,22 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
   F04: {
     codigo: 'F04',
     nome: 'Gerenciamento de salas',
-    responsavel: 'Júlia',
+    responsavel: 'Gabriel',
     fase: 1,
     resumo:
       'Professores e coordenação criam as salas; alunos entram por convite, código ou QR Code.',
   },
   F05: {
     codigo: 'F05',
-    nome: 'Atividades',
-    responsavel: 'Vagner',
+    nome: 'Gerenciamento de atividades',
+    responsavel: 'David',
     fase: 4,
     resumo: 'Questões com pontos, entrega única, regras de atraso, correção e notas.',
   },
   F06: {
     codigo: 'F06',
     nome: 'Publicação de postagens',
-    responsavel: 'Gabriel',
+    responsavel: 'Aline',
     fase: 3,
     resumo: 'O mural da sala com aula, atividade, comunicado, material didático, chamada e avaliação.',
   },
@@ -77,7 +77,7 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
   F08: {
     codigo: 'F08',
     nome: 'Certificados de monitoria',
-    responsavel: 'David',
+    responsavel: 'Aline',
     fase: 6,
     resumo: 'Certificado gerado no fim do semestre, com aval, assinatura, horas e verificação pública.',
   },
@@ -91,21 +91,21 @@ export const FUNCIONALIDADES: Record<string, Funcionalidade> = {
   F10: {
     codigo: 'F10',
     nome: 'Gerenciamento de matérias',
-    responsavel: 'Júlia',
+    responsavel: 'Gabriel',
     fase: 1,
     resumo: 'Cadastro, professores, arquivamento e exclusão das matérias.',
   },
   F11: {
     codigo: 'F11',
     nome: 'Registro de presença',
-    responsavel: 'Gabriel',
+    responsavel: 'Júlia',
     fase: 4,
     resumo: 'Chamada pelo link ou manual, e painel de presença do aluno.',
   },
   F12: {
     codigo: 'F12',
     nome: 'Relatório de monitoria',
-    responsavel: 'David',
+    responsavel: 'Júlia',
     fase: 4,
     resumo: 'O monitor escreve relatórios da monitoria, lidos pelo professor da sala e pela coordenação.',
   },

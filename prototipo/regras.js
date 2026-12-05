@@ -75,14 +75,14 @@ const REGRAS = {
     "cod": "RN001",
     "tit": "Permissão de gerenciamento",
     "linhas": [
-     "Somente professores e coordenadores criam, alteram, cancelam e excluem processos seletivos. O coordenador gerencia qualquer processo. O professor gerencia apenas os processos das matérias que leciona de forma ativa (F09). A matéria de um novo processo é escolhida entre as matérias ativas cadastradas na F10: uma matéria arquivada não aceita novos processos seletivos."
+     "Somente professores e coordenadores criam, alteram, cancelam e excluem processos seletivos. O coordenador gerencia qualquer processo. O professor gerencia apenas os processos das matérias que leciona de forma ativa (F09, F10) e só vê esses processos na lista. A matéria de um novo processo é escolhida entre as matérias ativas cadastradas na F10: uma matéria arquivada não aceita novos processos seletivos."
     ]
    },
    {
     "cod": "RN002",
     "tit": "Datas e vagas",
     "linhas": [
-     "A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas deve ser um número inteiro maior que zero."
+     "A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas é um número inteiro maior que zero. A nota mínima, quando informada, fica entre 0 e 10."
     ]
    },
    {
@@ -96,49 +96,49 @@ const REGRAS = {
     "cod": "RN004",
     "tit": "Alteração",
     "linhas": [
-     "Enquanto não houver inscritos, todos os campos podem ser alterados. Com inscritos, a matéria não pode mais mudar, e as vagas não podem ficar abaixo da quantidade de aprovados."
+     "Enquanto não houver inscritos, todos os campos podem ser alterados. Com inscritos, a matéria não pode mais mudar, e as vagas não podem ficar abaixo da quantidade de aprovados. Um processo finalizado ou cancelado não pode mais ser alterado."
     ]
    },
    {
     "cod": "RN005",
     "tit": "Exclusão e cancelamento",
     "linhas": [
-     "Um processo sem inscritos pode ser excluído. Um processo com inscritos só pode ser cancelado, e os candidatos são notificados. Um processo finalizado não pode ser excluído nem cancelado."
+     "Um processo que nunca recebeu inscrições pode ser excluído. Um processo com inscrições, mesmo que todas tenham sido canceladas, só pode ser cancelado, para preservar o histórico dos alunos. Ao cancelar, os candidatos são notificados por e-mail. Um processo finalizado não pode ser excluído nem cancelado, e um processo cancelado não é cancelado de novo."
     ]
    },
    {
     "cod": "RN006",
     "tit": "Salas do processo",
     "linhas": [
-     "Ao criar o processo, o professor escolhe uma ou mais salas do Classroom da matéria em que os monitores podem atuar. O professor só escolhe salas de que participa, e o coordenador escolhe qualquer sala da matéria."
+     "O professor escolhe uma ou mais salas ativas do Classroom da mesma matéria do processo, em que os monitores podem atuar. O professor só escolhe salas de que participa como professor, e o coordenador escolhe qualquer sala ativa da matéria. As salas já escolhidas continuam no processo mesmo que sejam arquivadas depois."
     ]
    },
    {
     "cod": "RN007",
     "tit": "Montagem do formulário",
     "linhas": [
-     "O professor que gerencia o processo monta o formulário de inscrição. Cada pergunta tem enunciado, tipo e indicação de obrigatória, e pode ser reordenada ou removida."
+     "O professor que gerencia o processo monta o formulário de inscrição. Cada pergunta tem enunciado (até 300 caracteres), tipo e indicação de obrigatória, e pode ser reordenada ou removida. O formulário salvo tem pelo menos uma pergunta. Um processo recém-criado começa sem formulário, e a página do processo avisa que ele precisa ser montado."
     ]
    },
    {
     "cod": "RN008",
     "tit": "Opções das perguntas",
     "linhas": [
-     "Perguntas de múltipla escolha e de caixas de seleção têm pelo menos duas opções."
+     "Perguntas de múltipla escolha e de caixas de seleção têm pelo menos duas opções, sem opções repetidas nem em branco. As demais perguntas não têm opções."
     ]
    },
    {
     "cod": "RN009",
     "tit": "Bloqueio do formulário",
     "linhas": [
-     "O formulário não pode ser editado enquanto houver pelo menos um aluno inscrito no processo. Inscrições canceladas não contam: se todos os inscritos cancelarem, o professor volta a poder editar. Cada vez que o formulário é salvo, ele ganha uma nova versão (F03, RN012)."
+     "O formulário não pode ser editado enquanto houver pelo menos um aluno inscrito no processo. Inscrições canceladas não contam: se todos os inscritos cancelarem, o professor volta a poder editar. Cada vez que o formulário é salvo, ele ganha uma nova versão (F03, RN012). O formulário de um processo finalizado ou cancelado não muda mais."
     ]
    },
    {
     "cod": "RN010",
     "tit": "Avaliação dos candidatos",
     "linhas": [
-     "O professor só aprova ou reprova candidatos quando o processo está \"Em avaliação\". Ao avaliar, ele vê as respostas do formulário, os arquivos enviados e o histórico do candidato. Somente o professor vê esses dados. O número de aprovados não pode passar do número de vagas."
+     "O professor só aprova ou reprova candidatos quando o processo está \"Em avaliação\", e cada candidato é avaliado uma única vez. Ao avaliar, ele vê as respostas do formulário, os arquivos enviados e o histórico do candidato. Somente quem gerencia o processo vê esses dados. O número de aprovados não pode passar do número de vagas."
     ]
    },
    {
@@ -152,35 +152,35 @@ const REGRAS = {
     "cod": "RN012",
     "tit": "Alocação nas salas",
     "linhas": [
-     "Ao aprovar um candidato, o professor escolhe em quantas e em quais salas do processo o monitor fica, sendo pelo menos uma. Ao ser alocado, o monitor passa a participar da sala."
+     "Ao aprovar um candidato, o professor escolhe em quais salas do processo o monitor fica, sendo pelo menos uma. Ao ser alocado, o monitor passa a participar da sala (F04)."
     ]
    },
    {
     "cod": "RN013",
     "tit": "Máximo de monitores da sala",
     "linhas": [
-     "Um monitor só pode ser alocado numa sala que ainda não atingiu o seu máximo de monitores, definido no cadastro da sala (F04)."
+     "Um monitor só pode ser alocado numa sala ativa que ainda não atingiu o seu máximo de monitores, definido no cadastro da sala (F04, RN005). Se uma das salas escolhidas estiver cheia, a aprovação inteira é recusada."
     ]
    },
    {
     "cod": "RN014",
     "tit": "Lista de espera",
     "linhas": [
-     "Depois da avaliação, os candidatos não aprovados formam a lista de espera do processo. Ela é apenas para consulta: o professor vê o nome e a matrícula de cada aluno, junto com os dados que ele enviou (disciplinas aprovadas, médias e respostas do formulário). O sistema não chama ninguém da lista automaticamente."
+     "Os candidatos reprovados formam a lista de espera do processo. Ela é apenas para consulta: o professor vê o nome e a matrícula de cada aluno, junto com os dados que ele enviou (disciplinas aprovadas, médias e respostas do formulário). O sistema não chama ninguém da lista automaticamente."
     ]
    },
    {
     "cod": "RN015",
     "tit": "Finalização",
     "linhas": [
-     "O processo pode ser finalizado quando todos os candidatos tiverem sido avaliados. Ao finalizar, todos os candidatos recebem uma notificação com o resultado."
+     "O processo é finalizado quando está \"Em avaliação\" e todos os candidatos foram avaliados. Ao finalizar, todos os candidatos recebem por e-mail o resultado: os aprovados, a aprovação com as salas; os demais, que entraram na lista de espera."
     ]
    },
    {
     "cod": "RN016",
     "tit": "Busca e filtros",
     "linhas": [
-     "Os processos podem ser buscados por título ou matéria e filtrados pela situação."
+     "Os processos podem ser buscados por título, nome ou código da matéria e filtrados pela situação."
     ]
    }
   ]
@@ -392,69 +392,69 @@ const REGRAS = {
   ]
  },
  "F05": {
-  "nome": "Atividades",
+  "nome": "Gerenciamento de atividades",
   "regras": [
    {
     "cod": "RN001",
     "tit": "Quem publica",
     "linhas": [
-     "Somente os professores e os monitores da sala publicam, editam e excluem atividades. Só é possível publicar em salas ativas (F04)."
+     "Somente os professores e os monitores da sala (e o coordenador, em qualquer sala) publicam, editam e excluem atividades. Só é possível publicar, editar e excluir em salas ativas (F04). A sala da atividade não muda depois da publicação."
     ]
    },
    {
     "cod": "RN002",
     "tit": "Pontos obrigatórios",
     "linhas": [
-     "Toda atividade tem pelo menos uma questão, e cada questão precisa ter o número de pontos que vale, maior que zero. Sem isso, a atividade não é publicada. A nota do aluno é calculada como pontos obtidos ÷ total de pontos × 10, com duas casas decimais."
+     "Toda atividade tem pelo menos uma questão, e cada questão precisa ter o número de pontos que vale, maior que zero. Sem isso, a atividade não é publicada. A nota do aluno é calculada como pontos obtidos ÷ total de pontos × 10, com duas casas decimais (arredondamento comum)."
     ]
    },
    {
     "cod": "RN003",
     "tit": "Gabarito",
     "linhas": [
-     "Questões de múltipla escolha e de caixas de seleção precisam ter pelo menos duas opções e o gabarito marcado. Nas caixas de seleção, o aluno só ganha os pontos da questão se marcar exatamente as alternativas corretas."
+     "Questões de múltipla escolha e de caixas de seleção precisam ter pelo menos duas opções e o gabarito marcado; a múltipla escolha tem exatamente uma alternativa correta. Nas caixas de seleção, o aluno só ganha os pontos da questão se marcar exatamente as alternativas corretas. Questões escritas e de PDF não têm opções nem gabarito."
     ]
    },
    {
     "cod": "RN004",
     "tit": "Entrega única",
     "linhas": [
-     "Somente alunos ativos da sala entregam a atividade, e cada aluno entrega uma única vez, respondendo todas as questões. Depois de entregue, o aluno não pode alterar as respostas."
+     "Somente alunos ativos da sala entregam a atividade, e cada aluno entrega uma única vez, respondendo todas as questões. Depois de entregue, o aluno não pode alterar as respostas. Na múltipla escolha, o aluno marca exatamente uma opção; nas caixas de seleção, pelo menos uma. Na questão de PDF, o arquivo é um PDF de até 5 MB."
     ]
    },
    {
     "cod": "RN005",
     "tit": "Aceitação de entregas atrasadas",
     "linhas": [
-     "Ao criar a atividade, o professor ou o monitor escolhe se ela aceita entregas atrasadas. Se não aceitar, nenhuma entrega é recebida depois do prazo. Se aceitar, a entrega feita depois do prazo é recebida e marcada como \"Atrasada\" para o aluno e para o professor. As regras de atraso da atividade ficam visíveis para o aluno antes de ele entregar."
+     "Ao criar a atividade, quem a publica escolhe se ela aceita entregas atrasadas. Se não aceitar, nenhuma entrega é recebida depois do prazo (\"O prazo da atividade terminou\"). Se aceitar, a entrega feita depois do prazo é recebida e marcada como \"Atrasada\" para o aluno e para quem gerencia. As regras de atraso ficam visíveis para o aluno antes de ele entregar."
     ]
    },
    {
     "cod": "RN006",
     "tit": "Nota automática",
     "linhas": [
-     "A nota só sai automaticamente quando todas as questões da atividade são de marcar (múltipla escolha ou caixas de seleção). Nesse caso, ela fica disponível para o aluno no momento da entrega."
+     "A nota só sai automaticamente quando todas as questões da atividade são de marcar. Nesse caso, ela fica disponível para o aluno no momento da entrega."
     ]
    },
    {
     "cod": "RN007",
     "tit": "Correção manual",
     "linhas": [
-     "Se a atividade tiver pelo menos uma questão escrita ou de envio de PDF, não existe nota automática. O professor ou o monitor dá os pontos de cada questão escrita ou de PDF, de zero até o valor da questão, e pode deixar um comentário de correção. As questões de marcar continuam pontuadas pelo gabarito. A nota só é liberada para o aluno quando todas as questões da entrega tiverem pontos."
+     "Se a atividade tiver pelo menos uma questão escrita ou de PDF, não existe nota automática. Quem gerencia dá os pontos de cada questão escrita ou de PDF, de zero até o valor da questão, e pode deixar um comentário de correção. As questões de marcar continuam pontuadas pelo gabarito e não recebem pontos à mão. A correção pode ser salva aos poucos; a nota só é liberada para o aluno quando todas as questões da entrega tiverem pontos."
     ]
    },
    {
     "cod": "RN008",
     "tit": "Revisão da correção",
     "linhas": [
-     "O professor ou o monitor pode revisar a correção depois de concluída."
+     "Quem gerencia pode revisar a correção depois de concluída."
     ]
    },
    {
     "cod": "RN009",
     "tit": "Edição da atividade",
     "linhas": [
-     "Depois da primeira entrega, as questões, os pontos e o gabarito não podem mais ser alterados. O título, as instruções e o prazo continuam editáveis. A mudança de prazo segue a RN018, e as regras de atraso seguem a RN017."
+     "Depois da primeira entrega, as questões, os pontos e o gabarito não podem mais ser alterados (\"Depois da primeira entrega, as questões, os pontos e o gabarito não mudam\"). O título, as instruções e o prazo continuam editáveis. A mudança de prazo segue a RN018, e as regras de atraso seguem a RN017. A atividade editada mostra a data e a hora da última edição."
     ]
    },
    {
@@ -468,60 +468,60 @@ const REGRAS = {
     "cod": "RN011",
     "tit": "Exclusão",
     "linhas": [
-     "Uma atividade sem entregas pode ser excluída. Uma atividade com entregas não pode ser excluída, para preservar as notas."
+     "Uma atividade sem entregas pode ser excluída. Uma atividade com entregas não pode ser excluída, para preservar as notas (\"A atividade já tem entregas e não pode ser excluída\")."
     ]
    },
    {
     "cod": "RN012",
     "tit": "Acompanhamento",
     "linhas": [
-     "O professor e o monitor veem a lista de alunos da sala com a situação de cada entrega, podendo filtrar por aguardando correção, corrigida, atrasada, pendente e não entregue. Também veem quantos alunos entregaram, a média das entregas corrigidas e a porcentagem de acerto de cada questão de marcar."
+     "Quem gerencia vê a lista de alunos da sala com a situação de cada entrega, podendo filtrar por aguardando correção, corrigida, atrasada, pendente e não entregue. Também vê quantos alunos entregaram, a média das entregas corrigidas (pela nota final) e a porcentagem de acerto de cada questão de marcar, sobre as entregas feitas."
     ]
    },
    {
     "cod": "RN013",
     "tit": "Privacidade das notas",
     "linhas": [
-     "Cada aluno vê apenas a própria entrega, a própria nota, os pontos de cada questão e o comentário de correção. As notas dos colegas não aparecem para ele."
+     "Cada aluno vê apenas a própria entrega, a própria nota, os pontos de cada questão e o comentário de correção. As notas dos colegas e o gabarito não aparecem para ele."
     ]
    },
    {
     "cod": "RN014",
     "tit": "Exibição no mural",
     "linhas": [
-     "A atividade aparece no mural da sala com a etiqueta e a cor do tipo \"Atividade\" (F01), junto com o prazo e a situação da entrega do aluno."
+     "A atividade aparece no mural da sala com a etiqueta e a cor do tipo \"Atividade\" (F01), junto com o prazo, o número de questões, o total de pontos, a regra de atraso e, para o aluno, a situação da entrega dele. A atividade não é publicada pela página de nova postagem do mural (F06, RN002): ela vem da aba \"Atividades\"."
     ]
    },
    {
     "cod": "RN015",
     "tit": "Penalidade por atraso",
     "linhas": [
-     "Quando a atividade aceita entregas atrasadas, o professor ou o monitor escolhe uma única penalidade:",
+     "Quando a atividade aceita entregas atrasadas, quem a publica escolhe uma única penalidade:",
      "- Nenhuma: a entrega atrasada vale a nota normal.",
      "- Percentual por dia: a nota perde um percentual, um número inteiro de 1 a 100, para cada dia de atraso. Cada período de 24 horas iniciado depois do prazo conta como um dia: entregar 1 hora depois do prazo já conta como 1 dia. A nota final é a nota calculada × (1 − percentual × dias de atraso) e nunca fica abaixo de zero.",
      "- Nota máxima: a entrega atrasada vale no máximo uma nota fixa, de 0 a 10, independentemente de quantos dias de atraso. Se a nota calculada for menor que esse limite, ela continua igual.",
-     "A penalidade é aplicada sobre a nota calculada pelos pontos, depois da correção automática ou manual. O aluno e o professor veem a nota antes da penalidade, o desconto aplicado e a nota final."
+     "A penalidade é aplicada sobre a nota calculada pelos pontos, depois da correção automática ou manual. O aluno e quem gerencia veem a nota antes da penalidade, o desconto aplicado e a nota final."
     ]
    },
    {
     "cod": "RN016",
     "tit": "Prazo final para atrasos",
     "linhas": [
-     "Quando a atividade aceita entregas atrasadas, o professor ou o monitor pode definir um prazo final, posterior ao prazo normal, que vale com qualquer penalidade. Depois do prazo final, nenhuma entrega é recebida. Sem prazo final, entregas atrasadas são aceitas a qualquer momento."
+     "Quando a atividade aceita entregas atrasadas, quem a publica pode definir um prazo final, posterior ao prazo normal, que vale com qualquer penalidade. Depois do prazo final, nenhuma entrega é recebida. Sem prazo final, entregas atrasadas são aceitas a qualquer momento."
     ]
    },
    {
     "cod": "RN017",
     "tit": "Alteração das regras de atraso",
     "linhas": [
-     "As regras de atraso (aceitar ou não, penalidade, percentual e nota máxima) podem ser alteradas enquanto a atividade não tiver nenhuma entrega atrasada. Depois disso, elas ficam bloqueadas, para que todos os atrasados sejam avaliados da mesma forma. O prazo final para atrasos pode ser prorrogado a qualquer momento."
+     "As regras de atraso (aceitar ou não, penalidade, percentual e nota máxima) podem ser alteradas enquanto a atividade não tiver nenhuma entrega atrasada. Depois disso, elas ficam bloqueadas (\"As regras de atraso não mudam depois da primeira entrega atrasada\"), para que todos os atrasados sejam avaliados da mesma forma. O prazo final para atrasos pode ser prorrogado a qualquer momento (ou retirado, o que equivale a aceitar atrasos sem limite), mas não antecipado depois de haver entrega atrasada."
     ]
    },
    {
     "cod": "RN018",
     "tit": "Alteração do prazo",
     "linhas": [
-     "O professor ou o monitor pode mudar o prazo da atividade, antecipando ou prorrogando, antes ou depois de o prazo passar. O novo prazo precisa ser sempre pelo menos 1 hora depois do horário atual. Se o prazo já tiver passado e for prorrogado, as entregas atrasadas passam a valer como entregas no prazo, sem penalidade, e quem ainda não entregou volta a poder entregar normalmente até o novo prazo. Quando houver prazo final para atrasos (RN016), ele precisa continuar depois do novo prazo."
+     "Quem gerencia pode mudar o prazo da atividade, antecipando ou prorrogando, antes ou depois de o prazo passar. O novo prazo precisa ser sempre pelo menos 1 hora depois do horário atual (\"O novo prazo precisa ser pelo menos 1 hora depois de agora\"). Se o prazo já tiver passado e for prorrogado, as entregas atrasadas passam a valer como entregas no prazo, sem penalidade, e quem ainda não entregou volta a poder entregar normalmente até o novo prazo: o atraso é sempre calculado pelo prazo atual. Quando houver prazo final para atrasos (RN016), ele precisa continuar depois do novo prazo. Na publicação, o prazo precisa ser depois do horário atual."
     ]
    }
   ]
@@ -533,49 +533,49 @@ const REGRAS = {
     "cod": "RN001",
     "tit": "Quem publica",
     "linhas": [
-     "Somente coordenadores, professores e monitores publicam postagens. O coordenador publica em qualquer sala, o professor nas salas de que participa e o monitor nas salas em que está alocado. Alunos apenas visualizam. Só é possível publicar em salas ativas (F04)."
+     "Somente coordenadores, professores e monitores publicam postagens. O coordenador publica em qualquer sala, o professor nas salas de que participa e o monitor nas salas em que está alocado. Alunos apenas visualizam. Só é possível publicar em salas ativas (F04): na sala arquivada, o mural fica somente para leitura, e nada é publicado, editado, fixado ou excluído."
     ]
    },
    {
     "cod": "RN002",
     "tit": "Tipo da postagem",
     "linhas": [
-     "Toda postagem tem exatamente um tipo, escolhido entre os tipos ativos (F01). O tipo define os campos exigidos, a etiqueta e a cor da postagem."
+     "Toda postagem tem exatamente um tipo, escolhido entre os tipos ativos (F01). O tipo define os campos exigidos, a etiqueta e a cor da postagem. Os tipos personalizados seguem os campos do Extra. Atividade, Chamada e Avaliação não são publicadas pelo mural."
     ]
    },
    {
     "cod": "RN003",
     "tit": "Campos obrigatórios",
     "linhas": [
-     "A postagem só é publicada quando todos os campos obrigatórios do seu tipo estão preenchidos. O título tem no máximo 120 caracteres. Se faltar algum campo, o sistema informa quais."
+     "A postagem só é publicada quando todos os campos obrigatórios do seu tipo estão preenchidos. O título tem no máximo 120 caracteres, e o texto, no máximo 5.000. Se faltar algum campo, o sistema informa quais. Campos que não pertencem ao tipo não são aceitos."
     ]
    },
    {
     "cod": "RN004",
     "tit": "Aula",
     "linhas": [
-     "A aula exige data, horário de início e um link externo válido (http ou https). A aula acontece fora do sistema: só o link é guardado, e o chat ou a gravação do serviço externo não são trazidos para a aplicação."
+     "A aula exige data, horário de início e um link externo válido (http ou https). A aula acontece fora do sistema: só o link é guardado, e o chat ou a gravação do serviço externo não são trazidos para a aplicação. A chamada ligada à aula é aberta pela F11, que guarda a aula a que pertence."
     ]
    },
    {
     "cod": "RN005",
     "tit": "Atividade",
     "linhas": [
-     "A atividade segue as regras da F05. Ela é publicada no mural com o prazo, o número de questões, o total de pontos e a regra de atraso visíveis para os alunos."
+     "A atividade segue as regras da F05. Ela é publicada no mural com o prazo, o número de questões, o total de pontos e a regra de atraso visíveis para os alunos. Ela não é publicada pela página de nova postagem do mural: vem da aba \"Atividades\" da sala (F05, RN014)."
     ]
    },
    {
     "cod": "RN006",
     "tit": "Comunicado",
     "linhas": [
-     "O comunicado é enviado para a sala toda ou para alunos específicos da sala, escolhidos na publicação. Quem não é destinatário não vê o comunicado. O comunicado pode ser marcado como urgente. Os alunos marcam o comunicado como lido, e o autor, os professores e o coordenador veem quantas leituras ele teve."
+     "O comunicado é enviado para a sala toda ou para alunos específicos da sala, escolhidos na publicação. Os destinatários escolhidos precisam ser alunos da sala. Alunos que não são destinatários não veem o comunicado; a equipe da sala (professores, monitores e coordenador) vê todos. O comunicado pode ser marcado como urgente. Os alunos destinatários marcam o comunicado como lido, uma vez, e o autor, os professores e o coordenador veem quantas leituras ele teve."
     ]
    },
    {
     "cod": "RN007",
     "tit": "Material didático",
     "linhas": [
-     "O material didático exige a unidade ou o assunto e pelo menos um arquivo ou um link. O arquivo pode ser de qualquer formato, com até 10 MB."
+     "O material didático exige a unidade ou o assunto, com até 120 caracteres, e pelo menos um arquivo ou um link. O arquivo pode ser de qualquer formato, com até 10 MB."
     ]
    },
    {
@@ -589,49 +589,49 @@ const REGRAS = {
     "cod": "RN009",
     "tit": "Links",
     "linhas": [
-     "Todo link informado numa postagem precisa ser um endereço válido, começando com http ou https."
+     "Todo link informado numa postagem precisa ser um endereço válido, começando com http ou https, com até 500 caracteres."
     ]
    },
    {
     "cod": "RN010",
     "tit": "Fixar no topo",
     "linhas": [
-     "Somente comunicados podem ser fixados no topo do mural. Os comunicados fixados aparecem antes das demais postagens."
+     "Somente comunicados podem ser fixados no topo do mural, na publicação ou depois. O autor, os professores da sala e o coordenador fixam e desafixam o comunicado. Os comunicados fixados aparecem antes das demais postagens."
     ]
    },
    {
     "cod": "RN011",
     "tit": "Edição",
     "linhas": [
-     "Somente o autor edita a própria postagem. O tipo da postagem não pode ser alterado, e a edição segue as mesmas validações da publicação. Uma postagem editada mostra a data e a hora da última edição. Editar um comunicado zera as leituras, e os destinatários precisam marcá-lo como lido de novo. A edição de atividades segue também a RN009 da F05."
+     "Somente o autor edita a própria postagem. O tipo, a sala e o autor da postagem não podem ser alterados, e a edição segue as mesmas validações da publicação. Uma postagem editada mostra a data e a hora da última edição. Editar um comunicado zera as leituras, e os destinatários precisam marcá-lo como lido de novo. Fixar e desafixar não são edição: usam a ação própria (RN010). A edição de atividades segue também a RN009 da F05."
     ]
    },
    {
     "cod": "RN012",
     "tit": "Exclusão",
     "linhas": [
-     "O autor exclui as próprias postagens. Professores e coordenadores excluem qualquer postagem da sala. A exclusão de atividades segue também a RN011 da F05: uma atividade com entregas não pode ser excluída."
+     "O autor exclui as próprias postagens. Professores da sala e coordenadores excluem qualquer postagem da sala. A exclusão de atividades segue também a RN011 da F05: uma atividade com entregas não pode ser excluída."
     ]
    },
    {
     "cod": "RN013",
     "tit": "Visualização do mural",
     "linhas": [
-     "Somente os participantes ativos da sala veem o mural. As postagens aparecem da mais recente para a mais antiga, com os comunicados fixados primeiro. O mural pode ser filtrado por tipo de postagem."
+     "Somente os participantes ativos da sala e o coordenador veem o mural. As postagens aparecem da mais recente para a mais antiga, com os comunicados fixados primeiro. O mural pode ser filtrado por tipo de postagem. A postagem de um tipo excluído (F01, RN006) continua no mural com o último nome e a última cor do tipo e a indicação \"tipo excluído\"."
     ]
    },
    {
     "cod": "RN014",
     "tit": "Chamada",
     "linhas": [
-     "A chamada segue as regras da F11. Ela é publicada no mural quando é aberta, com o título, a data e a situação, e, na chamada pelo link, mostra aos alunos o botão \"Estou presente\" enquanto está aberta. Na chamada manual, o botão não aparece, e só a equipe da sala marca presença (F11, RN014). Uma chamada não é excluída pelo mural: quando aberta por engano, ela é cancelada (F11, RN008)."
+     "A chamada segue as regras da F11. Ela não é publicada pela página de nova postagem do mural: é aberta pela página de presença da sala e aparece no mural, com o título, a data e a situação. Na chamada pelo link, o cartão mostra aos alunos o botão \"Estou presente\" enquanto ela está aberta. Na chamada manual, o botão não aparece, e só a equipe da sala marca presença (F11, RN014). Uma chamada não é excluída pelo mural: quando aberta por engano, ela é cancelada (F11, RN008)."
     ]
    },
    {
     "cod": "RN015",
     "tit": "Avaliação",
     "linhas": [
-     "A avaliação segue as regras da F13. Só o professor da sala publica esse tipo, uma única vez por sala, e ele não aparece para coordenadores e monitores na hora de publicar. No mural, ela mostra o título, o prazo e a situação e, enquanto está aberta, mostra aos alunos o botão \"Avaliar monitor\" (F13, RN005). As respostas não aparecem no mural."
+     "A avaliação segue as regras da F13. Ela não é publicada pela página de nova postagem do mural: só o professor da sala a posta, pela página de avaliações da sala, uma única vez por sala (F13, RN004). No mural, ela mostra o título, o prazo e a situação e, enquanto está aberta, mostra aos alunos o botão \"Avaliar monitor\" (F13, RN005). As respostas não aparecem no mural."
     ]
    }
   ]
@@ -643,7 +643,7 @@ const REGRAS = {
     "cod": "RN001",
     "tit": "Lista de participantes",
     "linhas": [
-     "Cada sala mostra os avatares de todos os participantes ativos, separados em professores, monitores e alunos. Clicar num avatar abre a conversa individual com aquela pessoa."
+     "A página \"Nova conversa\" mostra, para cada sala ativa de que a pessoa participa, os avatares dos participantes ativos, separados em professores, monitores e alunos. Clicar num avatar abre a conversa individual com aquela pessoa."
     ]
    },
    {
@@ -657,14 +657,14 @@ const REGRAS = {
     "cod": "RN003",
     "tit": "Comentários da postagem",
     "linhas": [
-     "Toda postagem tem a sua conversa de comentários, que aparece no rodapé do cartão no mural. Só comenta e lê os comentários quem pode ver a postagem. Por exemplo, num comunicado para alunos específicos, comentam só esses alunos, os professores e os monitores da sala."
+     "Toda postagem tem a sua conversa de comentários, ligada à sala e à postagem, que aparece no rodapé do cartão no mural. Só comenta e lê os comentários quem pode ver a postagem. Por exemplo, num comunicado para alunos específicos, comentam só esses alunos, os professores e os monitores da sala."
     ]
    },
    {
     "cod": "RN004",
     "tit": "Chat geral da sala",
     "linhas": [
-     "Toda sala tem um chat geral, criado junto com ela, de que participam todos os participantes ativos."
+     "Toda sala tem um único chat geral, de que participam todos os participantes ativos (professores, monitores e alunos). O coordenador, mesmo sem participar da sala, lê o chat para moderá-lo, mas não escreve nele."
     ]
    },
    {
@@ -685,35 +685,35 @@ const REGRAS = {
     "cod": "RN007",
     "tit": "Edição",
     "linhas": [
-     "Só o autor edita a própria mensagem, podendo alterar o texto e trocar ou remover o anexo, desde que a mensagem continue com texto ou anexo. A mensagem passa a mostrar \"editada\", e as leituras são zeradas: quem já tinha lido precisa ler de novo."
+     "Só o autor edita a própria mensagem visível, podendo alterar o texto e trocar ou remover o anexo, desde que a mensagem continue com texto ou anexo. A mensagem passa a mostrar \"editada\", e as leituras são zeradas: quem já tinha lido precisa ler de novo."
     ]
    },
    {
     "cod": "RN008",
     "tit": "Exclusão",
     "linhas": [
-     "Só o autor exclui a própria mensagem. No lugar dela aparece \"Mensagem apagada\", para que as respostas a ela continuem fazendo sentido."
+     "Só o autor exclui a própria mensagem visível. O texto e o anexo são apagados e no lugar dela aparece \"Mensagem apagada\", para que as respostas a ela continuem fazendo sentido."
     ]
    },
    {
     "cod": "RN009",
     "tit": "Confirmação de leitura",
     "linhas": [
-     "Na conversa individual, o remetente vê \"Lida\" quando a outra pessoa abre a conversa. Nos comentários e no chat da sala, o remetente vê quantas pessoas leram e quem são."
+     "Na conversa individual, o remetente vê \"Lida\" quando a outra pessoa abre a conversa. Nos comentários e no chat da sala, o remetente vê quantas pessoas leram e quem são. Abrir a conversa marca como lidas todas as mensagens dos outros; a pessoa também pode marcar a conversa como lida pela lista de Mensagens."
     ]
    },
    {
     "cod": "RN010",
     "tit": "Mensagens não lidas",
     "linhas": [
-     "Cada conversa mostra quantas mensagens novas ainda não foram lidas."
+     "Cada conversa da lista de Mensagens mostra quantas mensagens visíveis dos outros ainda não foram lidas pela pessoa."
     ]
    },
    {
     "cod": "RN011",
     "tit": "Moderação",
     "linhas": [
-     "Professores e coordenadores podem ocultar mensagens dos comentários e do chat da sala. No lugar delas aparece \"Mensagem ocultada pela moderação\". Conversas individuais não são moderadas."
+     "Professores e coordenadores podem ocultar mensagens visíveis dos comentários e do chat da sala. O professor modera as salas de que é professor, e o coordenador, todas. No lugar delas aparece \"Mensagem ocultada pela moderação\". Conversas individuais não são moderadas."
     ]
    },
    {
@@ -746,119 +746,119 @@ const REGRAS = {
     "cod": "RN001",
     "tit": "Assinatura",
     "linhas": [
-     "Existe uma única assinatura dos certificados no sistema, cadastrada pela coordenação, com nome, cargo e uma imagem opcional em PNG ou JPG de até 500 KB. A coordenação vê uma prévia de como a assinatura aparece no certificado. Sem imagem, o certificado mostra o nome escrito."
+     "Existe uma única assinatura no sistema, cadastrada pela coordenação, com nome, cargo e imagem opcional em PNG ou JPG de até 500 KB. A coordenação vê uma prévia de como a assinatura aparece no certificado. Sem imagem, o certificado mostra o nome escrito."
     ]
    },
    {
     "cod": "RN002",
     "tit": "Alteração e exclusão da assinatura",
     "linhas": [
-     "A coordenação pode alterar a assinatura, remover só a imagem ou excluí-la. Sem assinatura cadastrada, nenhum certificado pode ser aprovado nem reemitido. Os certificados já emitidos guardam uma cópia da assinatura usada e não mudam quando ela é alterada ou excluída."
+     "A coordenação pode alterar a assinatura, remover só a imagem ou excluí-la. Sem assinatura, nenhum certificado pode ser aprovado nem reemitido. Os certificados emitidos guardam uma cópia da assinatura usada e não mudam quando ela é alterada ou excluída."
     ]
    },
    {
     "cod": "RN003",
     "tit": "Configuração de horas",
     "linhas": [
-     "Somente a coordenação define as horas por monitoria e o número de monitorias que rendem horas, ambos números inteiros maiores que zero, e pode alterá-los a qualquer momento. Ninguém digita horas manualmente num certificado."
+     "Só a coordenação define as horas por monitoria e o número de monitorias que rendem horas, ambos inteiros maiores que zero, e pode alterá-los a qualquer momento. Ninguém digita horas num certificado. A configuração nasce com 10 horas e limite 2."
     ]
    },
    {
     "cod": "RN004",
     "tit": "Horas do certificado",
     "linhas": [
-     "Ao ser aprovado, o certificado copia as horas por monitoria vigentes naquele momento. Alterar a configuração depois não muda os certificados já emitidos."
+     "Ao ser aprovado, o certificado copia as horas por monitoria vigentes. Alterar a configuração depois não muda os certificados emitidos."
     ]
    },
    {
     "cod": "RN005",
     "tit": "Limite de monitorias com horas",
     "linhas": [
-     "O limite vale para todo o curso do aluno. As horas são dadas às primeiras monitorias do aluno, pela ordem de aprovação dos certificados, até o limite. As monitorias além do limite também recebem certificado, com a indicação \"Sem horas complementares: limite de monitorias atingido\"."
+     "O limite vale para todo o curso do aluno. As horas vão para as primeiras monitorias, pela ordem de aprovação, até o limite. As monitorias além do limite também recebem certificado, com a indicação \"Sem horas complementares: limite de monitorias atingido\". Ocupam vaga os certificados disponíveis com horas."
     ]
    },
    {
     "cod": "RN006",
     "tit": "Geração automática",
     "linhas": [
-     "No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado \"Aguardando aval\" para cada monitoria do semestre, ou seja, para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que ele atuou. Para a apresentação do sistema, a coordenação pode adiantar essa geração para o semestre atual; quem já tem certificado da matéria no semestre não ganha outro."
+     "No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado \"Aguardando aval\" para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que foi alocado. Aprovações em mais de um processo da mesma matéria e semestre viram um único certificado, com todas as salas. Para a apresentação do sistema, a coordenação pode adiantar a geração do semestre atual pelo botão \"Gerar certificados agora\"; quem já tem certificado da matéria no semestre não ganha outro."
     ]
    },
    {
     "cod": "RN007",
     "tit": "Quem dá o aval",
     "linhas": [
-     "A coordenação aprova ou recusa qualquer certificado. O professor aprova ou recusa os certificados das matérias que leciona. Antes de decidir, a pessoa vê quantas horas o certificado vai receber e quantas monitorias com horas o aluno já usou."
+     "A coordenação aprova ou recusa qualquer certificado. O professor aprova ou recusa os certificados das matérias que leciona (F10). Antes de decidir, a pessoa vê quantas horas o certificado vai receber e quantas monitorias com horas o aluno já usou."
     ]
    },
    {
     "cod": "RN008",
     "tit": "Aprovação",
     "linhas": [
-     "Ao ser aprovado, o certificado passa para \"Disponível\" e recebe o código público, a data de emissão, as horas (RN004 e RN005), a cópia da assinatura atual e o nome de quem aprovou. Uma observação é opcional."
+     "Só o certificado \"Aguardando aval\" é aprovado. Ele passa para \"Disponível\" e recebe o código público (AN-ano-número), a data de emissão, as horas (RN004 e RN005), a cópia da assinatura atual e quem aprovou. A observação é opcional."
     ]
    },
    {
     "cod": "RN009",
     "tit": "Recusa e reabertura",
     "linhas": [
-     "Para recusar um certificado, a justificativa é obrigatória. O monitor vê a justificativa. O professor ou a coordenação pode reabrir um certificado recusado, que volta para \"Aguardando aval\"."
+     "Só o certificado \"Aguardando aval\" é recusado, e a justificativa é obrigatória. O monitor vê a justificativa. O professor da matéria ou a coordenação reabre um certificado recusado, que volta para \"Aguardando aval\"."
     ]
    },
    {
     "cod": "RN010",
     "tit": "Um certificado ativo por vez",
     "linhas": [
-     "Existe no máximo um certificado \"Aguardando aval\" ou \"Disponível\" para cada monitor, matéria e semestre."
+     "Existe no máximo um certificado \"Aguardando aval\" ou \"Disponível\" por monitor, matéria e semestre."
     ]
    },
    {
     "cod": "RN011",
     "tit": "Reemissão",
     "linhas": [
-     "A coordenação pode reemitir um certificado disponível. A versão atual é cancelada, e uma nova versão é emitida com novo código, a assinatura atual e as horas da configuração atual. A reemissão continua ocupando a mesma vaga no limite de monitorias com horas."
+     "A coordenação reemite um certificado disponível. A versão atual é cancelada e uma nova versão é emitida com novo código, a assinatura atual e as horas da configuração atual. A reemissão continua na mesma vaga do limite: se a versão anterior tinha horas, a nova também tem; se não tinha, a nova também não."
     ]
    },
    {
     "cod": "RN012",
     "tit": "Cancelamento",
     "linhas": [
-     "A coordenação pode cancelar um certificado disponível sem reemitir. A versão cancelada continua no histórico, mas o download fica bloqueado, e a vaga no limite de monitorias com horas do aluno é liberada."
+     "A coordenação cancela um certificado disponível sem reemitir. A versão cancelada continua no histórico, o download fica bloqueado e a vaga no limite de monitorias com horas é liberada."
     ]
    },
    {
     "cod": "RN013",
     "tit": "Visão do monitor",
     "linhas": [
-     "O monitor vê os próprios certificados com a situação de cada um. Enquanto o certificado está \"Aguardando aval\", ele vê que está em análise, sem download. Quando está \"Disponível\", ele visualiza e baixa o PDF. Quando está \"Recusado\", ele vê a justificativa. O monitor também vê quantas monitorias com horas já usou (por exemplo, \"1 de 2\") e o total de horas obtidas."
+     "O monitor vê só os próprios certificados, com a situação de cada um. \"Aguardando aval\" aparece como em análise, sem download. \"Disponível\" pode ser visualizado e baixado em PDF. \"Recusado\" mostra a justificativa. O monitor também vê quantas monitorias com horas já usou (\"1 de 2\") e o total de horas obtidas. O aluno que não é monitor nem tem certificados não vê a página."
     ]
    },
    {
     "cod": "RN014",
     "tit": "PDF do certificado",
     "linhas": [
-     "O certificado é um PDF de uma página em paisagem, com o nome do monitor, a matéria, o semestre, as salas, as horas complementares (ou a indicação de que não há horas), a data de emissão, a versão, a assinatura e o código público."
+     "O certificado é um PDF de uma página em paisagem, com o nome do monitor, a matéria, o semestre, as salas, as horas (ou a indicação de que não há horas), a data de emissão, a versão, a assinatura e o código público."
     ]
    },
    {
     "cod": "RN015",
     "tit": "Verificação pública",
     "linhas": [
-     "Qualquer pessoa, sem login, digita o código do certificado e vê se ele é válido, cancelado ou inexistente. Para um certificado válido, aparecem o nome do monitor, a matéria, o semestre, as horas e a data de emissão."
+     "Qualquer pessoa, sem login, digita o código e vê se o certificado é válido, cancelado ou inexistente. Para o válido, aparecem o monitor, a matéria, o semestre, as horas e a data de emissão."
     ]
    },
    {
     "cod": "RN016",
     "tit": "Histórico",
     "linhas": [
-     "Cada certificado guarda o histórico de geração, aprovação, recusa, reabertura, reemissão e cancelamento, com a data e o responsável. O histórico é visível para o professor da matéria e para a coordenação."
+     "Cada certificado guarda o histórico de geração, aprovação, recusa, reabertura, reemissão e cancelamento, com data e responsável. O histórico é visível para o professor da matéria e para a coordenação."
     ]
    },
    {
     "cod": "RN017",
     "tit": "Notificações",
     "linhas": [
-     "O monitor é notificado quando o certificado é aprovado, recusado, reemitido ou cancelado."
+     "O monitor é avisado por e-mail quando o certificado é aprovado, recusado, reemitido ou cancelado."
     ]
    }
   ]
@@ -1041,7 +1041,7 @@ const REGRAS = {
     "cod": "RN001",
     "tit": "Quem abre a chamada",
     "linhas": [
-     "O monitor alocado na sala, o professor da sala e o coordenador podem abrir, encerrar, cancelar e editar chamadas. Só é possível abrir chamadas em salas ativas (F04). Toda chamada é ligada a uma única sala, definida quando ela é aberta, e não pode ser trocada de sala depois: a aula ligada (RN003), os alunos que marcam presença (RN005) e o mural em que ela aparece (RN013) são sempre dessa sala."
+     "O monitor alocado na sala, o professor da sala e o coordenador podem abrir, encerrar, cancelar e editar chamadas. Só é possível abrir chamadas em salas ativas (F04). Toda chamada é ligada a uma única sala, definida quando ela é aberta, e não pode ser trocada de sala depois: a aula ligada (RN003), os alunos que marcam presença (RN005) e o mural em que ela aparece (RN013) são sempre dessa sala. Na edição, só o título muda."
     ]
    },
    {
@@ -1090,21 +1090,21 @@ const REGRAS = {
     "cod": "RN008",
     "tit": "Cancelamento",
     "linhas": [
-     "Uma chamada aberta por engano pode ser cancelada. Ela deixa de aceitar presenças, não aparece no painel e não conta no percentual de ninguém."
+     "Uma chamada aberta por engano pode ser cancelada, esteja ela aberta ou encerrada. Ela deixa de aceitar presenças, não aparece no painel e não conta no percentual de ninguém. A chamada cancelada não volta a ser aberta."
     ]
    },
    {
     "cod": "RN009",
     "tit": "Painel do aluno",
     "linhas": [
-     "Cada aluno vê, para cada sala, o percentual de presença, calculado como presenças ÷ chamadas encerradas × 100, e a lista de chamadas com data, título e se esteve presente ou ausente."
+     "Cada aluno vê, para cada sala, o percentual de presença, calculado como presenças ÷ chamadas encerradas × 100, e a lista de chamadas com data, título e se esteve presente ou ausente. Sem chamadas encerradas, o percentual não é mostrado."
     ]
    },
    {
     "cod": "RN010",
     "tit": "Aluno que entrou depois",
     "linhas": [
-     "Só contam para o aluno as chamadas de dias a partir da data em que ele entrou na sala (F04). Chamadas anteriores não aparecem como ausência."
+     "Só contam para o aluno as chamadas de dias a partir da data em que ele entrou na sala (F04). Chamadas anteriores não aparecem como ausência. Para isso, cada chamada guarda os alunos da sala no momento em que é aberta; o aluno que entra na sala no mesmo dia, depois da abertura, passa a fazer parte da chamada quando a presença dele é registrada."
     ]
    },
    {
@@ -1144,14 +1144,14 @@ const REGRAS = {
     "cod": "RN001",
     "tit": "Autoria",
     "linhas": [
-     "Só o monitor da sala escreve relatórios, e só nas salas em que é monitor (F02). Cada relatório pertence a uma única sala, escolhida ao criá-lo, e a sala não pode ser trocada depois."
+     "Só o monitor da sala escreve relatórios, e só nas salas em que é monitor. Os monitores de cada sala são os que a F04 guarda, alocados pelo processo seletivo (F02). Cada relatório pertence a uma única sala, escolhida ao criá-lo, e a sala não pode ser trocada depois. O autor é sempre quem cria o relatório."
     ]
    },
    {
     "cod": "RN002",
     "tit": "Quem lê",
     "linhas": [
-     "Um relatório enviado pode ser lido pelo monitor que o escreveu, pelos professores da sala e pelo coordenador. O professor vê apenas os relatórios das salas em que leciona. O coordenador vê os relatórios de todas as salas e pode filtrar por sala e por monitor. Alunos, outros monitores e professores de outras salas não veem os relatórios, e o aluno não tem esta tela no sistema."
+     "Um relatório enviado pode ser lido pelo monitor que o escreveu, pelos professores da sala e pelo coordenador. O professor vê apenas os relatórios das salas em que leciona. O coordenador vê os relatórios de todas as salas e pode filtrar por sala e por monitor. Alunos, outros monitores e professores de outras salas não veem os relatórios, e o aluno que não é monitor não tem esta tela no menu."
     ]
    },
    {
@@ -1179,14 +1179,14 @@ const REGRAS = {
     "cod": "RN006",
     "tit": "Rascunho",
     "linhas": [
-     "O relatório pode ser salvo como rascunho. Enquanto é rascunho, só o autor o vê e pode editá-lo, enviá-lo ou excluí-lo. Um rascunho excluído some sem deixar registro."
+     "O relatório é salvo primeiro como rascunho. Enquanto é rascunho, só o autor o vê e pode editá-lo, enviá-lo ou excluí-lo. Um rascunho excluído some sem deixar registro."
     ]
    },
    {
     "cod": "RN007",
     "tit": "Envio",
     "linhas": [
-     "Ao enviar, o relatório passa a ser visto pelos professores da sala e pelo coordenador (RN002), e o sistema guarda a data e a hora do envio. Um relatório enviado não pode mais ser editado."
+     "Ao enviar, o relatório passa a ser visto pelos professores da sala e pelo coordenador (RN002), e o sistema guarda a data e a hora do envio. Um relatório enviado não pode mais ser editado nem enviado de novo."
     ]
    },
    {
@@ -1200,7 +1200,7 @@ const REGRAS = {
     "cod": "RN009",
     "tit": "Fim da monitoria",
     "linhas": [
-     "Se a sala for arquivada (F04) ou o monitor deixar de ser monitor dela, os relatórios já enviados continuam disponíveis para leitura, mas o monitor não pode criar novos relatórios nem enviar rascunhos daquela sala."
+     "Se a sala for arquivada ou excluída (F04), ou se o monitor deixar de ser monitor dela, os relatórios já enviados continuam disponíveis para leitura, mas o monitor não pode criar novos relatórios nem enviar rascunhos daquela sala."
     ]
    }
   ]
@@ -1219,35 +1219,35 @@ const REGRAS = {
     "cod": "RN002",
     "tit": "Avaliação avulsa do monitor",
     "linhas": [
-     "O aluno ativo da sala pode avaliar o monitor da sala pela área \"Fazer uma avaliação\". Se a sala tiver mais de um monitor, o aluno escolhe qual avaliar. A avaliação é só texto, com até 1.000 caracteres, e não tem nota."
+     "O aluno ativo da sala pode avaliar um monitor da sala pela área \"Fazer uma avaliação\". Se a sala tiver mais de um monitor, o aluno escolhe qual avaliar. A avaliação é só texto, com até 1.000 caracteres, e não tem nota."
     ]
    },
    {
     "cod": "RN003",
     "tit": "Uma avaliação avulsa por mês",
     "linhas": [
-     "Cada aluno pode enviar no máximo uma avaliação avulsa por mês em cada sala. O limite é por aluno: dois alunos da mesma sala podem enviar uma avaliação cada um no mesmo mês. Editar ou excluir a avaliação não libera uma nova no mesmo mês. Se o aluno já enviou uma avaliação avulsa naquela sala no mês, o sistema informa a partir de que dia ele pode enviar outra."
+     "Cada aluno pode enviar no máximo uma avaliação avulsa por mês em cada sala. O limite é por aluno: dois alunos da mesma sala podem enviar uma avaliação cada um no mesmo mês. Editar ou excluir a avaliação não libera uma nova no mesmo mês. Se o aluno já enviou uma avaliação avulsa naquela sala no mês, o sistema informa a partir de que dia ele pode enviar outra (o primeiro dia do mês seguinte)."
     ]
    },
    {
     "cod": "RN004",
     "tit": "Avaliação postada pelo professor",
     "linhas": [
-     "\"Avaliação\" é um tipo de postagem do sistema (F01). Só o professor da sala publica esse tipo: coordenadores, monitores e alunos não podem publicá-lo. O professor não é obrigado a postar a avaliação, mas, se postar, só pode fazê-lo uma única vez por sala. Como cada sala corresponde a um período, isso dá no máximo uma avaliação postada por período. Depois de postada, a opção de postar outra avaliação deixa de aparecer naquela sala."
+     "\"Avaliação\" é um tipo de postagem do sistema (F01). Só um professor da sala posta a avaliação, pela página de avaliações da sala: coordenadores, monitores e alunos não podem postá-la. O professor não é obrigado a postar, mas, se postar, só pode fazê-lo uma única vez por sala, com um prazo a partir de hoje. Como cada sala corresponde a um período, isso dá no máximo uma avaliação postada por período. Depois de postada, a opção de postar outra avaliação deixa de aparecer naquela sala."
     ]
    },
    {
     "cod": "RN005",
     "tit": "Exibição no mural",
     "linhas": [
-     "A avaliação postada aparece no mural da sala com a etiqueta e a cor do tipo \"Avaliação\", o título, o prazo e a situação. Enquanto ela está aberta, os alunos ativos da sala veem o botão \"Avaliar monitor\". Depois que o aluno responde, o cartão mostra que a resposta dele foi enviada. Quando o prazo termina, a avaliação fica \"Encerrada\" e não recebe mais respostas. As respostas não aparecem no mural."
+     "A avaliação postada aparece no mural da sala com a etiqueta e a cor do tipo \"Avaliação\", o título, o prazo e a situação. Ela fica \"Aberta\" até o fim do dia do prazo. Enquanto está aberta, os alunos ativos da sala veem o botão \"Avaliar monitor\". Depois que o aluno responde, o cartão mostra que a resposta dele foi enviada. Quando o prazo termina, a avaliação fica \"Encerrada\" e não recebe mais respostas. As respostas não aparecem no mural."
     ]
    },
    {
     "cod": "RN006",
     "tit": "Resposta à avaliação postada",
     "linhas": [
-     "Para responder, o aluno dá uma nota de 1 a 5 estrelas e escreve um texto com até 1.000 caracteres, e os dois são obrigatórios. Se a sala tiver mais de um monitor, o aluno responde sobre cada um deles. Cada aluno responde uma única vez, e quem excluiu a própria resposta não pode responder de novo. Responder não é obrigatório: a avaliação fica disponível no mural para o aluno responder até o prazo."
+     "Para responder, o aluno dá, sobre cada monitor da sala, uma nota de 1 a 5 estrelas e um texto com até 1.000 caracteres, e os dois são obrigatórios. Cada aluno responde uma única vez sobre cada monitor, e quem excluiu a própria resposta não pode responder de novo. Responder não é obrigatório: a avaliação fica disponível no mural para o aluno responder até o prazo."
     ]
    },
    {
@@ -1275,21 +1275,21 @@ const REGRAS = {
     "cod": "RN010",
     "tit": "Edição e exclusão pelo aluno",
     "linhas": [
-     "O aluno pode editar ou excluir as próprias avaliações: a avulsa a qualquer momento e a resposta à avaliação postada enquanto ela estiver aberta. A exclusão pede confirmação e não pode ser desfeita. Uma avaliação editada aparece para quem lê com o texto novo (e, na resposta, a nota nova) e a marca \"Avaliação editada em [data]\". Uma avaliação excluída continua na lista de quem lê apenas como \"Avaliação excluída pelo aluno em [data]\", sem texto nem nota."
+     "O aluno pode editar ou excluir as próprias avaliações: a avulsa a qualquer momento e a resposta à avaliação postada enquanto ela estiver aberta. A exclusão pede confirmação e não pode ser desfeita. Uma avaliação editada aparece para quem lê com o texto novo (e, na resposta, a nota nova) e a marca \"Editada em [data]\". Uma avaliação excluída continua na lista de quem lê apenas como \"Excluída pelo aluno em [data]\", sem texto nem nota."
     ]
    },
    {
     "cod": "RN011",
     "tit": "Ver avaliações anônimas",
     "linhas": [
-     "O aluno tem a aba \"Ver avaliações anônimas\", onde vê as avaliações que ele mesmo enviou, avulsas e respostas, com a sala, o monitor, a data e a situação (Enviada, Editada ou Excluída). Por ali ele edita ou exclui cada avaliação (RN010). Cada avaliação tem o botão \"Ocultar\": o sistema pergunta se o aluno tem certeza de que quer ocultá-la e, se ele confirmar, a avaliação some da lista dele e não pode mais ser vista por ele. Ocultar não pode ser desfeito e não muda o que o professor e a coordenação veem."
+     "O aluno tem a aba \"Ver avaliações anônimas\", onde vê as avaliações que ele mesmo enviou, avulsas e respostas, com a sala, o monitor, a data e a situação (Enviada, Editada ou Excluída). Por ali ele edita ou exclui cada avaliação (RN010). Cada avaliação tem o botão \"Ocultar\": o sistema pergunta se o aluno tem certeza e, se ele confirmar, a avaliação some da lista dele e não pode mais ser vista por ele. Ocultar não pode ser desfeito e não muda o que o professor e a coordenação veem."
     ]
    },
    {
     "cod": "RN012",
     "tit": "Sala arquivada",
     "linhas": [
-     "Se a sala for arquivada (F04), as avaliações já enviadas continuam disponíveis para leitura, mas nenhuma avaliação nova pode ser enviada nem editada, e uma avaliação postada que ainda estava aberta é encerrada."
+     "Se a sala for arquivada (F04), as avaliações já enviadas continuam disponíveis para leitura, mas nenhuma avaliação nova pode ser enviada nem editada, e uma avaliação postada que ainda estava aberta fica encerrada."
     ]
    }
   ]

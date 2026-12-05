@@ -8,27 +8,27 @@ Este projeto tem a seguinte divisão de funcionalidades:
 
 | Integrante | Funcionalidade | Dificuldade |
 |---|---|---|
-| Júlia | [F04 - Gerenciamento de salas](ajudanois/docs/administrativo/funcionalidades/F04.md) | Média |
-| Júlia | [F10 - Gerenciamento de matérias](ajudanois/docs/administrativo/funcionalidades/F10.md) | Média |
+| Júlia | [F11 - Registro de presença](ajudanois/docs/sala/funcionalidades/F11.md) | Média |
+| Júlia | [F12 - Relatório de monitoria](ajudanois/docs/sala/funcionalidades/F12.md) | Fácil |
 | Júlia | [F13 - Avaliação](ajudanois/docs/sala/funcionalidades/F13.md) | Fácil |
-| David | [F07 - Canal de comunicação](ajudanois/docs/comunicacao/funcionalidades/F07.md) | Média |
-| David | [F08 - Certificados de monitoria](ajudanois/docs/certificacao/funcionalidades/F08.md) | Média |
-| David | [F12 - Relatório de monitoria](ajudanois/docs/sala/funcionalidades/F12.md) | Fácil |
-| Aline | [F01 - Gerenciamento de postagens](ajudanois/docs/sala/funcionalidades/F01.md) | Difícil |
-| Aline | [F03 - Executar processo seletivo](ajudanois/docs/selecao/funcionalidades/F03.md) | Difícil |
-| Gabriel | [F06 - Publicação de postagens](ajudanois/docs/sala/funcionalidades/F06.md) | Fácil |
+| David | [F05 - Gerenciamento de atividades](ajudanois/docs/sala/funcionalidades/F05.md) | Difícil |
+| David | [F07 - Canal de comunicação](ajudanois/docs/comunicacao/funcionalidades/F07.md) | Difícil |
+| Aline | [F01 - Gerenciamento de postagens](ajudanois/docs/sala/funcionalidades/F01.md) | Fácil |
+| Aline | [F06 - Publicação de postagens](ajudanois/docs/sala/funcionalidades/F06.md) | Média |
+| Aline | [F08 - Certificados de monitoria](ajudanois/docs/certificacao/funcionalidades/F08.md) | Média |
+| Gabriel | [F04 - Gerenciamento de salas](ajudanois/docs/administrativo/funcionalidades/F04.md) | Média |
 | Gabriel | [F09 - Gerenciamento de usuários](ajudanois/docs/administrativo/funcionalidades/F09.md) | Fácil |
-| Gabriel | [F11 - Registro de presença](ajudanois/docs/sala/funcionalidades/F11.md) | Média |
+| Gabriel | [F10 - Gerenciamento de matérias](ajudanois/docs/administrativo/funcionalidades/F10.md) | Média |
 | Vagner | [F02 - Gerenciar processo seletivo](ajudanois/docs/selecao/funcionalidades/F02.md) | Difícil |
-| Vagner | [F05 - Atividades](ajudanois/docs/sala/funcionalidades/F05.md) | Difícil |
+| Vagner | [F03 - Executar processo seletivo](ajudanois/docs/selecao/funcionalidades/F03.md) | Difícil |
 
 Cada integrante tem também um documento no Google Docs com as suas funcionalidades:
 
-- [Funcionalidades de Júlia](https://docs.google.com/document/d/1Evfd3VkcjGCK-ymhoXcf6OuU2TA3nmxDPbySZfj2Cho/edit)
-- [Funcionalidades de David](https://docs.google.com/document/d/1Y2W39CFyfOKObvCJFbh5eun2T5BJwciqM4Obf_wpJ3M/edit)
-- [Funcionalidades de Aline](https://docs.google.com/document/d/1UdssXy--2jsugOpTaSwagbjAR-v1iK1F0oNVOXyjdko/edit)
-- [Funcionalidades de Gabriel](https://docs.google.com/document/d/1QBoAATyl43c6waZ9o-q1ZxzjN88eUTiHoA8no6I1Tew/edit)
-- [Funcionalidades de Vagner](https://docs.google.com/document/d/1Jx6m8YjiG3cwRD5UWBSJL9XjA_Nm6Y94RKAtwesPMLo/edit)
+- [Funcionalidades de Júlia](https://docs.google.com/document/d/1xUWMTE3htY1swRY1IA84uhsd_61exqfCkkgY7hkWTA8/edit)
+- [Funcionalidades de David](https://docs.google.com/document/d/1NC3s84eIBa3rohXGs_kGMX4QddHu5TwSZxwv1MuVTRA/edit)
+- [Funcionalidades de Aline](https://docs.google.com/document/d/1_Qv2Rwlhsh3H_WWKaGDGarkN6-cVPvEJ0BnUMYFfD_M/edit)
+- [Funcionalidades de Gabriel](https://docs.google.com/document/d/1miRd_vHkFsrlfCmbBguDax3qtit-kiNQOi5Rd3wgp-A/edit)
+- [Funcionalidades de Vagner](https://docs.google.com/document/d/1oZklMSFHHlq2Z5ExToHpcqqoXFEA1yV5ZhkohNNyn3k/edit)
 
 Cada funcionalidade está descrita na pasta `funcionalidades` do seu subdomínio, dentro de `ajudanois/docs/` (os links da tabela levam a elas). As regras de negócio de todas estão reunidas no [funcionalidades_oficiais.md](funcionalidades_oficiais.md).
 
@@ -38,8 +38,8 @@ Cada integrante usa um padrão de projeto numa funcionalidade sua:
 | Integrante | Padrão | Funcionalidade |
 |---|---|---|
 | Júlia | Proxy | F13 - Avaliação (anonimato de quem avaliou) |
-| David | Template method | F08 - Certificados de monitoria (PDF do certificado) |
-| Aline | Strategy | F03 - Executar processo seletivo (leitura do histórico em PDF) |
+| David | Strategy | F05 - Gerenciamento de atividades (penalidade por atraso) |
+| Aline | Template method | F08 - Certificados de monitoria (PDF do certificado) |
 | Gabriel | Observer | F09 - Gerenciamento de usuários (convite de acesso por e-mail) |
 | Vagner | Iterator | F02 - Gerenciar processo seletivo (perguntas do formulário) |
 
@@ -49,14 +49,6 @@ Os arquivos de cada padrão estão na [seção 5 do DOCUMENTACAO.md](DOCUMENTACA
 Para o projeto funcionar, por enquanto o e-mail que envia as mensagens do sistema e a senha dele têm que ser definidos manualmente. Isso ainda vai ser ajustado.
 
 Na pasta `ajudanois`, crie o arquivo `.env` a partir do modelo [ajudanois/.env.example](ajudanois/.env.example) e coloque nele o seu e-mail do Gmail e uma senha de app criada para ele (em myaccount.google.com/apppasswords, que exige a verificação em duas etapas):
-
-```powershell
-Copy-Item .env.example .env
-```
-
-```powershell
-notepad .env
-```
 
 O `.env` fica só no seu computador: o `.gitignore` impede que ele vá para o GitHub, porque o repositório é público e a senha daria acesso à conta. Sem ele o sistema funciona, mas nenhum e-mail sai, e o log do backend avisa.
 

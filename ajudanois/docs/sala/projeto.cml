@@ -145,7 +145,7 @@ BoundedContext sala implements sala {
     			-Link linkExterno
     		}
 
-    		// Sem destinatários escolhidos, o comunicado é para a sala toda (RN005).
+    		// Sem destinatários escolhidos, o comunicado é para a sala toda (RN006).
     		ValueObject DadosComunicado {
     			-Collection<Email> destinatarios
     			boolean urgente
@@ -189,7 +189,7 @@ BoundedContext sala implements sala {
     		}
     	}
 
-    	// F05 - Atividades (espelha o código de dominio-sala, pacotes atividade e entrega). Como a
+    	// F05 - Gerenciamento de atividades (espelha o código de dominio-sala, pacotes atividade e entrega). Como a
     	// chamada e a avaliação, a atividade tem agregado próprio, ligada à sala pelo identificador, e
     	// aparece no mural por um bloco próprio, com a etiqueta do tipo do sistema "Atividade" (RN014).
     	Aggregate Atividade {
@@ -271,7 +271,7 @@ BoundedContext sala implements sala {
     			def int numero();
     		}
 
-    		// Penalidade das entregas atrasadas; o cálculo fica em RegraAtraso.aplicar (RN015).
+    		// Penalidade das entregas atrasadas; cada uma tem a sua estratégia de cálculo (RN015).
     		enum TipoPenalidade {
     			NENHUMA, PERCENTUAL_POR_DIA, NOTA_MAXIMA
     		}
@@ -286,10 +286,35 @@ BoundedContext sala implements sala {
     			BigDecimal notaMaxima nullable
     			DateTime prazoFinal nullable
 
+    			// Padrão Strategy: escolhe a estratégia da penalidade e pede a ela a nota final.
+    			def @PenalidadeAtraso estrategia();
     			def BigDecimal aplicar(BigDecimal nota, long diasAtraso);
     			// RN017: tudo menos o prazo final.
     			def boolean mesmasRegras(@RegraAtraso outra);
     			def boolean prorrogaOuMantemPrazoFinal(@RegraAtraso nova);
+    		}
+
+    		// Padrão Strategy (RN015): a estratégia de cálculo da nota final da entrega atrasada.
+    		Service PenalidadeAtraso {
+    			BigDecimal aplicar(BigDecimal nota, long diasAtraso);
+    		}
+
+    		// Estratégia "Nenhuma": a entrega atrasada vale a nota normal.
+    		ValueObject SemPenalidade {
+    			def BigDecimal aplicar(BigDecimal nota, long diasAtraso);
+    		}
+
+    		// Estratégia "Percentual por dia": perde o percentual a cada dia, nunca abaixo de zero.
+    		ValueObject PenalidadePorDia {
+    			// De 1 a 100.
+    			int percentual
+    			def BigDecimal aplicar(BigDecimal nota, long diasAtraso);
+    		}
+
+    		// Estratégia "Nota máxima": vale no máximo a nota fixa, de 0 a 10.
+    		ValueObject PenalidadeNotaMaxima {
+    			BigDecimal limite
+    			def BigDecimal aplicar(BigDecimal nota, long diasAtraso);
     		}
 
     		// Nota calculada pelos pontos, desconto do atraso e nota final, de 0 a 10 (RN002 e RN015).

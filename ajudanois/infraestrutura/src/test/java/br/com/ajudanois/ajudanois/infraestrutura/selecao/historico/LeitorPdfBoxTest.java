@@ -1,7 +1,6 @@
 package br.com.ajudanois.ajudanois.infraestrutura.selecao.historico;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -12,15 +11,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.DisciplinaAprovada;
-import br.com.ajudanois.ajudanois.dominio.selecao.historico.FormatoHistoricoAnterior;
-import br.com.ajudanois.ajudanois.dominio.selecao.historico.FormatoHistoricoAtual;
+import br.com.ajudanois.ajudanois.dominio.selecao.historico.ExtratorHistorico;
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.HistoricoAcademicoServico;
 
-/** Leitura do PDF do histórico com o PDFBox e extração pela estratégia do formato (F03, RN002 e RN004). */
+/** Leitura do PDF do histórico com o PDFBox e extração pelo modelo do histórico (F03, RN002 e RN004). */
 class LeitorPdfBoxTest {
 	private final LeitorPdfBox leitor = new LeitorPdfBox();
 
@@ -31,11 +30,8 @@ class LeitorPdfBoxTest {
 	@Test
 	void extraiAsDisciplinasAprovadasDoPdfNoFormatoAtual() {
 		var texto = leitor.lerTexto(HistoricoPdfExemplo.gerar(HistoricoPdfExemplo.LUCAS));
-		var formato = new FormatoHistoricoAtual();
-
-		assertTrue(formato.reconhece(texto));
-		assertFalse(new FormatoHistoricoAnterior().reconhece(texto));
-		var extraido = formato.extrair(texto);
+		assertEquals(Optional.of(ExtratorHistorico.MODELO_ATUAL), ExtratorHistorico.formato(texto));
+		var extraido = ExtratorHistorico.extrair(texto, ExtratorHistorico.MODELO_ATUAL);
 		assertEquals("2024100010", extraido.matricula());
 		assertEquals(List.of("00008 ALGORITMOS E ESTRUTURA DE DADOS 7.86", "00030 CÁLCULO I 6.10",
 				"00012 PROGRAMAÇÃO ORIENTADA A OBJETOS 9.25", "00050 ENGENHARIA DE SOFTWARE 8.40"),
@@ -47,10 +43,8 @@ class LeitorPdfBoxTest {
 		var texto = leitor.lerTexto(HistoricoPdfExemplo.gerar(List.of("HISTORICO ESCOLAR", "MATRICULA 2024100010",
 				"DISCIPLINAS CURSADAS", "PERIODO | CODIGO | DISCIPLINA | MEDIA | SIT",
 				"2023.2 | 00008 | ALGORITMOS E ESTRUTURA DE DADOS | 7.86 | APR", "2023.2 | 00030 | CALCULO I | 4.20 | REP")));
-		var formato = new FormatoHistoricoAnterior();
-
-		assertTrue(formato.reconhece(texto));
-		var aprovadas = formato.extrair(texto).aprovadas();
+		assertEquals(Optional.of(ExtratorHistorico.MODELO_ANTERIOR), ExtratorHistorico.formato(texto));
+		var aprovadas = ExtratorHistorico.extrair(texto, ExtratorHistorico.MODELO_ANTERIOR).aprovadas();
 		assertEquals(1, aprovadas.size());
 		assertEquals(new BigDecimal("7.86"), aprovadas.getFirst().getMedia());
 	}
@@ -76,7 +70,7 @@ class LeitorPdfBoxTest {
 		}
 		var texto = leitor.lerTexto(pdf);
 
-		var extraido = new FormatoHistoricoAtual().extrair(texto);
+		var extraido = ExtratorHistorico.extrair(texto, ExtratorHistorico.MODELO_ATUAL);
 		assertEquals("2024100010", extraido.matricula());
 		assertEquals(4, extraido.aprovadas().size());
 	}

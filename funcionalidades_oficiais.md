@@ -8,7 +8,7 @@ Existem dois grupos de tipos:
 - **Tipos do sistema**: Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação e Extra. Eles já vêm cadastrados. Aula, Atividade, Comunicado, Material didático, Chamada e Avaliação têm comportamento próprio (a aula pode ter uma chamada de presença ligada, a atividade recebe entregas, o comunicado controla leituras, a chamada registra presenças pela F11, a avaliação recebe as avaliações dos alunos sobre o monitor pela F13). O Extra é a postagem genérica, com título, texto e anexos, para o que não se encaixa nos outros tipos.
 - **Tipos personalizados**: criados pelo coordenador, como "Evento", "Dica da semana", "Vídeo" ou "Enquete". Funcionam como a postagem Extra, com título, texto e anexos, mas com nome e cor próprios.
 
-**Complexidade:** Difícil.
+**Complexidade:** Fácil.
 
 ### Campos do tipo de postagem
 | Campo | Obrigatório | Exemplo |
@@ -86,52 +86,52 @@ Depende do cadastro de salas do Classroom (F04).
 ### Regras de negócio
 
 #### RN001 - Permissão de gerenciamento
-Somente professores e coordenadores criam, alteram, cancelam e excluem processos seletivos. O coordenador gerencia qualquer processo. O professor gerencia apenas os processos das matérias que leciona de forma ativa (F09). A matéria de um novo processo é escolhida entre as matérias ativas cadastradas na F10: uma matéria arquivada não aceita novos processos seletivos.
+Somente professores e coordenadores criam, alteram, cancelam e excluem processos seletivos. O coordenador gerencia qualquer processo. O professor gerencia apenas os processos das matérias que leciona de forma ativa (F09, F10) e só vê esses processos na lista. A matéria de um novo processo é escolhida entre as matérias ativas cadastradas na F10: uma matéria arquivada não aceita novos processos seletivos.
 
 #### RN002 - Datas e vagas
-A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas deve ser um número inteiro maior que zero.
+A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas é um número inteiro maior que zero. A nota mínima, quando informada, fica entre 0 e 10.
 
 #### RN003 - Situação calculada pelas datas
 Antes da data de início, o processo fica "Agendado". Entre o início e o fim, fica "Inscrições abertas". Depois do fim, fica "Em avaliação" até ser finalizado ou cancelado pelo professor.
 
 #### RN004 - Alteração
-Enquanto não houver inscritos, todos os campos podem ser alterados. Com inscritos, a matéria não pode mais mudar, e as vagas não podem ficar abaixo da quantidade de aprovados.
+Enquanto não houver inscritos, todos os campos podem ser alterados. Com inscritos, a matéria não pode mais mudar, e as vagas não podem ficar abaixo da quantidade de aprovados. Um processo finalizado ou cancelado não pode mais ser alterado.
 
 #### RN005 - Exclusão e cancelamento
-Um processo sem inscritos pode ser excluído. Um processo com inscritos só pode ser cancelado, e os candidatos são notificados. Um processo finalizado não pode ser excluído nem cancelado.
+Um processo que nunca recebeu inscrições pode ser excluído. Um processo com inscrições, mesmo que todas tenham sido canceladas, só pode ser cancelado, para preservar o histórico dos alunos. Ao cancelar, os candidatos são notificados por e-mail. Um processo finalizado não pode ser excluído nem cancelado, e um processo cancelado não é cancelado de novo.
 
 #### RN006 - Salas do processo
-Ao criar o processo, o professor escolhe uma ou mais salas do Classroom da matéria em que os monitores podem atuar. O professor só escolhe salas de que participa, e o coordenador escolhe qualquer sala da matéria.
+O professor escolhe uma ou mais salas ativas do Classroom da mesma matéria do processo, em que os monitores podem atuar. O professor só escolhe salas de que participa como professor, e o coordenador escolhe qualquer sala ativa da matéria. As salas já escolhidas continuam no processo mesmo que sejam arquivadas depois.
 
 #### RN007 - Montagem do formulário
-O professor que gerencia o processo monta o formulário de inscrição. Cada pergunta tem enunciado, tipo e indicação de obrigatória, e pode ser reordenada ou removida.
+O professor que gerencia o processo monta o formulário de inscrição. Cada pergunta tem enunciado (até 300 caracteres), tipo e indicação de obrigatória, e pode ser reordenada ou removida. O formulário salvo tem pelo menos uma pergunta. Um processo recém-criado começa sem formulário, e a página do processo avisa que ele precisa ser montado.
 
 #### RN008 - Opções das perguntas
-Perguntas de múltipla escolha e de caixas de seleção têm pelo menos duas opções.
+Perguntas de múltipla escolha e de caixas de seleção têm pelo menos duas opções, sem opções repetidas nem em branco. As demais perguntas não têm opções.
 
 #### RN009 - Bloqueio do formulário
-O formulário não pode ser editado enquanto houver pelo menos um aluno inscrito no processo. Inscrições canceladas não contam: se todos os inscritos cancelarem, o professor volta a poder editar. Cada vez que o formulário é salvo, ele ganha uma nova versão (F03, RN012).
+O formulário não pode ser editado enquanto houver pelo menos um aluno inscrito no processo. Inscrições canceladas não contam: se todos os inscritos cancelarem, o professor volta a poder editar. Cada vez que o formulário é salvo, ele ganha uma nova versão (F03, RN012). O formulário de um processo finalizado ou cancelado não muda mais.
 
 #### RN010 - Avaliação dos candidatos
-O professor só aprova ou reprova candidatos quando o processo está "Em avaliação". Ao avaliar, ele vê as respostas do formulário, os arquivos enviados e o histórico do candidato. Somente o professor vê esses dados. O número de aprovados não pode passar do número de vagas.
+O professor só aprova ou reprova candidatos quando o processo está "Em avaliação", e cada candidato é avaliado uma única vez. Ao avaliar, ele vê as respostas do formulário, os arquivos enviados e o histórico do candidato. Somente quem gerencia o processo vê esses dados. O número de aprovados não pode passar do número de vagas.
 
 #### RN011 - Aprovação gera monitor
 Ao ser aprovado, o aluno passa a ser monitor da matéria do processo, no semestre do processo.
 
 #### RN012 - Alocação nas salas
-Ao aprovar um candidato, o professor escolhe em quantas e em quais salas do processo o monitor fica, sendo pelo menos uma. Ao ser alocado, o monitor passa a participar da sala.
+Ao aprovar um candidato, o professor escolhe em quais salas do processo o monitor fica, sendo pelo menos uma. Ao ser alocado, o monitor passa a participar da sala (F04).
 
 #### RN013 - Máximo de monitores da sala
-Um monitor só pode ser alocado numa sala que ainda não atingiu o seu máximo de monitores, definido no cadastro da sala (F04).
+Um monitor só pode ser alocado numa sala ativa que ainda não atingiu o seu máximo de monitores, definido no cadastro da sala (F04, RN005). Se uma das salas escolhidas estiver cheia, a aprovação inteira é recusada.
 
 #### RN014 - Lista de espera
-Depois da avaliação, os candidatos não aprovados formam a lista de espera do processo. Ela é apenas para consulta: o professor vê o nome e a matrícula de cada aluno, junto com os dados que ele enviou (disciplinas aprovadas, médias e respostas do formulário). O sistema não chama ninguém da lista automaticamente.
+Os candidatos reprovados formam a lista de espera do processo. Ela é apenas para consulta: o professor vê o nome e a matrícula de cada aluno, junto com os dados que ele enviou (disciplinas aprovadas, médias e respostas do formulário). O sistema não chama ninguém da lista automaticamente.
 
 #### RN015 - Finalização
-O processo pode ser finalizado quando todos os candidatos tiverem sido avaliados. Ao finalizar, todos os candidatos recebem uma notificação com o resultado.
+O processo é finalizado quando está "Em avaliação" e todos os candidatos foram avaliados. Ao finalizar, todos os candidatos recebem por e-mail o resultado: os aprovados, a aprovação com as salas; os demais, que entraram na lista de espera.
 
 #### RN016 - Busca e filtros
-Os processos podem ser buscados por título ou matéria e filtrados pela situação.
+Os processos podem ser buscados por título, nome ou código da matéria e filtrados pela situação.
 
 ---
 
@@ -271,7 +271,7 @@ As salas podem ser buscadas por nome, matéria ou código da matéria dentro de 
 
 ---
 
-## F05 - Atividades
+## F05 - Gerenciamento de atividades
 A atividade é um tipo de postagem do sistema (F01) com regras próprias. O professor ou o monitor da sala publica a atividade com questões, pontos e prazo. Cada aluno entrega uma única vez, inclusive com atraso. A atividade é corrigida automaticamente quando todas as questões são de marcar e manualmente nos outros casos, e o aluno recebe uma nota de 0 a 10.
 
 Nesta funcionalidade, "professor" significa professor ou coordenador.
@@ -325,64 +325,64 @@ As questões usam os mesmos tipos do formulário de inscrição (F02).
 ### Regras de negócio
 
 #### RN001 - Quem publica
-Somente os professores e os monitores da sala publicam, editam e excluem atividades. Só é possível publicar em salas ativas (F04).
+Somente os professores e os monitores da sala (e o coordenador, em qualquer sala) publicam, editam e excluem atividades. Só é possível publicar, editar e excluir em salas ativas (F04). A sala da atividade não muda depois da publicação.
 
 #### RN002 - Pontos obrigatórios
-Toda atividade tem pelo menos uma questão, e cada questão precisa ter o número de pontos que vale, maior que zero. Sem isso, a atividade não é publicada. A nota do aluno é calculada como pontos obtidos ÷ total de pontos × 10, com duas casas decimais.
+Toda atividade tem pelo menos uma questão, e cada questão precisa ter o número de pontos que vale, maior que zero. Sem isso, a atividade não é publicada. A nota do aluno é calculada como pontos obtidos ÷ total de pontos × 10, com duas casas decimais (arredondamento comum).
 
 #### RN003 - Gabarito
-Questões de múltipla escolha e de caixas de seleção precisam ter pelo menos duas opções e o gabarito marcado. Nas caixas de seleção, o aluno só ganha os pontos da questão se marcar exatamente as alternativas corretas.
+Questões de múltipla escolha e de caixas de seleção precisam ter pelo menos duas opções e o gabarito marcado; a múltipla escolha tem exatamente uma alternativa correta. Nas caixas de seleção, o aluno só ganha os pontos da questão se marcar exatamente as alternativas corretas. Questões escritas e de PDF não têm opções nem gabarito.
 
 #### RN004 - Entrega única
-Somente alunos ativos da sala entregam a atividade, e cada aluno entrega uma única vez, respondendo todas as questões. Depois de entregue, o aluno não pode alterar as respostas.
+Somente alunos ativos da sala entregam a atividade, e cada aluno entrega uma única vez, respondendo todas as questões. Depois de entregue, o aluno não pode alterar as respostas. Na múltipla escolha, o aluno marca exatamente uma opção; nas caixas de seleção, pelo menos uma. Na questão de PDF, o arquivo é um PDF de até 5 MB.
 
 #### RN005 - Aceitação de entregas atrasadas
-Ao criar a atividade, o professor ou o monitor escolhe se ela aceita entregas atrasadas. Se não aceitar, nenhuma entrega é recebida depois do prazo. Se aceitar, a entrega feita depois do prazo é recebida e marcada como "Atrasada" para o aluno e para o professor. As regras de atraso da atividade ficam visíveis para o aluno antes de ele entregar.
-
-#### RN015 - Penalidade por atraso
-Quando a atividade aceita entregas atrasadas, o professor ou o monitor escolhe uma única penalidade:
-
-- **Nenhuma:** a entrega atrasada vale a nota normal.
-- **Percentual por dia:** a nota perde um percentual, um número inteiro de 1 a 100, para cada dia de atraso. Cada período de 24 horas iniciado depois do prazo conta como um dia: entregar 1 hora depois do prazo já conta como 1 dia. A nota final é a nota calculada × (1 − percentual × dias de atraso) e nunca fica abaixo de zero.
-- **Nota máxima:** a entrega atrasada vale no máximo uma nota fixa, de 0 a 10, independentemente de quantos dias de atraso. Se a nota calculada for menor que esse limite, ela continua igual.
-
-A penalidade é aplicada sobre a nota calculada pelos pontos, depois da correção automática ou manual. O aluno e o professor veem a nota antes da penalidade, o desconto aplicado e a nota final.
-
-#### RN016 - Prazo final para atrasos
-Quando a atividade aceita entregas atrasadas, o professor ou o monitor pode definir um prazo final, posterior ao prazo normal, que vale com qualquer penalidade. Depois do prazo final, nenhuma entrega é recebida. Sem prazo final, entregas atrasadas são aceitas a qualquer momento.
-
-#### RN017 - Alteração das regras de atraso
-As regras de atraso (aceitar ou não, penalidade, percentual e nota máxima) podem ser alteradas enquanto a atividade não tiver nenhuma entrega atrasada. Depois disso, elas ficam bloqueadas, para que todos os atrasados sejam avaliados da mesma forma. O prazo final para atrasos pode ser prorrogado a qualquer momento.
+Ao criar a atividade, quem a publica escolhe se ela aceita entregas atrasadas. Se não aceitar, nenhuma entrega é recebida depois do prazo ("O prazo da atividade terminou"). Se aceitar, a entrega feita depois do prazo é recebida e marcada como "Atrasada" para o aluno e para quem gerencia. As regras de atraso ficam visíveis para o aluno antes de ele entregar.
 
 #### RN006 - Nota automática
-A nota só sai automaticamente quando todas as questões da atividade são de marcar (múltipla escolha ou caixas de seleção). Nesse caso, ela fica disponível para o aluno no momento da entrega.
+A nota só sai automaticamente quando todas as questões da atividade são de marcar. Nesse caso, ela fica disponível para o aluno no momento da entrega.
 
 #### RN007 - Correção manual
-Se a atividade tiver pelo menos uma questão escrita ou de envio de PDF, não existe nota automática. O professor ou o monitor dá os pontos de cada questão escrita ou de PDF, de zero até o valor da questão, e pode deixar um comentário de correção. As questões de marcar continuam pontuadas pelo gabarito. A nota só é liberada para o aluno quando todas as questões da entrega tiverem pontos.
+Se a atividade tiver pelo menos uma questão escrita ou de PDF, não existe nota automática. Quem gerencia dá os pontos de cada questão escrita ou de PDF, de zero até o valor da questão, e pode deixar um comentário de correção. As questões de marcar continuam pontuadas pelo gabarito e não recebem pontos à mão. A correção pode ser salva aos poucos; a nota só é liberada para o aluno quando todas as questões da entrega tiverem pontos.
 
 #### RN008 - Revisão da correção
-O professor ou o monitor pode revisar a correção depois de concluída.
+Quem gerencia pode revisar a correção depois de concluída.
 
 #### RN009 - Edição da atividade
-Depois da primeira entrega, as questões, os pontos e o gabarito não podem mais ser alterados. O título, as instruções e o prazo continuam editáveis. A mudança de prazo segue a RN018, e as regras de atraso seguem a RN017.
+Depois da primeira entrega, as questões, os pontos e o gabarito não podem mais ser alterados ("Depois da primeira entrega, as questões, os pontos e o gabarito não mudam"). O título, as instruções e o prazo continuam editáveis. A mudança de prazo segue a RN018, e as regras de atraso seguem a RN017. A atividade editada mostra a data e a hora da última edição.
 
 #### RN010 - Quem não entregou
 Depois do prazo, quem não entregou fica com a situação "Não entregue" e sem nota, o que é diferente de nota zero. Esses alunos não entram na média da turma. Se a atividade aceitar entregas atrasadas e o aluno entregar dentro do prazo final, quando houver, ele passa a ter nota, com a penalidade de atraso aplicada.
 
 #### RN011 - Exclusão
-Uma atividade sem entregas pode ser excluída. Uma atividade com entregas não pode ser excluída, para preservar as notas.
+Uma atividade sem entregas pode ser excluída. Uma atividade com entregas não pode ser excluída, para preservar as notas ("A atividade já tem entregas e não pode ser excluída").
 
 #### RN012 - Acompanhamento
-O professor e o monitor veem a lista de alunos da sala com a situação de cada entrega, podendo filtrar por aguardando correção, corrigida, atrasada, pendente e não entregue. Também veem quantos alunos entregaram, a média das entregas corrigidas e a porcentagem de acerto de cada questão de marcar.
+Quem gerencia vê a lista de alunos da sala com a situação de cada entrega, podendo filtrar por aguardando correção, corrigida, atrasada, pendente e não entregue. Também vê quantos alunos entregaram, a média das entregas corrigidas (pela nota final) e a porcentagem de acerto de cada questão de marcar, sobre as entregas feitas.
 
 #### RN013 - Privacidade das notas
-Cada aluno vê apenas a própria entrega, a própria nota, os pontos de cada questão e o comentário de correção. As notas dos colegas não aparecem para ele.
+Cada aluno vê apenas a própria entrega, a própria nota, os pontos de cada questão e o comentário de correção. As notas dos colegas e o gabarito não aparecem para ele.
 
 #### RN014 - Exibição no mural
-A atividade aparece no mural da sala com a etiqueta e a cor do tipo "Atividade" (F01), junto com o prazo e a situação da entrega do aluno.
+A atividade aparece no mural da sala com a etiqueta e a cor do tipo "Atividade" (F01), junto com o prazo, o número de questões, o total de pontos, a regra de atraso e, para o aluno, a situação da entrega dele. A atividade não é publicada pela página de nova postagem do mural (F06, RN002): ela vem da aba "Atividades".
+
+#### RN015 - Penalidade por atraso
+Quando a atividade aceita entregas atrasadas, quem a publica escolhe uma única penalidade:
+
+- **Nenhuma:** a entrega atrasada vale a nota normal.
+- **Percentual por dia:** a nota perde um percentual, um número inteiro de 1 a 100, para cada dia de atraso. Cada período de 24 horas iniciado depois do prazo conta como um dia: entregar 1 hora depois do prazo já conta como 1 dia. A nota final é a nota calculada × (1 − percentual × dias de atraso) e nunca fica abaixo de zero.
+- **Nota máxima:** a entrega atrasada vale no máximo uma nota fixa, de 0 a 10, independentemente de quantos dias de atraso. Se a nota calculada for menor que esse limite, ela continua igual.
+
+A penalidade é aplicada sobre a nota calculada pelos pontos, depois da correção automática ou manual. O aluno e quem gerencia veem a nota antes da penalidade, o desconto aplicado e a nota final.
+
+#### RN016 - Prazo final para atrasos
+Quando a atividade aceita entregas atrasadas, quem a publica pode definir um prazo final, posterior ao prazo normal, que vale com qualquer penalidade. Depois do prazo final, nenhuma entrega é recebida. Sem prazo final, entregas atrasadas são aceitas a qualquer momento.
+
+#### RN017 - Alteração das regras de atraso
+As regras de atraso (aceitar ou não, penalidade, percentual e nota máxima) podem ser alteradas enquanto a atividade não tiver nenhuma entrega atrasada. Depois disso, elas ficam bloqueadas ("As regras de atraso não mudam depois da primeira entrega atrasada"), para que todos os atrasados sejam avaliados da mesma forma. O prazo final para atrasos pode ser prorrogado a qualquer momento (ou retirado, o que equivale a aceitar atrasos sem limite), mas não antecipado depois de haver entrega atrasada.
 
 #### RN018 - Alteração do prazo
-O professor ou o monitor pode mudar o prazo da atividade, antecipando ou prorrogando, antes ou depois de o prazo passar. O novo prazo precisa ser sempre pelo menos 1 hora depois do horário atual. Se o prazo já tiver passado e for prorrogado, as entregas atrasadas passam a valer como entregas no prazo, sem penalidade, e quem ainda não entregou volta a poder entregar normalmente até o novo prazo. Quando houver prazo final para atrasos (RN016), ele precisa continuar depois do novo prazo.
+Quem gerencia pode mudar o prazo da atividade, antecipando ou prorrogando, antes ou depois de o prazo passar. O novo prazo precisa ser sempre pelo menos 1 hora depois do horário atual ("O novo prazo precisa ser pelo menos 1 hora depois de agora"). Se o prazo já tiver passado e for prorrogado, as entregas atrasadas passam a valer como entregas no prazo, sem penalidade, e quem ainda não entregou volta a poder entregar normalmente até o novo prazo: o atraso é sempre calculado pelo prazo atual. Quando houver prazo final para atrasos (RN016), ele precisa continuar depois do novo prazo. Na publicação, o prazo precisa ser depois do horário atual.
 
 ### Presença
 Responder uma atividade não registra presença. A presença dos alunos é registrada pela chamada da F11.
@@ -392,65 +392,68 @@ Responder uma atividade não registra presença. A presença dos alunos é regis
 ## F06 - Publicação de postagens
 Coordenadores, professores e monitores publicam postagens no mural da sala. Ao publicar, a pessoa escolhe o tipo da postagem (F01), e cada tipo exige campos próprios. Os participantes da sala veem as postagens em ordem, podendo filtrar por tipo.
 
-**Complexidade:** Fácil.
+A atividade (F05), a chamada (F11) e a avaliação postada (F13) também aparecem no mural, mas são publicadas pelas suas funcionalidades. Nesta funcionalidade, esses três tipos ficam reservados: não podem ser escolhidos na publicação pelo mural.
+
+**Complexidade:** Média.
 
 ### Campos por tipo
 | Tipo | Obrigatórios | Opcionais | Como aparece no mural |
 |---|---|---|---|
 | Aula | título, data, horário de início, link externo (Google Meet ou similar) | conteúdo, chamada ligada (F11) | data, horário, botão "Entrar na aula" e, com chamada aberta, botão "Marcar presença" |
-| Atividade | título, prazo, questões, pontos, gabarito e regras de atraso (F05) | instruções | prazo, número de questões, total de pontos e regra de atraso |
+| Atividade | título, prazo, questões, pontos, gabarito e regras de atraso (publicada pela aba "Atividades", F05) | instruções | prazo, número de questões, total de pontos e regra de atraso |
 | Comunicado | título, mensagem, destinatários (sala toda ou alunos específicos) | urgente, fixar no topo | destinatários, marca de urgente e leituras |
 | Material didático | título, unidade ou assunto, arquivo ou link (pelo menos um) | descrição | unidade, arquivo para baixar e link |
-| Avaliação | título, prazo (só o professor da sala publica, uma vez por sala, pela F13) | instruções | prazo, situação e, para os alunos, botão "Avaliar monitor" |
+| Chamada | título e forma de registro (aberta pela página de presença, F11) | aula ligada | título, data, situação e, na chamada pelo link, botão "Estou presente" |
+| Avaliação | título, prazo (só o professor da sala publica, uma vez por sala, pela página de avaliações, F13) | instruções | prazo, situação e, para os alunos, botão "Avaliar monitor" |
 | Extra | título, texto | link, anexo | texto, link e anexo |
 | Tipos personalizados | os mesmos do Extra | os mesmos do Extra | como o Extra, com o nome e a cor do tipo |
 
 ### Regras de negócio
 
 #### RN001 - Quem publica
-Somente coordenadores, professores e monitores publicam postagens. O coordenador publica em qualquer sala, o professor nas salas de que participa e o monitor nas salas em que está alocado. Alunos apenas visualizam. Só é possível publicar em salas ativas (F04).
+Somente coordenadores, professores e monitores publicam postagens. O coordenador publica em qualquer sala, o professor nas salas de que participa e o monitor nas salas em que está alocado. Alunos apenas visualizam. Só é possível publicar em salas ativas (F04): na sala arquivada, o mural fica somente para leitura, e nada é publicado, editado, fixado ou excluído.
 
 #### RN002 - Tipo da postagem
-Toda postagem tem exatamente um tipo, escolhido entre os tipos ativos (F01). O tipo define os campos exigidos, a etiqueta e a cor da postagem.
+Toda postagem tem exatamente um tipo, escolhido entre os tipos ativos (F01). O tipo define os campos exigidos, a etiqueta e a cor da postagem. Os tipos personalizados seguem os campos do Extra. Atividade, Chamada e Avaliação não são publicadas pelo mural.
 
 #### RN003 - Campos obrigatórios
-A postagem só é publicada quando todos os campos obrigatórios do seu tipo estão preenchidos. O título tem no máximo 120 caracteres. Se faltar algum campo, o sistema informa quais.
+A postagem só é publicada quando todos os campos obrigatórios do seu tipo estão preenchidos. O título tem no máximo 120 caracteres, e o texto, no máximo 5.000. Se faltar algum campo, o sistema informa quais. Campos que não pertencem ao tipo não são aceitos.
 
 #### RN004 - Aula
-A aula exige data, horário de início e um link externo válido (http ou https). A aula acontece fora do sistema: só o link é guardado, e o chat ou a gravação do serviço externo não são trazidos para a aplicação.
+A aula exige data, horário de início e um link externo válido (http ou https). A aula acontece fora do sistema: só o link é guardado, e o chat ou a gravação do serviço externo não são trazidos para a aplicação. A chamada ligada à aula é aberta pela F11, que guarda a aula a que pertence.
 
 #### RN005 - Atividade
-A atividade segue as regras da F05. Ela é publicada no mural com o prazo, o número de questões, o total de pontos e a regra de atraso visíveis para os alunos.
+A atividade segue as regras da F05. Ela é publicada no mural com o prazo, o número de questões, o total de pontos e a regra de atraso visíveis para os alunos. Ela não é publicada pela página de nova postagem do mural: vem da aba "Atividades" da sala (F05, RN014).
 
 #### RN006 - Comunicado
-O comunicado é enviado para a sala toda ou para alunos específicos da sala, escolhidos na publicação. Quem não é destinatário não vê o comunicado. O comunicado pode ser marcado como urgente. Os alunos marcam o comunicado como lido, e o autor, os professores e o coordenador veem quantas leituras ele teve.
+O comunicado é enviado para a sala toda ou para alunos específicos da sala, escolhidos na publicação. Os destinatários escolhidos precisam ser alunos da sala. Alunos que não são destinatários não veem o comunicado; a equipe da sala (professores, monitores e coordenador) vê todos. O comunicado pode ser marcado como urgente. Os alunos destinatários marcam o comunicado como lido, uma vez, e o autor, os professores e o coordenador veem quantas leituras ele teve.
 
 #### RN007 - Material didático
-O material didático exige a unidade ou o assunto e pelo menos um arquivo ou um link. O arquivo pode ser de qualquer formato, com até 10 MB.
+O material didático exige a unidade ou o assunto, com até 120 caracteres, e pelo menos um arquivo ou um link. O arquivo pode ser de qualquer formato, com até 10 MB.
 
 #### RN008 - Extra e tipos personalizados
 O Extra e os tipos personalizados exigem texto. O link e o anexo são opcionais, e o anexo pode ser de qualquer formato, com até 10 MB.
 
 #### RN009 - Links
-Todo link informado numa postagem precisa ser um endereço válido, começando com http ou https.
+Todo link informado numa postagem precisa ser um endereço válido, começando com http ou https, com até 500 caracteres.
 
 #### RN010 - Fixar no topo
-Somente comunicados podem ser fixados no topo do mural. Os comunicados fixados aparecem antes das demais postagens.
+Somente comunicados podem ser fixados no topo do mural, na publicação ou depois. O autor, os professores da sala e o coordenador fixam e desafixam o comunicado. Os comunicados fixados aparecem antes das demais postagens.
 
 #### RN011 - Edição
-Somente o autor edita a própria postagem. O tipo da postagem não pode ser alterado, e a edição segue as mesmas validações da publicação. Uma postagem editada mostra a data e a hora da última edição. Editar um comunicado zera as leituras, e os destinatários precisam marcá-lo como lido de novo. A edição de atividades segue também a RN009 da F05.
+Somente o autor edita a própria postagem. O tipo, a sala e o autor da postagem não podem ser alterados, e a edição segue as mesmas validações da publicação. Uma postagem editada mostra a data e a hora da última edição. Editar um comunicado zera as leituras, e os destinatários precisam marcá-lo como lido de novo. Fixar e desafixar não são edição: usam a ação própria (RN010). A edição de atividades segue também a RN009 da F05.
 
 #### RN012 - Exclusão
-O autor exclui as próprias postagens. Professores e coordenadores excluem qualquer postagem da sala. A exclusão de atividades segue também a RN011 da F05: uma atividade com entregas não pode ser excluída.
+O autor exclui as próprias postagens. Professores da sala e coordenadores excluem qualquer postagem da sala. A exclusão de atividades segue também a RN011 da F05: uma atividade com entregas não pode ser excluída.
 
 #### RN013 - Visualização do mural
-Somente os participantes ativos da sala veem o mural. As postagens aparecem da mais recente para a mais antiga, com os comunicados fixados primeiro. O mural pode ser filtrado por tipo de postagem.
+Somente os participantes ativos da sala e o coordenador veem o mural. As postagens aparecem da mais recente para a mais antiga, com os comunicados fixados primeiro. O mural pode ser filtrado por tipo de postagem. A postagem de um tipo excluído (F01, RN006) continua no mural com o último nome e a última cor do tipo e a indicação "tipo excluído".
 
 #### RN014 - Chamada
-A chamada segue as regras da F11. Ela é publicada no mural quando é aberta, com o título, a data e a situação, e, na chamada pelo link, mostra aos alunos o botão "Estou presente" enquanto está aberta. Na chamada manual, o botão não aparece, e só a equipe da sala marca presença (F11, RN014). Uma chamada não é excluída pelo mural: quando aberta por engano, ela é cancelada (F11, RN008).
+A chamada segue as regras da F11. Ela não é publicada pela página de nova postagem do mural: é aberta pela página de presença da sala e aparece no mural, com o título, a data e a situação. Na chamada pelo link, o cartão mostra aos alunos o botão "Estou presente" enquanto ela está aberta. Na chamada manual, o botão não aparece, e só a equipe da sala marca presença (F11, RN014). Uma chamada não é excluída pelo mural: quando aberta por engano, ela é cancelada (F11, RN008).
 
 #### RN015 - Avaliação
-A avaliação segue as regras da F13. Só o professor da sala publica esse tipo, uma única vez por sala, e ele não aparece para coordenadores e monitores na hora de publicar. No mural, ela mostra o título, o prazo e a situação e, enquanto está aberta, mostra aos alunos o botão "Avaliar monitor" (F13, RN005). As respostas não aparecem no mural.
+A avaliação segue as regras da F13. Ela não é publicada pela página de nova postagem do mural: só o professor da sala a posta, pela página de avaliações da sala, uma única vez por sala (F13, RN004). No mural, ela mostra o título, o prazo e a situação e, enquanto está aberta, mostra aos alunos o botão "Avaliar monitor" (F13, RN005). As respostas não aparecem no mural.
 
 ### Comentários
 Os comentários em cada postagem estão especificados na F07.
@@ -460,7 +463,7 @@ Os comentários em cada postagem estão especificados na F07.
 ## F07 - Canal de comunicação
 Os participantes de uma sala conversam de três formas: em particular, nos comentários de cada postagem e no chat geral da sala. As mensagens têm texto e podem ter um anexo. Toda mensagem pode responder outra, mostrando um trecho da mensagem original. O autor edita e exclui as próprias mensagens, e o remetente vê quem já leu.
 
-**Complexidade:** Média.
+**Complexidade:** Difícil.
 
 ### Os três canais
 | Canal | Como começa | Quem participa |
@@ -483,16 +486,16 @@ Os participantes de uma sala conversam de três formas: em particular, nos comen
 ### Regras de negócio
 
 #### RN001 - Lista de participantes
-Cada sala mostra os avatares de todos os participantes ativos, separados em professores, monitores e alunos. Clicar num avatar abre a conversa individual com aquela pessoa.
+A página "Nova conversa" mostra, para cada sala ativa de que a pessoa participa, os avatares dos participantes ativos, separados em professores, monitores e alunos. Clicar num avatar abre a conversa individual com aquela pessoa.
 
 #### RN002 - Conversa individual
 Existe uma única conversa individual para cada par de pessoas, mesmo que elas participem de várias salas em comum. Qualquer participante pode iniciar conversa com qualquer outro, inclusive aluno com aluno, desde que os dois participem de pelo menos uma mesma sala ativa. Ninguém conversa individualmente consigo mesmo.
 
 #### RN003 - Comentários da postagem
-Toda postagem tem a sua conversa de comentários, que aparece no rodapé do cartão no mural. Só comenta e lê os comentários quem pode ver a postagem. Por exemplo, num comunicado para alunos específicos, comentam só esses alunos, os professores e os monitores da sala.
+Toda postagem tem a sua conversa de comentários, ligada à sala e à postagem, que aparece no rodapé do cartão no mural. Só comenta e lê os comentários quem pode ver a postagem. Por exemplo, num comunicado para alunos específicos, comentam só esses alunos, os professores e os monitores da sala.
 
 #### RN004 - Chat geral da sala
-Toda sala tem um chat geral, criado junto com ela, de que participam todos os participantes ativos.
+Toda sala tem um único chat geral, de que participam todos os participantes ativos (professores, monitores e alunos). O coordenador, mesmo sem participar da sala, lê o chat para moderá-lo, mas não escreve nele.
 
 #### RN005 - Conteúdo da mensagem
 A mensagem precisa ter texto, anexo ou os dois. O texto tem até 2.000 caracteres, e os espaços no começo e no fim são ignorados. O anexo é um único arquivo, de qualquer formato, com até 10 MB. Quem pode ler a conversa pode baixar o anexo, e imagens e PDFs têm prévia.
@@ -501,19 +504,19 @@ A mensagem precisa ter texto, anexo ou os dois. O texto tem até 2.000 caractere
 Qualquer mensagem pode responder outra mensagem da mesma conversa. A resposta mostra o autor e um trecho da original, e clicar no trecho leva até ela.
 
 #### RN007 - Edição
-Só o autor edita a própria mensagem, podendo alterar o texto e trocar ou remover o anexo, desde que a mensagem continue com texto ou anexo. A mensagem passa a mostrar "editada", e as leituras são zeradas: quem já tinha lido precisa ler de novo.
+Só o autor edita a própria mensagem visível, podendo alterar o texto e trocar ou remover o anexo, desde que a mensagem continue com texto ou anexo. A mensagem passa a mostrar "editada", e as leituras são zeradas: quem já tinha lido precisa ler de novo.
 
 #### RN008 - Exclusão
-Só o autor exclui a própria mensagem. No lugar dela aparece "Mensagem apagada", para que as respostas a ela continuem fazendo sentido.
+Só o autor exclui a própria mensagem visível. O texto e o anexo são apagados e no lugar dela aparece "Mensagem apagada", para que as respostas a ela continuem fazendo sentido.
 
 #### RN009 - Confirmação de leitura
-Na conversa individual, o remetente vê "Lida" quando a outra pessoa abre a conversa. Nos comentários e no chat da sala, o remetente vê quantas pessoas leram e quem são.
+Na conversa individual, o remetente vê "Lida" quando a outra pessoa abre a conversa. Nos comentários e no chat da sala, o remetente vê quantas pessoas leram e quem são. Abrir a conversa marca como lidas todas as mensagens dos outros; a pessoa também pode marcar a conversa como lida pela lista de Mensagens.
 
 #### RN010 - Mensagens não lidas
-Cada conversa mostra quantas mensagens novas ainda não foram lidas.
+Cada conversa da lista de Mensagens mostra quantas mensagens visíveis dos outros ainda não foram lidas pela pessoa.
 
 #### RN011 - Moderação
-Professores e coordenadores podem ocultar mensagens dos comentários e do chat da sala. No lugar delas aparece "Mensagem ocultada pela moderação". Conversas individuais não são moderadas.
+Professores e coordenadores podem ocultar mensagens visíveis dos comentários e do chat da sala. O professor modera as salas de que é professor, e o coordenador, todas. No lugar delas aparece "Mensagem ocultada pela moderação". Conversas individuais não são moderadas.
 
 #### RN012 - Sala arquivada ou excluída
 Numa sala arquivada (F04), os comentários e o chat da sala ficam somente para leitura. Numa sala excluída, eles ficam inacessíveis até a sala ser restaurada. Conversas individuais continuam funcionando se as duas pessoas ainda tiverem outra sala ativa em comum. Se não tiverem, ficam somente para leitura.
@@ -573,55 +576,55 @@ Exemplo: com 10 horas e limite 2, um aluno que faz três monitorias ganha 10 hor
 ### Regras de negócio
 
 #### RN001 - Assinatura
-Existe uma única assinatura dos certificados no sistema, cadastrada pela coordenação, com nome, cargo e uma imagem opcional em PNG ou JPG de até 500 KB. A coordenação vê uma prévia de como a assinatura aparece no certificado. Sem imagem, o certificado mostra o nome escrito.
+Existe uma única assinatura no sistema, cadastrada pela coordenação, com nome, cargo e imagem opcional em PNG ou JPG de até 500 KB. A coordenação vê uma prévia de como a assinatura aparece no certificado. Sem imagem, o certificado mostra o nome escrito.
 
 #### RN002 - Alteração e exclusão da assinatura
-A coordenação pode alterar a assinatura, remover só a imagem ou excluí-la. Sem assinatura cadastrada, nenhum certificado pode ser aprovado nem reemitido. Os certificados já emitidos guardam uma cópia da assinatura usada e não mudam quando ela é alterada ou excluída.
+A coordenação pode alterar a assinatura, remover só a imagem ou excluí-la. Sem assinatura, nenhum certificado pode ser aprovado nem reemitido. Os certificados emitidos guardam uma cópia da assinatura usada e não mudam quando ela é alterada ou excluída.
 
 #### RN003 - Configuração de horas
-Somente a coordenação define as horas por monitoria e o número de monitorias que rendem horas, ambos números inteiros maiores que zero, e pode alterá-los a qualquer momento. Ninguém digita horas manualmente num certificado.
+Só a coordenação define as horas por monitoria e o número de monitorias que rendem horas, ambos inteiros maiores que zero, e pode alterá-los a qualquer momento. Ninguém digita horas num certificado. A configuração nasce com 10 horas e limite 2.
 
 #### RN004 - Horas do certificado
-Ao ser aprovado, o certificado copia as horas por monitoria vigentes naquele momento. Alterar a configuração depois não muda os certificados já emitidos.
+Ao ser aprovado, o certificado copia as horas por monitoria vigentes. Alterar a configuração depois não muda os certificados emitidos.
 
 #### RN005 - Limite de monitorias com horas
-O limite vale para todo o curso do aluno. As horas são dadas às primeiras monitorias do aluno, pela ordem de aprovação dos certificados, até o limite. As monitorias além do limite também recebem certificado, com a indicação "Sem horas complementares: limite de monitorias atingido".
+O limite vale para todo o curso do aluno. As horas vão para as primeiras monitorias, pela ordem de aprovação, até o limite. As monitorias além do limite também recebem certificado, com a indicação "Sem horas complementares: limite de monitorias atingido". Ocupam vaga os certificados disponíveis com horas.
 
 #### RN006 - Geração automática
-No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado "Aguardando aval" para cada monitoria do semestre, ou seja, para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que ele atuou. Para a apresentação do sistema, a coordenação pode adiantar essa geração para o semestre atual; quem já tem certificado da matéria no semestre não ganha outro.
+No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado "Aguardando aval" para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que foi alocado. Aprovações em mais de um processo da mesma matéria e semestre viram um único certificado, com todas as salas. Para a apresentação do sistema, a coordenação pode adiantar a geração do semestre atual pelo botão "Gerar certificados agora"; quem já tem certificado da matéria no semestre não ganha outro.
 
 #### RN007 - Quem dá o aval
-A coordenação aprova ou recusa qualquer certificado. O professor aprova ou recusa os certificados das matérias que leciona. Antes de decidir, a pessoa vê quantas horas o certificado vai receber e quantas monitorias com horas o aluno já usou.
+A coordenação aprova ou recusa qualquer certificado. O professor aprova ou recusa os certificados das matérias que leciona (F10). Antes de decidir, a pessoa vê quantas horas o certificado vai receber e quantas monitorias com horas o aluno já usou.
 
 #### RN008 - Aprovação
-Ao ser aprovado, o certificado passa para "Disponível" e recebe o código público, a data de emissão, as horas (RN004 e RN005), a cópia da assinatura atual e o nome de quem aprovou. Uma observação é opcional.
+Só o certificado "Aguardando aval" é aprovado. Ele passa para "Disponível" e recebe o código público (AN-ano-número), a data de emissão, as horas (RN004 e RN005), a cópia da assinatura atual e quem aprovou. A observação é opcional.
 
 #### RN009 - Recusa e reabertura
-Para recusar um certificado, a justificativa é obrigatória. O monitor vê a justificativa. O professor ou a coordenação pode reabrir um certificado recusado, que volta para "Aguardando aval".
+Só o certificado "Aguardando aval" é recusado, e a justificativa é obrigatória. O monitor vê a justificativa. O professor da matéria ou a coordenação reabre um certificado recusado, que volta para "Aguardando aval".
 
 #### RN010 - Um certificado ativo por vez
-Existe no máximo um certificado "Aguardando aval" ou "Disponível" para cada monitor, matéria e semestre.
+Existe no máximo um certificado "Aguardando aval" ou "Disponível" por monitor, matéria e semestre.
 
 #### RN011 - Reemissão
-A coordenação pode reemitir um certificado disponível. A versão atual é cancelada, e uma nova versão é emitida com novo código, a assinatura atual e as horas da configuração atual. A reemissão continua ocupando a mesma vaga no limite de monitorias com horas.
+A coordenação reemite um certificado disponível. A versão atual é cancelada e uma nova versão é emitida com novo código, a assinatura atual e as horas da configuração atual. A reemissão continua na mesma vaga do limite: se a versão anterior tinha horas, a nova também tem; se não tinha, a nova também não.
 
 #### RN012 - Cancelamento
-A coordenação pode cancelar um certificado disponível sem reemitir. A versão cancelada continua no histórico, mas o download fica bloqueado, e a vaga no limite de monitorias com horas do aluno é liberada.
+A coordenação cancela um certificado disponível sem reemitir. A versão cancelada continua no histórico, o download fica bloqueado e a vaga no limite de monitorias com horas é liberada.
 
 #### RN013 - Visão do monitor
-O monitor vê os próprios certificados com a situação de cada um. Enquanto o certificado está "Aguardando aval", ele vê que está em análise, sem download. Quando está "Disponível", ele visualiza e baixa o PDF. Quando está "Recusado", ele vê a justificativa. O monitor também vê quantas monitorias com horas já usou (por exemplo, "1 de 2") e o total de horas obtidas.
+O monitor vê só os próprios certificados, com a situação de cada um. "Aguardando aval" aparece como em análise, sem download. "Disponível" pode ser visualizado e baixado em PDF. "Recusado" mostra a justificativa. O monitor também vê quantas monitorias com horas já usou ("1 de 2") e o total de horas obtidas. O aluno que não é monitor nem tem certificados não vê a página.
 
 #### RN014 - PDF do certificado
-O certificado é um PDF de uma página em paisagem, com o nome do monitor, a matéria, o semestre, as salas, as horas complementares (ou a indicação de que não há horas), a data de emissão, a versão, a assinatura e o código público.
+O certificado é um PDF de uma página em paisagem, com o nome do monitor, a matéria, o semestre, as salas, as horas (ou a indicação de que não há horas), a data de emissão, a versão, a assinatura e o código público.
 
 #### RN015 - Verificação pública
-Qualquer pessoa, sem login, digita o código do certificado e vê se ele é válido, cancelado ou inexistente. Para um certificado válido, aparecem o nome do monitor, a matéria, o semestre, as horas e a data de emissão.
+Qualquer pessoa, sem login, digita o código e vê se o certificado é válido, cancelado ou inexistente. Para o válido, aparecem o monitor, a matéria, o semestre, as horas e a data de emissão.
 
 #### RN016 - Histórico
-Cada certificado guarda o histórico de geração, aprovação, recusa, reabertura, reemissão e cancelamento, com a data e o responsável. O histórico é visível para o professor da matéria e para a coordenação.
+Cada certificado guarda o histórico de geração, aprovação, recusa, reabertura, reemissão e cancelamento, com data e responsável. O histórico é visível para o professor da matéria e para a coordenação.
 
 #### RN017 - Notificações
-O monitor é notificado quando o certificado é aprovado, recusado, reemitido ou cancelado.
+O monitor é avisado por e-mail quando o certificado é aprovado, recusado, reemitido ou cancelado.
 
 ---
 
@@ -782,7 +785,7 @@ A chamada é um tipo de postagem do sistema (F01): ao ser aberta, ela aparece no
 ### Regras de negócio
 
 #### RN001 - Quem abre a chamada
-O monitor alocado na sala, o professor da sala e o coordenador podem abrir, encerrar, cancelar e editar chamadas. Só é possível abrir chamadas em salas ativas (F04). Toda chamada é ligada a uma única sala, definida quando ela é aberta, e não pode ser trocada de sala depois: a aula ligada (RN003), os alunos que marcam presença (RN005) e o mural em que ela aparece (RN013) são sempre dessa sala.
+O monitor alocado na sala, o professor da sala e o coordenador podem abrir, encerrar, cancelar e editar chamadas. Só é possível abrir chamadas em salas ativas (F04). Toda chamada é ligada a uma única sala, definida quando ela é aberta, e não pode ser trocada de sala depois: a aula ligada (RN003), os alunos que marcam presença (RN005) e o mural em que ela aparece (RN013) são sempre dessa sala. Na edição, só o título muda.
 
 #### RN002 - Uma chamada por dia
 Cada sala pode ter no máximo uma chamada por dia. Uma chamada cancelada não conta, e outra pode ser aberta no mesmo dia.
@@ -803,13 +806,13 @@ Ao abrir a chamada, escolhe-se entre encerrar quando quiser, em que alguém ence
 O monitor, o professor ou o coordenador pode marcar ou retirar a presença de qualquer aluno da sala, com a chamada aberta ou encerrada. A presença manual fica identificada como manual, com quem a registrou e quando.
 
 #### RN008 - Cancelamento
-Uma chamada aberta por engano pode ser cancelada. Ela deixa de aceitar presenças, não aparece no painel e não conta no percentual de ninguém.
+Uma chamada aberta por engano pode ser cancelada, esteja ela aberta ou encerrada. Ela deixa de aceitar presenças, não aparece no painel e não conta no percentual de ninguém. A chamada cancelada não volta a ser aberta.
 
 #### RN009 - Painel do aluno
-Cada aluno vê, para cada sala, o percentual de presença, calculado como presenças ÷ chamadas encerradas × 100, e a lista de chamadas com data, título e se esteve presente ou ausente.
+Cada aluno vê, para cada sala, o percentual de presença, calculado como presenças ÷ chamadas encerradas × 100, e a lista de chamadas com data, título e se esteve presente ou ausente. Sem chamadas encerradas, o percentual não é mostrado.
 
 #### RN010 - Aluno que entrou depois
-Só contam para o aluno as chamadas de dias a partir da data em que ele entrou na sala (F04). Chamadas anteriores não aparecem como ausência.
+Só contam para o aluno as chamadas de dias a partir da data em que ele entrou na sala (F04). Chamadas anteriores não aparecem como ausência. Para isso, cada chamada guarda os alunos da sala no momento em que é aberta; o aluno que entra na sala no mesmo dia, depois da abertura, passa a fazer parte da chamada quando a presença dele é registrada.
 
 #### RN011 - Visão do monitor e do professor
 O monitor e o professor veem cada chamada com a lista de presentes e ausentes e um resumo com o percentual de presença de cada aluno na sala. Não existe frequência mínima nem alerta por percentual baixo.
@@ -845,10 +848,10 @@ O monitor escreve relatórios sobre a monitoria de uma sala: o que foi trabalhad
 ### Regras de negócio
 
 #### RN001 - Autoria
-Só o monitor da sala escreve relatórios, e só nas salas em que é monitor (F02). Cada relatório pertence a uma única sala, escolhida ao criá-lo, e a sala não pode ser trocada depois.
+Só o monitor da sala escreve relatórios, e só nas salas em que é monitor. Os monitores de cada sala são os que a F04 guarda, alocados pelo processo seletivo (F02). Cada relatório pertence a uma única sala, escolhida ao criá-lo, e a sala não pode ser trocada depois. O autor é sempre quem cria o relatório.
 
 #### RN002 - Quem lê
-Um relatório enviado pode ser lido pelo monitor que o escreveu, pelos professores da sala e pelo coordenador. O professor vê apenas os relatórios das salas em que leciona. O coordenador vê os relatórios de todas as salas e pode filtrar por sala e por monitor. Alunos, outros monitores e professores de outras salas não veem os relatórios, e o aluno não tem esta tela no sistema.
+Um relatório enviado pode ser lido pelo monitor que o escreveu, pelos professores da sala e pelo coordenador. O professor vê apenas os relatórios das salas em que leciona. O coordenador vê os relatórios de todas as salas e pode filtrar por sala e por monitor. Alunos, outros monitores e professores de outras salas não veem os relatórios, e o aluno que não é monitor não tem esta tela no menu.
 
 #### RN003 - Campos
 O título é obrigatório e tem no máximo 100 caracteres. O texto é obrigatório e tem no máximo 5.000 caracteres. Os anexos são opcionais, com até 3 arquivos PDF ou imagem de até 10 MB cada.
@@ -860,16 +863,16 @@ O relatório informa o período que ele cobre, com data de início e de fim. A d
 O monitor pode escrever quantos relatórios quiser para a mesma sala, por exemplo um por mês ou um no fim do semestre.
 
 #### RN006 - Rascunho
-O relatório pode ser salvo como rascunho. Enquanto é rascunho, só o autor o vê e pode editá-lo, enviá-lo ou excluí-lo. Um rascunho excluído some sem deixar registro.
+O relatório é salvo primeiro como rascunho. Enquanto é rascunho, só o autor o vê e pode editá-lo, enviá-lo ou excluí-lo. Um rascunho excluído some sem deixar registro.
 
 #### RN007 - Envio
-Ao enviar, o relatório passa a ser visto pelos professores da sala e pelo coordenador (RN002), e o sistema guarda a data e a hora do envio. Um relatório enviado não pode mais ser editado.
+Ao enviar, o relatório passa a ser visto pelos professores da sala e pelo coordenador (RN002), e o sistema guarda a data e a hora do envio. Um relatório enviado não pode mais ser editado nem enviado de novo.
 
 #### RN008 - Exclusão depois do envio
 O monitor que enviou o relatório pode excluí-lo depois do envio, com confirmação. O relatório não some da lista, mas passa para a situação Excluído e aparece apenas como "Relatório excluído pelo monitor em [data]": o título, a sala, o período, o texto e os anexos deixam de ser exibidos para todos. A exclusão não pode ser desfeita. Só o autor exclui o próprio relatório: o professor e o coordenador apenas leem.
 
 #### RN009 - Fim da monitoria
-Se a sala for arquivada (F04) ou o monitor deixar de ser monitor dela, os relatórios já enviados continuam disponíveis para leitura, mas o monitor não pode criar novos relatórios nem enviar rascunhos daquela sala.
+Se a sala for arquivada ou excluída (F04), ou se o monitor deixar de ser monitor dela, os relatórios já enviados continuam disponíveis para leitura, mas o monitor não pode criar novos relatórios nem enviar rascunhos daquela sala.
 
 ---
 
@@ -913,19 +916,19 @@ A avaliação é diferente do relatório de monitoria (F12): o relatório conta 
 A avaliação avulsa e a avaliação postada pelo professor são distintas. A avulsa fica na área "Fazer uma avaliação" da sala e pode ser enviada a qualquer momento. A postada aparece no mural da sala, só existe quando o professor a posta e só recebe respostas dos alunos. Responder à avaliação postada não conta no limite da avaliação avulsa (RN003). Só alunos avaliam: monitores, professores e coordenadores não enviam avaliações.
 
 #### RN002 - Avaliação avulsa do monitor
-O aluno ativo da sala pode avaliar o monitor da sala pela área "Fazer uma avaliação". Se a sala tiver mais de um monitor, o aluno escolhe qual avaliar. A avaliação é só texto, com até 1.000 caracteres, e não tem nota.
+O aluno ativo da sala pode avaliar um monitor da sala pela área "Fazer uma avaliação". Se a sala tiver mais de um monitor, o aluno escolhe qual avaliar. A avaliação é só texto, com até 1.000 caracteres, e não tem nota.
 
 #### RN003 - Uma avaliação avulsa por mês
-Cada aluno pode enviar no máximo uma avaliação avulsa por mês em cada sala. O limite é por aluno: dois alunos da mesma sala podem enviar uma avaliação cada um no mesmo mês. Editar ou excluir a avaliação não libera uma nova no mesmo mês. Se o aluno já enviou uma avaliação avulsa naquela sala no mês, o sistema informa a partir de que dia ele pode enviar outra.
+Cada aluno pode enviar no máximo uma avaliação avulsa por mês em cada sala. O limite é por aluno: dois alunos da mesma sala podem enviar uma avaliação cada um no mesmo mês. Editar ou excluir a avaliação não libera uma nova no mesmo mês. Se o aluno já enviou uma avaliação avulsa naquela sala no mês, o sistema informa a partir de que dia ele pode enviar outra (o primeiro dia do mês seguinte).
 
 #### RN004 - Avaliação postada pelo professor
-"Avaliação" é um tipo de postagem do sistema (F01). Só o professor da sala publica esse tipo: coordenadores, monitores e alunos não podem publicá-lo. O professor não é obrigado a postar a avaliação, mas, se postar, só pode fazê-lo uma única vez por sala. Como cada sala corresponde a um período, isso dá no máximo uma avaliação postada por período. Depois de postada, a opção de postar outra avaliação deixa de aparecer naquela sala.
+"Avaliação" é um tipo de postagem do sistema (F01). Só um professor da sala posta a avaliação, pela página de avaliações da sala: coordenadores, monitores e alunos não podem postá-la. O professor não é obrigado a postar, mas, se postar, só pode fazê-lo uma única vez por sala, com um prazo a partir de hoje. Como cada sala corresponde a um período, isso dá no máximo uma avaliação postada por período. Depois de postada, a opção de postar outra avaliação deixa de aparecer naquela sala.
 
 #### RN005 - Exibição no mural
-A avaliação postada aparece no mural da sala com a etiqueta e a cor do tipo "Avaliação", o título, o prazo e a situação. Enquanto ela está aberta, os alunos ativos da sala veem o botão "Avaliar monitor". Depois que o aluno responde, o cartão mostra que a resposta dele foi enviada. Quando o prazo termina, a avaliação fica "Encerrada" e não recebe mais respostas. As respostas não aparecem no mural.
+A avaliação postada aparece no mural da sala com a etiqueta e a cor do tipo "Avaliação", o título, o prazo e a situação. Ela fica "Aberta" até o fim do dia do prazo. Enquanto está aberta, os alunos ativos da sala veem o botão "Avaliar monitor". Depois que o aluno responde, o cartão mostra que a resposta dele foi enviada. Quando o prazo termina, a avaliação fica "Encerrada" e não recebe mais respostas. As respostas não aparecem no mural.
 
 #### RN006 - Resposta à avaliação postada
-Para responder, o aluno dá uma nota de 1 a 5 estrelas e escreve um texto com até 1.000 caracteres, e os dois são obrigatórios. Se a sala tiver mais de um monitor, o aluno responde sobre cada um deles. Cada aluno responde uma única vez, e quem excluiu a própria resposta não pode responder de novo. Responder não é obrigatório: a avaliação fica disponível no mural para o aluno responder até o prazo.
+Para responder, o aluno dá, sobre cada monitor da sala, uma nota de 1 a 5 estrelas e um texto com até 1.000 caracteres, e os dois são obrigatórios. Cada aluno responde uma única vez sobre cada monitor, e quem excluiu a própria resposta não pode responder de novo. Responder não é obrigatório: a avaliação fica disponível no mural para o aluno responder até o prazo.
 
 #### RN007 - Acompanhamento da avaliação postada
 O professor da sala e o coordenador veem quantos alunos ativos já responderam, a média das estrelas de cada monitor e os textos das respostas, sem o nome de quem respondeu. Respostas excluídas não contam no número de respostas nem na média; respostas editadas entram com a nota e o texto novos.
@@ -937,10 +940,10 @@ Todas as avaliações são anônimas, tanto as avulsas quanto as respostas à av
 As avaliações são lidas pelos professores da sala e pelo coordenador. O monitor avaliado não vê as avaliações sobre si, e os alunos não veem as avaliações dos outros alunos.
 
 #### RN010 - Edição e exclusão pelo aluno
-O aluno pode editar ou excluir as próprias avaliações: a avulsa a qualquer momento e a resposta à avaliação postada enquanto ela estiver aberta. A exclusão pede confirmação e não pode ser desfeita. Uma avaliação editada aparece para quem lê com o texto novo (e, na resposta, a nota nova) e a marca "Avaliação editada em [data]". Uma avaliação excluída continua na lista de quem lê apenas como "Avaliação excluída pelo aluno em [data]", sem texto nem nota.
+O aluno pode editar ou excluir as próprias avaliações: a avulsa a qualquer momento e a resposta à avaliação postada enquanto ela estiver aberta. A exclusão pede confirmação e não pode ser desfeita. Uma avaliação editada aparece para quem lê com o texto novo (e, na resposta, a nota nova) e a marca "Editada em [data]". Uma avaliação excluída continua na lista de quem lê apenas como "Excluída pelo aluno em [data]", sem texto nem nota.
 
 #### RN011 - Ver avaliações anônimas
-O aluno tem a aba "Ver avaliações anônimas", onde vê as avaliações que ele mesmo enviou, avulsas e respostas, com a sala, o monitor, a data e a situação (Enviada, Editada ou Excluída). Por ali ele edita ou exclui cada avaliação (RN010). Cada avaliação tem o botão "Ocultar": o sistema pergunta se o aluno tem certeza de que quer ocultá-la e, se ele confirmar, a avaliação some da lista dele e não pode mais ser vista por ele. Ocultar não pode ser desfeito e não muda o que o professor e a coordenação veem.
+O aluno tem a aba "Ver avaliações anônimas", onde vê as avaliações que ele mesmo enviou, avulsas e respostas, com a sala, o monitor, a data e a situação (Enviada, Editada ou Excluída). Por ali ele edita ou exclui cada avaliação (RN010). Cada avaliação tem o botão "Ocultar": o sistema pergunta se o aluno tem certeza e, se ele confirmar, a avaliação some da lista dele e não pode mais ser vista por ele. Ocultar não pode ser desfeito e não muda o que o professor e a coordenação veem.
 
 #### RN012 - Sala arquivada
-Se a sala for arquivada (F04), as avaliações já enviadas continuam disponíveis para leitura, mas nenhuma avaliação nova pode ser enviada nem editada, e uma avaliação postada que ainda estava aberta é encerrada.
+Se a sala for arquivada (F04), as avaliações já enviadas continuam disponíveis para leitura, mas nenhuma avaliação nova pode ser enviada nem editada, e uma avaliação postada que ainda estava aberta fica encerrada.

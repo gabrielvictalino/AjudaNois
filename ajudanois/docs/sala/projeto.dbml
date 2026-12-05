@@ -78,7 +78,7 @@ Table PST_LEITURA {
   PST_LIDA_EM timestamp [not null]
 }
 
-// F05 - Atividades. A sala é guardada pelo identificador (SAL_SALA.SAL_ID), sem chave estrangeira,
+// F05 - Gerenciamento de atividades. A sala é guardada pelo identificador (SAL_SALA.SAL_ID), sem chave estrangeira,
 // como na chamada (F11). As regras de atraso ficam nas colunas da própria atividade.
 Table ATV_ATIVIDADE {
   ATV_ID bigint [pk, increment]

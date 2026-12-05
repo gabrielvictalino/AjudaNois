@@ -1,7 +1,6 @@
 package br.com.ajudanois.ajudanois.dominio.sala.atividade;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
@@ -27,6 +26,7 @@ public record RegraAtraso(boolean aceita, TipoPenalidade penalidade, Optional<In
 	public static final String NOTA_MAXIMA_FORA = "A nota máxima com atraso vai de 0 a 10";
 	public static final String PERCENTUAL_INDEVIDO = "Só a penalidade por dia tem percentual";
 	public static final String NOTA_MAXIMA_INDEVIDA = "Só a penalidade de nota máxima tem nota máxima";
+	public static final String SO_ATRASADAS = "A penalidade só vale para entregas atrasadas";
 
 	public RegraAtraso {
 		Objects.requireNonNull(penalidade);
@@ -60,22 +60,21 @@ public record RegraAtraso(boolean aceita, TipoPenalidade penalidade, Optional<In
 	}
 
 	/**
-	 * RN015: a nota final da entrega atrasada, de 0 a 10. Sem penalidade vale a nota normal; por dia, a
-	 * nota perde o percentual a cada dia de atraso, nunca abaixo de zero; com nota máxima, vale no
-	 * máximo a nota fixa.
+	 * RN015: a estratégia de cálculo (padrão Strategy, ver {@link IPenalidadeAtraso}) da penalidade
+	 * escolhida.
 	 */
+	public IPenalidadeAtraso estrategia() {
+		return switch (penalidade) {
+			case NENHUMA -> new SemPenalidade();
+			case PERCENTUAL_POR_DIA -> new PenalidadePorDia(percentualPorDia.orElseThrow());
+			case NOTA_MAXIMA -> new PenalidadeNotaMaxima(notaMaxima.orElseThrow());
+		};
+	}
+
+	/** RN015: a nota final da entrega atrasada, de 0 a 10, calculada pela estratégia da penalidade. */
 	public BigDecimal aplicar(BigDecimal nota, long diasAtraso) {
 		Objects.requireNonNull(nota);
-		Validate.isTrue(diasAtraso > 0, "A penalidade só vale para entregas atrasadas");
-		return switch (penalidade) {
-			case NENHUMA -> nota;
-			case PERCENTUAL_POR_DIA -> {
-				var perda = BigDecimal.valueOf(percentualPorDia.orElseThrow()).multiply(BigDecimal.valueOf(diasAtraso));
-				var fator = BigDecimal.valueOf(100).subtract(perda).max(BigDecimal.ZERO);
-				yield nota.multiply(fator).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-			}
-			case NOTA_MAXIMA -> nota.min(notaMaxima.orElseThrow());
-		};
+		return estrategia().aplicar(nota, diasAtraso);
 	}
 
 	/** RN017: as regras que ficam bloqueadas depois da primeira entrega atrasada (todas, menos o prazo final). */

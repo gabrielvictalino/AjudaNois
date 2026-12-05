@@ -16,7 +16,7 @@ import { ComentariosNoCartao, referenciaComentarios } from '../conversa/Comentar
 /**
  * Cartão da avaliação postada (F13) no mural da sala (F06), com a etiqueta e a cor do tipo
  * "Avaliação" (F01, RN005). O aluno responde por "Avaliar
- * monitor"; o professor e a coordenação acompanham as respostas ou postam a avaliação da sala.
+ * monitor"; o professor e a coordenação acompanham as respostas, e só o professor da sala posta a avaliação.
  */
 export function AvaliacaoNoMural({ sala, aluno }: { sala: string; aluno: boolean }) {
   const { data: avaliacao } = useSuspenseQuery(consultaAvaliacaoNoMural(sala, aluno));

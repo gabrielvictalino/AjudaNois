@@ -195,7 +195,7 @@ public final class Postagem implements IAgregado<PostagemIdentificador> {
 	}
 
 	/**
-	 * RN005: se um aluno da sala vê a postagem. Só o comunicado para alunos específicos fica escondido
+	 * RN006: se um aluno da sala vê a postagem. Só o comunicado para alunos específicos fica escondido
 	 * dos outros alunos; a equipe da sala vê tudo.
 	 */
 	public boolean visivelPara(Email aluno) {

@@ -56,7 +56,7 @@ import io.cucumber.java.pt.Dado;
 import io.cucumber.java.pt.Entao;
 import io.cucumber.java.pt.Quando;
 
-/** Passos da F05 - Atividades, com os repositórios em memória e o relógio controlado pelos cenários. */
+/** Passos da F05 - Gerenciamento de atividades, com os repositórios em memória e o relógio controlado pelos cenários. */
 public final class AtividadeStepDefinitions {
 	/** Relógio que os cenários acertam (RN005, RN015 e RN018). */
 	private static final class Relogio extends Clock {

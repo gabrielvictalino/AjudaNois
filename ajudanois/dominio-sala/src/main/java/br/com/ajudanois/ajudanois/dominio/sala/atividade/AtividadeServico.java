@@ -20,7 +20,7 @@ import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 
 /**
- * Regras da F05 - Atividades, do lado da atividade: publicação, edição e exclusão (RN001, RN002,
+ * Regras da F05 - Gerenciamento de atividades, do lado da atividade: publicação, edição e exclusão (RN001, RN002,
  * RN003, RN009, RN011, RN017 e RN018). Quem "gerencia" é o monitor alocado na sala, um professor da
  * sala ou o coordenador.
  */

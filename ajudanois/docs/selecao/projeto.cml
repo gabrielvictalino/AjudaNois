@@ -228,12 +228,10 @@ BoundedContext selecao implements selecao {
     			boolean valeNoSemestre(@Email aluno, Date hoje);
     		}
 
-    		// Padrão Strategy: um formato para cada modelo de PDF (FormatoHistoricoAtual e
-    		// FormatoHistoricoAnterior); o serviço usa o primeiro que reconhece o texto.
-    		Service FormatoHistorico {
-    			String getNome();
-    			boolean reconhece(String texto);
-    			@HistoricoExtraido extrair(String texto);
+    		// Reconhece o modelo do PDF (atual ou anterior) e extrai a matrícula e as disciplinas (RN002 e RN004).
+    		Service ExtratorHistorico {
+    			String formato(String texto);
+    			@HistoricoExtraido extrair(String texto, String formato);
     		}
 
     		// SPI implementada na infraestrutura com o Apache PDFBox.

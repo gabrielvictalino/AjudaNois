@@ -26,7 +26,7 @@ import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 
 /**
- * Regras da F05 - Atividades, do lado da entrega: a entrega única do aluno (RN004, RN005 e RN016), a
+ * Regras da F05 - Gerenciamento de atividades, do lado da entrega: a entrega única do aluno (RN004, RN005 e RN016), a
  * correção manual e a revisão (RN007 e RN008) e a situação de cada aluno (RN010).
  */
 public final class EntregaServico extends AgregadoServicoAbstrato<EntregaIdentificador, Entrega, EntregaAutorizacoes> {

@@ -71,7 +71,7 @@ public final class PostagemServico
 		return possui(Autorizacao.COORDENADOR) || sala.ehProfessor(pessoa) || sala.getMonitores().contains(pessoa);
 	}
 
-	/** RN001, RN005, RN006 e RN010 a RN013. */
+	/** RN001, RN006 e RN010 a RN013. */
 	@Override
 	public PostagemAutorizacoes criarAutorizacoes(Optional<PostagemIdentificador> identificador) {
 		Objects.requireNonNull(identificador);
@@ -109,7 +109,7 @@ public final class PostagemServico
 
 	/**
 	 * RN013: quem vê o mural da sala. Responde se quem está logado é da equipe da sala, que vê também
-	 * os comunicados enviados a outros alunos (RN005).
+	 * os comunicados enviados a outros alunos (RN006).
 	 */
 	public boolean validarLeituraMural(SalaIdentificador identificador) {
 		Objects.requireNonNull(identificador);
@@ -178,7 +178,7 @@ public final class PostagemServico
 		Validate.isTrue(agregado.fixada() == atual.fixada(), FIXACAO_INDEVIDA);
 	}
 
-	/** RN005: os destinatários escolhidos são alunos da sala. */
+	/** RN006: os destinatários escolhidos são alunos da sala. */
 	@Override
 	protected void validarInclusaoAlteracao(Postagem agregado) {
 		Objects.requireNonNull(agregado);

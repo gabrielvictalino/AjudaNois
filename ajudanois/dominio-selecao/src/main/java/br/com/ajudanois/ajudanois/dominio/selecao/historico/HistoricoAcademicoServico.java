@@ -2,7 +2,6 @@ package br.com.ajudanois.ajudanois.dominio.selecao.historico;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -32,10 +31,6 @@ public final class HistoricoAcademicoServico
 	public static final String FORMATO_DESCONHECIDO = "O PDF não tem a seção de disciplinas no formato do histórico emitido pela instituição";
 	public static final String SEM_MATRICULA = "Sua conta não tem matrícula cadastrada para conferir o histórico";
 	public static final String MATRICULA_DIFERENTE_MODELO = "O histórico é da matrícula %s, mas a sua matrícula é %s";
-
-	/** Os formatos de histórico conhecidos (padrão Strategy), na ordem em que são tentados. */
-	private static final List<IFormatoHistorico> FORMATOS = List.of(new FormatoHistoricoAtual(),
-			new FormatoHistoricoAnterior());
 
 	private final IHistoricoAcademicoRepositorio repositorio;
 	private final ILeitorPdf leitorPdf;
@@ -87,9 +82,9 @@ public final class HistoricoAcademicoServico
 
 		var texto = leitorPdf.lerTexto(pdf);
 		Validate.isTrue(!texto.isBlank(), SEM_TEXTO);
-		var formato = FORMATOS.stream().filter(estrategia -> estrategia.reconhece(texto)).findFirst()
+		var formato = ExtratorHistorico.formato(texto)
 				.orElseThrow(() -> new IllegalArgumentException(FORMATO_DESCONHECIDO));
-		var extraido = formato.extrair(texto);
+		var extraido = ExtratorHistorico.extrair(texto, formato);
 
 		var aluno = alunoAtual();
 		var matricula = repositorio.buscarMatricula(aluno)
@@ -97,7 +92,7 @@ public final class HistoricoAcademicoServico
 		Validate.isTrue(extraido.matricula().equals(matricula), MATRICULA_DIFERENTE_MODELO, extraido.matricula(),
 				matricula);
 
-		var envio = new EnvioHistorico(Semestre.de(agora.toLocalDate()), agora, matricula, formato.getNome(),
+		var envio = new EnvioHistorico(Semestre.de(agora.toLocalDate()), agora, matricula, formato,
 				extraido.aprovadas());
 
 		if (repositorio.existePorIdentificador(aluno)) {

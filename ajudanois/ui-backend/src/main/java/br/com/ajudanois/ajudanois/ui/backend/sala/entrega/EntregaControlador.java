@@ -32,7 +32,7 @@ import dev.sauloaraujo.d5.framework.ui.AgregadoControladorAbstrato;
 import dev.sauloaraujo.d5.framework.ui.Backend;
 
 /**
- * F05 - Atividades: a entrega do aluno vista por ele e por quem gerencia, a correção (RN007 e RN008) e
+ * F05 - Gerenciamento de atividades: a entrega do aluno vista por ele e por quem gerencia, a correção (RN007 e RN008) e
  * o PDF enviado. A entrega nasce pela atividade ({@code sala/atividade/{id}/entregar}).
  */
 @RestController

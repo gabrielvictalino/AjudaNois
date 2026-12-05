@@ -10,7 +10,7 @@ import org.apache.commons.lang3.Validate;
 
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaCodigo;
 
-/** O que uma estratégia de formato ({@link IFormatoHistorico}) leu do texto do PDF. */
+/** O que o {@link ExtratorHistorico} leu do texto do PDF. */
 public record HistoricoExtraido(String matricula, List<Linha> disciplinas) {
 	public static final String SEM_MATRICULA = "O histórico não mostra a matrícula do aluno";
 

@@ -13,7 +13,7 @@ import br.com.ajudanois.ajudanois.dominio.Email;
 import dev.sauloaraujo.d5.framework.dominio.IObjetoValor;
 
 /**
- * Dados do comunicado (RN005, RN006 e RN010). Sem destinatários escolhidos, o comunicado é para a
+ * Dados do comunicado (RN006 e RN010). Sem destinatários escolhidos, o comunicado é para a
  * sala toda. Cada aluno lê o comunicado uma vez.
  */
 public record DadosComunicado(Set<Email> destinatarios, boolean urgente, boolean fixado,

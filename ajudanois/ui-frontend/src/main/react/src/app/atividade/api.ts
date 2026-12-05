@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import { chamarApi } from '../../d5';
 
-/** F05 - Atividades: chamadas ao backend. */
+/** F05 - Gerenciamento de atividades: chamadas ao backend. */
 
 const BASE = '/backend/sala/atividade';
 const BASE_ENTREGA = '/backend/sala/entrega';
