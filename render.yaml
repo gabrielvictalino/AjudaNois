@@ -10,10 +10,11 @@ services:
     dockerContext: .
     healthCheckPath: /
     envVars:
-      # Conta que envia os e-mails e a senha de app dela: preencha no painel do Render, nunca aqui.
+      # E-mail: o Render grátis bloqueia SMTP, então o envio vai pela API do Brevo. Preencha no painel
+      # do Render, nunca aqui: o remetente (validado no Brevo) e a chave de API do Brevo.
       - key: AJUDANOIS_EMAIL_USUARIO
         sync: false
-      - key: AJUDANOIS_EMAIL_SENHA
+      - key: AJUDANOIS_BREVO_CHAVE
         sync: false
       # true cria os usuários e dados de teste quando o banco está vazio.
       - key: AJUDANOIS_DADOS_TESTE

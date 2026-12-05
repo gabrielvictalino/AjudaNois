@@ -1,5 +1,7 @@
 package br.com.ajudanois.ajudanois.infraestrutura.comunicacao.notificacao;
 
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.List;
 import java.util.Properties;
 
@@ -22,11 +24,15 @@ import br.com.ajudanois.ajudanois.infraestrutura.evento.PublicadorEventos;
  * todos os ouvintes do contexto, e o notificador de e-mail, que manda pelo SMTP (quando configurado)
  * e grava o histórico de envios.
  *
- * <p>O envio real fica ligado quando as variáveis de ambiente {@code AJUDANOIS_EMAIL_USUARIO} e
+ * <p>Com {@code AJUDANOIS_BREVO_CHAVE} definida, o e-mail sai pela API do Brevo, por HTTPS, com
+ * {@code AJUDANOIS_EMAIL_USUARIO} como remetente (validado no Brevo). É o caminho para o Render grátis,
+ * que bloqueia as portas de SMTP.
+ *
+ * <p>Sem a chave, o envio real fica ligado quando as variáveis de ambiente {@code AJUDANOIS_EMAIL_USUARIO} e
  * {@code AJUDANOIS_EMAIL_SENHA} estão definidas: o usuário é o endereço que envia, e a senha, a
  * senha de app da conta (no Gmail, criada em myaccount.google.com/apppasswords). O servidor padrão
  * é o do Gmail; {@code AJUDANOIS_EMAIL_SERVIDOR} e {@code AJUDANOIS_EMAIL_PORTA} trocam o servidor, e
- * {@code AJUDANOIS_SITE}, o endereço do site usado nos links. Sem usuário e senha, nenhum e-mail sai: o envio fica só no
+ * {@code AJUDANOIS_SITE}, o endereço do site usado nos links. Sem a chave do Brevo e sem usuário e senha, nenhum e-mail sai: o envio fica só no
  * histórico de envios e o log avisa.
  */
 @Configuration
@@ -43,12 +49,21 @@ public class NotificacaoConfiguracao {
 			@Value("${AJUDANOIS_EMAIL_USUARIO:}") String usuario, @Value("${AJUDANOIS_EMAIL_SENHA:}") String senha,
 			@Value("${AJUDANOIS_EMAIL_SERVIDOR:smtp.gmail.com}") String servidor,
 			@Value("${AJUDANOIS_EMAIL_PORTA:587}") int porta,
-			@Value("${AJUDANOIS_SITE:http://localhost:4200}") String site) {
+			@Value("${AJUDANOIS_SITE:http://localhost:4200}") String site,
+			@Value("${AJUDANOIS_BREVO_CHAVE:}") String chaveBrevo) {
 		var envio = new NotificadorEmailHistorico(historico);
+		if (!chaveBrevo.isBlank()) {
+			if (usuario.isBlank()) {
+				LOG.warn("AJUDANOIS_BREVO_CHAVE foi definida sem AJUDANOIS_EMAIL_USUARIO: nenhum e-mail vai sair.");
+				return envio;
+			}
+			var cliente = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+			return new NotificadorEmailBrevo(envio, cliente, NotificadorEmailBrevo.API, chaveBrevo, usuario, site);
+		}
 		if (!usuario.isBlank() && !senha.isBlank()) {
 			return new NotificadorEmailSmtp(envio, servidorSmtp(servidor, porta, usuario, senha), usuario, site);
 		}
-		LOG.warn("AJUDANOIS_EMAIL_USUARIO e AJUDANOIS_EMAIL_SENHA não foram definidas: nenhum e-mail vai sair.");
+		LOG.warn("Nem AJUDANOIS_BREVO_CHAVE nem AJUDANOIS_EMAIL_USUARIO e AJUDANOIS_EMAIL_SENHA foram definidas: nenhum e-mail vai sair.");
 		return envio;
 	}
 
