@@ -25,16 +25,23 @@ Funcionalidade: Inscrição no processo seletivo (F03)
     Quando eu me inscrevo no processo "Seleção de Algoritmos" respondendo "Gosto de ensinar" à primeira pergunta
     Então a operação é recusada por falta de autorização
 
-  Esquema do Cenário: Só enquanto as inscrições estão abertas (RN008)
+  Cenário: As inscrições já estão abertas antes da data de início (RN008; F02, RN003)
     Dado que o usuário logado é "lucas@aluno.edu" com o papel "ALUNO"
-    E que o calendário da inscrição está em "<hoje>"
+    E que o calendário da inscrição está em "2027-01-31"
+    Quando eu me inscrevo no processo "Seleção de Algoritmos" respondendo "Gosto de ensinar" à primeira pergunta
+    Então a inscrição de "lucas@aluno.edu" no processo "Seleção de Algoritmos" está "INSCRITA"
+
+  Cenário: Depois do prazo não há inscrição (RN008; F02, RN003)
+    Dado que o usuário logado é "lucas@aluno.edu" com o papel "ALUNO"
+    E que o calendário da inscrição está em "2027-02-21"
     Quando eu me inscrevo no processo "Seleção de Algoritmos" respondendo "Gosto de ensinar" à primeira pergunta
     Então a operação é recusada com a mensagem "As inscrições deste processo não estão abertas"
 
-    Exemplos:
-      | hoje       |
-      | 2027-01-31 |
-      | 2027-02-21 |
+  Cenário: Com as inscrições finalizadas pela professora não há inscrição (RN008; F02, RN003)
+    Dado que o usuário logado é "lucas@aluno.edu" com o papel "ALUNO"
+    E que a professora finalizou as inscrições do processo "Seleção de Algoritmos"
+    Quando eu me inscrevo no processo "Seleção de Algoritmos" respondendo "Gosto de ensinar" à primeira pergunta
+    Então a operação é recusada com a mensagem "As inscrições deste processo não estão abertas"
 
   Cenário: Sem histórico do semestre atual não há inscrição (RN001, RN008)
     Dado que o usuário logado é "bruno@aluno.edu" com o papel "ALUNO"

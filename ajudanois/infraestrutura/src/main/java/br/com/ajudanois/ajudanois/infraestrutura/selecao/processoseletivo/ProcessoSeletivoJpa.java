@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.annotations.ColumnDefault;
 import org.jspecify.annotations.Nullable;
 
 import br.com.ajudanois.ajudanois.dominio.Email;
@@ -80,6 +81,11 @@ public class ProcessoSeletivoJpa implements IAgregadoJpa<ProcessoSeletivo> {
 	@Column(name = "PSE_FINALIZADO")
 	private boolean finalizado;
 
+	// Valor padrão para os processos gravados antes da coluna existir (F02, RN003).
+	@ColumnDefault("false")
+	@Column(name = "PSE_INSCRICOES_FINALIZADAS", nullable = false)
+	private boolean inscricoesFinalizadas;
+
 	@ElementCollection(fetch = FetchType.EAGER)
 	@CollectionTable(name = "PSE_SALA", joinColumns = @JoinColumn(name = "PSE_ID"))
 	@OrderColumn(name = "PSE_SAL_ORDEM")
@@ -101,7 +107,8 @@ public class ProcessoSeletivoJpa implements IAgregadoJpa<ProcessoSeletivo> {
 
 	public ProcessoSeletivoJpa(@Nullable Long identificador, String titulo, Long materia, String semestre, int vagas,
 			LocalDate inicio, LocalDate fim, @Nullable BigDecimal notaMinima, @Nullable String descricao,
-			int versaoFormulario, String responsavel, boolean cancelado, boolean finalizado, List<Long> salas,
+			int versaoFormulario, String responsavel, boolean cancelado, boolean finalizado,
+			boolean inscricoesFinalizadas, List<Long> salas,
 			List<PerguntaJpa> perguntas, List<OpcaoJpa> opcoes) {
 		this.identificador = identificador;
 		this.titulo = titulo;
@@ -116,6 +123,7 @@ public class ProcessoSeletivoJpa implements IAgregadoJpa<ProcessoSeletivo> {
 		this.responsavel = responsavel;
 		this.cancelado = cancelado;
 		this.finalizado = finalizado;
+		this.inscricoesFinalizadas = inscricoesFinalizadas;
 		this.salas = new ArrayList<>(salas);
 		this.perguntas = new ArrayList<>(perguntas);
 		this.opcoes = new ArrayList<>(opcoes);
@@ -171,6 +179,10 @@ public class ProcessoSeletivoJpa implements IAgregadoJpa<ProcessoSeletivo> {
 
 	public boolean isFinalizado() {
 		return finalizado;
+	}
+
+	public boolean isInscricoesFinalizadas() {
+		return inscricoesFinalizadas;
 	}
 
 	public List<Long> getSalas() {

@@ -21,13 +21,9 @@ public final class PeriodoInscricao implements IObjetoValor {
 		Validate.isTrue(!fim.isBefore(inicio), FIM_ANTES_DO_INICIO);
 	}
 
-	public boolean contem(LocalDate data) {
-		Objects.requireNonNull(data);
-		return !data.isBefore(inicio) && !data.isAfter(fim);
-	}
-
-	public boolean comecaDepoisDe(LocalDate data) {
-		return inicio.isAfter(Objects.requireNonNull(data));
+	/** Se o prazo das inscrições já passou na data informada. */
+	public boolean terminouAntesDe(LocalDate data) {
+		return fim.isBefore(Objects.requireNonNull(data));
 	}
 
 	public LocalDate getInicio() {

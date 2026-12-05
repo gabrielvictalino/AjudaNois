@@ -17,8 +17,9 @@ import dev.sauloaraujo.d5.framework.dominio.IAgregado;
 
 /**
  * Processo seletivo de monitores de uma matéria (F02), com as salas em que os aprovados vão atuar e o
- * formulário de inscrição. A situação é calculada pelas datas até o processo ser finalizado ou
- * cancelado (RN003).
+ * formulário de inscrição. As inscrições ficam abertas desde a criação até o fim do prazo ou até quem
+ * gerencia o processo finalizá-las; depois, o processo fica em avaliação até ser finalizado ou cancelado
+ * (RN003).
  */
 public final class ProcessoSeletivo implements IAgregado<ProcessoSeletivoIdentificador> {
 	public static final int TITULO_TAMANHO = 120;
@@ -36,6 +37,7 @@ public final class ProcessoSeletivo implements IAgregado<ProcessoSeletivoIdentif
 	public static final String JA_FINALIZADO = "O processo finalizado não pode ser cancelado";
 	public static final String JA_CANCELADO = "O processo já está cancelado";
 	public static final String FORA_DA_AVALIACAO = "O processo precisa estar em avaliação";
+	public static final String INSCRICOES_JA_FINALIZADAS = "As inscrições do processo já foram finalizadas";
 	public static final String SALA_FORA_DO_PROCESSO_MODELO = "A sala %s não é uma sala deste processo";
 
 	private final Optional<ProcessoSeletivoIdentificador> identificador;
@@ -51,11 +53,13 @@ public final class ProcessoSeletivo implements IAgregado<ProcessoSeletivoIdentif
 	private final Email responsavel;
 	private final boolean cancelado;
 	private final boolean finalizado;
+	private final boolean inscricoesFinalizadas;
 
 	public ProcessoSeletivo(Optional<ProcessoSeletivoIdentificador> identificador, String titulo,
 			MateriaIdentificador materia, Semestre semestre, int vagas, PeriodoInscricao inscricoes,
 			List<SalaIdentificador> salas, Optional<BigDecimal> notaMinima, Optional<String> descricao,
-			Formulario formulario, Email responsavel, boolean cancelado, boolean finalizado) {
+			Formulario formulario, Email responsavel, boolean cancelado, boolean finalizado,
+			boolean inscricoesFinalizadas) {
 		this.identificador = Objects.requireNonNull(identificador);
 		this.titulo = Validate.notBlank(titulo, TITULO_EM_BRANCO).strip();
 		Validate.isTrue(this.titulo.length() <= TITULO_TAMANHO, TITULO_LONGO);
@@ -78,6 +82,16 @@ public final class ProcessoSeletivo implements IAgregado<ProcessoSeletivoIdentif
 		Validate.isTrue(!(cancelado && finalizado), CANCELADO_E_FINALIZADO);
 		this.cancelado = cancelado;
 		this.finalizado = finalizado;
+		this.inscricoesFinalizadas = inscricoesFinalizadas;
+	}
+
+	/** Processo cujas inscrições não foram finalizadas antes do prazo. */
+	public ProcessoSeletivo(Optional<ProcessoSeletivoIdentificador> identificador, String titulo,
+			MateriaIdentificador materia, Semestre semestre, int vagas, PeriodoInscricao inscricoes,
+			List<SalaIdentificador> salas, Optional<BigDecimal> notaMinima, Optional<String> descricao,
+			Formulario formulario, Email responsavel, boolean cancelado, boolean finalizado) {
+		this(identificador, titulo, materia, semestre, vagas, inscricoes, salas, notaMinima, descricao, formulario,
+				responsavel, cancelado, finalizado, false);
 	}
 
 	/** Processo novo: quem cria é o responsável, e o formulário ainda não foi montado (RN007). */
@@ -85,7 +99,7 @@ public final class ProcessoSeletivo implements IAgregado<ProcessoSeletivoIdentif
 			PeriodoInscricao inscricoes, List<SalaIdentificador> salas, Optional<BigDecimal> notaMinima,
 			Optional<String> descricao, Email responsavel) {
 		return new ProcessoSeletivo(Optional.empty(), titulo, materia, semestre, vagas, inscricoes, salas, notaMinima,
-				descricao, Formulario.vazio(), responsavel, false, false);
+				descricao, Formulario.vazio(), responsavel, false, false, false);
 	}
 
 	/** RN003 */
@@ -97,10 +111,18 @@ public final class ProcessoSeletivo implements IAgregado<ProcessoSeletivoIdentif
 		if (finalizado) {
 			return SituacaoProcesso.FINALIZADO;
 		}
-		if (inscricoes.comecaDepoisDe(hoje)) {
-			return SituacaoProcesso.AGENDADO;
-		}
-		return inscricoes.contem(hoje) ? SituacaoProcesso.INSCRICOES_ABERTAS : SituacaoProcesso.EM_AVALIACAO;
+		// As inscrições ficam abertas desde a criação, mesmo antes da data de início.
+		return inscricoesFinalizadas || inscricoes.terminouAntesDe(hoje) ? SituacaoProcesso.EM_AVALIACAO
+				: SituacaoProcesso.INSCRICOES_ABERTAS;
+	}
+
+	/** RN003: quem gerencia o processo finaliza as inscrições antes do prazo, e ele passa à avaliação. */
+	public ProcessoSeletivo finalizarInscricoes(LocalDate hoje) {
+		var situacao = situacao(hoje);
+		Validate.validState(!situacao.isEncerrado(), ENCERRADO);
+		Validate.validState(situacao == SituacaoProcesso.INSCRICOES_ABERTAS, INSCRICOES_JA_FINALIZADAS);
+		return new ProcessoSeletivo(identificador, titulo, materia, semestre, vagas, inscricoes, salas, notaMinima,
+				descricao, formulario, responsavel, false, false, true);
 	}
 
 	/** RN004: os dados do formulário de cadastro; formulário, responsável e situação continuam. */
@@ -109,7 +131,7 @@ public final class ProcessoSeletivo implements IAgregado<ProcessoSeletivoIdentif
 			Optional<BigDecimal> novaNotaMinima, Optional<String> novaDescricao) {
 		Validate.validState(!cancelado && !finalizado, ENCERRADO);
 		return new ProcessoSeletivo(identificador, novoTitulo, novaMateria, novoSemestre, novasVagas, novasInscricoes,
-				novasSalas, novaNotaMinima, novaDescricao, formulario, responsavel, false, false);
+				novasSalas, novaNotaMinima, novaDescricao, formulario, responsavel, false, false, inscricoesFinalizadas);
 	}
 
 	/** RN007 e RN009: o formulário salvo ganha nova versão; o bloqueio por inscritos fica no serviço. */
@@ -118,7 +140,7 @@ public final class ProcessoSeletivo implements IAgregado<ProcessoSeletivoIdentif
 		var novo = formulario.salvar(perguntas);
 		Validate.validState(!cancelado && !finalizado, ENCERRADO);
 		return new ProcessoSeletivo(identificador, titulo, materia, semestre, vagas, inscricoes, salas, notaMinima,
-				descricao, novo, responsavel, false, false);
+				descricao, novo, responsavel, false, false, inscricoesFinalizadas);
 	}
 
 	/** RN005 */
@@ -126,14 +148,14 @@ public final class ProcessoSeletivo implements IAgregado<ProcessoSeletivoIdentif
 		Validate.validState(!finalizado, JA_FINALIZADO);
 		Validate.validState(!cancelado, JA_CANCELADO);
 		return new ProcessoSeletivo(identificador, titulo, materia, semestre, vagas, inscricoes, salas, notaMinima,
-				descricao, formulario, responsavel, true, false);
+				descricao, formulario, responsavel, true, false, inscricoesFinalizadas);
 	}
 
 	/** RN015: os candidatos sem avaliação são conferidos pelo serviço. */
 	public ProcessoSeletivo finalizar(LocalDate hoje) {
 		validarEmAvaliacao(hoje);
 		return new ProcessoSeletivo(identificador, titulo, materia, semestre, vagas, inscricoes, salas, notaMinima,
-				descricao, formulario, responsavel, false, true);
+				descricao, formulario, responsavel, false, true, inscricoesFinalizadas);
 	}
 
 	/** RN010 */
@@ -193,6 +215,11 @@ public final class ProcessoSeletivo implements IAgregado<ProcessoSeletivoIdentif
 
 	public Email getResponsavel() {
 		return responsavel;
+	}
+
+	/** Se as inscrições foram finalizadas antes do prazo por quem gerencia o processo (RN003). */
+	public boolean isInscricoesFinalizadas() {
+		return inscricoesFinalizadas;
 	}
 
 	public boolean isCancelado() {

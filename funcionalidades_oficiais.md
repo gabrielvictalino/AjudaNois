@@ -89,10 +89,10 @@ Depende do cadastro de salas do Classroom (F04).
 Somente professores e coordenadores criam, alteram, cancelam e excluem processos seletivos. O coordenador gerencia qualquer processo. O professor gerencia apenas os processos das matérias que leciona de forma ativa (F09, F10) e só vê esses processos na lista. A matéria de um novo processo é escolhida entre as matérias ativas cadastradas na F10: uma matéria arquivada não aceita novos processos seletivos.
 
 #### RN002 - Datas e vagas
-A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas é um número inteiro maior que zero. A nota mínima, quando informada, fica entre 0 e 10.
+As inscrições não podem começar antes de hoje. Na alteração, isso só vale para uma nova data de início: a que já estava pode ter ficado para trás. A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas é um número inteiro maior que zero. A nota mínima, quando informada, fica entre 0 e 10.
 
-#### RN003 - Situação calculada pelas datas
-Antes da data de início, o processo fica "Agendado". Entre o início e o fim, fica "Inscrições abertas". Depois do fim, fica "Em avaliação" até ser finalizado ou cancelado pelo professor.
+#### RN003 - Inscrições abertas e finalizadas
+As inscrições ficam abertas desde a criação do processo, mesmo antes da data de início. Elas terminam de duas formas: quando passa a data de fim, ou quando o professor que gerencia o processo ou a coordenação finaliza as inscrições à mão. Depois disso, o processo fica "Em avaliação" até ser finalizado ou cancelado, e as inscrições não reabrem.
 
 #### RN004 - Alteração
 Enquanto não houver inscritos, todos os campos podem ser alterados. Com inscritos, a matéria não pode mais mudar, e as vagas não podem ficar abaixo da quantidade de aprovados. Um processo finalizado ou cancelado não pode mais ser alterado.
@@ -177,7 +177,7 @@ O aluno pode reenviar o histórico dentro do mesmo semestre. O novo envio substi
 O aluno vê apenas os processos com inscrições abertas e aqueles em que se inscreveu, e pode buscá-los por título ou matéria.
 
 #### RN008 - Requisitos para a inscrição
-Somente alunos se inscrevem, e só enquanto as inscrições estão abertas. O aluno precisa ter enviado o histórico do semestre atual (RN001), e o código da matéria do processo precisa estar entre as disciplinas aprovadas desse histórico. Se o processo tiver nota mínima, a média do aluno nessa disciplina precisa ser igual ou maior que ela. Um aluno que já é monitor ativo da matéria não pode se inscrever. Cada aluno se inscreve uma única vez em cada processo.
+Somente alunos se inscrevem, e só enquanto as inscrições estão abertas: desde a criação do processo, mesmo antes da data de início, até a data de fim ou até o professor ou a coordenação finalizar as inscrições (F02, RN003). O aluno precisa ter enviado o histórico do semestre atual (RN001), e o código da matéria do processo precisa estar entre as disciplinas aprovadas desse histórico. Se o processo tiver nota mínima, a média do aluno nessa disciplina precisa ser igual ou maior que ela. Um aluno que já é monitor ativo da matéria não pode se inscrever. Cada aluno se inscreve uma única vez em cada processo.
 
 #### RN009 - Uma inscrição ativa por vez
 O aluno só pode ter uma inscrição ativa por vez, contando todos os processos seletivos. Se tentar se inscrever num segundo processo, o sistema recusa a inscrição e informa em qual processo ele já está inscrito. Inscrições canceladas e reprovadas não contam: o aluno reprovado pode se inscrever em outro processo que ainda esteja com inscrições abertas.

@@ -55,6 +55,7 @@ public final class ProcessoSeletivoServico
 	public static final String INSCRICAO_DE_OUTRO_PROCESSO = "A inscrição não é deste processo seletivo";
 	public static final String VAGAS_PREENCHIDAS = "Todas as vagas do processo já foram preenchidas";
 	public static final String CANDIDATOS_SEM_AVALIACAO = "Ainda há candidatos aguardando avaliação";
+	public static final String INICIO_NO_PASSADO = "As inscrições não podem começar antes de hoje";
 
 	private final IProcessoSeletivoRepositorio repositorio;
 	private final IInscricaoRepositorio inscricaoRepositorio;
@@ -161,8 +162,14 @@ public final class ProcessoSeletivoServico
 		var novo = !agregado.isCancelado() && !agregado.isFinalizado() && !agregado.getFormulario().isMontado()
 				&& agregado.getResponsavel().equals(usuario());
 		Validate.isTrue(novo, INCLUSAO_INDEVIDA);
+		validarInicio(agregado.getInscricoes());
 		validarMateria(agregado.getMateria());
 		validarSalas(agregado, Set.of());
+	}
+
+	/** RN002: as inscrições não começam num dia que já passou. */
+	private void validarInicio(PeriodoInscricao inscricoes) {
+		Validate.isTrue(!inscricoes.getInicio().isBefore(hoje()), INICIO_NO_PASSADO);
 	}
 
 	private long aprovados(ProcessoSeletivoIdentificador identificador) {
@@ -178,9 +185,15 @@ public final class ProcessoSeletivoServico
 
 		var mesmaSituacao = agregado.getFormulario().equals(atual.getFormulario())
 				&& agregado.getResponsavel().equals(atual.getResponsavel())
-				&& agregado.isCancelado() == atual.isCancelado() && agregado.isFinalizado() == atual.isFinalizado();
+				&& agregado.isCancelado() == atual.isCancelado() && agregado.isFinalizado() == atual.isFinalizado()
+				&& agregado.isInscricoesFinalizadas() == atual.isInscricoesFinalizadas();
 		Validate.isTrue(mesmaSituacao, ALTERACAO_INDEVIDA);
 		Validate.validState(!atual.situacao(hoje()).isEncerrado(), ProcessoSeletivo.ENCERRADO);
+
+		// RN002: só uma nova data de início é conferida; a que já estava pode ter ficado para trás.
+		if (!agregado.getInscricoes().getInicio().equals(atual.getInscricoes().getInicio())) {
+			validarInicio(agregado.getInscricoes());
+		}
 
 		// RN004
 		var mesmaMateria = agregado.getMateria().equals(atual.getMateria());
@@ -292,6 +305,15 @@ public final class ProcessoSeletivoServico
 		var candidato = inscricaoDoProcesso(identificador, inscricao);
 		processo.validarEmAvaliacao(hoje());
 		inscricaoRepositorio.alterar(candidato.reprovar());
+	}
+
+	/** RN003: finaliza as inscrições antes do prazo; o processo passa à avaliação dos candidatos. */
+	public void finalizarInscricoes(ProcessoSeletivoIdentificador identificador) {
+		Objects.requireNonNull(identificador);
+		validarAutorizacao(Optional.of(identificador), ProcessoSeletivoAutorizacoes::getFinalizar);
+		validarExistencia(identificador);
+		var processo = repositorio.buscarPorIdentificador(identificador);
+		repositorio.alterar(processo.finalizarInscricoes(hoje()));
 	}
 
 	/** RN015: com todos avaliados, finaliza e manda o resultado a cada candidato. */

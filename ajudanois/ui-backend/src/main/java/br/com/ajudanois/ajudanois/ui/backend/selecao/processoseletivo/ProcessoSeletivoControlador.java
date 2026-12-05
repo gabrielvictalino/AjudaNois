@@ -122,6 +122,12 @@ public class ProcessoSeletivoControlador extends
 		servico.cancelar(Objects.requireNonNull(identificador));
 	}
 
+	/** RN003: finaliza as inscrições antes do prazo, e o processo passa à avaliação. */
+	@PostMapping("{identificador}/finalizar-inscricoes")
+	public void finalizarInscricoes(@PathVariable ProcessoSeletivoIdentificador identificador) {
+		servico.finalizarInscricoes(Objects.requireNonNull(identificador));
+	}
+
 	@PostMapping("{identificador}/finalizar")
 	public void finalizar(@PathVariable ProcessoSeletivoIdentificador identificador) {
 		servico.finalizar(Objects.requireNonNull(identificador));

@@ -71,7 +71,7 @@ const kb=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,
 function sem(d){const [y,m]=d.split('-').map(Number);return m<=7?`${y}.1`:`${y}.2`}
 function semTxt(s){const [y,n]=s.split('.');return n==='1'?`1º de janeiro a 31 de julho de ${y}`:`1º de agosto a 31 de dezembro de ${y}`}
 const atual=()=>sem(hoje());
-function situ(p){if(p.st==='canc')return'Cancelado';if(p.st==='fin')return'Finalizado';if(hoje()<p.ini)return'Agendado';if(hoje()<=p.fim)return'Inscrições abertas';return'Em avaliação'}
+function situ(p){if(p.st==='canc')return'Cancelado';if(p.st==='fin')return'Finalizado';if(!p.ifin&&hoje()<=p.fim)return'Inscrições abertas';return'Em avaliação'}
 const COR={'Inscrições abertas':['var(--bg-accent)','var(--text-accent)'],'Inscrito':['var(--bg-accent)','var(--text-accent)'],'Aguardando resultado':['var(--bg-warning)','var(--text-warning)'],'Aprovado':['var(--bg-success)','var(--text-success)'],'Reprovado':['var(--bg-danger)','var(--text-danger)'],'Cancelado':['var(--surface-1)','var(--text-secondary)'],'Pode se inscrever':['var(--bg-success)','var(--text-success)'],'Bloqueado':['var(--bg-danger)','var(--text-danger)'],'Enviado':['var(--bg-success)','var(--text-success)'],'Pendente':['var(--bg-warning)','var(--text-warning)'],'Vencido':['var(--bg-warning)','var(--text-warning)']};
 const badge=(s,txt)=>{const m=COR[s]||COR.Cancelado;return `<span class="ps-b" style="background:${m[0]};color:${m[1]}">${txt||s}</span>`};
 const vivos=p=>p.insc.filter(i=>i.sit!=='Cancelado');

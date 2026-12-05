@@ -29,11 +29,13 @@ BoundedContext selecao implements selecao {
     			-Email responsavel
     			boolean cancelado
     			boolean finalizado
+    			boolean inscricoesFinalizadas
 
-    			// Agendado, inscrições abertas e em avaliação são calculados pelas datas (RN003).
+    			// Inscrições abertas e em avaliação vêm da data de fim e das inscrições finalizadas à mão (RN003).
     			def @SituacaoProcesso situacao(Date hoje);
     			def @ProcessoSeletivo comDados(String titulo, @MateriaIdentificador materia, @Semestre semestre, int vagas, @PeriodoInscricao inscricoes, List<@SalaIdentificador> salas, BigDecimal notaMinima, String descricao);
     			def @ProcessoSeletivo salvarFormulario(List<@Pergunta> perguntas);
+    			def @ProcessoSeletivo finalizarInscricoes(Date hoje);
     			def @ProcessoSeletivo cancelar();
     			def @ProcessoSeletivo finalizar(Date hoje);
     			def void validarEmAvaliacao(Date hoje);
@@ -59,12 +61,11 @@ BoundedContext selecao implements selecao {
     			Date inicio
     			Date fim
 
-    			def boolean contem(Date data);
-    			def boolean comecaDepoisDe(Date data);
+    			def boolean terminouAntesDe(Date data);
     		}
 
     		enum SituacaoProcesso {
-    			AGENDADO, INSCRICOES_ABERTAS, EM_AVALIACAO, FINALIZADO, CANCELADO
+    			INSCRICOES_ABERTAS, EM_AVALIACAO, FINALIZADO, CANCELADO
     		}
 
     		enum TipoPergunta {

@@ -60,7 +60,7 @@ public class ProcessoSeletivoRepositorio
 				agregado.getInscricoes().getFim(), agregado.getNotaMinima().orElse(null),
 				agregado.getDescricao().orElse(null), agregado.getFormulario().getVersao(),
 				agregado.getResponsavel().toString(), agregado.isCancelado(), agregado.isFinalizado(),
-				agregado.getSalas().stream().map(ProcessoSeletivoRepositorio::numero).toList(), perguntas, opcoes);
+				agregado.isInscricoesFinalizadas(), agregado.getSalas().stream().map(ProcessoSeletivoRepositorio::numero).toList(), perguntas, opcoes);
 	}
 
 	@Override
@@ -82,7 +82,7 @@ public class ProcessoSeletivoRepositorio
 				jpa.getVagas(), new PeriodoInscricao(jpa.getInicio(), jpa.getFim()), salas,
 				Optional.ofNullable(jpa.getNotaMinima()), Optional.ofNullable(jpa.getDescricao()),
 				new Formulario(jpa.getVersaoFormulario(), perguntas), new Email(jpa.getResponsavel()), jpa.isCancelado(),
-				jpa.isFinalizado());
+				jpa.isFinalizado(), jpa.isInscricoesFinalizadas());
 	}
 
 	@Override

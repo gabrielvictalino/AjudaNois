@@ -22,7 +22,7 @@ public enum SituacaoParaAluno {
 		case CANCELADA -> CANCELADO;
 		case INSCRITA -> switch (processo) {
 		case CANCELADO -> CANCELADO;
-		case AGENDADO, INSCRICOES_ABERTAS -> INSCRITO;
+		case INSCRICOES_ABERTAS -> INSCRITO;
 		case EM_AVALIACAO, FINALIZADO -> AGUARDANDO_RESULTADO;
 		};
 		};

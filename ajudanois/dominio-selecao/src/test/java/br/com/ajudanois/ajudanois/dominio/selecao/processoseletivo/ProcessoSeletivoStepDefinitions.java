@@ -351,6 +351,17 @@ public final class ProcessoSeletivoStepDefinitions {
 		semErro();
 	}
 
+	@Quando("eu finalizo as inscrições do processo {string}")
+	public void eu_finalizo_as_inscricoes(String titulo) {
+		executar(() -> servico().finalizarInscricoes(identificador(titulo)));
+	}
+
+	@Dado("que eu finalizei as inscrições do processo {string}")
+	public void que_eu_finalizei_as_inscricoes(String titulo) {
+		eu_finalizo_as_inscricoes(titulo);
+		semErro();
+	}
+
 	@Quando("eu cancelo o processo {string}")
 	public void eu_cancelo(String titulo) {
 		executar(() -> servico().cancelar(identificador(titulo)));
@@ -387,6 +398,14 @@ public final class ProcessoSeletivoStepDefinitions {
 		executar(() -> servico().editar(identificador(titulo), atual.getTitulo(), atual.getMateria(),
 				atual.getSemestre(), vagas, atual.getInscricoes(), atual.getSalas(), atual.getNotaMinima(),
 				atual.getDescricao()));
+	}
+
+	@Quando("eu mudo as inscrições do processo {string} para {string} a {string}")
+	public void eu_mudo_as_inscricoes(String titulo, String inicio, String fim) {
+		var atual = processo(titulo);
+		executar(() -> servico().editar(identificador(titulo), atual.getTitulo(), atual.getMateria(),
+				atual.getSemestre(), atual.getVagas(), new PeriodoInscricao(LocalDate.parse(inicio), LocalDate.parse(fim)),
+				atual.getSalas(), atual.getNotaMinima(), atual.getDescricao()));
 	}
 
 	@Entao("o processo {string} fica na situação {string}")

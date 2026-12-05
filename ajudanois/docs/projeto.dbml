@@ -459,6 +459,7 @@ Table PSE_PROCESSO {
   PSE_RESPONSAVEL varchar(254) [not null]
   PSE_CANCELADO boolean [not null]
   PSE_FINALIZADO boolean [not null]
+  PSE_INSCRICOES_FINALIZADAS boolean [not null]
 }
 
 Table PSE_SALA {

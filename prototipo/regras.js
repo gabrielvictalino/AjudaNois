@@ -82,14 +82,14 @@ const REGRAS = {
     "cod": "RN002",
     "tit": "Datas e vagas",
     "linhas": [
-     "A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas é um número inteiro maior que zero. A nota mínima, quando informada, fica entre 0 e 10."
+     "As inscrições não podem começar antes de hoje. Na alteração, isso só vale para uma nova data de início: a que já estava pode ter ficado para trás. A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas é um número inteiro maior que zero. A nota mínima, quando informada, fica entre 0 e 10."
     ]
    },
    {
     "cod": "RN003",
-    "tit": "Situação calculada pelas datas",
+    "tit": "Inscrições abertas e finalizadas",
     "linhas": [
-     "Antes da data de início, o processo fica \"Agendado\". Entre o início e o fim, fica \"Inscrições abertas\". Depois do fim, fica \"Em avaliação\" até ser finalizado ou cancelado pelo professor."
+     "As inscrições ficam abertas desde a criação do processo, mesmo antes da data de início. Elas terminam de duas formas: quando passa a data de fim, ou quando o professor que gerencia o processo ou a coordenação finaliza as inscrições à mão. Depois disso, o processo fica \"Em avaliação\" até ser finalizado ou cancelado, e as inscrições não reabrem."
     ]
    },
    {
@@ -241,7 +241,7 @@ const REGRAS = {
     "cod": "RN008",
     "tit": "Requisitos para a inscrição",
     "linhas": [
-     "Somente alunos se inscrevem, e só enquanto as inscrições estão abertas. O aluno precisa ter enviado o histórico do semestre atual (RN001), e o código da matéria do processo precisa estar entre as disciplinas aprovadas desse histórico. Se o processo tiver nota mínima, a média do aluno nessa disciplina precisa ser igual ou maior que ela. Um aluno que já é monitor ativo da matéria não pode se inscrever. Cada aluno se inscreve uma única vez em cada processo."
+     "Somente alunos se inscrevem, e só enquanto as inscrições estão abertas: desde a criação do processo, mesmo antes da data de início, até a data de fim ou até o professor ou a coordenação finalizar as inscrições (F02, RN003). O aluno precisa ter enviado o histórico do semestre atual (RN001), e o código da matéria do processo precisa estar entre as disciplinas aprovadas desse histórico. Se o processo tiver nota mínima, a média do aluno nessa disciplina precisa ser igual ou maior que ela. Um aluno que já é monitor ativo da matéria não pode se inscrever. Cada aluno se inscreve uma única vez em cada processo."
     ]
    },
    {

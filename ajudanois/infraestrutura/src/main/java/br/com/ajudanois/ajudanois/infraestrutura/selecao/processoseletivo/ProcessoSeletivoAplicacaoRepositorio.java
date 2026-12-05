@@ -43,21 +43,19 @@ public class ProcessoSeletivoAplicacaoRepositorio extends
 		this.salaRepositorio = Objects.requireNonNull(salaRepositorio);
 	}
 
-	/** Filtros das datas que dão cada situação (RN003). */
-	private record Filtro(@Nullable Boolean cancelado, @Nullable Boolean finalizado, @Nullable LocalDate inicioDepoisDe,
-			@Nullable LocalDate inicioAte, @Nullable LocalDate fimDesde, @Nullable LocalDate fimAntesDe) {
+	/** Filtros que dão cada situação (RN003); abertas diz se as inscrições ainda estão abertas. */
+	private record Filtro(@Nullable Boolean cancelado, @Nullable Boolean finalizado, @Nullable Boolean abertas) {
 	}
 
 	private static Filtro filtro(Optional<SituacaoProcesso> situacao, LocalDate hoje) {
 		if (situacao.isEmpty()) {
-			return new Filtro(null, null, null, null, null, null);
+			return new Filtro(null, null, null);
 		}
 		return switch (situacao.get()) {
-		case AGENDADO -> new Filtro(false, false, hoje, null, null, null);
-		case INSCRICOES_ABERTAS -> new Filtro(false, false, null, hoje, hoje, null);
-		case EM_AVALIACAO -> new Filtro(false, false, null, null, null, hoje);
-		case FINALIZADO -> new Filtro(null, true, null, null, null, null);
-		case CANCELADO -> new Filtro(true, null, null, null, null, null);
+		case INSCRICOES_ABERTAS -> new Filtro(false, false, true);
+		case EM_AVALIACAO -> new Filtro(false, false, false);
+		case FINALIZADO -> new Filtro(null, true, null);
+		case CANCELADO -> new Filtro(true, null, null);
 		};
 	}
 
@@ -65,8 +63,8 @@ public class ProcessoSeletivoAplicacaoRepositorio extends
 			Optional<SituacaoProcesso> situacao, LocalDate hoje, Pageable pageable) {
 		var filtro = filtro(situacao, hoje);
 		return repositorioJpa.pesquisar(paraLike(termo.map(texto -> texto.toLowerCase(Locale.ROOT))),
-				professor.orElse(null), filtro.cancelado(), filtro.finalizado(), filtro.inicioDepoisDe(),
-				filtro.inicioAte(), filtro.fimDesde(), filtro.fimAntesDe(), SituacaoInscricao.CANCELADA,
+				professor.orElse(null), filtro.cancelado(), filtro.finalizado(), filtro.abertas(), hoje,
+				SituacaoInscricao.CANCELADA,
 				SituacaoInscricao.APROVADA, pageable);
 	}
 

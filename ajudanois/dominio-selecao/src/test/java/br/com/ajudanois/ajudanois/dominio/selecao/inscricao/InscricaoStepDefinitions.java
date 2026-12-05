@@ -188,7 +188,8 @@ public final class InscricaoStepDefinitions {
 			Optional<BigDecimal> notaMinima, boolean cancelado) {
 		return new ProcessoSeletivo(processo.getIdentificador(), processo.getTitulo(), processo.getMateria(),
 				processo.getSemestre(), processo.getVagas(), processo.getInscricoes(), processo.getSalas(), notaMinima,
-				processo.getDescricao(), formulario, processo.getResponsavel(), cancelado, processo.isFinalizado());
+				processo.getDescricao(), formulario, processo.getResponsavel(), cancelado, processo.isFinalizado(),
+				processo.isInscricoesFinalizadas());
 	}
 
 	private Inscricao inscricao(String aluno, String titulo) {
@@ -266,6 +267,11 @@ public final class InscricaoStepDefinitions {
 	public void que_a_professora_salvou_uma_nova_versao(String titulo) {
 		var atual = processo(titulo);
 		guardarProcesso(comFormulario(atual, atual.getFormulario().salvar(PERGUNTAS), atual.getNotaMinima(), false));
+	}
+
+	@Dado("que a professora finalizou as inscrições do processo {string}")
+	public void que_a_professora_finalizou_as_inscricoes(String titulo) {
+		guardarProcesso(processo(titulo).finalizarInscricoes(hoje));
 	}
 
 	@Dado("que o processo {string} foi cancelado pela professora")

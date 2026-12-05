@@ -24,7 +24,7 @@ public final class ProcessoSeletivoProjecao implements IProjecao<ProcessoSeletiv
 
 	public ProcessoSeletivoProjecao(Long identificador, String titulo, String materiaCodigo, String materiaNome,
 			String semestre, int vagas, LocalDate inicio, LocalDate fim, boolean cancelado, boolean finalizado,
-			long inscritos, long aprovados) {
+			boolean inscricoesFinalizadas, long inscritos, long aprovados) {
 		this.identificador = new ProcessoSeletivoIdentificador(Objects.requireNonNull(identificador).toString());
 		this.titulo = Objects.requireNonNull(titulo);
 		this.materiaCodigo = Objects.requireNonNull(materiaCodigo);
@@ -33,24 +33,22 @@ public final class ProcessoSeletivoProjecao implements IProjecao<ProcessoSeletiv
 		this.vagas = vagas;
 		this.inicio = Objects.requireNonNull(inicio);
 		this.fim = Objects.requireNonNull(fim);
-		this.situacao = situacao(cancelado, finalizado, inicio, fim, LocalDate.now());
+		this.situacao = situacao(cancelado, finalizado, inscricoesFinalizadas, fim, LocalDate.now());
 		this.inscritos = inscritos;
 		this.aprovados = aprovados;
 	}
 
 	/** RN003, a mesma regra de {@link ProcessoSeletivo#situacao(LocalDate)}, a partir das colunas. */
-	private static SituacaoProcesso situacao(boolean cancelado, boolean finalizado, LocalDate inicio, LocalDate fim,
-			LocalDate hoje) {
+	private static SituacaoProcesso situacao(boolean cancelado, boolean finalizado, boolean inscricoesFinalizadas,
+			LocalDate fim, LocalDate hoje) {
 		if (cancelado) {
 			return SituacaoProcesso.CANCELADO;
 		}
 		if (finalizado) {
 			return SituacaoProcesso.FINALIZADO;
 		}
-		if (hoje.isBefore(inicio)) {
-			return SituacaoProcesso.AGENDADO;
-		}
-		return hoje.isAfter(fim) ? SituacaoProcesso.EM_AVALIACAO : SituacaoProcesso.INSCRICOES_ABERTAS;
+		return inscricoesFinalizadas || hoje.isAfter(fim) ? SituacaoProcesso.EM_AVALIACAO
+				: SituacaoProcesso.INSCRICOES_ABERTAS;
 	}
 
 	public ProcessoSeletivoIdentificador getIdentificador() {

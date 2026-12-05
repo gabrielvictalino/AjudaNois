@@ -15,7 +15,7 @@ Funcionalidade: Gerenciar processo seletivo (F02)
   Cenário: Professor cria um processo da matéria que leciona (RN001, RN003, RN007)
     Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
     Quando eu crio o processo "Seleção 2027.1" da matéria "00008" com 2 vagas, inscrições de "2027-02-01" a "2027-02-20" e as salas "Turma A"
-    Então o processo "Seleção 2027.1" fica na situação "AGENDADO"
+    Então o processo "Seleção 2027.1" fica na situação "INSCRICOES_ABERTAS"
     E o processo "Seleção 2027.1" tem o responsável "helena@ajudanois.edu" e o formulário ainda não montado
 
   Cenário: Aluno não cria processo (RN001)
@@ -43,8 +43,26 @@ Funcionalidade: Gerenciar processo seletivo (F02)
       | vagas | inicio     | fim        | mensagem                                                          |
       | 0     | 2027-02-01 | 2027-02-20 | A quantidade de vagas deve ser um número inteiro maior que zero |
       | 2     | 2027-02-20 | 2027-02-01 | O fim das inscrições não pode ser anterior ao início             |
+      | 2     | 2027-01-09 | 2027-02-20 | As inscrições não podem começar antes de hoje                    |
 
-  Esquema do Cenário: Situação calculada pelas datas (RN003)
+  Cenário: As inscrições podem começar hoje (RN002)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    Quando eu crio o processo "Seleção 2027.1" da matéria "00008" com 2 vagas, inscrições de "2027-01-10" a "2027-02-20" e as salas "Turma A"
+    Então o processo "Seleção 2027.1" fica na situação "INSCRICOES_ABERTAS"
+
+  Cenário: Ao alterar, uma nova data de início também não fica no passado (RN002, RN004)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    E que o processo "Seleção 2026.2" tem inscrições de "2026-12-01" a "2027-01-20" e as salas "Turma A"
+    Quando eu mudo as inscrições do processo "Seleção 2026.2" para "2027-01-05" a "2027-01-20"
+    Então o pedido é recusado com a mensagem "As inscrições não podem começar antes de hoje"
+
+  Cenário: Ao alterar, a data de início que já passou pode continuar (RN002, RN004)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    E que o processo "Seleção 2026.2" tem inscrições de "2026-12-01" a "2027-01-20" e as salas "Turma A"
+    Quando eu mudo as inscrições do processo "Seleção 2026.2" para "2026-12-01" a "2027-01-31"
+    Então o processo "Seleção 2026.2" fica na situação "INSCRICOES_ABERTAS"
+
+  Esquema do Cenário: Inscrições abertas desde a criação até o fim do prazo (RN003)
     Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
     E que eu criei o processo "Seleção 2027.1" com inscrições de "2027-02-01" a "2027-02-20" e as salas "Turma A"
     Quando a data de hoje passa a ser "<hoje>"
@@ -52,10 +70,50 @@ Funcionalidade: Gerenciar processo seletivo (F02)
 
     Exemplos:
       | hoje       | situacao           |
-      | 2027-01-31 | AGENDADO           |
+      | 2027-01-10 | INSCRICOES_ABERTAS |
+      | 2027-01-31 | INSCRICOES_ABERTAS |
       | 2027-02-01 | INSCRICOES_ABERTAS |
       | 2027-02-20 | INSCRICOES_ABERTAS |
       | 2027-02-21 | EM_AVALIACAO       |
+
+  Cenário: Professor finaliza as inscrições antes do prazo e avalia os candidatos (RN003, RN010)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    E que o processo "Seleção 2026.2" tem inscrições de "2026-12-01" a "2027-01-20" e as salas "Turma A"
+    E que "lucas@aluno.edu" se inscreveu no processo "Seleção 2026.2"
+    Quando eu finalizo as inscrições do processo "Seleção 2026.2"
+    Então o processo "Seleção 2026.2" fica na situação "EM_AVALIACAO"
+    Quando eu aprovo "lucas@aluno.edu" no processo "Seleção 2026.2" para as salas "Turma A"
+    Então "lucas@aluno.edu" passa a ser monitor da matéria "00008" no semestre "2026.2"
+    E "lucas@aluno.edu" é monitor das salas "Turma A"
+
+  Cenário: Inscrições finalizadas não abrem de novo (RN003)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    E que eu criei o processo "Seleção 2027.1" com inscrições de "2027-02-01" a "2027-02-20" e as salas "Turma A"
+    E que eu finalizei as inscrições do processo "Seleção 2027.1"
+    Quando eu finalizo as inscrições do processo "Seleção 2027.1"
+    Então o pedido é recusado com a mensagem "As inscrições do processo já foram finalizadas"
+    Quando a data de hoje passa a ser "2027-02-05"
+    Então o processo "Seleção 2027.1" fica na situação "EM_AVALIACAO"
+
+  Cenário: Inscrições que terminaram pelo prazo não são finalizadas de novo (RN003)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    E que o processo "Seleção 2026.2" tem inscrições de "2026-12-01" a "2027-01-05" e as salas "Turma A"
+    Quando eu finalizo as inscrições do processo "Seleção 2026.2"
+    Então o pedido é recusado com a mensagem "As inscrições do processo já foram finalizadas"
+
+  Cenário: Coordenador finaliza as inscrições de qualquer processo (RN001, RN003)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    E que eu criei o processo "Seleção 2027.1" com inscrições de "2027-02-01" a "2027-02-20" e as salas "Turma A"
+    E que entrei como "coordenacao@ajudanois.edu" com o papel "COORDENADOR"
+    Quando eu finalizo as inscrições do processo "Seleção 2027.1"
+    Então o processo "Seleção 2027.1" fica na situação "EM_AVALIACAO"
+
+  Cenário: Professor de outra matéria não finaliza as inscrições (RN001, RN003)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    E que eu criei o processo "Seleção 2027.1" com inscrições de "2027-02-01" a "2027-02-20" e as salas "Turma A"
+    E que a matéria "00008" passou a ser lecionada só por "ricardo@ajudanois.edu"
+    Quando eu finalizo as inscrições do processo "Seleção 2027.1"
+    Então o pedido é recusado por falta de autorização
 
   Cenário: Professor só escolhe salas da matéria de que participa (RN006)
     Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
@@ -70,7 +128,7 @@ Funcionalidade: Gerenciar processo seletivo (F02)
   Cenário: Coordenador escolhe qualquer sala ativa da matéria (RN001, RN006)
     Dado que entrei como "coordenacao@ajudanois.edu" com o papel "COORDENADOR"
     Quando eu crio o processo "Seleção 2027.1" da matéria "00008" com 2 vagas, inscrições de "2027-02-01" a "2027-02-20" e as salas "Turma A, Turma B"
-    Então o processo "Seleção 2027.1" fica na situação "AGENDADO"
+    Então o processo "Seleção 2027.1" fica na situação "INSCRICOES_ABERTAS"
 
   Cenário: Professor de outra matéria não gerencia o processo (RN001)
     Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"

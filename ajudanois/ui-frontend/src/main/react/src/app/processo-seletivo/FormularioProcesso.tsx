@@ -28,6 +28,13 @@ interface Props {
   aoSalvar: (dados: DadosProcesso) => void;
 }
 
+/** O dia de hoje no fuso do navegador, no formato do campo de data (AAAA-MM-DD). */
+function hoje(): string {
+  const agora = new Date();
+  const doisDigitos = (numero: number) => String(numero).padStart(2, '0');
+  return `${agora.getFullYear()}-${doisDigitos(agora.getMonth() + 1)}-${doisDigitos(agora.getDate())}`;
+}
+
 /** Dados do processo (RN001 a RN006), usados no cadastro e na edição. */
 export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Props) {
   const { register, handleSubmit, watch, formState } = useForm<Campos>({
@@ -118,8 +125,16 @@ export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Pr
                 <Form.Label>Início das inscrições</Form.Label>
                 <Form.Control
                   type="date"
+                  min={hoje()}
                   isInvalid={!!erros.inicio}
-                  {...register('inicio', { required: 'Informe o início' })}
+                  {...register('inicio', {
+                    required: 'Informe o início',
+                    // RN002: uma nova data de início não fica no passado; a que já estava pode continuar.
+                    validate: (inicio) =>
+                      inicio >= hoje() ||
+                      inicio === inicial?.inicio ||
+                      'As inscrições não podem começar antes de hoje',
+                  })}
                 />
                 <Form.Control.Feedback type="invalid">
                   {erros.inicio?.message}

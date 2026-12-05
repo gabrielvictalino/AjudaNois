@@ -17,7 +17,7 @@ export const caminhoAvaliacao = (id: string, inscricao: string) =>
   `${raiz(id)}/avaliacao?inscricao=${encodeURIComponent(inscricao)}`;
 
 export type SituacaoProcesso =
-  'AGENDADO' | 'INSCRICOES_ABERTAS' | 'EM_AVALIACAO' | 'FINALIZADO' | 'CANCELADO';
+  'INSCRICOES_ABERTAS' | 'EM_AVALIACAO' | 'FINALIZADO' | 'CANCELADO';
 export type SituacaoInscricao = 'INSCRITA' | 'APROVADA' | 'REPROVADA' | 'CANCELADA';
 export type TipoPergunta =
   'TEXTO_CURTO' | 'TEXTO_LONGO' | 'MULTIPLA_ESCOLHA' | 'CAIXAS_SELECAO' | 'ENVIO_ARQUIVO';
@@ -251,6 +251,7 @@ export const editarProcesso = (id: string, dados: DadosProcesso) => acao(id, 'ed
 export const excluirProcesso = (id: string) => acao(id, 'excluir');
 export const cancelarProcesso = (id: string) => acao(id, 'cancelar');
 export const finalizarProcesso = (id: string) => acao(id, 'finalizar');
+export const finalizarInscricoes = (id: string) => acao(id, 'finalizar-inscricoes');
 export const salvarFormulario = (id: string, perguntas: Pergunta[]) =>
   acao(id, 'salvar-formulario', { perguntas });
 export const aprovarCandidato = (id: string, inscricao: string, salas: string[]) =>

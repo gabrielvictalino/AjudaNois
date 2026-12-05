@@ -17,6 +17,7 @@ import {
   caminhoInscricoes,
   cancelarProcesso,
   consultaProcesso,
+  finalizarInscricoes,
   finalizarProcesso,
   formatarData,
 } from './api';
@@ -37,6 +38,10 @@ export function ProcessoVisualizacao() {
   const cancelar = useAcao(
     () => cancelarProcesso(id),
     'Processo seletivo cancelado. Os candidatos foram avisados.',
+  );
+  const fecharInscricoes = useAcao(
+    () => finalizarInscricoes(id),
+    'Inscrições finalizadas. O processo passou para a avaliação dos candidatos.',
   );
   const finalizar = useAcao(
     () => finalizarProcesso(id),
@@ -95,6 +100,19 @@ export function ProcessoVisualizacao() {
             <Link to={caminhoAlteracao(id)} className="btn btn-outline-primary">
               Editar
             </Link>
+          )}
+          {autorizacoes.finalizar && situacao === 'INSCRICOES_ABERTAS' && (
+            <Button
+              variant="outline-success"
+              disabled={fecharInscricoes.isPending}
+              onClick={() =>
+                confirmar('Finalizar as inscrições agora? Ninguém mais poderá se inscrever.', () =>
+                  fecharInscricoes.mutate(undefined),
+                )
+              }
+            >
+              Finalizar inscrições
+            </Button>
           )}
           {autorizacoes.finalizar && situacao === 'EM_AVALIACAO' && (
             <Button

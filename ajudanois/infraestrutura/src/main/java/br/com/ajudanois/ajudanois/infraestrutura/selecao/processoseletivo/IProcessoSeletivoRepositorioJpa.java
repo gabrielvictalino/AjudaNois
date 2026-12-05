@@ -15,13 +15,13 @@ import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.SituacaoInscricao;
 
 public interface IProcessoSeletivoRepositorioJpa extends JpaRepository<ProcessoSeletivoJpa, Long> {
 	/**
-	 * RN016: busca por título, nome ou código da matéria; a situação (RN003) vira condições sobre as
-	 * datas e os indicadores de cancelado e finalizado. RN001: o professor só vê as matérias que leciona.
+	 * RN016: busca por título, nome ou código da matéria; a situação (RN003) vira condições sobre o fim
+	 * das inscrições e os indicadores de cancelado, finalizado e inscrições finalizadas. RN001: o professor só vê as matérias que leciona.
 	 */
 	@Query("""
 			select new br.com.ajudanois.ajudanois.aplicacao.selecao.processoseletivo.ProcessoSeletivoProjecao(
 			       p.identificador, p.titulo, m.codigo, m.nome, p.semestre, p.vagas, p.inicio, p.fim,
-			       p.cancelado, p.finalizado,
+			       p.cancelado, p.finalizado, p.inscricoesFinalizadas,
 			       (select count(i) from InscricaoJpa i where i.processo = p.identificador and i.situacao <> :cancelada),
 			       (select count(i) from InscricaoJpa i where i.processo = p.identificador and i.situacao = :aprovada))
 			  from ProcessoSeletivoJpa p
@@ -33,14 +33,12 @@ public interface IProcessoSeletivoRepositorioJpa extends JpaRepository<ProcessoS
 			   and (:professor is null or :professor member of m.professores)
 			   and (:cancelado is null or p.cancelado = :cancelado)
 			   and (:finalizado is null or p.finalizado = :finalizado)
-			   and (:inicioDepoisDe is null or p.inicio > :inicioDepoisDe)
-			   and (:inicioAte is null or p.inicio <= :inicioAte)
-			   and (:fimDesde is null or p.fim >= :fimDesde)
-			   and (:fimAntesDe is null or p.fim < :fimAntesDe)
+			   and (:abertas is null
+			        or (:abertas = true and p.inscricoesFinalizadas = false and p.fim >= :hoje)
+			        or (:abertas = false and (p.inscricoesFinalizadas = true or p.fim < :hoje)))
 			""")
 	Page<ProcessoSeletivoProjecao> pesquisar(@Nullable String termo, @Nullable String professor,
-			@Nullable Boolean cancelado, @Nullable Boolean finalizado, @Nullable LocalDate inicioDepoisDe,
-			@Nullable LocalDate inicioAte, @Nullable LocalDate fimDesde, @Nullable LocalDate fimAntesDe,
+			@Nullable Boolean cancelado, @Nullable Boolean finalizado, @Nullable Boolean abertas, LocalDate hoje,
 			SituacaoInscricao cancelada, SituacaoInscricao aprovada, Pageable pageable);
 
 	@Query("""
