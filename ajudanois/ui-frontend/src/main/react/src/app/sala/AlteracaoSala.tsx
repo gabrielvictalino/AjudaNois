@@ -64,7 +64,7 @@ export function AlteracaoSala() {
             nome: dados.materiaNome,
           }}
           professoresAtuais={dados.professores}
-          materiaBloqueada={dados.monitores.length > 0}
+          materiaBloqueada={dados.materiaBloqueada ?? dados.monitores.length > 0}
           criacao={false}
           rotuloSalvar="Salvar"
           salvando={editar.isPending}

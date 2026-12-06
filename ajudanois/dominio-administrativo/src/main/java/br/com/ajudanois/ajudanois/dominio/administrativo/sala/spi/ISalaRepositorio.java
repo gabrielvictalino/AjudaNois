@@ -34,4 +34,7 @@ public interface ISalaRepositorio extends IAgregadoRepositorio<SalaIdentificador
 
 	/** RN012: salas excluídas antes da data, que já podem ser apagadas de vez. */
 	List<SalaIdentificador> excluidasAntesDe(LocalDate data);
+
+	/** F09 (RN006): salas em que a pessoa participa como professora, monitora ou aluna. */
+	List<Sala> participadasPor(Email pessoa);
 }

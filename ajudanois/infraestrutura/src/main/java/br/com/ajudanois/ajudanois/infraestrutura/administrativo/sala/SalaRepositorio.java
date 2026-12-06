@@ -119,8 +119,8 @@ public class SalaRepositorio extends AgregadoRepositorioAbstrato<SalaIdentificad
 	@Override
 	public boolean vinculadaAProcessoSeletivoEmAndamento(SalaIdentificador identificador) {
 		Objects.requireNonNull(identificador);
-		return converter(identificador.toString())
-				.map(sala -> repositorioJpa.vinculadaAProcessoSeletivoEmAndamento(sala, LocalDate.now())).orElse(false);
+		return converter(identificador.toString()).map(repositorioJpa::vinculadaAProcessoSeletivoEmAndamento)
+				.orElse(false);
 	}
 
 	@Override
@@ -133,5 +133,11 @@ public class SalaRepositorio extends AgregadoRepositorioAbstrato<SalaIdentificad
 		Objects.requireNonNull(data);
 		return repositorioJpa.excluidasAntesDe(data).stream()
 				.map(identificador -> new SalaIdentificador(identificador.toString())).toList();
+	}
+
+	@Override
+	public List<Sala> participadasPor(Email pessoa) {
+		Objects.requireNonNull(pessoa);
+		return repositorioJpa.participadasPor(pessoa.toString()).stream().map(this::paraAgregado).toList();
 	}
 }

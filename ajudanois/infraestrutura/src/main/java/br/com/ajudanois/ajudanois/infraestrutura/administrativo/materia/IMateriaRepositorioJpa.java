@@ -59,7 +59,10 @@ public interface IMateriaRepositorioJpa extends JpaRepository<MateriaJpa, Long> 
 	boolean existeUsuario(String email, Autorizacao papel, SituacaoUsuario removido);
 
 	@Query("""
-			select new br.com.ajudanois.ajudanois.aplicacao.administrativo.materia.MateriaProjecao(m.identificador, m.codigo, m.nome, m.arquivada, size(m.professores))
+			select new br.com.ajudanois.ajudanois.aplicacao.administrativo.materia.MateriaProjecao(
+			       m.identificador, m.codigo, m.nome, m.arquivada, size(m.professores),
+			       (select count(s) from SalaJpa s where s.materia = m.identificador),
+			       (select count(p) from ProcessoSeletivoJpa p where p.materia = m.identificador))
 			  from MateriaJpa m
 			 where (:termo is null or lower(m.nome) like :termo escape '\\' or m.codigo like :termo escape '\\')
 			   and (:arquivada is null or m.arquivada = :arquivada)

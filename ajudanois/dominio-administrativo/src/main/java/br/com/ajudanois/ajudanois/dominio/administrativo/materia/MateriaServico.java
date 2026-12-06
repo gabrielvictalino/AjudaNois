@@ -1,5 +1,6 @@
 package br.com.ajudanois.ajudanois.dominio.administrativo.materia;
 
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -9,6 +10,7 @@ import org.apache.commons.lang3.Validate;
 import br.com.ajudanois.ajudanois.dominio.Autorizacao;
 import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.spi.IMateriaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.evento.IPublicadorEventos;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 
@@ -26,10 +28,44 @@ public final class MateriaServico
 	public static final String ARQUIVAMENTO_INDEVIDO = "A matéria só é arquivada ou desarquivada pelas ações próprias";
 
 	private final IMateriaRepositorio repositorio;
+	private final IPublicadorEventos publicador;
 
-	public MateriaServico(ISegurancaServico segurancaServico, IMateriaRepositorio repositorio) {
+	public MateriaServico(ISegurancaServico segurancaServico, IMateriaRepositorio repositorio,
+			IPublicadorEventos publicador) {
 		super(segurancaServico, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 		this.repositorio = Objects.requireNonNull(repositorio);
+		this.publicador = Objects.requireNonNull(publicador);
+	}
+
+	@Override
+	public Materia incluir(Materia agregado) {
+		var salva = super.incluir(agregado);
+		publicador.publicar(
+				new ProfessoresMateriaAlterados(salva.getCodigo(), salva.getProfessores(), Set.of(), responsavel()));
+		return salva;
+	}
+
+	@Override
+	public void alterar(Materia agregado) {
+		Objects.requireNonNull(agregado);
+		var anteriores = agregado.getIdentificador().filter(repositorio::existePorIdentificador)
+				.map(identificador -> repositorio.buscarPorIdentificador(identificador).getProfessores())
+				.orElse(Set.of());
+		super.alterar(agregado);
+		var atuais = agregado.getProfessores();
+		var adicionados = new HashSet<>(atuais);
+		adicionados.removeAll(anteriores);
+		var removidos = new HashSet<>(anteriores);
+		removidos.removeAll(atuais);
+		if (!adicionados.isEmpty() || !removidos.isEmpty()) {
+			publicador.publicar(
+					new ProfessoresMateriaAlterados(agregado.getCodigo(), adicionados, removidos, responsavel()));
+		}
+	}
+
+	private String responsavel() {
+		var usuario = getSegurancaServico().getUsuario();
+		return usuario == null || usuario.isBlank() ? "sistema" : usuario;
 	}
 
 	/** RN001: só o coordenador altera matérias; professores e alunos apenas veem. */

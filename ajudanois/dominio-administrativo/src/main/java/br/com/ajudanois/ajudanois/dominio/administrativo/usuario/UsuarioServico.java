@@ -168,6 +168,7 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 
 		repositorio.alterar(usuario.remover(alteracao("Acesso removido")));
 		saidas.forEach(materias::alterar);
+		publicador.publicar(new UsuarioRemovido(email, usuario.getPapel()));
 	}
 
 	/** Define as matérias que o professor leciona (RN011). */
@@ -231,10 +232,18 @@ public final class UsuarioServico extends AgregadoServicoAbstrato<Email, Usuario
 		return mudancas;
 	}
 
-	/** RN006: quem sai da plataforma sai de todas as matérias, desde que nenhuma fique sem professor. */
+	/**
+	 * RN006: quem sai da plataforma sai de todas as matérias, desde que nenhuma fique sem professor e
+	 * o professor não participe de nenhuma sala ativa da matéria (F10, RN011 e RN012).
+	 */
 	private List<Materia> saidaDasMaterias(Email email) {
 		var lecionadas = materias.lecionadasPor(email);
-		lecionadas.forEach(materia -> validarOutroProfessor(materia, email));
+		for (var materia : lecionadas) {
+			validarOutroProfessor(materia, email);
+			var salas = materias.salasAtivasDoProfessor(materia.getIdentificador().orElseThrow(), email);
+			Validate.validState(salas.isEmpty(), MateriaServico.RETIRADA_PROFESSOR_MODELO, email,
+					String.join(", ", salas));
+		}
 		return lecionadas.stream().map(materia -> materia.semProfessor(email)).toList();
 	}
 

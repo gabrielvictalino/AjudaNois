@@ -22,6 +22,8 @@ const ALGORITMOS = {
   nome: 'Algoritmos e estrutura de dados',
   arquivada: false,
   quantidadeProfessores: 2,
+  quantidadeSalas: 3,
+  quantidadeProcessosSeletivos: 1,
 };
 
 describe('F10 - Matérias', () => {
@@ -45,6 +47,8 @@ describe('F10 - Matérias', () => {
   it('lista as matérias com as ações de cada uma', async () => {
     renderizar('/administrativo/materia/pesquisa');
     expect(await screen.findByText('Algoritmos e estrutura de dados')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getByText('1')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Arquivar' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Excluir' })).toHaveAttribute(
       'href',

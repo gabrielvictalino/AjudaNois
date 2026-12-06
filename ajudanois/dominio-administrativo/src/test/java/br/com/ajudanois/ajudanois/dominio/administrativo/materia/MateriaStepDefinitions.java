@@ -22,6 +22,7 @@ import java.util.Set;
 import br.com.ajudanois.ajudanois.dominio.Autorizacao;
 import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.spi.IMateriaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.evento.IEventoDominio;
 import dev.sauloaraujo.d5.framework.dominio.AgregadoInexistenteExcecao;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 import dev.sauloaraujo.d5.framework.dominio.spi.NaoAutorizadoExcecao;
@@ -38,11 +39,13 @@ public final class MateriaStepDefinitions {
 	private final Map<String, Map<String, List<String>>> salasAtivas = new HashMap<>();
 	private final ISegurancaServico segurancaServico = mock(ISegurancaServico.class);
 	private final IMateriaRepositorio repositorio = mock(IMateriaRepositorio.class);
-	private final MateriaServico servico = new MateriaServico(segurancaServico, repositorio);
+	private final List<IEventoDominio> eventos = new ArrayList<>();
+	private final MateriaServico servico = new MateriaServico(segurancaServico, repositorio, eventos::add);
 	private int proximoIdentificador = 1;
 	private RuntimeException excecaoCapturada;
 
 	public MateriaStepDefinitions() {
+		when(segurancaServico.getUsuario()).thenReturn("coordenacao@ajudanois.edu");
 		when(repositorio.existePorIdentificador(any()))
 				.thenAnswer(chamada -> materias.containsKey(chamada.getArgument(0).toString()));
 		when(repositorio.buscarPorIdentificador(any())).thenAnswer(chamada -> {
@@ -240,5 +243,14 @@ public final class MateriaStepDefinitions {
 	public void recusada_com_mensagem(String mensagem) {
 		assertNotNull(excecaoCapturada);
 		assertEquals(mensagem, excecaoCapturada.getMessage());
+	}
+
+	@Entao("é publicado o evento de alteração de professores da matéria {string} adicionando {string} e removendo {string}")
+	public void eventoAlteracaoProfessores(String codigo, String adicionados, String removidos) {
+		assertNull(excecaoCapturada);
+		assertTrue(eventos.stream().anyMatch(evento -> evento instanceof ProfessoresMateriaAlterados alterado
+				&& alterado.codigo().toString().equals(codigo)
+				&& alterado.adicionados().equals(emails(adicionados))
+				&& alterado.removidos().equals(emails(removidos))));
 	}
 }

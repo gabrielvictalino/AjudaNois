@@ -89,3 +89,9 @@ Funcionalidade: Gerenciamento de matérias (F10)
     E que existe a matéria arquivada "00030" "Cálculo I" com o professor "ricardo@ajudanois.edu"
     Quando eu altero o nome da matéria "00030" para "Cálculo 1"
     Então a matéria "00030" passa a se chamar "Cálculo 1"
+
+  Cenário: Alterar os professores da matéria publica evento para o histórico (RN011)
+    Dado que sou coordenador
+    E que existe a matéria "00008" "Algoritmos" com o professor "helena@ajudanois.edu"
+    Quando eu deixo só o professor "ricardo@ajudanois.edu" na matéria "00008"
+    Então é publicado o evento de alteração de professores da matéria "00008" adicionando "ricardo@ajudanois.edu" e removendo "helena@ajudanois.edu"

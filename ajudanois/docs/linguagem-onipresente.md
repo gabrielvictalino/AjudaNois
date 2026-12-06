@@ -70,7 +70,7 @@ Glossário do domínio do AjudaNois (monitoria acadêmica). Os mesmos termos val
 | Prazo | Data limite de uma atividade ou de uma avaliação postada | F05, F13 |
 | Prazo final para atrasos | Data depois da qual nem a entrega atrasada é aceita | F05 |
 | Presença | Registro de que o aluno esteve na monitoria, pelo link ou manual | F11 |
-| Primeiro acesso | Momento em que a pessoa convidada informa o nome, cria a senha e ativa a conta | F09 |
+| Primeiro acesso | Momento em que a pessoa convidada cria a senha pelo link do convite e ativa a conta | F09 |
 | Processo seletivo | Seleção de monitores de uma matéria, com datas, vagas, formulário e salas | F02 |
 | Professor | Usuário que leciona matérias, cria salas e processos seletivos | F09 |
 | QR Code | Imagem que leva ao código de convite da sala | F04 |

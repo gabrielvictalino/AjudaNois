@@ -168,6 +168,14 @@ public final class SalaServico extends AgregadoServicoAbstrato<SalaIdentificador
 		Validate.validState(!repositorio.vinculadaAProcessoSeletivoEmAndamento(identificador), EM_PROCESSO_SELETIVO);
 	}
 
+	/** RN003: se a matéria não pode mais ser alterada (tem monitores alocados ou processo seletivo vinculado). */
+	public boolean materiaBloqueada(SalaIdentificador identificador) {
+		Objects.requireNonNull(identificador);
+		validarExistencia(identificador);
+		var sala = repositorio.buscarPorIdentificador(identificador);
+		return !sala.getMonitores().isEmpty() || repositorio.vinculadaAProcessoSeletivo(identificador);
+	}
+
 	@Override
 	protected void validarExclusao(SalaIdentificador identificador) {
 		Objects.requireNonNull(identificador);

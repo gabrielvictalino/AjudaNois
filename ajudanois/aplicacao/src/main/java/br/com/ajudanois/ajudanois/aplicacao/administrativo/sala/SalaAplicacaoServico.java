@@ -96,8 +96,8 @@ public final class SalaAplicacaoServico extends
 
 		return new SalaDetalhes(identificador, sala.getNome(), sala.getDescricao(), sala.getMateria(),
 				materia.getCodigo().toString(), materia.getNome(), materia.isArquivada(),
-				pessoas(sala.getProfessores(), nomes), pessoas(sala.getMonitores(), nomes),
-				pessoas(sala.getAlunos(), nomes),
+				servico.materiaBloqueada(identificador), pessoas(sala.getProfessores(), nomes),
+				pessoas(sala.getMonitores(), nomes), pessoas(sala.getAlunos(), nomes),
 				gerencia ? Optional.of(sala.getMaximoMonitores()) : Optional.empty(),
 				gerencia ? Optional.of(sala.getCodigoConvite().toString()) : Optional.empty(), convites,
 				pessoa(sala.getCriadaPor(), nomes), sala.getSituacao(), sala.getExcluidaEm(),

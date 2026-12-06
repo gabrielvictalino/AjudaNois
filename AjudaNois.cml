@@ -153,6 +153,7 @@ BoundedContext administrativo implements administrativo {
                 def @Usuario concluirPrimeiroAcesso(String codigo, @AlteracaoUsuario alteracao);
                 def @Usuario remover(@AlteracaoUsuario alteracao);
                 def @Usuario alterarMaterias(List<String> materias, @AlteracaoUsuario alteracao);
+                def @Usuario registrarAlteracao(@AlteracaoUsuario alteracao);
 
                 Repository UsuarioRepository {
                     @Usuario incluir(@Usuario agregado);
@@ -161,7 +162,6 @@ BoundedContext administrativo implements administrativo {
                     void alterar(@Usuario agregado);
                     void excluir(@Email identificador);
                     long contarCoordenadoresAtivos();
-                    boolean existeOutroProfessor(String materia, @Email ignorado);
                     boolean existePorMatricula(String matricula, @Email ignorado);
                     void definirSenha(@Email ^email, String senhaCodificada);
                     String buscarSenhaCodificada(@Email ^email);
@@ -188,6 +188,15 @@ BoundedContext administrativo implements administrativo {
                 -Email ^email
                 -Autorizacao papel
                 -Convite convite
+            }
+
+            DomainEvent UsuarioRemovido {
+                -Email ^email
+                -Autorizacao papel
+            }
+
+            Service OuvinteAlteracaoMateriasProfessor {
+                void receber(@ProfessoresMateriaAlterados evento);
             }
 
             Service UsuarioServico {
@@ -260,6 +269,13 @@ BoundedContext administrativo implements administrativo {
                 String valor
             }
 
+            DomainEvent ProfessoresMateriaAlterados {
+                -MateriaCodigo codigo
+                -Set<Email> adicionados
+                -Set<Email> removidos
+                String responsavel
+            }
+
             Service MateriaServico {
                 @Materia incluir(@Materia agregado);
                 @Materia buscar(@MateriaIdentificador identificador);
@@ -317,11 +333,12 @@ BoundedContext administrativo implements administrativo {
                 def @Sala restaurar(Date hoje);
                 def @Sala entrar(@Email aluno, Date hoje);
                 def @Sala retirarAluno(@Email aluno);
+                def @Sala retirarParticipante(@Email pessoa);
                 def @Sala convidar(@Email aluno, Date hoje);
                 def @Sala aceitarConvite(@Email aluno, Date hoje);
                 def @Sala recusarConvite(@Email aluno, Date hoje);
                 def @Sala alocarMonitor(@Email monitor);
-                def boolean temConvitePendente(@Email aluno, Date hoje);
+                def boolean temConvitePendente(@Email aluno);
                 def boolean participa(@Email pessoa);
                 def boolean ehProfessor(@Email pessoa);
                 def boolean ehAluno(@Email pessoa);
@@ -338,11 +355,11 @@ BoundedContext administrativo implements administrativo {
                     @Sala buscarPorCodigo(@CodigoConvite codigo);
                     boolean existeCodigoAnterior(@CodigoConvite codigo);
                     boolean existeAlunoAtivo(@Email aluno);
-                    // Respondem "não" até a F02 existir.
                     boolean vinculadaAProcessoSeletivo(@SalaIdentificador identificador);
                     boolean vinculadaAProcessoSeletivoEmAndamento(@SalaIdentificador identificador);
                     long contar();
                     List<@SalaIdentificador> excluidasAntesDe(Date data);
+                    List<@Sala> participadasPor(@Email pessoa);
                 }
             }
 
@@ -396,10 +413,15 @@ BoundedContext administrativo implements administrativo {
                 -List<Email> alunos
             }
 
+            Service OuvinteSaidaSalasAoRemoverUsuario {
+                void receber(@UsuarioRemovido evento);
+            }
+
             Service SalaServico {
                 @Sala criar(String nome, @MateriaIdentificador materia, String descricao, Collection<@Email> professores, int maximoMonitores);
                 @Sala buscar(@SalaIdentificador identificador);
                 void editar(@SalaIdentificador identificador, String nome, @MateriaIdentificador materia, String descricao, Collection<@Email> professores, int maximoMonitores);
+                boolean materiaBloqueada(@SalaIdentificador identificador);
                 // Só o coordenador; a sala pode ser restaurada por 30 dias (RN012).
                 void excluir(@SalaIdentificador identificador);
                 void restaurar(@SalaIdentificador identificador);
@@ -458,11 +480,13 @@ BoundedContext selecao implements selecao {
                 -Email responsavel
                 boolean cancelado
                 boolean finalizado
+                boolean inscricoesFinalizadas
 
-                // Agendado, inscrições abertas e em avaliação são calculados pelas datas (RN003).
+                // Inscrições abertas e em avaliação vêm da data de fim e das inscrições finalizadas à mão (RN003).
                 def @SituacaoProcesso situacao(Date hoje);
                 def @ProcessoSeletivo comDados(String titulo, @MateriaIdentificador materia, @Semestre semestre, int vagas, @PeriodoInscricao inscricoes, List<@SalaIdentificador> salas, BigDecimal notaMinima, String descricao);
                 def @ProcessoSeletivo salvarFormulario(List<@Pergunta> perguntas);
+                def @ProcessoSeletivo finalizarInscricoes(Date hoje);
                 def @ProcessoSeletivo cancelar();
                 def @ProcessoSeletivo finalizar(Date hoje);
                 def void validarEmAvaliacao(Date hoje);
@@ -488,12 +512,11 @@ BoundedContext selecao implements selecao {
                 Date inicio
                 Date fim
 
-                def boolean contem(Date data);
-                def boolean comecaDepoisDe(Date data);
+                def boolean terminouAntesDe(Date data);
             }
 
             enum SituacaoProcesso {
-                AGENDADO, INSCRICOES_ABERTAS, EM_AVALIACAO, FINALIZADO, CANCELADO
+                INSCRICOES_ABERTAS, EM_AVALIACAO, FINALIZADO, CANCELADO
             }
 
             enum TipoPergunta {
@@ -1808,8 +1831,8 @@ BoundedContext comunicacao implements comunicacao {
             }
 
             // SPI de envio. Sem servidor de e-mail configurado, só grava no histórico de envios (nenhum
-            // e-mail sai); com ele, o NotificadorEmailSmtp manda o e-mail, tentando até 3 vezes, registra
-            // no log e grava no histórico.
+            // e-mail sai); com ele, o NotificadorEmailSmtp ou o NotificadorEmailBrevo manda o e-mail,
+            // tentando até 3 vezes, registra no log e grava no histórico.
             Service NotificadorEmail {
                 void enviar(@Notificacao notificacao);
             }

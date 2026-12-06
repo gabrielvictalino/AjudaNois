@@ -47,6 +47,43 @@ function simularBackend(usuario: string, papel: string) {
     if (caminho.startsWith('/backend/administrativo/sala/materias')) {
       return Response.json([]);
     }
+    if (caminho.startsWith('/backend/administrativo/sala/1/visualizacao')) {
+      return Response.json({
+        identificador: '1',
+        nome: 'Algoritmos · Turma A',
+        descricao: null,
+        materia: '1',
+        materiaCodigo: '00008',
+        materiaNome: 'Algoritmos e estrutura de dados',
+        materiaArquivada: false,
+        materiaBloqueada: false,
+        professores: [{ email: 'helena@ajudanois.edu', nome: 'Helena Prado' }],
+        monitores: [],
+        alunos: [],
+        maximoMonitores: 2,
+        codigoConvite: 'ALG-7K2Q',
+        convites: [],
+        criadaPor: { email: 'helena@ajudanois.edu', nome: 'Helena Prado' },
+        situacao: 'ATIVA',
+        excluidaEm: null,
+        prazoRestauracao: null,
+        papel: 'PROFESSOR',
+        autorizacoes: {
+          incluir: true,
+          buscar: true,
+          alterar: true,
+          excluir: false,
+          gerenciar: true,
+          arquivar: true,
+          desarquivar: false,
+          gerarCodigo: true,
+          convidar: true,
+          removerAluno: true,
+          restaurar: false,
+          sair: false,
+        },
+      });
+    }
     return Response.json({ usuario, autorizacoes: [papel] });
   });
   vi.stubGlobal('fetch', fetchFalso);
@@ -123,5 +160,8 @@ describe('F04 - Gerenciamento de salas', () => {
     await vi.waitFor(() =>
       expect(roteador.state.location.pathname).toBe('/administrativo/sala/1/participantes'),
     );
+    expect(
+      await screen.findByRole('img', { name: 'QR Code de convite da sala Algoritmos · Turma A' }),
+    ).toBeInTheDocument();
   });
 });

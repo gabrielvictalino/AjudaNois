@@ -12,6 +12,8 @@ export interface MateriaResumo {
   nome: string;
   arquivada: boolean;
   quantidadeProfessores: number;
+  quantidadeSalas: number;
+  quantidadeProcessosSeletivos: number;
 }
 
 export interface Materia {

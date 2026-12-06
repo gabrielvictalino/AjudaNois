@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { QRCodeSVG } from 'qrcode.react';
 import { Button, Card, Form } from 'react-bootstrap';
 import { mensagemErro, useNotificacoes } from '../../d5';
 import { chaveSalas, gerarCodigo, linkEntrada, type Sala } from './api';
@@ -25,9 +26,17 @@ export function CodigoConvite({ sala }: { sala: Sala }) {
           {codigo}
         </p>
         <p className="small text-secondary">
-          O aluno digita o código em "Entrar com código" ou abre o link do QR Code, que leva ao
-          mesmo código:
+          O aluno digita o código em "Entrar com código" ou lê o QR Code abaixo, que leva ao mesmo
+          código:
         </p>
+        <div className="d-flex justify-content-center p-3 mb-3 bg-white border rounded">
+          <QRCodeSVG
+            value={link}
+            size={160}
+            role="img"
+            aria-label={`QR Code de convite da sala ${sala.nome}`}
+          />
+        </div>
         <Form.Control readOnly value={link} aria-label="Link do QR Code" className="mb-3 small" />
         <div className="d-flex flex-wrap gap-2">
           <Button

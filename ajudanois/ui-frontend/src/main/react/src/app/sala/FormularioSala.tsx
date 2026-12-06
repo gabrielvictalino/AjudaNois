@@ -132,7 +132,7 @@ export function FormularioSala({
             }
             <Form.Text>
               {materiaBloqueada
-                ? 'A matéria não muda mais: a sala já tem monitores.'
+                ? 'A matéria não muda mais: a sala já tem monitores ou está vinculada a um processo seletivo.'
                 : 'Só aparecem as matérias ativas que você pode usar.'}
             </Form.Text>
             <Form.Control.Feedback type="invalid">{errors.materia?.message}</Form.Control.Feedback>

@@ -13,14 +13,18 @@ public final class MateriaProjecao implements IProjecao<Materia> {
 	private final String nome;
 	private final boolean arquivada;
 	private final long quantidadeProfessores;
+	private final long quantidadeSalas;
+	private final long quantidadeProcessosSeletivos;
 
 	public MateriaProjecao(Long identificador, String codigo, String nome, boolean arquivada,
-			long quantidadeProfessores) {
+			long quantidadeProfessores, long quantidadeSalas, long quantidadeProcessosSeletivos) {
 		this.identificador = new MateriaIdentificador(Objects.requireNonNull(identificador).toString());
 		this.codigo = Objects.requireNonNull(codigo);
 		this.nome = Objects.requireNonNull(nome);
 		this.arquivada = arquivada;
 		this.quantidadeProfessores = quantidadeProfessores;
+		this.quantidadeSalas = quantidadeSalas;
+		this.quantidadeProcessosSeletivos = quantidadeProcessosSeletivos;
 	}
 
 	public MateriaIdentificador getIdentificador() {
@@ -41,5 +45,13 @@ public final class MateriaProjecao implements IProjecao<Materia> {
 
 	public long getQuantidadeProfessores() {
 		return quantidadeProfessores;
+	}
+
+	public long getQuantidadeSalas() {
+		return quantidadeSalas;
+	}
+
+	public long getQuantidadeProcessosSeletivos() {
+		return quantidadeProcessosSeletivos;
 	}
 }

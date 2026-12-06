@@ -24,7 +24,7 @@ BoundedContext comunicacao implements comunicacao {
     			-Set<Email> pessoas
     			// No chat geral da sala (RN004) e nos comentários (RN003).
     			-SalaIdentificador sala nullable
-    			// Só nos comentários de uma postagem (RN003). Provisório até a F06.
+    			// Só nos comentários de uma postagem (RN003).
     			-PostagemReferencia postagem nullable
 
     			def boolean individual();
@@ -52,7 +52,7 @@ BoundedContext comunicacao implements comunicacao {
     			String valor
     		}
 
-    		// Identificador da postagem da F06, guardado até ela chegar.
+    		// Identificador da postagem da F06.
     		ValueObject PostagemReferencia {
     			String valor
     		}
@@ -181,8 +181,8 @@ BoundedContext comunicacao implements comunicacao {
     		}
 
     		// SPI de envio. Sem servidor de e-mail configurado, só grava no histórico de envios (nenhum
-    		// e-mail sai); com ele, o NotificadorEmailSmtp manda o e-mail, tentando até 3 vezes, registra
-    		// no log e grava no histórico.
+    		// e-mail sai); com ele, o NotificadorEmailSmtp ou o NotificadorEmailBrevo manda o e-mail,
+    		// tentando até 3 vezes, registra no log e grava no histórico.
     		Service NotificadorEmail {
     			void enviar(@Notificacao notificacao);
     		}

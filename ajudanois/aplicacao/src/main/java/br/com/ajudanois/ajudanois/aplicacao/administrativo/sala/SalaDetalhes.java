@@ -15,8 +15,8 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SituacaoSala;
  */
 public record SalaDetalhes(SalaIdentificador identificador, String nome, Optional<String> descricao,
 		MateriaIdentificador materia, String materiaCodigo, String materiaNome, boolean materiaArquivada,
-		List<Pessoa> professores, List<Pessoa> monitores, List<Pessoa> alunos, Optional<Integer> maximoMonitores,
-		Optional<String> codigoConvite, List<ConviteDetalhe> convites, Pessoa criadaPor, SituacaoSala situacao,
-		Optional<LocalDate> excluidaEm, Optional<LocalDate> prazoRestauracao, PapelNaSala papel,
-		SalaAutorizacoes autorizacoes) {
+		boolean materiaBloqueada, List<Pessoa> professores, List<Pessoa> monitores, List<Pessoa> alunos,
+		Optional<Integer> maximoMonitores, Optional<String> codigoConvite, List<ConviteDetalhe> convites,
+		Pessoa criadaPor, SituacaoSala situacao, Optional<LocalDate> excluidaEm,
+		Optional<LocalDate> prazoRestauracao, PapelNaSala papel, SalaAutorizacoes autorizacoes) {
 }

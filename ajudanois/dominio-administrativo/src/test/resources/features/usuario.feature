@@ -68,7 +68,8 @@ Funcionalidade: Gerenciar usuários (F09)
     Dado que existe o usuário ativo "lucas@aluno.edu" com o papel "ALUNO"
     E que eu removi o usuário "lucas@aluno.edu"
     Quando eu adiciono o aluno "lucas@aluno.edu" com o nome "Lucas Lima" e a matrícula "2024100010"
-    Então o usuário "lucas@aluno.edu" fica com a situação "ATIVO"
+    Então o usuário "lucas@aluno.edu" fica com a situação "CONVITE_PENDENTE"
+    E "lucas@aluno.edu" recebe por e-mail o convite de primeiro acesso
     E o histórico de "lucas@aluno.edu" tem 3 alterações
 
   Cenário: O papel não muda numa nova autorização (RN002)
@@ -120,6 +121,14 @@ Funcionalidade: Gerenciar usuários (F09)
     Quando eu removo o usuário "helena@ajudanois.edu"
     Então o usuário "helena@ajudanois.edu" fica com a situação "REMOVIDO"
     E a matéria "00008" fica só com o professor "ricardo@ajudanois.edu"
+    E é publicado o evento de saída das salas para "helena@ajudanois.edu"
+
+  Cenário: Professor em sala ativa não pode ser removido (RN006)
+    Dado que existe o professor "helena@ajudanois.edu" com as matérias "00008"
+    E que existe o professor "ricardo@ajudanois.edu" com as matérias "00008"
+    E que o professor "helena@ajudanois.edu" está na sala ativa "Algoritmos · Turma A" da matéria "00008"
+    Quando eu removo o usuário "helena@ajudanois.edu"
+    Então a ação é rejeitada com a mensagem "helena@ajudanois.edu não pode ser retirado da matéria porque participa das salas ativas: Algoritmos · Turma A"
 
   Cenário: A matéria precisa continuar com pelo menos um professor (RN011)
     Dado que existe o professor "helena@ajudanois.edu" com as matérias "00008"

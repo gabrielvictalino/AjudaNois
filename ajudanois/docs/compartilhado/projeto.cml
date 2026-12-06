@@ -47,13 +47,11 @@ BoundedContext compartilhado {
     			String valor
     		}
 
-    		// Os conceitos abaixo ainda não estão no código: são comuns a subdomínios que não
-    		// dependem um do outro e entram no dominio-compartilhado junto com a primeira
-    		// funcionalidade que os usar.
+    		// Conceitos auxiliares de apoio ao núcleo compartilhado.
 
     		// Tipos de pergunta do formulário de inscrição (F02) e de questão da atividade (F05).
     		enum TipoPergunta {
-    			TEXTO_CURTO, TEXTO_LONGO, MULTIPLA_ESCOLHA, CAIXAS_DE_SELECAO, ENVIO_DE_ARQUIVO
+    			TEXTO_CURTO, TEXTO_LONGO, MULTIPLA_ESCOLHA, CAIXAS_SELECAO, ENVIO_ARQUIVO
     		}
 
     		// Arquivo anexado em respostas (F03, F05), postagens (F06), mensagens (F07),

@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Button, Card, Form, InputGroup, Nav } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -8,12 +9,14 @@ import {
   CAMINHO_ENTRADA,
   CAMINHO_EXCLUIDAS,
   CAMINHO_NOVA_SALA,
+  consultaMateriasParaSala,
   consultaMeusConvites,
   consultaSalas,
   type Aba,
   type Pesquisa,
 } from './api';
 import { ConvitesPendentes } from './ConvitesPendentes';
+import { MateriasLecionadas } from './MateriasLecionadas';
 import { TabelaSalas } from './TabelaSalas';
 
 const ABAS: { valor: Aba; rotulo: string }[] = [
@@ -41,11 +44,14 @@ function consultaDaPagina(parametros: URLSearchParams, gestor: boolean) {
 
 export const loader = ({ request }: LoaderFunctionArgs) => {
   const papeis = papeisAtuais();
-  const gestor = papeis.includes('COORDENADOR') || papeis.includes('PROFESSOR');
+  const coordenador = papeis.includes('COORDENADOR');
+  const professor = papeis.includes('PROFESSOR');
+  const gestor = coordenador || professor;
   const parametros = new URL(request.url).searchParams;
   return Promise.all([
     clienteConsultas.ensureQueryData(consultaDaPagina(parametros, gestor)),
     gestor ? null : clienteConsultas.ensureQueryData(consultaMeusConvites),
+    professor && !coordenador ? clienteConsultas.ensureQueryData(consultaMateriasParaSala) : null,
   ]);
 };
 
@@ -93,6 +99,11 @@ export function Salas() {
       </div>
 
       {!gestor && <ConvitesPendentes />}
+      {papeis.includes('PROFESSOR') && !coordenador && (
+        <Suspense fallback={null}>
+          <MateriasLecionadas />
+        </Suspense>
+      )}
 
       <Card className="shadow-sm">
         <Card.Header className="bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">

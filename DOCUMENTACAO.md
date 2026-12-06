@@ -38,9 +38,9 @@ Cada papel vê só o que pode alterar. O menu lateral, as abas da sala e os bot�
 
 | Papel | Vê no menu |
 |---|---|
-| Aluno | Minhas salas, Minha presença, Mensagens, Ver avaliações anônimas, Notificações por e-mail, Processos abertos, Histórico acadêmico |
+| Aluno | Minhas salas, Minha presença, Mensagens, Ver avaliações anônimas, Processos abertos, Histórico acadêmico |
 | Monitor (aluno alocado em uma sala) | O mesmo do aluno, mais Relatórios de monitoria e Certificados |
-| Professor | Minhas salas, Mensagens, Relatórios de monitoria, Certificados, Notificações por e-mail, Processos seletivos |
+| Professor | Minhas salas, Mensagens, Relatórios de monitoria, Certificados, Processos seletivos |
 | Coordenação | Tudo do professor, mais a seção Administração: Usuários, Matérias, Tipos de postagem, Avaliações e Configurações de certificado |
 
 Na sala, a aba Relatórios some para quem é só aluno, Avaliar aparece só para o aluno, e Pessoas só para quem convida, remove aluno ou gera código. Onde está: [navegacao.ts](ajudanois/ui-frontend/src/main/react/src/app/navegacao.ts), [MenuLateral.tsx](ajudanois/ui-frontend/src/main/react/src/app/layout/MenuLateral.tsx) e [AbasSala.tsx](ajudanois/ui-frontend/src/main/react/src/app/sala/AbasSala.tsx).
@@ -197,14 +197,14 @@ Proxy de proteção do anonimato das avaliações: quem lê recebe a avaliação
 
 ### Observer (Gabriel, F09)
 
-Quem gera um evento não conhece quem é avisado. Ao adicionar um usuário, a F09 publica o evento `ConviteAcessoEnviado`, e o ouvinte de e-mail o recebe e manda o convite. As outras funcionalidades que mandam e-mail (F02, F04 e F08) só publicam os seus eventos pelo mesmo publicador. O mesmo publicador leva o arquivamento da sala (`SalaArquivada`, da F04) ao ouvinte `EncerramentoNaSalaArquivada`, que encerra a chamada (F11) e a avaliação postada (F13) abertas.
+Quem gera um evento não conhece quem é avisado. O publicador (`IPublicadorEventos` / `PublicadorEventos`) mantém os observadores com `registrar`, `desregistrar` e `publicar`. Ao adicionar ou reenviar convite, a F09 publica `ConviteAcessoEnviado` e o `OuvinteEventoEmail` envia o convite. Ao remover um usuário (RN006), a F09 publica `UsuarioRemovido` e o `OuvinteSaidaSalasAoRemoverUsuario` retira sua participação das salas preservando o histórico. Da mesma forma, alterar professores pela F10 publica `ProfessoresMateriaAlterados` para o `OuvinteAlteracaoMateriasProfessor` registrar no histórico do usuário (F09, RN010), e o arquivamento de sala (`SalaArquivada`, da F04) aciona `EncerramentoNaSalaArquivada`, que encerra a chamada (F11) e a avaliação postada (F13) abertas.
 
 | Papel no padrão | Arquivo |
 |---|---|
-| Evento (assunto) | [IEventoDominio.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IEventoDominio.java) |
+| Evento (assunto) | [IEventoDominio.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IEventoDominio.java), [ConviteAcessoEnviado.java](ajudanois/dominio-administrativo/src/main/java/br/com/ajudanois/ajudanois/dominio/administrativo/usuario/ConviteAcessoEnviado.java), [UsuarioRemovido.java](ajudanois/dominio-administrativo/src/main/java/br/com/ajudanois/ajudanois/dominio/administrativo/usuario/UsuarioRemovido.java) e [ProfessoresMateriaAlterados.java](ajudanois/dominio-administrativo/src/main/java/br/com/ajudanois/ajudanois/dominio/administrativo/materia/ProfessoresMateriaAlterados.java) |
 | Observador | [IOuvinteEvento.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IOuvinteEvento.java) |
-| Publicador (porta e implementação) | [IPublicadorEventos.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IPublicadorEventos.java) e [PublicadorEventos.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/evento/PublicadorEventos.java) |
-| Observador concreto (manda o e-mail) | [OuvinteEventoEmail.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/OuvinteEventoEmail.java) |
+| Subject / Publicador (porta e implementação com `registrar`/`desregistrar`) | [IPublicadorEventos.java](ajudanois/dominio-compartilhado/src/main/java/br/com/ajudanois/ajudanois/dominio/evento/IPublicadorEventos.java) e [PublicadorEventos.java](ajudanois/infraestrutura/src/main/java/br/com/ajudanois/ajudanois/infraestrutura/evento/PublicadorEventos.java) |
+| Observadores concretos | [OuvinteEventoEmail.java](ajudanois/dominio-comunicacao/src/main/java/br/com/ajudanois/ajudanois/dominio/comunicacao/notificacao/OuvinteEventoEmail.java), [OuvinteSaidaSalasAoRemoverUsuario.java](ajudanois/dominio-administrativo/src/main/java/br/com/ajudanois/ajudanois/dominio/administrativo/sala/OuvinteSaidaSalasAoRemoverUsuario.java) e [OuvinteAlteracaoMateriasProfessor.java](ajudanois/dominio-administrativo/src/main/java/br/com/ajudanois/ajudanois/dominio/administrativo/usuario/OuvinteAlteracaoMateriasProfessor.java) |
 | Quem publica na F09 | [UsuarioServico.java](ajudanois/dominio-administrativo/src/main/java/br/com/ajudanois/ajudanois/dominio/administrativo/usuario/UsuarioServico.java) |
 
 ## 6. Persistência com mapeamento objeto-relacional

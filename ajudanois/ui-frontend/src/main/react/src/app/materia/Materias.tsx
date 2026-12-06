@@ -101,6 +101,8 @@ export function Materias() {
                   <th>Código</th>
                   <th>Nome</th>
                   <th>Professores</th>
+                  <th>Salas</th>
+                  <th>Processos</th>
                   <th>Situação</th>
                   <th className="text-end">Ações</th>
                 </tr>
@@ -111,6 +113,8 @@ export function Materias() {
                     <td>{materia.codigo}</td>
                     <td>{materia.nome}</td>
                     <td>{materia.quantidadeProfessores}</td>
+                    <td>{materia.quantidadeSalas}</td>
+                    <td>{materia.quantidadeProcessosSeletivos}</td>
                     <td>
                       <Badge bg={materia.arquivada ? 'secondary' : 'success'}>
                         {materia.arquivada ? 'Arquivada' : 'Ativa'}

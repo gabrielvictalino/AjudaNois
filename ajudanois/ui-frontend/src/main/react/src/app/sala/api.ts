@@ -65,6 +65,7 @@ export interface Sala {
   materiaCodigo: string;
   materiaNome: string;
   materiaArquivada: boolean;
+  materiaBloqueada?: boolean;
   professores: Pessoa[];
   monitores: Pessoa[];
   alunos: Pessoa[];

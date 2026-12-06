@@ -81,10 +81,15 @@ export function FormularioMateria({ inicial, salvando, aoSalvar }: Props) {
               as="textarea"
               rows={3}
               placeholder="Um e-mail por linha"
+              disabled={Boolean(inicial?.arquivada)}
               isInvalid={!!erros.professores}
               {...register('professores', { required: 'Informe pelo menos um professor' })}
             />
-            <Form.Text>E-mails de professores já cadastrados em Usuários.</Form.Text>
+            <Form.Text>
+              {inicial?.arquivada
+                ? 'Os professores de uma matéria arquivada não podem ser alterados.'
+                : 'E-mails de professores já cadastrados em Usuários.'}
+            </Form.Text>
             <Form.Control.Feedback type="invalid">{erros.professores?.message}</Form.Control.Feedback>
           </Form.Group>
           <div className="d-flex gap-2">

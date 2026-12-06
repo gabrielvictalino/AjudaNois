@@ -193,6 +193,25 @@ public final class Sala implements IAgregado<SalaIdentificador> {
 		return comParticipantes(monitores, novosAlunos, convites);
 	}
 
+	/**
+	 * F09 (RN006): quando o usuário é removido da plataforma, ele sai de todas as salas em que
+	 * participa (como aluno, monitor ou professor co-titular), preservando o histórico.
+	 */
+	public Sala retirarParticipante(Email pessoa) {
+		Objects.requireNonNull(pessoa);
+		var novosAlunos = new HashSet<>(alunos);
+		var mudouAluno = novosAlunos.remove(pessoa);
+		var novosMonitores = new HashSet<>(monitores);
+		var mudouMonitor = novosMonitores.remove(pessoa);
+		var novosProfessores = new HashSet<>(professores);
+		var mudouProfessor = novosProfessores.size() > 1 && novosProfessores.remove(pessoa);
+		if (!mudouAluno && !mudouMonitor && !mudouProfessor) {
+			return this;
+		}
+		return copiar(nome, materia, descricao, novosProfessores, novosMonitores, novosAlunos, maximoMonitores,
+				codigoConvite, codigosAnteriores, arquivada, excluidaEm, convites);
+	}
+
 	/** RN008: não convida quem já participa nem quem já tem convite pendente. */
 	public Sala convidar(Email aluno, LocalDate hoje) {
 		validarAtiva();

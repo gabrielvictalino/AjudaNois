@@ -41,16 +41,25 @@ public interface ISalaRepositorioJpa extends JpaRepository<SalaJpa, Long> {
 	@Query("select count(p) > 0 from ProcessoSeletivoJpa p where :sala member of p.salas")
 	boolean vinculadaAProcessoSeletivo(Long sala);
 
-	/** F02: processo com inscrições abertas ou em avaliação (já começou e não foi encerrado). */
+	/** F02: processo com inscrições abertas ou em avaliação (não foi cancelado nem finalizado). */
 	@Query("""
 			select count(p) > 0
 			  from ProcessoSeletivoJpa p
 			 where :sala member of p.salas
 			   and p.cancelado = false
 			   and p.finalizado = false
-			   and p.inicio <= :hoje
 			""")
-	boolean vinculadaAProcessoSeletivoEmAndamento(Long sala, LocalDate hoje);
+	boolean vinculadaAProcessoSeletivoEmAndamento(Long sala);
+
+	/** F09 (RN006): salas em que a pessoa participa como professora, monitora ou aluna. */
+	@Query("""
+			select s
+			  from SalaJpa s
+			 where :pessoa member of s.professores
+			    or :pessoa member of s.monitores
+			    or :pessoa member of s.alunos
+			""")
+	List<SalaJpa> participadasPor(String pessoa);
 
 	@Query("select s.identificador from SalaJpa s where s.excluidaEm < :data")
 	List<Long> excluidasAntesDe(LocalDate data);

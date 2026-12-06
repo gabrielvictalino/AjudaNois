@@ -8,8 +8,7 @@ ContextMap {
 
 BoundedContext administrativo implements administrativo {
     Module administrativo {
-    	// F09 - Gerenciamento de usuários (espelha o código de dominio-administrativo, que não
-    	// tem eventos de domínio).
+    	// F09 - Gerenciamento de usuários (espelha o código de dominio-administrativo).
     	Aggregate Usuario {
     		// Identificado pelo e-mail autorizado pela coordenação; o papel é permanente. A senha
     		// não faz parte do agregado: fica só no repositório, já codificada.
@@ -35,6 +34,7 @@ BoundedContext administrativo implements administrativo {
     			def @Usuario concluirPrimeiroAcesso(String codigo, @AlteracaoUsuario alteracao);
     			def @Usuario remover(@AlteracaoUsuario alteracao);
     			def @Usuario alterarMaterias(List<String> materias, @AlteracaoUsuario alteracao);
+    			def @Usuario registrarAlteracao(@AlteracaoUsuario alteracao);
 
     			Repository UsuarioRepository {
     				@Usuario incluir(@Usuario agregado);
@@ -43,7 +43,6 @@ BoundedContext administrativo implements administrativo {
     				void alterar(@Usuario agregado);
     				void excluir(@Email identificador);
     				long contarCoordenadoresAtivos();
-    				boolean existeOutroProfessor(String materia, @Email ignorado);
     				boolean existePorMatricula(String matricula, @Email ignorado);
     				void definirSenha(@Email ^email, String senhaCodificada);
     				String buscarSenhaCodificada(@Email ^email);
@@ -66,6 +65,23 @@ BoundedContext administrativo implements administrativo {
     			String responsavel
     		}
 
+    		// Eventos publicados pelo serviço de usuários (padrão Observer).
+    		DomainEvent ConviteAcessoEnviado {
+    			-Email ^email
+    			-Autorizacao papel
+    			-Convite convite
+    		}
+
+    		DomainEvent UsuarioRemovido {
+    			-Email ^email
+    			-Autorizacao papel
+    		}
+
+    		// Ouvinte da alteração de professores em matérias (F10 -> F09 RN010).
+    		Service OuvinteAlteracaoMateriasProfessor {
+    			void receber(@ProfessoresMateriaAlterados evento);
+    		}
+
     		Service UsuarioServico {
     			@Usuario buscar(@Email identificador);
     			// Um usuário por vez, com nome completo e, se for aluno, matrícula (RN002).
@@ -83,8 +99,7 @@ BoundedContext administrativo implements administrativo {
     		}
     	}
 
-    	// F10 - Gerenciamento de matérias (espelha o código de dominio-administrativo, que não
-    	// tem eventos de domínio).
+    	// F10 - Gerenciamento de matérias (espelha o código de dominio-administrativo).
     	Aggregate Materia {
     		Entity Materia {
     			aggregateRoot
@@ -123,6 +138,13 @@ BoundedContext administrativo implements administrativo {
     		// Formato do histórico acadêmico, ex.: 00008.
     		ValueObject MateriaCodigo {
     			String valor
+    		}
+
+    		DomainEvent ProfessoresMateriaAlterados {
+    			-MateriaCodigo codigo
+    			-Set<Email> adicionados
+    			-Set<Email> removidos
+    			String responsavel
     		}
 
     		Service MateriaServico {
@@ -168,11 +190,12 @@ BoundedContext administrativo implements administrativo {
     			def @Sala restaurar(Date hoje);
     			def @Sala entrar(@Email aluno, Date hoje);
     			def @Sala retirarAluno(@Email aluno);
+    			def @Sala retirarParticipante(@Email pessoa);
     			def @Sala convidar(@Email aluno, Date hoje);
     			def @Sala aceitarConvite(@Email aluno, Date hoje);
     			def @Sala recusarConvite(@Email aluno, Date hoje);
     			def @Sala alocarMonitor(@Email monitor);
-    			def boolean temConvitePendente(@Email aluno, Date hoje);
+    			def boolean temConvitePendente(@Email aluno);
     			def boolean participa(@Email pessoa);
     			def boolean ehProfessor(@Email pessoa);
     			def boolean ehAluno(@Email pessoa);
@@ -189,11 +212,11 @@ BoundedContext administrativo implements administrativo {
     				@Sala buscarPorCodigo(@CodigoConvite codigo);
     				boolean existeCodigoAnterior(@CodigoConvite codigo);
     				boolean existeAlunoAtivo(@Email aluno);
-    				// Respondem "não" até a F02 existir.
     				boolean vinculadaAProcessoSeletivo(@SalaIdentificador identificador);
     				boolean vinculadaAProcessoSeletivoEmAndamento(@SalaIdentificador identificador);
     				long contar();
     				List<@SalaIdentificador> excluidasAntesDe(Date data);
+    				List<@Sala> participadasPor(@Email pessoa);
     			}
     		}
 
@@ -236,25 +259,27 @@ BoundedContext administrativo implements administrativo {
     			ATIVA, ARQUIVADA, EXCLUIDA
     		}
 
-    		// Eventos previstos: ainda não são publicados pelo código; entram com a F07 (chat da sala),
-    		// a F11 e a F13 (encerrar chamadas e avaliações abertas).
-    		DomainEvent SalaCriada {
-    			-SalaIdentificador sala
-    		}
-
+    		// Eventos publicados pelo serviço de salas (padrão Observer).
     		DomainEvent SalaArquivada {
     			-SalaIdentificador sala
+    			DateTime arquivadaEm
     		}
 
-    		DomainEvent AlunoConvidado {
-    			-SalaIdentificador sala
-    			-Email aluno
+    		DomainEvent ConviteSalaEnviado {
+    			String sala
+    			-List<Email> alunos
+    		}
+
+    		// Ouvinte da remoção de usuário (F09 -> F04 RN010): retira a participação mantendo o histórico.
+    		Service OuvinteSaidaSalasAoRemoverUsuario {
+    			void receber(@UsuarioRemovido evento);
     		}
 
     		Service SalaServico {
     			@Sala criar(String nome, @MateriaIdentificador materia, String descricao, Collection<@Email> professores, int maximoMonitores);
     			@Sala buscar(@SalaIdentificador identificador);
     			void editar(@SalaIdentificador identificador, String nome, @MateriaIdentificador materia, String descricao, Collection<@Email> professores, int maximoMonitores);
+    			boolean materiaBloqueada(@SalaIdentificador identificador);
     			// Só o coordenador; a sala pode ser restaurada por 30 dias (RN012).
     			void excluir(@SalaIdentificador identificador);
     			void restaurar(@SalaIdentificador identificador);

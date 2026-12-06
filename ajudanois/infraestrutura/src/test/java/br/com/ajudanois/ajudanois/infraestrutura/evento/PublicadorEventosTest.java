@@ -51,4 +51,23 @@ class PublicadorEventosTest {
 		assertEquals(List.of(), deMensagem.recebidos);
 		assertEquals(List.of(comunicado), deTodos.recebidos);
 	}
+
+	@Test
+	void registraEDesregistraOuvintesEmTempoDeExecucao() {
+		var publicador = new PublicadorEventos();
+		var ouvinte = new Ouvinte<>(ComunicadoPublicado.class);
+
+		var primeiro = new ComunicadoPublicado("Aviso 1");
+		publicador.publicar(primeiro);
+		assertEquals(List.of(), ouvinte.recebidos);
+
+		publicador.registrar(ouvinte);
+		var segundo = new ComunicadoPublicado("Aviso 2");
+		publicador.publicar(segundo);
+		assertEquals(List.of(segundo), ouvinte.recebidos);
+
+		publicador.desregistrar(ouvinte);
+		publicador.publicar(new ComunicadoPublicado("Aviso 3"));
+		assertEquals(List.of(segundo), ouvinte.recebidos);
+	}
 }

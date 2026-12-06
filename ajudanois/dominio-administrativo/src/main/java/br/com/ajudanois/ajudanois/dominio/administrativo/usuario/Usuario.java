@@ -66,17 +66,16 @@ public final class Usuario implements IAgregado<Email> {
 	}
 
 	/**
-	 * Nova autorização de um e-mail removido (RN006): a pessoa recupera o histórico. Quem já tinha
-	 * entrado volta ativo; quem nunca entrou recebe um convite novo.
+	 * Nova autorização de um e-mail removido (RN006): a pessoa recupera o histórico e recebe um novo
+	 * convite de primeiro acesso.
 	 */
 	public Usuario reautorizar(Autorizacao novoPapel, String novoNome, Optional<String> novaMatricula,
 			List<String> novasMaterias, Convite novoConvite, AlteracaoUsuario alteracao) {
 		Validate.validState(situacao == SituacaoUsuario.REMOVIDO, NAO_REMOVIDO_MODELO, email);
 		Validate.isTrue(novoPapel == papel, PAPEL_PERMANENTE);
 
-		var jaEntrou = historico.stream().anyMatch(item -> PRIMEIRO_ACESSO.equals(item.descricao()));
-		return new Usuario(email, papel, jaEntrou ? SituacaoUsuario.ATIVO : SituacaoUsuario.CONVITE_PENDENTE,
-				Optional.of(validarNome(novoNome)), validarMatricula(papel, novaMatricula), novasMaterias, jaEntrou ? Optional.empty() : Optional.of(novoConvite),
+		return new Usuario(email, papel, SituacaoUsuario.CONVITE_PENDENTE, Optional.of(validarNome(novoNome)),
+				validarMatricula(papel, novaMatricula), novasMaterias, Optional.of(Objects.requireNonNull(novoConvite)),
 				comAlteracao(alteracao));
 	}
 
@@ -137,6 +136,11 @@ public final class Usuario implements IAgregado<Email> {
 		Validate.isTrue(papel == Autorizacao.PROFESSOR, MATERIAS_SO_PROFESSOR);
 
 		return new Usuario(email, papel, situacao, nome, matricula, novasMaterias, convite, comAlteracao(alteracao));
+	}
+
+	/** Registra uma entrada no histórico de alterações sem mudar os demais dados (RN010). */
+	public Usuario registrarAlteracao(AlteracaoUsuario alteracao) {
+		return new Usuario(email, papel, situacao, nome, matricula, materias, convite, comAlteracao(alteracao));
 	}
 
 	private void validarPendente() {

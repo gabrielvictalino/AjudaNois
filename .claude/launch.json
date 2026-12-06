@@ -9,9 +9,8 @@
     },
     {
       "name": "backend",
-      "runtimeExecutable": "C:\\Users\\vagne\\tools\\apache-maven-3.9.11\\bin\\mvn.cmd",
+      "runtimeExecutable": "mvn",
       "runtimeArgs": ["-f", "ajudanois\\pom.xml", "spring-boot:test-run", "-pl", "ui-backend"],
-      "env": { "JAVA_HOME": "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.5.10002-hotspot" },
       "port": 8080,
       "autoPort": false
     },

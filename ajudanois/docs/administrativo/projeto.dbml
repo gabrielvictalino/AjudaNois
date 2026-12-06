@@ -68,16 +68,6 @@ Table USU_USUARIO {
   USU_CONVITE_CD varchar(64)
 }
 
-Table USU_MATERIA {
-  USU_EMAIL varchar(254) [not null, ref: > USU_USUARIO.USU_EMAIL]
-  MAT_ORDEM int [not null]
-  MAT_ID varchar(255)
-
-  indexes {
-    (USU_EMAIL, MAT_ORDEM) [pk]
-  }
-}
-
 Table USU_HISTORICO {
   USU_EMAIL varchar(254) [not null, ref: > USU_USUARIO.USU_EMAIL]
   HIS_ORDEM int [not null]

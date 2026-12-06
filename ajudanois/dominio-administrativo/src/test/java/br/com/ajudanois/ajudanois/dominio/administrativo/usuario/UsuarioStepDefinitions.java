@@ -320,4 +320,11 @@ public final class UsuarioStepDefinitions {
 	public void entraComASenha(String email, String senha) {
 		assertEquals("{codificada}" + senha, senhas.get(new Email(email)));
 	}
+
+	@Entao("é publicado o evento de saída das salas para {string}")
+	public void publicadoEventoSaidaSalas(String email) {
+		assertTrue(eventos.stream()
+				.anyMatch(evento -> evento instanceof UsuarioRemovido removido
+						&& removido.email().equals(new Email(email))));
+	}
 }
