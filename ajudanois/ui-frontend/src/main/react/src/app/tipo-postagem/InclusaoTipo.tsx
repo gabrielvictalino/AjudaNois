@@ -1,17 +1,29 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { clienteConsultas as cliente, mensagemErro, useNotificacoes } from '../../d5';
-import { chaveTiposPostagem, consultaInclusaoTipo, incluirTipo, PALETA } from './api';
+import {
+  chaveTiposPostagem,
+  consultaInclusaoTipo,
+  consultaTipos,
+  coresLivres,
+  incluirTipo,
+} from './api';
 import { FormularioTipo, type DadosTipo } from './FormularioTipo';
 import { CAMINHO_TIPOS, Voltar } from './Voltar';
 
-export const loader = () => cliente.ensureQueryData(consultaInclusaoTipo());
+export const loader = () =>
+  Promise.all([
+    cliente.ensureQueryData(consultaInclusaoTipo()),
+    cliente.ensureQueryData(consultaTipos()),
+  ]);
 
 /** Criação de um tipo personalizado, que começa ativo. */
 export function InclusaoTipo() {
   const navegar = useNavigate();
   const clienteConsultas = useQueryClient();
   const { publicar } = useNotificacoes();
+  const { data: tipos } = useSuspenseQuery(consultaTipos());
+  const coresUsadas = tipos.map((tipo) => tipo.cor);
 
   const incluir = useMutation({
     mutationFn: (dados: DadosTipo) =>
@@ -33,7 +45,8 @@ export function InclusaoTipo() {
         próprios.
       </p>
       <FormularioTipo
-        inicial={{ nome: '', cor: PALETA[5]!, descricao: '' }}
+        inicial={{ nome: '', cor: coresLivres(coresUsadas)[0] ?? '', descricao: '' }}
+        coresUsadas={coresUsadas}
         rotuloSalvar="Criar tipo"
         salvando={incluir.isPending}
         aoSalvar={(dados) => incluir.mutate(dados)}

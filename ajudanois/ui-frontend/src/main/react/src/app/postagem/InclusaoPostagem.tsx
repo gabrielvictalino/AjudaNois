@@ -71,16 +71,12 @@ export function InclusaoPostagem() {
           aulaHorario: '',
           aulaLink: '',
           unidade: '',
-          alcance: 'sala',
-          destinatarios: [],
-          urgente: false,
           fixado: false,
           arquivo: null,
           removerAnexo: false,
         }}
         tipos={tipos}
         tipoFixo={false}
-        alunos={sala.alunos}
         anexoAtual={null}
         mostrarFixar
         rotuloSalvar="Publicar"

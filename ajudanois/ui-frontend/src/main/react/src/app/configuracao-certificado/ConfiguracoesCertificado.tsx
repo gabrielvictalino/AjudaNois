@@ -34,7 +34,7 @@ export function ConfiguracoesCertificado() {
     <div>
       <h1 className="h3 mb-1">Configurações de certificado</h1>
       <p className="text-secondary mb-4">
-        A assinatura e as horas complementares que os certificados recebem ao serem aprovados.
+        A assinatura dos certificados e as horas complementares de cada monitoria.
       </p>
       <Row className="g-4">
         <Col lg={6}>
@@ -107,7 +107,8 @@ export function ConfiguracoesCertificado() {
                   </p>
                   <p className="text-secondary">
                     Para as primeiras {horas.agregado.monitoriasComHoras} monitorias de cada aluno;
-                    as seguintes saem sem horas complementares.
+                    as seguintes saem sem horas complementares. Valem as horas do dia em que o aluno
+                    se inscreveu no processo seletivo.
                   </p>
                   {horas.autorizacoes.alterar && horas.agregado.identificador && (
                     <Link

@@ -42,6 +42,8 @@ BoundedContext sala implements sala {
     				// Guarda o tipo como excluído, para reservar o nome (RN006).
     				void excluir(@TipoPostagemIdentificador identificador);
     				boolean existePorNome(String nomeNormalizado, @TipoPostagemIdentificador identificadorIgnorado);
+    				// RN003: a cor do tipo excluído fica livre.
+    				boolean existePorCor(String cor, @TipoPostagemIdentificador identificadorIgnorado);
     				boolean existePorSistema(@TipoPostagemSistema sistema);
     				long contarPostagens(@TipoPostagemIdentificador identificador);
     			}
@@ -97,7 +99,8 @@ BoundedContext sala implements sala {
     			-Link link nullable
     			-Anexo anexo nullable
     			-DadosAula aula nullable
-    			-DadosComunicado comunicado nullable
+    			// Só o comunicado é fixado no topo do mural (RN010).
+    			boolean fixada nullable
     			// Unidade ou assunto do material didático (RN007).
     			String unidade nullable
 
@@ -105,9 +108,6 @@ BoundedContext sala implements sala {
     			def @Postagem editada(DateTime momento);
     			def @Postagem fixar();
     			def @Postagem desafixar();
-    			def @Postagem marcarComoLido(@Email aluno, DateTime momento);
-    			def boolean visivelPara(@Email aluno);
-    			def boolean lidoPor(@Email aluno);
     			def boolean ehComunicado();
 
     			Repository PostagemRepository {
@@ -138,26 +138,11 @@ BoundedContext sala implements sala {
     			def long tamanhoEmBytes();
     		}
 
-    		// RN004.
+    		// A data e o horário não podem estar no passado (RN004).
     		ValueObject DadosAula {
     			Date data
     			String horarioInicio
     			-Link linkExterno
-    		}
-
-    		// Sem destinatários escolhidos, o comunicado é para a sala toda (RN006).
-    		ValueObject DadosComunicado {
-    			-Collection<Email> destinatarios
-    			boolean urgente
-    			boolean fixado
-    			-Collection<LeituraComunicado> leituras
-
-    			def boolean paraSalaToda();
-    		}
-
-    		ValueObject LeituraComunicado {
-    			-Email leitor
-    			DateTime lidaEm
     		}
 
     		// A comunicação pode criar a conversa de comentários da postagem (F07).
@@ -183,9 +168,8 @@ BoundedContext sala implements sala {
     			void excluir(@PostagemIdentificador identificador);
     			void fixar(@PostagemIdentificador identificador);
     			void desafixar(@PostagemIdentificador identificador);
-    			void marcarComoLido(@PostagemIdentificador identificador);
-    			// Quem vê o mural (RN013); responde se vê também os comunicados de outros alunos.
-    			boolean validarLeituraMural(@SalaIdentificador sala);
+    			// Quem vê o mural (RN013).
+    			void validarLeituraMural(@SalaIdentificador sala);
     		}
     	}
 

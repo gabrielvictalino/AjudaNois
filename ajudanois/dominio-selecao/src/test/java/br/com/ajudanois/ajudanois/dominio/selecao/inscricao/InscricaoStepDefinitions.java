@@ -79,6 +79,7 @@ public final class InscricaoStepDefinitions {
 	private final IMateriaRepositorio materiaRepositorio = mock(IMateriaRepositorio.class);
 	private final IHistoricoAcademicoRepositorio historicoRepositorio = mock(IHistoricoAcademicoRepositorio.class);
 
+	private int horasVigentes = 10;
 	private int proximoProcesso = 1;
 	private int proximaInscricao = 1;
 	private LocalDate hoje = LocalDate.now();
@@ -150,7 +151,7 @@ public final class InscricaoStepDefinitions {
 
 	private InscricaoServico servico() {
 		return new InscricaoServico(segurancaServico, repositorio, processoRepositorio, materiaRepositorio,
-				historicoRepositorio, relogio());
+				historicoRepositorio, () -> Optional.of(horasVigentes), relogio());
 	}
 
 	private ProcessoSeletivoServico processoServico() {
@@ -168,7 +169,8 @@ public final class InscricaoStepDefinitions {
 	private static Inscricao comIdentificador(Inscricao inscricao, String identificador) {
 		return new Inscricao(Optional.of(new InscricaoIdentificador(identificador)), inscricao.getProcesso(),
 				inscricao.getAluno(), inscricao.getVersaoFormulario(), inscricao.getRespostas(),
-				inscricao.getInscritaEm(), inscricao.getSituacao(), inscricao.getSalasAlocadas());
+				inscricao.getInscritaEm(), inscricao.getSituacao(), inscricao.getSalasAlocadas(),
+				inscricao.getHorasMonitoria());
 	}
 
 	private ProcessoSeletivo processo(String titulo) {
@@ -376,6 +378,16 @@ public final class InscricaoStepDefinitions {
 	@Entao("a inscrição de {string} no processo {string} tem a resposta {string} na pergunta {int}")
 	public void a_inscricao_tem_a_resposta(String aluno, String titulo, String resposta, int pergunta) {
 		assertTrue(inscricao(aluno, titulo).getRespostas().contains(new RespostaFormulario(pergunta, List.of(resposta))));
+	}
+
+	@Quando("a coordenação passa a dar {int} horas por monitoria")
+	public void a_coordenacao_passa_a_dar_horas(int horas) {
+		horasVigentes = horas;
+	}
+
+	@Entao("a inscrição de {string} no processo {string} guarda {int} horas por monitoria")
+	public void a_inscricao_guarda_horas(String aluno, String titulo, int horas) {
+		assertEquals(Optional.of(horas), inscricao(aluno, titulo).getHorasMonitoria());
 	}
 
 	@Entao("o processo {string} tem uma única inscrição de {string}")

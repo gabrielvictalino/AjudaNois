@@ -136,7 +136,7 @@ export function Avaliacao() {
           <Col xs={12}>
             <Card className="shadow-sm">
               <Card.Header className="bg-white fw-semibold">
-                Avaliação ({candidato.aprovados}/{candidato.vagas} vagas preenchidas)
+                Avaliação ({candidato.vagasPreenchidas}/{candidato.vagas} vagas preenchidas)
               </Card.Header>
               <Card.Body>
                 <Form
@@ -147,6 +147,9 @@ export function Avaliacao() {
                 >
                   <fieldset className="mb-3">
                     <legend className="form-label fs-6">Salas em que vai ser monitor</legend>
+                    <Form.Text className="d-block mb-2">
+                      Cada sala marcada ocupa uma vaga.
+                    </Form.Text>
                     {candidato.salas.map((sala) => (
                       <Form.Check
                         key={sala.identificador}

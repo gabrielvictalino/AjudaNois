@@ -299,7 +299,7 @@ public final class ProcessoSeletivoStepDefinitions {
 				new Inscricao(Optional.of(identificador), processo.getIdentificador().orElseThrow(), new Email(aluno),
 						processo.getFormulario().getVersao(), List.of(new RespostaFormulario(1, List.of("Gosto de ensinar"))),
 						LocalDateTime.of(processo.getInscricoes().getInicio(), java.time.LocalTime.NOON),
-						SituacaoInscricao.INSCRITA, List.of()));
+						SituacaoInscricao.INSCRITA, List.of(), Optional.of(10)));
 	}
 
 	@Dado("que {string} cancelou a inscrição no processo {string}")
@@ -307,7 +307,8 @@ public final class ProcessoSeletivoStepDefinitions {
 		var atual = inscricao(aluno, titulo);
 		inscricoes.put(atual.getIdentificador().orElseThrow().toString(),
 				new Inscricao(atual.getIdentificador(), atual.getProcesso(), atual.getAluno(), atual.getVersaoFormulario(),
-						atual.getRespostas(), atual.getInscritaEm(), SituacaoInscricao.CANCELADA, List.of()));
+						atual.getRespostas(), atual.getInscritaEm(), SituacaoInscricao.CANCELADA, List.of(),
+						atual.getHorasMonitoria()));
 	}
 
 	@Quando("eu aprovo {string} no processo {string} para as salas {string}")

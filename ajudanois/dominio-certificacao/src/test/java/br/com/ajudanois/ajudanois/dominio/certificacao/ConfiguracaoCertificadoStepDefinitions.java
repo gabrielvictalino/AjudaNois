@@ -63,8 +63,7 @@ public final class ConfiguracaoCertificadoStepDefinitions {
 		when(assinaturaRepositorio.buscarPorIdentificador(any())).thenAnswer(chamada -> assinatura.orElseThrow());
 		when(assinaturaRepositorio.incluir(any())).thenAnswer(chamada -> {
 			Assinatura nova = chamada.getArgument(0);
-			assinatura = Optional.of(new Assinatura(Optional.of(ASSINATURA), nova.getNome(), nova.getCargo(),
-					nova.getImagem()));
+			assinatura = Optional.of(new Assinatura(Optional.of(ASSINATURA), nova.getNome(), nova.getImagem()));
 			return assinatura.get();
 		});
 		doAnswer(chamada -> {
@@ -117,9 +116,9 @@ public final class ConfiguracaoCertificadoStepDefinitions {
 		when(segurancaServico.possuiAutorizacao(anyString())).thenAnswer(chamada -> papel.equals(chamada.getArgument(0)));
 	}
 
-	@Dado("que a assinatura de {string}, {string} está cadastrada com imagem")
-	public void assinaturaCadastrada(String nome, String cargo) {
-		assinatura = Optional.of(new Assinatura(Optional.of(ASSINATURA), nome, cargo,
+	@Dado("que a assinatura de {string} está cadastrada com imagem")
+	public void assinaturaCadastrada(String nome) {
+		assinatura = Optional.of(new Assinatura(Optional.of(ASSINATURA), nome,
 				Optional.of(new ImagemAssinatura(ImagemAssinatura.PNG, arquivo("PNG", 10)))));
 	}
 
@@ -133,15 +132,15 @@ public final class ConfiguracaoCertificadoStepDefinitions {
 		executar(() -> configuracaoServico.alterar(new ConfiguracaoHoras(Optional.of(CONFIGURACAO), horas, monitorias)));
 	}
 
-	@Quando("eu cadastro a assinatura de {string}, {string}, com uma imagem {word} de {int} KB")
-	public void cadastrarComImagem(String nome, String cargo, String tipo, int kb) {
-		executar(() -> assinaturaServico.incluir(new Assinatura(Optional.empty(), nome, cargo,
+	@Quando("eu cadastro a assinatura de {string} com uma imagem {word} de {int} KB")
+	public void cadastrarComImagem(String nome, String tipo, int kb) {
+		executar(() -> assinaturaServico.incluir(new Assinatura(Optional.empty(), nome,
 				Optional.of(new ImagemAssinatura(mime(tipo), arquivo(tipo, kb))))));
 	}
 
-	@Quando("eu cadastro a assinatura de {string}, {string}, sem imagem")
-	public void cadastrarSemImagem(String nome, String cargo) {
-		executar(() -> assinaturaServico.incluir(new Assinatura(Optional.empty(), nome, cargo, Optional.empty())));
+	@Quando("eu cadastro a assinatura de {string} sem imagem")
+	public void cadastrarSemImagem(String nome) {
+		executar(() -> assinaturaServico.incluir(new Assinatura(Optional.empty(), nome, Optional.empty())));
 	}
 
 	@Quando("eu removo a imagem da assinatura")
@@ -182,6 +181,13 @@ public final class ConfiguracaoCertificadoStepDefinitions {
 		var atual = assinaturaServico.atual().orElseThrow();
 		assertEquals(nome, atual.getNome());
 		assertTrue(atual.getImagem().isPresent());
+	}
+
+	@Entao("o cargo da assinatura atual é {string}")
+	public void cargo(String cargo) {
+		var atual = assinaturaServico.atual().orElseThrow();
+		assertEquals(cargo, atual.getCargo());
+		assertEquals(cargo, atual.copiar().cargo());
 	}
 
 	@Entao("a assinatura atual é de {string} sem imagem")

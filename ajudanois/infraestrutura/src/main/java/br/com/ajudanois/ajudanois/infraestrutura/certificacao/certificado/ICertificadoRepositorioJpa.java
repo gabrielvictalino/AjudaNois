@@ -44,16 +44,19 @@ public interface ICertificadoRepositorioJpa extends JpaRepository<CertificadoJpa
 			""")
 	long somarHoras(String monitor, SituacaoCertificado disponivel);
 
-	/** RN006: aluno, matéria e sala de cada alocação de aprovados em processos não cancelados do semestre (F02). */
+	/**
+	 * RN006: aluno, matéria, sala e horas na inscrição (RN004) de cada alocação de aprovados em processos
+	 * não cancelados do semestre (F02), da inscrição mais antiga para a mais nova.
+	 */
 	@Query("""
-			select i.aluno, p.materia, s
+			select i.aluno, p.materia, s, i.horasMonitoria
 			  from InscricaoJpa i
 			  join i.salasAlocadas s, ProcessoSeletivoJpa p
 			 where p.identificador = i.processo
 			   and p.semestre = :semestre
 			   and p.cancelado = false
 			   and i.situacao = :aprovada
-			 order by i.aluno, p.materia, p.identificador
+			 order by i.aluno, p.materia, i.inscritaEm, p.identificador
 			""")
 	List<Object[]> alocacoesDoSemestre(String semestre, SituacaoInscricao aprovada);
 

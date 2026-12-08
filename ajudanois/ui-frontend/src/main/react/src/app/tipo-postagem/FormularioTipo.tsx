@@ -2,7 +2,7 @@ import { Button, Card, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { CAMINHO_TIPOS } from './Voltar';
-import { PALETA } from './api';
+import { coresLivres } from './api';
 import { Etiqueta } from './Etiqueta';
 
 export interface DadosTipo {
@@ -13,6 +13,8 @@ export interface DadosTipo {
 
 interface Props {
   inicial: DadosTipo;
+  /** Cores dos outros tipos, que não podem se repetir (RN003). */
+  coresUsadas: string[];
   rotuloSalvar: string;
   salvando: boolean;
   aoSalvar: (dados: DadosTipo) => void;
@@ -21,7 +23,7 @@ interface Props {
 const COR_VALIDA = /^#[0-9a-fA-F]{6}$/;
 
 /** Formulário de nome, cor (paleta ou seletor livre, RN003) e descrição, com a prévia da etiqueta. */
-export function FormularioTipo({ inicial, rotuloSalvar, salvando, aoSalvar }: Props) {
+export function FormularioTipo({ inicial, coresUsadas, rotuloSalvar, salvando, aoSalvar }: Props) {
   const {
     register,
     handleSubmit,
@@ -52,7 +54,7 @@ export function FormularioTipo({ inicial, rotuloSalvar, salvando, aoSalvar }: Pr
           <Form.Group className="mb-3" controlId="tipo-cor">
             <Form.Label>Cor</Form.Label>
             <div className="d-flex flex-wrap gap-2 mb-2">
-              {PALETA.map((opcao) => (
+              {coresLivres(coresUsadas).map((opcao) => (
                 <Button
                   key={opcao}
                   type="button"
@@ -77,15 +79,19 @@ export function FormularioTipo({ inicial, rotuloSalvar, salvando, aoSalvar }: Pr
                 style={{ width: '4rem' }}
               />
               <Form.Control
+                aria-label="Código da cor"
                 isInvalid={Boolean(errors.cor)}
                 style={{ maxWidth: '10rem' }}
                 {...register('cor', {
                   required: 'Escolha uma cor.',
                   pattern: { value: COR_VALIDA, message: 'Use o formato #RRGGBB.' },
+                  validate: (valor) =>
+                    !coresUsadas.includes(valor.toUpperCase()) || 'Outro tipo já usa esta cor.',
                 })}
               />
               <Form.Control.Feedback type="invalid">{errors.cor?.message}</Form.Control.Feedback>
             </div>
+            <Form.Text>Não pode repetir a cor de outro tipo.</Form.Text>
           </Form.Group>
 
           <Form.Group className="mb-3" controlId="tipo-descricao">

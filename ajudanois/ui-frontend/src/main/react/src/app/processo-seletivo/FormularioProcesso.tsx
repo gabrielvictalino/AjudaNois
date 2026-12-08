@@ -54,6 +54,19 @@ export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Pr
   const materiaEscolhida = watch('materia');
   const salas = materias.find((materia) => materia.identificador === materiaEscolhida)?.salas ?? [];
 
+  // RN002: os lugares livres nas salas marcadas, mais as vagas já preenchidas, limitam as vagas.
+  const salasMarcadas = [watch('salas')].flat().filter(Boolean);
+  const salasConhecidas = new Map(
+    [...(materiaEscolhida === inicial?.materia ? inicial.salas : []), ...salas].map((sala) => [
+      sala.identificador,
+      sala,
+    ]),
+  );
+  const limiteVagas = salasMarcadas.reduce((total, id) => {
+    const sala = salasConhecidas.get(id);
+    return total + (sala?.ativa ? Math.max(0, sala.maximoMonitores - sala.monitores) : 0);
+  }, inicial?.vagasPreenchidas ?? 0);
+
   const enviar = handleSubmit((campos) =>
     aoSalvar({
       titulo: campos.titulo.trim(),
@@ -162,6 +175,10 @@ export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Pr
                   {...register('vagas', {
                     required: 'Informe as vagas',
                     min: { value: 1, message: 'Pelo menos 1' },
+                    validate: (vagas) =>
+                      salasMarcadas.length === 0 ||
+                      Number(vagas) <= limiteVagas ||
+                      `No máximo ${limiteVagas}, pelos lugares livres nas salas`,
                   })}
                 />
                 <Form.Control.Feedback type="invalid">{erros.vagas?.message}</Form.Control.Feedback>
@@ -197,6 +214,11 @@ export function FormularioProcesso({ materias, inicial, salvando, aoSalvar }: Pr
                 {...register('salas')}
               />
             ))}
+            {salasMarcadas.length > 0 && (
+              <p className="text-secondary small mb-0">
+                Máximo de vagas com as salas marcadas: {limiteVagas}
+              </p>
+            )}
           </fieldset>
           <Form.Group className="mb-4" controlId="descricao">
             <Form.Label>Descrição</Form.Label>

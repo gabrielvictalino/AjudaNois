@@ -10,10 +10,10 @@ export function consultaDaPagina() {
 
 interface Props {
   /** Professor e coordenação veem a coluna do monitor. */
-  avaliador: boolean;
+  comMonitor: boolean;
 }
 
-export function PainelCertificados({ avaliador }: Props) {
+export function PainelCertificados({ comMonitor }: Props) {
   const { data: certificados } = useSuspenseQuery(consultaDaPagina());
 
   return (
@@ -23,7 +23,7 @@ export function PainelCertificados({ avaliador }: Props) {
           <p className="text-secondary mb-0">Nenhum certificado encontrado.</p>
         </Card.Body>
       ) : (
-        <TabelaCertificados certificados={certificados} comMonitor={avaliador} />
+        <TabelaCertificados certificados={certificados} comMonitor={comMonitor} />
       )}
     </Card>
   );

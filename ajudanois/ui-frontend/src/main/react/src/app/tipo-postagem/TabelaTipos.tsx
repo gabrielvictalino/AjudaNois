@@ -47,12 +47,14 @@ export function TabelaTipos({ tipos }: Props) {
             </td>
             <td>
               <div className="d-flex justify-content-end flex-wrap gap-2">
-                <Link
-                  to={`/sala/tipo-postagem/${tipo.identificador}/alteracao`}
-                  className="btn btn-sm btn-outline-primary"
-                >
-                  Editar
-                </Link>
+                {!tipo.doSistema && (
+                  <Link
+                    to={`/sala/tipo-postagem/${tipo.identificador}/alteracao`}
+                    className="btn btn-sm btn-outline-primary"
+                  >
+                    Editar
+                  </Link>
+                )}
                 {!tipo.doSistema && (
                   <Button
                     size="sm"

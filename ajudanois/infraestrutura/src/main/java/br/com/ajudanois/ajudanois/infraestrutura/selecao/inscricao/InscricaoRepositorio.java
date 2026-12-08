@@ -51,7 +51,8 @@ public class InscricaoRepositorio extends AgregadoRepositorioAbstrato<InscricaoI
 		return new InscricaoJpa(agregado.getIdentificador().map(this::paraIdentificadorJpa).orElse(null),
 				converter(agregado.getProcesso()).orElseThrow(), agregado.getAluno().toString(),
 				agregado.getVersaoFormulario(), agregado.getInscritaEm(), agregado.getSituacao(), respostas,
-				agregado.getSalasAlocadas().stream().map(sala -> converter(sala).orElseThrow()).toList());
+				agregado.getSalasAlocadas().stream().map(sala -> converter(sala).orElseThrow()).toList(),
+				agregado.getHorasMonitoria().orElse(null));
 	}
 
 	@Override
@@ -67,7 +68,8 @@ public class InscricaoRepositorio extends AgregadoRepositorioAbstrato<InscricaoI
 				Optional.of(new InscricaoIdentificador(Objects.requireNonNull(jpa.getIdentificador()).toString())),
 				new ProcessoSeletivoIdentificador(jpa.getProcesso().toString()), new Email(jpa.getAluno()),
 				jpa.getVersaoFormulario(), respostas, jpa.getInscritaEm(), jpa.getSituacao(),
-				jpa.getSalasAlocadas().stream().map(sala -> new SalaIdentificador(sala.toString())).toList());
+				jpa.getSalasAlocadas().stream().map(sala -> new SalaIdentificador(sala.toString())).toList(),
+				Optional.ofNullable(jpa.getHorasMonitoria()));
 	}
 
 	@Override

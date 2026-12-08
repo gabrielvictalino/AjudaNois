@@ -49,13 +49,7 @@ public final class ConversaStepDefinitions {
 
 	@Dado("a sala {int} tem a postagem {string}")
 	public void postagem(int numero, String postagem) {
-		mundo.postagens.put(new PostagemReferencia(postagem), new PostagemDoMural(mundo.sala(numero), Set.of()));
-	}
-
-	@Dado("a sala {int} tem o comunicado {string} para os alunos {string}")
-	public void comunicado(int numero, String postagem, String alunos) {
-		mundo.postagens.put(new PostagemReferencia(postagem),
-				new PostagemDoMural(mundo.sala(numero), MundoComunicacao.emails(alunos)));
+		mundo.postagens.put(new PostagemReferencia(postagem), new PostagemDoMural(mundo.sala(numero)));
 	}
 
 	@Dado("que {string} usa o sistema com o papel {string}")

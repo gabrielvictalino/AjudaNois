@@ -118,6 +118,6 @@ Junto com os usuários iniciais, o backend cria dados de teste para cada funcion
 | Atividade "Lista 1: variáveis e condicionais", com prazo de 7 dias | F05 |
 | Chamada "Monitoria de hoje", aberta pelo monitor | F11 |
 | Avaliação do monitor postada pelo professor | F13 |
-| Certificado do monitor aguardando aval | F08 (entre como coordenador ou professor) |
+| Certificado do monitor aguardando aval | F08 (entre como coordenador para dar o aval) |
 
 Os dados de teste são criados só uma vez, com o banco vazio. Para começar do zero, pare o backend e apague a pasta `~/ajudanois-dados`. Para subir sem eles, defina `AJUDANOIS_DADOS_TESTE=false` no `.env`.

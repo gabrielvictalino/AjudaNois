@@ -62,14 +62,14 @@ public final class CertificadoServico
 		return new Email(getSegurancaServico().getUsuario());
 	}
 
-	/** RN007: o professor dá o aval nos certificados das matérias que leciona (F10). */
+	/** RN016: o professor acompanha os certificados das matérias que leciona (F10). */
 	private boolean lecionaMateria(MateriaIdentificador materia, Email professor) {
 		return materiaRepositorio.existePorIdentificador(materia)
 				&& materiaRepositorio.buscarPorIdentificador(materia).lecionadaPor(professor);
 	}
 
-	/** RN007 e RN016: a coordenação avalia todos; o professor, os das matérias que leciona. */
-	public boolean avaliador(Certificado certificado) {
+	/** RN016: a coordenação acompanha todos; o professor, os das matérias que leciona, sem dar o aval (RN007). */
+	private boolean acompanha(Certificado certificado) {
 		Objects.requireNonNull(certificado);
 		return possui(Autorizacao.COORDENADOR)
 				|| (possui(Autorizacao.PROFESSOR) && lecionaMateria(certificado.getMateria(), usuario()));
@@ -84,24 +84,24 @@ public final class CertificadoServico
 				.map(repositorio::buscarPorIdentificador);
 		if (certificado.isEmpty()) {
 			// Sem certificado, vale o papel: o aluno só vê a página se é ou foi monitor (RN013); o
-			// professor e a coordenação dão o aval e veem o histórico (RN007 e RN016).
+			// professor e a coordenação veem o histórico (RN016), e só a coordenação dá o aval (RN007).
 			var eu = usuario();
-			var avaliador = coordenador || possui(Autorizacao.PROFESSOR);
-			var buscar = avaliador || (possui(Autorizacao.ALUNO)
+			var acompanha = coordenador || possui(Autorizacao.PROFESSOR);
+			var buscar = acompanha || (possui(Autorizacao.ALUNO)
 					&& (repositorio.existePorMonitor(eu) || monitorias.ehMonitor(eu)));
-			return new CertificadoAutorizacoes(buscar, coordenador, avaliador, avaliador, false, false, false, false,
-					avaliador);
+			return new CertificadoAutorizacoes(buscar, coordenador, coordenador, coordenador, false, false, false, false,
+					acompanha);
 		}
 
 		var atual = certificado.get();
-		var avaliador = avaliador(atual);
+		var acompanha = acompanha(atual);
 		var dono = possui(Autorizacao.ALUNO) && atual.ehDe(usuario());
 		var situacao = atual.getSituacao();
 		var aguarda = situacao == SituacaoCertificado.AGUARDANDO_AVAL;
 		var disponivel = situacao == SituacaoCertificado.DISPONIVEL;
-		return new CertificadoAutorizacoes(avaliador || dono, coordenador, avaliador && aguarda,
-				avaliador && aguarda, avaliador && situacao == SituacaoCertificado.RECUSADO,
-				coordenador && disponivel, coordenador && disponivel, (avaliador || dono) && disponivel, avaliador);
+		return new CertificadoAutorizacoes(acompanha || dono, coordenador, coordenador && aguarda,
+				coordenador && aguarda, coordenador && situacao == SituacaoCertificado.RECUSADO,
+				coordenador && disponivel, coordenador && disponivel, (acompanha || dono) && disponivel, acompanha);
 	}
 
 	/** O último dia do semestre: 31 de julho ou 31 de dezembro (RN006). */
@@ -175,7 +175,8 @@ public final class CertificadoServico
 		var certificado = buscarAutorizado(identificador, CertificadoAutorizacoes::getBuscar);
 		var configuracao = configuracao();
 		var usadas = repositorio.contarComHoras(certificado.getMonitor());
-		return new PreviaAval(configuracao.horasPara(usadas), usadas, configuracao.getMonitoriasComHoras());
+		return new PreviaAval(configuracao.horasPara(usadas, certificado.getHorasNaInscricao()), usadas,
+				configuracao.getMonitoriasComHoras());
 	}
 
 	/** RN004, RN005, RN008 e RN017. */
@@ -183,7 +184,8 @@ public final class CertificadoServico
 		Objects.requireNonNull(observacao);
 		var certificado = buscarAutorizado(identificador, CertificadoAutorizacoes::getAprovar);
 		var copia = copiaAssinatura();
-		var horas = configuracao().horasPara(repositorio.contarComHoras(certificado.getMonitor()));
+		var horas = configuracao().horasPara(repositorio.contarComHoras(certificado.getMonitor()),
+				certificado.getHorasNaInscricao());
 		var agora = LocalDateTime.now();
 		var aprovado = certificado.aprovar(proximoCodigo(agora.toLocalDate()), horas, copia, usuario(), observacao,
 				agora);
@@ -213,12 +215,11 @@ public final class CertificadoServico
 	public CertificadoIdentificador reemitir(CertificadoIdentificador identificador) {
 		var certificado = buscarAutorizado(identificador, CertificadoAutorizacoes::getReemitir);
 		var copia = copiaAssinatura();
-		var horasAtuais = configuracao().getHorasPorMonitoria();
 		var agora = LocalDateTime.now();
 		var eu = usuario();
 		repositorio.alterar(certificado.substituir(eu, agora));
-		var nova = repositorio.incluir(
-				certificado.reemitida(proximoCodigo(agora.toLocalDate()), horasAtuais, copia, eu, agora));
+		var nova = repositorio
+				.incluir(certificado.reemitida(proximoCodigo(agora.toLocalDate()), copia, eu, agora));
 		var novoIdentificador = nova.getIdentificador().orElseThrow();
 		publicador.publicar(new CertificadoReemitido(novoIdentificador, nova.getMonitor(), nomeMateria(nova),
 				nova.getSemestre().toString(), nova.getCodigo().orElseThrow().toString()));

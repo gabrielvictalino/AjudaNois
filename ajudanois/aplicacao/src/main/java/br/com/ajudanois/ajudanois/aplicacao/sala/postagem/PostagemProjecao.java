@@ -16,8 +16,7 @@ import dev.sauloaraujo.d5.framework.aplicacao.IProjecao;
 
 /**
  * Postagem como aparece no mural (RN013): a etiqueta com o nome e a cor atuais do tipo, ou os
- * últimos, se o tipo foi excluído (F01, RN006 e RN008), os dados do tipo e, no comunicado, as
- * leituras e se quem está logado já leu. O conteúdo do anexo não vem: é baixado à parte.
+ * últimos, se o tipo foi excluído (F01, RN006 e RN008), e os dados do tipo. O conteúdo do anexo não vem: é baixado à parte.
  */
 public final class PostagemProjecao implements IProjecao<Postagem> {
 	private final PostagemIdentificador identificador;
@@ -40,19 +39,14 @@ public final class PostagemProjecao implements IProjecao<Postagem> {
 	private final Optional<LocalTime> aulaHorario;
 	private final Optional<String> aulaLink;
 	private final Optional<String> unidade;
-	private final boolean urgente;
 	private final boolean fixado;
-	private final int destinatarios;
-	private final int leituras;
-	private final boolean lidoPorMim;
 
 	public PostagemProjecao(PostagemIdentificador identificador, String sala, String tipo, String tipoNome,
 			Cor tipoCor, boolean tipoExcluido, TipoPostagemSistema modelo, String autor, String autorNome,
 			String titulo, LocalDateTime publicadaEm, Optional<LocalDateTime> editadaEm, Optional<String> texto,
 			Optional<String> link, Optional<String> anexoNome, Optional<Long> anexoTamanho,
 			Optional<LocalDate> aulaData, Optional<LocalTime> aulaHorario, Optional<String> aulaLink,
-			Optional<String> unidade, boolean urgente, boolean fixado, int destinatarios, int leituras,
-			boolean lidoPorMim) {
+			Optional<String> unidade, boolean fixado) {
 		this.identificador = Objects.requireNonNull(identificador);
 		this.sala = Objects.requireNonNull(sala);
 		this.tipo = Objects.requireNonNull(tipo);
@@ -73,11 +67,7 @@ public final class PostagemProjecao implements IProjecao<Postagem> {
 		this.aulaHorario = Objects.requireNonNull(aulaHorario);
 		this.aulaLink = Objects.requireNonNull(aulaLink);
 		this.unidade = Objects.requireNonNull(unidade);
-		this.urgente = urgente;
 		this.fixado = fixado;
-		this.destinatarios = destinatarios;
-		this.leituras = leituras;
-		this.lidoPorMim = lidoPorMim;
 	}
 
 	/** Construtor da consulta JPQL, com os tipos das colunas. */
@@ -86,14 +76,13 @@ public final class PostagemProjecao implements IProjecao<Postagem> {
 			LocalDateTime publicadaEm, @Nullable LocalDateTime editadaEm, @Nullable String texto,
 			@Nullable String link, @Nullable String anexoNome, @Nullable Long anexoTamanho,
 			@Nullable LocalDate aulaData, @Nullable LocalTime aulaHorario, @Nullable String aulaLink,
-			@Nullable String unidade, Boolean urgente, Boolean fixado, Integer destinatarios, Integer leituras,
-			Boolean lidoPorMim) {
+			@Nullable String unidade, Boolean fixado) {
 		this(new PostagemIdentificador(identificador.toString()), sala.toString(), tipo.toString(), tipoNome,
 				new Cor(tipoCor), tipoExcluido, modelo, autor, autorNome == null ? autor : autorNome, titulo,
 				publicadaEm, Optional.ofNullable(editadaEm), Optional.ofNullable(texto), Optional.ofNullable(link),
 				Optional.ofNullable(anexoNome), Optional.ofNullable(anexoTamanho), Optional.ofNullable(aulaData),
 				Optional.ofNullable(aulaHorario), Optional.ofNullable(aulaLink), Optional.ofNullable(unidade),
-				urgente, fixado, destinatarios, leituras, lidoPorMim);
+				fixado);
 	}
 
 	public PostagemIdentificador getIdentificador() {
@@ -181,24 +170,7 @@ public final class PostagemProjecao implements IProjecao<Postagem> {
 		return unidade;
 	}
 
-	public boolean isUrgente() {
-		return urgente;
-	}
-
 	public boolean isFixado() {
 		return fixado;
-	}
-
-	/** Quantos alunos foram escolhidos; zero quando o comunicado é para a sala toda. */
-	public int getDestinatarios() {
-		return destinatarios;
-	}
-
-	public int getLeituras() {
-		return leituras;
-	}
-
-	public boolean isLidoPorMim() {
-		return lidoPorMim;
 	}
 }

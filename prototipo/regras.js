@@ -21,7 +21,7 @@ const REGRAS = {
     "cod": "RN003",
     "tit": "Cor",
     "linhas": [
-     "A cor é obrigatória e pode ser escolhida numa paleta ou num seletor livre. Ela é guardada em hexadecimal, no formato #RRGGBB. Tipos diferentes podem ter a mesma cor."
+     "A cor é obrigatória e pode ser escolhida numa paleta ou num seletor livre. Ela é guardada em hexadecimal, no formato #RRGGBB. Dois tipos não podem ter a mesma cor: a cor de um tipo desativado continua ocupada, e a de um tipo excluído fica livre."
     ]
    },
    {
@@ -35,7 +35,7 @@ const REGRAS = {
     "cod": "RN005",
     "tit": "Tipos do sistema",
     "linhas": [
-     "Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação e Extra já vêm cadastrados, cada um com uma cor padrão. O coordenador pode alterar o nome exibido e a cor desses tipos, mas não pode desativá-los nem excluí-los."
+     "Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação e Extra já vêm cadastrados, cada um com uma cor padrão. Esses tipos são fixos: ninguém pode alterá-los, desativá-los nem excluí-los."
     ]
    },
    {
@@ -56,7 +56,7 @@ const REGRAS = {
     "cod": "RN008",
     "tit": "Alteração reflete nas postagens",
     "linhas": [
-     "Alterar o nome ou a cor de um tipo muda a aparência de todas as postagens daquele tipo, inclusive as antigas. Postagens de tipos excluídos não são afetadas, porque mantêm o nome e a cor do momento da exclusão."
+     "Alterar o nome ou a cor de um tipo personalizado muda a aparência de todas as postagens daquele tipo, inclusive as antigas. Postagens de tipos excluídos não são afetadas, porque mantêm o nome e a cor do momento da exclusão."
     ]
    },
    {
@@ -82,7 +82,7 @@ const REGRAS = {
     "cod": "RN002",
     "tit": "Datas e vagas",
     "linhas": [
-     "As inscrições não podem começar antes de hoje. Na alteração, isso só vale para uma nova data de início: a que já estava pode ter ficado para trás. A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas é um número inteiro maior que zero. A nota mínima, quando informada, fica entre 0 e 10."
+     "As inscrições não podem começar antes de hoje. Na alteração, isso só vale para uma nova data de início: a que já estava pode ter ficado para trás. A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas é um número inteiro maior que zero e não limita os inscritos. Cada vaga é um lugar de monitor em uma sala: um monitor aprovado em duas salas ocupa duas vagas. As vagas não podem passar dos lugares livres para monitores nas salas escolhidas, somados às vagas já preenchidas no processo. A nota mínima, quando informada, fica entre 0 e 10."
     ]
    },
    {
@@ -96,7 +96,7 @@ const REGRAS = {
     "cod": "RN004",
     "tit": "Alteração",
     "linhas": [
-     "Enquanto não houver inscritos, todos os campos podem ser alterados. Com inscritos, a matéria não pode mais mudar, e as vagas não podem ficar abaixo da quantidade de aprovados. Um processo finalizado ou cancelado não pode mais ser alterado."
+     "Enquanto não houver inscritos, todos os campos podem ser alterados. Com inscritos, a matéria não pode mais mudar, e as vagas não podem ficar abaixo das que já foram preenchidas. Um processo finalizado ou cancelado não pode mais ser alterado."
     ]
    },
    {
@@ -138,7 +138,7 @@ const REGRAS = {
     "cod": "RN010",
     "tit": "Avaliação dos candidatos",
     "linhas": [
-     "O professor só aprova ou reprova candidatos quando o processo está \"Em avaliação\", e cada candidato é avaliado uma única vez. Ao avaliar, ele vê as respostas do formulário, os arquivos enviados e o histórico do candidato. Somente quem gerencia o processo vê esses dados. O número de aprovados não pode passar do número de vagas."
+     "O professor só aprova ou reprova candidatos quando o processo está \"Em avaliação\", e cada candidato é avaliado uma única vez. Ao avaliar, ele vê as respostas do formulário, os arquivos enviados e o histórico do candidato. Somente quem gerencia o processo vê esses dados. Cada sala em que o candidato é aprovado ocupa uma vaga, e as vagas preenchidas não podem passar das vagas do processo."
     ]
    },
    {
@@ -554,7 +554,7 @@ const REGRAS = {
     "cod": "RN004",
     "tit": "Aula",
     "linhas": [
-     "A aula exige data, horário de início e um link externo válido (http ou https). A aula acontece fora do sistema: só o link é guardado, e o chat ou a gravação do serviço externo não são trazidos para a aplicação. A chamada ligada à aula é aberta pela F11, que guarda a aula a que pertence."
+     "A aula exige data, horário de início e um link externo (RN009). A data e o horário não podem estar no passado; na edição, isso só é conferido se a data ou o horário mudar. A aula acontece fora do sistema: só o link é guardado, e o chat ou a gravação do serviço externo não são trazidos para a aplicação. A chamada ligada à aula é aberta pela F11, que guarda a aula a que pertence."
     ]
    },
    {
@@ -568,7 +568,7 @@ const REGRAS = {
     "cod": "RN006",
     "tit": "Comunicado",
     "linhas": [
-     "O comunicado é enviado para a sala toda ou para alunos específicos da sala, escolhidos na publicação. Os destinatários escolhidos precisam ser alunos da sala. Alunos que não são destinatários não veem o comunicado; a equipe da sala (professores, monitores e coordenador) vê todos. O comunicado pode ser marcado como urgente. Os alunos destinatários marcam o comunicado como lido, uma vez, e o autor, os professores e o coordenador veem quantas leituras ele teve."
+     "O comunicado é um aviso para a sala toda: todos os participantes da sala veem. Ele pode ser fixado no topo do mural (RN010)."
     ]
    },
    {
@@ -589,7 +589,7 @@ const REGRAS = {
     "cod": "RN009",
     "tit": "Links",
     "linhas": [
-     "Todo link informado numa postagem precisa ser um endereço válido, começando com http ou https, com até 500 caracteres."
+     "Todo link informado numa postagem precisa começar com http:// ou https:// e ter até 500 caracteres."
     ]
    },
    {
@@ -603,7 +603,7 @@ const REGRAS = {
     "cod": "RN011",
     "tit": "Edição",
     "linhas": [
-     "Somente o autor edita a própria postagem. O tipo, a sala e o autor da postagem não podem ser alterados, e a edição segue as mesmas validações da publicação. Uma postagem editada mostra a data e a hora da última edição. Editar um comunicado zera as leituras, e os destinatários precisam marcá-lo como lido de novo. Fixar e desafixar não são edição: usam a ação própria (RN010). A edição de atividades segue também a RN009 da F05."
+     "Somente o autor edita a própria postagem. O tipo, a sala e o autor da postagem não podem ser alterados, e a edição segue as mesmas validações da publicação. Uma postagem editada mostra a data e a hora da última edição. Fixar e desafixar não são edição: usam a ação própria (RN010). A edição de atividades segue também a RN009 da F05."
     ]
    },
    {
@@ -657,7 +657,7 @@ const REGRAS = {
     "cod": "RN003",
     "tit": "Comentários da postagem",
     "linhas": [
-     "Toda postagem tem a sua conversa de comentários, ligada à sala e à postagem, que aparece no rodapé do cartão no mural. Só comenta e lê os comentários quem pode ver a postagem. Por exemplo, num comunicado para alunos específicos, comentam só esses alunos, os professores e os monitores da sala."
+     "Toda postagem tem a sua conversa de comentários, ligada à sala e à postagem, que aparece no rodapé do cartão no mural. Só comenta e lê os comentários quem pode ver a postagem."
     ]
    },
    {
@@ -746,7 +746,7 @@ const REGRAS = {
     "cod": "RN001",
     "tit": "Assinatura",
     "linhas": [
-     "Existe uma única assinatura no sistema, cadastrada pela coordenação, com nome, cargo e imagem opcional em PNG ou JPG de até 500 KB. A coordenação vê uma prévia de como a assinatura aparece no certificado. Sem imagem, o certificado mostra o nome escrito."
+     "Existe uma única assinatura no sistema, cadastrada pela coordenação, com nome e imagem opcional em PNG ou JPG de até 500 KB. O cargo é sempre \"Coordenador\" e não é digitado. A coordenação vê uma prévia de como a assinatura aparece no certificado. Sem imagem, o certificado mostra o nome escrito."
     ]
    },
    {
@@ -767,7 +767,7 @@ const REGRAS = {
     "cod": "RN004",
     "tit": "Horas do certificado",
     "linhas": [
-     "Ao ser aprovado, o certificado copia as horas por monitoria vigentes. Alterar a configuração depois não muda os certificados emitidos."
+     "O certificado vale as horas por monitoria que estavam na configuração quando o aluno se inscreveu no processo seletivo (F03). Alterar a configuração depois não muda as horas de quem já se inscreveu. Quem cancela e se inscreve de novo fica com as horas da nova inscrição."
     ]
    },
    {
@@ -781,14 +781,14 @@ const REGRAS = {
     "cod": "RN006",
     "tit": "Geração automática",
     "linhas": [
-     "No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado \"Aguardando aval\" para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que foi alocado. Aprovações em mais de um processo da mesma matéria e semestre viram um único certificado, com todas as salas. Para a apresentação do sistema, a coordenação pode adiantar a geração do semestre atual pelo botão \"Gerar certificados agora\"; quem já tem certificado da matéria no semestre não ganha outro."
+     "No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado \"Aguardando aval\" para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que foi alocado. Aprovações em mais de um processo da mesma matéria e semestre viram um único certificado, com todas as salas e as horas da primeira inscrição. Para a apresentação do sistema, a coordenação pode adiantar a geração do semestre atual pelo botão \"Gerar certificados agora\"; quem já tem certificado da matéria no semestre não ganha outro."
     ]
    },
    {
     "cod": "RN007",
     "tit": "Quem dá o aval",
     "linhas": [
-     "A coordenação aprova ou recusa qualquer certificado. O professor aprova ou recusa os certificados das matérias que leciona (F10). Antes de decidir, a pessoa vê quantas horas o certificado vai receber e quantas monitorias com horas o aluno já usou."
+     "Só a coordenação aprova ou recusa os certificados. O professor apenas acompanha os das matérias que leciona (F10). Antes de decidir, a coordenação vê quantas horas o certificado vai receber e quantas monitorias com horas o aluno já usou."
     ]
    },
    {
@@ -802,7 +802,7 @@ const REGRAS = {
     "cod": "RN009",
     "tit": "Recusa e reabertura",
     "linhas": [
-     "Só o certificado \"Aguardando aval\" é recusado, e a justificativa é obrigatória. O monitor vê a justificativa. O professor da matéria ou a coordenação reabre um certificado recusado, que volta para \"Aguardando aval\"."
+     "Só o certificado \"Aguardando aval\" é recusado, e a justificativa é obrigatória. O monitor vê a justificativa. Só a coordenação reabre um certificado recusado, que volta para \"Aguardando aval\"."
     ]
    },
    {
@@ -816,7 +816,7 @@ const REGRAS = {
     "cod": "RN011",
     "tit": "Reemissão",
     "linhas": [
-     "A coordenação reemite um certificado disponível. A versão atual é cancelada e uma nova versão é emitida com novo código, a assinatura atual e as horas da configuração atual. A reemissão continua na mesma vaga do limite: se a versão anterior tinha horas, a nova também tem; se não tinha, a nova também não."
+     "A coordenação reemite um certificado disponível. A versão atual é cancelada e uma nova versão é emitida com novo código e a assinatura atual. A reemissão continua na mesma vaga do limite e com as mesmas horas da versão anterior."
     ]
    },
    {

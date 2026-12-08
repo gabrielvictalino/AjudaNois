@@ -67,13 +67,14 @@ describe('F01 - Tipos de postagem', () => {
     expect(aula).toHaveStyle({ backgroundColor: '#D32F2F', color: '#FFFFFF' });
     expect(evento).toHaveStyle({ backgroundColor: '#E0A800', color: '#000000' });
 
-    // Tipo do sistema: pode editar, mas não desativar nem excluir (RN005)
+    // Tipo do sistema: não se edita, desativa nem exclui (RN005)
     const linhaAula = aula!.closest('tr')!;
-    expect(within(linhaAula).getByRole('link', { name: 'Editar' })).toBeInTheDocument();
+    expect(within(linhaAula).queryByRole('link', { name: 'Editar' })).not.toBeInTheDocument();
     expect(within(linhaAula).queryByRole('button', { name: 'Desativar' })).not.toBeInTheDocument();
     expect(within(linhaAula).queryByRole('link', { name: 'Excluir' })).not.toBeInTheDocument();
 
     const linhaEvento = evento!.closest('tr')!;
+    expect(within(linhaEvento).getByRole('link', { name: 'Editar' })).toBeInTheDocument();
     expect(within(linhaEvento).getByRole('button', { name: 'Desativar' })).toBeInTheDocument();
     expect(within(linhaEvento).getByRole('link', { name: 'Excluir' })).toHaveAttribute(
       'href',
@@ -90,6 +91,22 @@ describe('F01 - Tipos de postagem', () => {
       await screen.findByRole('heading', { name: 'Novo tipo de postagem' }),
     ).toBeInTheDocument();
     expect(roteador.state.location.pathname).toBe('/sala/tipo-postagem/inclusao');
+  });
+
+  it('não aceita a cor de outro tipo (RN003)', async () => {
+    renderizar('/sala/tipo-postagem/inclusao');
+
+    await userEvent.type(await screen.findByLabelText('Nome'), 'Palestra');
+    const cor = screen.getByLabelText('Código da cor');
+    await userEvent.clear(cor);
+    await userEvent.type(cor, '#d32f2f');
+    await userEvent.click(screen.getByRole('button', { name: 'Criar tipo' }));
+
+    expect(await screen.findByText('Outro tipo já usa esta cor.')).toBeInTheDocument();
+    expect(fetchFalso).not.toHaveBeenCalledWith(
+      '/backend/sala/tipo-postagem/incluir',
+      expect.anything(),
+    );
   });
 
   it('escolhe texto preto ou branco pelo contraste (RN004)', () => {

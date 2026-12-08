@@ -16,7 +16,8 @@ RUN mvn -B -q -pl ui-backend -am package -DskipTests
 FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=backend /app/ui-backend/target/ajudanois-ui-backend-*.jar app.jar
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
+# O servidor do Render usa o horário UTC; as datas e horas do sistema são as de Brasília.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -Duser.timezone=America/Sao_Paulo"
 EXPOSE 8080
 # Os links dos e-mails usam o endereço que o Render dá ao serviço, se AJUDANOIS_SITE não vier definida.
 CMD ["sh", "-c", "if [ -z \"$AJUDANOIS_SITE\" ] && [ -n \"$RENDER_EXTERNAL_URL\" ]; then export AJUDANOIS_SITE=\"$RENDER_EXTERNAL_URL\"; fi; exec java -Dserver.port=${PORT:-8080} -jar app.jar"]

@@ -16,8 +16,7 @@ export const caminhoInscricoes = (id: string) => `${raiz(id)}/inscricoes`;
 export const caminhoAvaliacao = (id: string, inscricao: string) =>
   `${raiz(id)}/avaliacao?inscricao=${encodeURIComponent(inscricao)}`;
 
-export type SituacaoProcesso =
-  'INSCRICOES_ABERTAS' | 'EM_AVALIACAO' | 'FINALIZADO' | 'CANCELADO';
+export type SituacaoProcesso = 'INSCRICOES_ABERTAS' | 'EM_AVALIACAO' | 'FINALIZADO' | 'CANCELADO';
 export type SituacaoInscricao = 'INSCRITA' | 'APROVADA' | 'REPROVADA' | 'CANCELADA';
 export type TipoPergunta =
   'TEXTO_CURTO' | 'TEXTO_LONGO' | 'MULTIPLA_ESCOLHA' | 'CAIXAS_SELECAO' | 'ENVIO_ARQUIVO';
@@ -60,7 +59,7 @@ export interface ProcessoResumo {
   fim: string;
   situacao: SituacaoProcesso;
   inscritos: number;
-  aprovados: number;
+  vagasPreenchidas: number;
 }
 
 export interface SalaDoProcesso {
@@ -107,7 +106,7 @@ export interface Processo {
   versaoFormulario: number;
   perguntas: PerguntaNumerada[];
   candidatos: number;
-  aprovados: number;
+  vagasPreenchidas: number;
   aguardando: number;
   /** A inscrição do aluno logado no processo (F03), quando há. */
   minhaInscricao: {
@@ -142,7 +141,7 @@ export interface Inscricoes {
   titulo: string;
   situacao: SituacaoProcesso;
   vagas: number;
-  aprovados: number;
+  vagasPreenchidas: number;
   candidatos: CandidatoResumo[];
   autorizacoes: AutorizacoesProcesso;
 }
@@ -152,7 +151,7 @@ export interface Candidato {
   titulo: string;
   situacao: SituacaoProcesso;
   vagas: number;
-  aprovados: number;
+  vagasPreenchidas: number;
   inscricao: string;
   aluno: Pessoa;
   matricula: string | null;

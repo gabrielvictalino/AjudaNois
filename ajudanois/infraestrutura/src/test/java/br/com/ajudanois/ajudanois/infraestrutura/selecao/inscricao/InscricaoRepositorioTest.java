@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,7 +51,7 @@ class InscricaoRepositorioTest {
 	private Inscricao inscrever(ProcessoSeletivoIdentificador processo, LocalDateTime momento,
 			List<ArquivoResposta> arquivos) {
 		var inscricao = repositorio.incluir(Inscricao.nova(processo, LUCAS, FORMULARIO,
-				List.of(new RespostaFormulario(1, List.of("Gosto de ensinar"))), arquivos, momento));
+				List.of(new RespostaFormulario(1, List.of("Gosto de ensinar"))), arquivos, momento, Optional.of(10)));
 		repositorio.guardarArquivos(inscricao.getIdentificador().orElseThrow(), arquivos);
 		return inscricao;
 	}
@@ -78,12 +79,14 @@ class InscricaoRepositorioTest {
 		repositorio.alterar(inscricao.cancelar());
 		var reaberta = repositorio.buscarPorIdentificador(identificador).reabrir(FORMULARIO,
 				List.of(new RespostaFormulario(1, List.of("Mudei de ideia"))), List.of(),
-				LocalDateTime.of(2027, 2, 11, 9, 0));
+				LocalDateTime.of(2027, 2, 11, 9, 0), Optional.of(15));
 		repositorio.alterar(reaberta);
 		repositorio.guardarArquivos(identificador, List.of());
 
 		assertTrue(repositorio.buscarArquivo(identificador, 2).isEmpty());
 		assertEquals(SituacaoInscricao.INSCRITA, repositorio.buscarPorIdentificador(identificador).getSituacao());
+		assertEquals(Optional.of(10), inscricao.getHorasMonitoria());
+		assertEquals(Optional.of(15), repositorio.buscarPorIdentificador(identificador).getHorasMonitoria());
 	}
 
 	@Test

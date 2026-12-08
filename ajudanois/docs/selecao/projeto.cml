@@ -255,11 +255,13 @@ BoundedContext selecao implements selecao {
     			DateTime inscritaEm
     			-SituacaoInscricao situacao
     			-List<SalaIdentificador> salasAlocadas
+    			// As horas que a monitoria valia na inscrição (F08, RN004).
+    			int horasMonitoria nullable
 
     			// F03, RN008 e RN010 a RN012: confere as respostas com o formulário (Iterator).
-    			def @Inscricao nova(@ProcessoSeletivoIdentificador processo, @Email aluno, @Formulario formulario, List<@RespostaFormulario> respostas, List<@ArquivoResposta> arquivos, DateTime agora);
+    			def @Inscricao nova(@ProcessoSeletivoIdentificador processo, @Email aluno, @Formulario formulario, List<@RespostaFormulario> respostas, List<@ArquivoResposta> arquivos, DateTime agora, int horasMonitoria);
     			// F03, RN014: a inscrição cancelada volta com respostas novas.
-    			def @Inscricao reabrir(@Formulario formulario, List<@RespostaFormulario> respostas, List<@ArquivoResposta> arquivos, DateTime agora);
+    			def @Inscricao reabrir(@Formulario formulario, List<@RespostaFormulario> respostas, List<@ArquivoResposta> arquivos, DateTime agora, int horasMonitoria);
     			def @Inscricao cancelar();
     			def @Inscricao aprovar(List<@SalaIdentificador> salas);
     			def @Inscricao reprovar();

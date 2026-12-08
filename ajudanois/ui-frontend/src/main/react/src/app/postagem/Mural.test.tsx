@@ -55,11 +55,7 @@ const BASE_POSTAGEM = {
   aulaHorario: null,
   aulaLink: null,
   unidade: null,
-  urgente: false,
   fixado: false,
-  destinatarios: 0,
-  leituras: 0,
-  lidoPorMim: false,
 };
 
 const COMUNICADO = {
@@ -73,9 +69,7 @@ const COMUNICADO = {
   titulo: 'Prova adiada',
   publicadaEm: '2026-12-01T10:00:00',
   texto: 'A prova passou para sexta.',
-  urgente: true,
   fixado: true,
-  leituras: 1,
 };
 
 const AULA = {
@@ -197,7 +191,7 @@ describe('F06 - Mural da sala', () => {
     vi.unstubAllGlobals();
   });
 
-  it('mostra o comunicado fixado primeiro, com os campos de cada tipo e as leituras para a equipe', async () => {
+  it('mostra o comunicado fixado primeiro, com os campos de cada tipo', async () => {
     simularBackend('helena@ajudanois.edu', 'PROFESSOR', 'PROFESSOR');
     renderizar('/sala/postagem/pesquisa?sala=1');
 
@@ -207,8 +201,6 @@ describe('F06 - Mural da sala', () => {
     const [comunicado, aula] = await screen.findAllByTestId('postagem');
     expect(within(comunicado!).getByText('Prova adiada')).toBeInTheDocument();
     expect(within(comunicado!).getByText('Fixado no topo')).toBeInTheDocument();
-    expect(within(comunicado!).getByText('Urgente')).toBeInTheDocument();
-    expect(within(comunicado!).getByText(/1 leitura\(s\)/)).toBeInTheDocument();
     expect(within(aula!).getByRole('link', { name: 'Entrar na aula' })).toHaveAttribute(
       'href',
       'https://meet.google.com/abc-defg-hij',
@@ -234,13 +226,12 @@ describe('F06 - Mural da sala', () => {
     );
   });
 
-  it('não mostra "Nova postagem" ao aluno, que vê se leu o comunicado (RN001, RN006)', async () => {
+  it('não mostra "Nova postagem" ao aluno, que vê o comunicado (RN001, RN006)', async () => {
     simularBackend('lucas@aluno.edu', 'ALUNO', 'ALUNO');
     renderizar('/sala/postagem/pesquisa?sala=1');
 
     const [comunicado] = await screen.findAllByTestId('postagem');
-    expect(within(comunicado!).getByText('Não lido')).toBeInTheDocument();
-    expect(within(comunicado!).queryByText(/leitura/)).not.toBeInTheDocument();
+    expect(within(comunicado!).getByText('Prova adiada')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Nova postagem' })).not.toBeInTheDocument();
   });
 

@@ -32,19 +32,20 @@ Funcionalidade: Assinatura e horas dos certificados
   # RN001
   Cenário: A coordenação cadastra a assinatura com imagem
     Dado que estou logado como "coordenacao@ajudanois.edu" com o papel "COORDENADOR"
-    Quando eu cadastro a assinatura de "Marina Oliveira", "Coordenadora de monitorias", com uma imagem PNG de 120 KB
+    Quando eu cadastro a assinatura de "Marina Oliveira" com uma imagem PNG de 120 KB
     Então a alteração das configurações é concluída
     E a assinatura atual é de "Marina Oliveira" com imagem
+    E o cargo da assinatura atual é "Coordenador"
 
   Cenário: Existe uma única assinatura
-    Dado que a assinatura de "Marina Oliveira", "Coordenadora de monitorias" está cadastrada com imagem
+    Dado que a assinatura de "Marina Oliveira" está cadastrada com imagem
     E que estou logado como "coordenacao@ajudanois.edu" com o papel "COORDENADOR"
-    Quando eu cadastro a assinatura de "Paulo Souza", "Diretor", sem imagem
+    Quando eu cadastro a assinatura de "Paulo Souza" sem imagem
     Então a alteração das configurações é recusada com a mensagem "Já existe uma assinatura cadastrada: altere ou exclua a atual"
 
   Esquema do Cenário: A imagem é PNG ou JPG de até 500 KB
     Dado que estou logado como "coordenacao@ajudanois.edu" com o papel "COORDENADOR"
-    Quando eu cadastro a assinatura de "Marina Oliveira", "Coordenadora de monitorias", com uma imagem <tipo> de <tamanho> KB
+    Quando eu cadastro a assinatura de "Marina Oliveira" com uma imagem <tipo> de <tamanho> KB
     Então a alteração das configurações é recusada com a mensagem "A imagem da assinatura deve ser PNG ou JPG de até 500 KB"
 
     Exemplos:
@@ -54,14 +55,14 @@ Funcionalidade: Assinatura e horas dos certificados
 
   # RN002
   Cenário: A coordenação remove só a imagem
-    Dado que a assinatura de "Marina Oliveira", "Coordenadora de monitorias" está cadastrada com imagem
+    Dado que a assinatura de "Marina Oliveira" está cadastrada com imagem
     E que estou logado como "coordenacao@ajudanois.edu" com o papel "COORDENADOR"
     Quando eu removo a imagem da assinatura
     Então a alteração das configurações é concluída
     E a assinatura atual é de "Marina Oliveira" sem imagem
 
   Cenário: A cópia da assinatura no certificado não muda quando ela é excluída
-    Dado que a assinatura de "Marina Oliveira", "Coordenadora de monitorias" está cadastrada com imagem
+    Dado que a assinatura de "Marina Oliveira" está cadastrada com imagem
     E que um certificado guardou a cópia da assinatura atual
     E que estou logado como "coordenacao@ajudanois.edu" com o papel "COORDENADOR"
     Quando eu excluo a assinatura
@@ -71,5 +72,5 @@ Funcionalidade: Assinatura e horas dos certificados
 
   Cenário: O professor não cadastra a assinatura
     Dado que estou logado como "helena@ajudanois.edu" com o papel "PROFESSOR"
-    Quando eu cadastro a assinatura de "Helena Martins", "Professora", sem imagem
+    Quando eu cadastro a assinatura de "Helena Martins" sem imagem
     Então a alteração das configurações é recusada por falta de autorização

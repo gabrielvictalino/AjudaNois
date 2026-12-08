@@ -47,7 +47,7 @@ public class AssinaturaRepositorio
 				: Optional.of(new ImagemAssinatura(tipo, conteudo));
 		return new Assinatura(
 				Optional.of(new AssinaturaIdentificador(Objects.requireNonNull(agregadoJpa.getIdentificador()).toString())),
-				agregadoJpa.getNome(), agregadoJpa.getCargo(), imagem);
+				agregadoJpa.getNome(), imagem);
 	}
 
 	@Override

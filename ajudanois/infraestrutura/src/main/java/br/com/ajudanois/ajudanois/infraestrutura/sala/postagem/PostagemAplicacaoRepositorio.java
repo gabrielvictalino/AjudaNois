@@ -38,8 +38,7 @@ public class PostagemAplicacaoRepositorio
 		Objects.requireNonNull(pageable);
 		var sala = numero(consulta.getSala().orElseThrow());
 		var tipo = consulta.getTipo().map(PostagemAplicacaoRepositorio::numero).orElse(null);
-		return repositorioJpa.pesquisar(sala, tipo, consulta.getLeitor().orElse(""),
-				consulta.getEquipe().orElse(false), pageable);
+		return repositorioJpa.pesquisar(sala, tipo, pageable);
 	}
 
 	@Override
@@ -52,11 +51,10 @@ public class PostagemAplicacaoRepositorio
 	}
 
 	@Override
-	public PostagemProjecao buscarProjecao(PostagemIdentificador identificador, String leitor) {
+	public PostagemProjecao buscarProjecao(PostagemIdentificador identificador) {
 		Objects.requireNonNull(identificador);
-		Objects.requireNonNull(leitor);
 		return PostagemRepositorio.converter(identificador)
-				.flatMap(numero -> repositorioJpa.buscarProjecao(numero, leitor))
+				.flatMap(repositorioJpa::buscarProjecao)
 				.orElseThrow(() -> new AgregadoInexistenteExcecao(
 						PostagemServico.IDENTIFICADOR_INEXISTENTE_MODELO.formatted(identificador)));
 	}

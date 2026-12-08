@@ -15,6 +15,7 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaIdentifi
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.spi.IMateriaRepositorio;
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.Semestre;
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.spi.IHistoricoAcademicoRepositorio;
+import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.spi.IHorasMonitoria;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.spi.IInscricaoRepositorio;
 import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.ProcessoSeletivo;
 import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.ProcessoSeletivoIdentificador;
@@ -46,24 +47,26 @@ public final class InscricaoServico
 	private final IProcessoSeletivoRepositorio processoRepositorio;
 	private final IMateriaRepositorio materiaRepositorio;
 	private final IHistoricoAcademicoRepositorio historicoRepositorio;
+	private final IHorasMonitoria horasMonitoria;
 	private final Clock relogio;
 
 	public InscricaoServico(ISegurancaServico segurancaServico, IInscricaoRepositorio repositorio,
 			IProcessoSeletivoRepositorio processoRepositorio, IMateriaRepositorio materiaRepositorio,
-			IHistoricoAcademicoRepositorio historicoRepositorio) {
+			IHistoricoAcademicoRepositorio historicoRepositorio, IHorasMonitoria horasMonitoria) {
 		this(segurancaServico, repositorio, processoRepositorio, materiaRepositorio, historicoRepositorio,
-				Clock.systemDefaultZone());
+				horasMonitoria, Clock.systemDefaultZone());
 	}
 
 	/** Com o relógio que diz o dia de hoje, para os testes fixarem as datas. */
 	public InscricaoServico(ISegurancaServico segurancaServico, IInscricaoRepositorio repositorio,
 			IProcessoSeletivoRepositorio processoRepositorio, IMateriaRepositorio materiaRepositorio,
-			IHistoricoAcademicoRepositorio historicoRepositorio, Clock relogio) {
+			IHistoricoAcademicoRepositorio historicoRepositorio, IHorasMonitoria horasMonitoria, Clock relogio) {
 		super(segurancaServico, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 		this.repositorio = Objects.requireNonNull(repositorio);
 		this.processoRepositorio = Objects.requireNonNull(processoRepositorio);
 		this.materiaRepositorio = Objects.requireNonNull(materiaRepositorio);
 		this.historicoRepositorio = Objects.requireNonNull(historicoRepositorio);
+		this.horasMonitoria = Objects.requireNonNull(horasMonitoria);
 		this.relogio = Objects.requireNonNull(relogio);
 	}
 
@@ -188,7 +191,8 @@ public final class InscricaoServico
 
 	/**
 	 * RN008 a RN012: inscreve quem está logado respondendo à versão do formulário que ele viu. Se ele já
-	 * tinha cancelado a inscrição neste processo, ela é reaberta com as respostas novas (RN014).
+	 * tinha cancelado a inscrição neste processo, ela é reaberta com as respostas novas (RN014). A
+	 * inscrição guarda as horas que a monitoria vale hoje (F08, RN004).
 	 */
 	public Inscricao inscrever(ProcessoSeletivoIdentificador processoIdentificador, int versaoFormulario,
 			List<RespostaFormulario> respostas, List<ArquivoResposta> arquivos) {
@@ -207,14 +211,15 @@ public final class InscricaoServico
 
 		var agora = LocalDateTime.now(relogio);
 		var aluno = usuario();
+		var horas = horasMonitoria.vigentes();
 		var cancelada = repositorio.doAlunoNoProcesso(processoIdentificador, aluno);
 		Inscricao inscricao;
 		if (cancelada.isPresent()) {
-			inscricao = cancelada.get().reabrir(processo.getFormulario(), respostas, arquivos, agora);
+			inscricao = cancelada.get().reabrir(processo.getFormulario(), respostas, arquivos, agora, horas);
 			repositorio.alterar(inscricao);
 		} else {
-			inscricao = repositorio.incluir(
-					Inscricao.nova(processoIdentificador, aluno, processo.getFormulario(), respostas, arquivos, agora));
+			inscricao = repositorio.incluir(Inscricao.nova(processoIdentificador, aluno, processo.getFormulario(),
+					respostas, arquivos, agora, horas));
 		}
 		repositorio.guardarArquivos(inscricao.getIdentificador().orElseThrow(), arquivos);
 		return inscricao;

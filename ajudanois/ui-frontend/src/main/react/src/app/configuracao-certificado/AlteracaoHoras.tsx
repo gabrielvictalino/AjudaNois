@@ -14,7 +14,7 @@ const inteiroPositivo = (mensagem: string) => ({
   validate: (valor: number) => (Number.isInteger(valor) && valor > 0) || mensagem,
 });
 
-/** RN003: só a coordenação define as horas; os certificados emitidos não mudam (RN004). */
+/** RN003: só a coordenação define as horas; valem as do dia da inscrição no processo (RN004). */
 export function AlteracaoHoras() {
   const { id = '' } = useParams();
   const { data } = useSuspenseQuery(consultaHoras);
@@ -32,8 +32,8 @@ export function AlteracaoHoras() {
       <Voltar />
       <h1 className="h3 mb-4">Alterar horas complementares</h1>
       <Alert variant="info">
-        A mudança vale para os próximos certificados aprovados: os já emitidos guardam as horas que
-        receberam.
+        As horas novas valem para quem se inscrever num processo seletivo a partir de agora. Quem já
+        se inscreveu fica com as horas do dia da inscrição.
       </Alert>
       <Card className="shadow-sm">
         <Card.Body>

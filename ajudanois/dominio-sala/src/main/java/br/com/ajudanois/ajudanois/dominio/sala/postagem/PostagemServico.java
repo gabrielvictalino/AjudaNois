@@ -1,7 +1,7 @@
 package br.com.ajudanois.ajudanois.dominio.sala.postagem;
 
 import java.time.LocalDateTime;
-import java.util.Comparator;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -34,7 +34,7 @@ public final class PostagemServico
 	public static final String ATIVIDADE_RESERVADA = "A atividade é publicada pela página de atividades da sala";
 	public static final String CHAMADA_RESERVADA = "A chamada é publicada pela página de presença da sala";
 	public static final String AVALIACAO_RESERVADA = "A avaliação é publicada pela página de avaliações da sala";
-	public static final String NAO_E_ALUNO_MODELO = "%s não é aluno da sala";
+	public static final String AULA_NO_PASSADO = "A data e o horário da aula não podem estar no passado";
 	public static final String IMUTAVEIS = "O tipo, a sala e o autor da postagem não mudam na edição";
 	public static final String FIXACAO_INDEVIDA = "Para fixar ou desafixar o comunicado, use as ações próprias";
 	public static final String SEM_ACESSO_MURAL = "Somente os participantes da sala veem o mural";
@@ -71,7 +71,7 @@ public final class PostagemServico
 		return possui(Autorizacao.COORDENADOR) || sala.ehProfessor(pessoa) || sala.getMonitores().contains(pessoa);
 	}
 
-	/** RN001, RN006 e RN010 a RN013. */
+	/** RN001 e RN010 a RN013. */
 	@Override
 	public PostagemAutorizacoes criarAutorizacoes(Optional<PostagemIdentificador> identificador) {
 		Objects.requireNonNull(identificador);
@@ -83,7 +83,7 @@ public final class PostagemServico
 				.map(repositorio::buscarPorIdentificador);
 		if (postagem.isEmpty()) {
 			// Sem postagem: vale o papel; a existência é conferida depois, com a mensagem própria.
-			return new PostagemAutorizacoes(publica, true, publica, publica, publica, publica, publica, false);
+			return new PostagemAutorizacoes(publica, true, publica, publica, publica, publica);
 		}
 
 		var atual = postagem.get();
@@ -95,34 +95,26 @@ public final class PostagemServico
 		var daEquipe = equipe(sala, eu);
 		var autor = atual.getAutor().equals(eu);
 		var gerencia = coordenador || sala.ehProfessor(eu);
-		var comunicado = atual.ehComunicado();
 
-		var buscar = coordenador || naoExcluida && sala.participa(eu) && (daEquipe || atual.visivelPara(eu));
+		var buscar = coordenador || naoExcluida && sala.participa(eu);
 		var alterar = ativa && autor && daEquipe;
 		var excluir = ativa && (autor && daEquipe || gerencia);
-		var fixa = ativa && comunicado && (autor && daEquipe || gerencia);
-		var marcar = naoExcluida && comunicado && sala.ehAluno(eu) && atual.visivelPara(eu) && !atual.lidoPor(eu);
-		var verLeituras = comunicado && (autor || gerencia);
-		return new PostagemAutorizacoes(publica, buscar, alterar, excluir, fixa && !atual.fixada(),
-				fixa && atual.fixada(), marcar, verLeituras);
+		var fixa = ativa && atual.ehComunicado() && (autor && daEquipe || gerencia);
+		return new PostagemAutorizacoes(publica, buscar, alterar, excluir, fixa && !atual.isFixada(),
+				fixa && atual.isFixada());
 	}
 
-	/**
-	 * RN013: quem vê o mural da sala. Responde se quem está logado é da equipe da sala, que vê também
-	 * os comunicados enviados a outros alunos (RN006).
-	 */
-	public boolean validarLeituraMural(SalaIdentificador identificador) {
+	/** RN013: os participantes da sala e o coordenador veem o mural. */
+	public void validarLeituraMural(SalaIdentificador identificador) {
 		Objects.requireNonNull(identificador);
 		validarExistencia(salaRepositorio::existePorIdentificador, identificador, SALA_INEXISTENTE_MODELO);
 		var sala = salaRepositorio.buscarPorIdentificador(identificador);
-		var eu = usuario();
 		if (possui(Autorizacao.COORDENADOR)) {
-			return true;
+			return;
 		}
-		if (sala.getSituacao() == SituacaoSala.EXCLUIDA || !sala.participa(eu)) {
+		if (sala.getSituacao() == SituacaoSala.EXCLUIDA || !sala.participa(usuario())) {
 			throw new NaoAutorizadoExcecao(SEM_ACESSO_MURAL);
 		}
-		return equipe(sala, eu);
 	}
 
 	/** A postagem é publicada agora, por quem está logado (RN001), e avisa os ouvintes da postagem nova. */
@@ -135,7 +127,7 @@ public final class PostagemServico
 		return publicada;
 	}
 
-	/** RN011: a edição registra o momento e zera as leituras do comunicado. */
+	/** RN011: a edição registra o momento. */
 	@Override
 	public void alterar(Postagem agregado) {
 		Objects.requireNonNull(agregado);
@@ -164,6 +156,12 @@ public final class PostagemServico
 		default -> {
 		}
 		}
+		agregado.getAula().ifPresent(PostagemServico::validarMomentoAula);
+	}
+
+	/** RN004: a aula é marcada para agora ou para depois. */
+	private static void validarMomentoAula(DadosAula aula) {
+		Validate.isTrue(!aula.inicio().isBefore(agora().truncatedTo(ChronoUnit.MINUTES)), AULA_NO_PASSADO);
 	}
 
 	@Override
@@ -175,17 +173,10 @@ public final class PostagemServico
 				&& agregado.getAutor().equals(atual.getAutor()) && agregado.getModelo() == atual.getModelo()
 				&& agregado.getPublicadaEm().equals(atual.getPublicadaEm());
 		Validate.isTrue(mesmos, IMUTAVEIS);
-		Validate.isTrue(agregado.fixada() == atual.fixada(), FIXACAO_INDEVIDA);
-	}
-
-	/** RN006: os destinatários escolhidos são alunos da sala. */
-	@Override
-	protected void validarInclusaoAlteracao(Postagem agregado) {
-		Objects.requireNonNull(agregado);
-		var sala = salaRepositorio.buscarPorIdentificador(agregado.getSala());
-		for (var destinatario : agregado.destinatariosEscolhidos()) {
-			Validate.validState(sala.ehAluno(destinatario), NAO_E_ALUNO_MODELO, destinatario);
-		}
+		Validate.isTrue(agregado.isFixada() == atual.isFixada(), FIXACAO_INDEVIDA);
+		// RN004: a aula que já aconteceu continua editável, desde que a data e o horário não mudem.
+		agregado.getAula().filter(aula -> !atual.getAula().map(DadosAula::inicio).equals(Optional.of(aula.inicio())))
+				.ifPresent(PostagemServico::validarMomentoAula);
 	}
 
 	/** RN010. */
@@ -202,13 +193,5 @@ public final class PostagemServico
 		validarAutorizacao(Optional.of(identificador), PostagemAutorizacoes::getDesafixar);
 		validarExistencia(identificador);
 		repositorio.alterar(repositorio.buscarPorIdentificador(identificador).desafixar());
-	}
-
-	/** RN006. */
-	public void marcarComoLido(PostagemIdentificador identificador) {
-		Objects.requireNonNull(identificador);
-		validarAutorizacao(Optional.of(identificador), PostagemAutorizacoes::getMarcarComoLido);
-		validarExistencia(identificador);
-		repositorio.alterar(repositorio.buscarPorIdentificador(identificador).marcarComoLido(usuario(), agora()));
 	}
 }

@@ -130,9 +130,9 @@ describe('F08 - Certificados de monitoria', () => {
     expect(screen.getByText('Gerar certificados agora')).toBeInTheDocument();
   });
 
-  it('mostra ao professor a prévia do aval, o histórico e os botões de decisão', async () => {
+  it('mostra à coordenação a prévia do aval, o histórico e os botões de decisão', async () => {
     simularBackend(
-      'PROFESSOR',
+      'COORDENADOR',
       { buscar: true, aprovar: true },
       {
         buscar: true,
@@ -149,8 +149,24 @@ describe('F08 - Certificados de monitoria', () => {
     expect(screen.queryByText('Baixar PDF')).not.toBeInTheDocument();
   });
 
+  it('mostra ao professor os certificados, sem o resumo das horas do monitor', async () => {
+    const chamadas = simularBackend('PROFESSOR', { buscar: true, verHistorico: true });
+    renderizar('/certificacao/certificado/pesquisa');
+    expect(await screen.findByText('Bruno Costa')).toBeInTheDocument();
+    expect(chamadas.some((caminho) => caminho.includes('/resumo'))).toBe(false);
+  });
+
+  it('mostra ao professor o histórico, sem os botões de decisão', async () => {
+    const acompanha = { buscar: true, verHistorico: true };
+    simularBackend('PROFESSOR', acompanha, acompanha);
+    renderizar('/certificacao/certificado/1/visualizacao');
+    expect(await screen.findByText('Histórico')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Aprovar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Recusar' })).not.toBeInTheDocument();
+  });
+
   it('exige a justificativa da recusa', async () => {
-    simularBackend('PROFESSOR', { buscar: true, aprovar: true }, { buscar: true, recusar: true });
+    simularBackend('COORDENADOR', { buscar: true, aprovar: true }, { buscar: true, recusar: true });
     renderizar('/certificacao/certificado/1/recusa');
     await userEvent.click(await screen.findByRole('button', { name: 'Recusar certificado' }));
     expect(await screen.findByText('Informe a justificativa da recusa')).toBeInTheDocument();

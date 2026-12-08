@@ -22,8 +22,8 @@ export function TiposPostagem() {
         <div>
           <h1 className="h3 mb-1">Tipos de postagem</h1>
           <p className="text-secondary mb-0">
-            Os tipos dão nome e cor às postagens do mural das salas. Os tipos do sistema podem mudar
-            de nome e de cor, mas não podem ser desativados nem excluídos.
+            Os tipos dão nome e cor às postagens do mural das salas. Os tipos do sistema são fixos:
+            não podem ser alterados, desativados nem excluídos.
           </p>
         </div>
         <Link to={CAMINHO_NOVO_TIPO} className="btn btn-primary">

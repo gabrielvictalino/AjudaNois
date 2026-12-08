@@ -47,7 +47,9 @@
 <script src="comum.js"></script>
 <script>montarTopo('F01','Coordenação')</script>
 <script>
-const PAL=['#D32F2F','#1E6FD9','#E0A800','#2E9D5B','#5F5E5A','#7B4FD1','#E07A1F','#D4537E','#0F8A8A'];
+const PAL=['#7B4FD1','#E07A1F','#283593','#8D5A3B','#7CB342','#00ACC1','#880E4F','#FDD835','#90A4AE','#F48FB1'];
+// RN003: a cor de outro tipo, mesmo desativado, fica ocupada; a do excluído fica livre.
+const corUsada=c=>tipos.some(t=>t!==edit&&t.cor===c);
 let tipos=[
 {id:1,nome:'Aula',cor:'#D32F2F',desc:'Encontro ao vivo da monitoria',sis:true,ativo:true},
 {id:2,nome:'Atividade',cor:'#1E6FD9',desc:'Exercícios com prazo de entrega',sis:true,ativo:true},
@@ -69,16 +71,16 @@ function tag(n,c){return `<span class="tp-tag" style="background:${c};color:${tx
 function uso(id){return posts.filter(p=>p.t===id).length}
 function aviso(msg,tipo){const a=$('aviso');a.style.display='block';a.style.background=tipo==='e'?'var(--bg-danger)':'var(--bg-success)';a.style.color=tipo==='e'?'var(--text-danger)':'var(--text-success)';a.textContent=msg;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',4000)}
 function render(){
-$('lista').innerHTML=tipos.map(t=>{const u=uso(t.id);let b=`<button data-a="ed" data-id="${t.id}">Editar</button>`;
-if(!t.sis){b+=t.ativo?`<button data-a="de" data-id="${t.id}">Desativar</button>`:`<button data-a="re" data-id="${t.id}">Reativar</button>`;
+$('lista').innerHTML=tipos.map(t=>{const u=uso(t.id);let b='';
+if(!t.sis){b=`<button data-a="ed" data-id="${t.id}">Editar</button>`;b+=t.ativo?`<button data-a="de" data-id="${t.id}">Desativar</button>`:`<button data-a="re" data-id="${t.id}">Reativar</button>`;
 b+=confirmar===t.id?`<button data-a="ok" data-id="${t.id}" style="color:var(--on-danger);background:var(--fill-danger);border-color:transparent">Confirmar exclusão</button><button data-a="no" data-id="${t.id}">Voltar</button>`:`<button data-a="ex" data-id="${t.id}" style="color:var(--text-danger)">Excluir</button>`}
 const conf=confirmar===t.id?`<div style="margin-top:6px;font-size:13px;color:var(--text-danger)">${u?`As ${u} postage${u===1?'m':'ns'} já feita${u===1?'':'s'} continua${u===1?'':'m'} no mural. Não será mais possível criar postagens deste tipo.`:'Este tipo não tem postagens.'}</div>`:'';
 return `<div class="tp-row ${t.ativo?'':'tp-off'}"><div>${tag(t.nome,t.cor)} <span class="tp-meta" style="margin-left:6px">${t.sis?'Sistema':'Personalizado'} · ${t.ativo?'Ativo':'Inativo'} · ${u} postage${u===1?'m':'ns'}</span>${t.desc?`<div class="tp-meta" style="margin-top:4px">${esc(t.desc)}</div>`:''}${conf}</div><div class="tp-actions">${b}</div></div>`}).join('');
 }
-function pal(){$('pal').innerHTML=PAL.map(c=>`<button class="tp-sw ${c===corSel?'on':''}" data-c="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')+`<label class="tp-meta" style="display:flex;align-items:center;gap:6px;margin-left:6px">Outra <input type="color" id="fCor" value="${corSel||'#888780'}" style="width:36px;height:28px;padding:0;border:none;background:none"></label>`;
+function pal(){$('pal').innerHTML=PAL.filter(c=>!corUsada(c)).map(c=>`<button class="tp-sw ${c===corSel?'on':''}" data-c="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')+`<label class="tp-meta" style="display:flex;align-items:center;gap:6px;margin-left:6px">Outra <input type="color" id="fCor" value="${corSel||'#888780'}" style="width:36px;height:28px;padding:0;border:none;background:none"></label>`;
 $('fCor').oninput=e=>{corSel=e.target.value.toUpperCase();pal();prev();$('eCor').textContent=''}}
 function prev(){const n=$('fNome').value.trim()||'Nome';const c=corSel||'#888780';$('prev').style.background=c;$('prev').style.color=txt(c);$('prev').textContent=n}
-function abrir(t){edit=t||null;corSel=t?t.cor:null;confirmar=null;render();$('formTit').textContent=t?`Editar tipo · ${t.sis?'sistema':'personalizado'}`:'Novo tipo';$('fNome').value=t?t.nome:'';$('fDesc').value=t?t.desc:'';$('eNome').textContent='';$('eCor').textContent='';$('form').style.display='block';pal();prev();$('fNome').focus()}
+function abrir(t){edit=t||null;corSel=t?t.cor:null;confirmar=null;render();$('formTit').textContent=t?'Editar tipo':'Novo tipo';$('fNome').value=t?t.nome:'';$('fDesc').value=t?t.desc:'';$('eNome').textContent='';$('eCor').textContent='';$('form').style.display='block';pal();prev();$('fNome').focus()}
 function fechar(){$('form').style.display='none';edit=null}
 $('btnNovo').onclick=()=>abrir();$('btnCanc').onclick=fechar;
 $('fNome').oninput=()=>{$('eNome').textContent='';prev()};
@@ -88,6 +90,7 @@ if(!nome){$('eNome').textContent='Informe o nome do tipo.';ok=false}
 else if(tipos.some(t=>t!==edit&&norm(t.nome)===norm(nome))){$('eNome').textContent='Já existe um tipo com esse nome.';ok=false}
 else if(excluidos.some(n=>norm(n)===norm(nome))){$('eNome').textContent='Esse nome pertence a um tipo excluído e não pode ser usado de novo.';ok=false}
 if(!corSel){$('eCor').textContent='Escolha uma cor.';ok=false}
+else if(corUsada(corSel)){$('eCor').textContent='Outro tipo já usa esta cor.';ok=false}
 if(!ok)return;
 if(edit){Object.assign(edit,{nome,cor:corSel,desc:$('fDesc').value.trim()});aviso(`Tipo "${nome}" atualizado. As postagens antigas já usam a nova aparência.`)}
 else{tipos.push({id:nid++,nome,cor:corSel,desc:$('fDesc').value.trim(),sis:false,ativo:true});aviso(`Tipo "${nome}" criado.`)}

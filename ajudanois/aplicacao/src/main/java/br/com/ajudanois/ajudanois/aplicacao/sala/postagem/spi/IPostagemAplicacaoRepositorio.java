@@ -7,6 +7,6 @@ import dev.sauloaraujo.d5.framework.aplicacao.spi.IAgregadoAplicacaoRepositorio;
 
 public interface IPostagemAplicacaoRepositorio
 		extends IAgregadoAplicacaoRepositorio<PostagemProjecao, PostagemConsulta> {
-	/** A postagem como no mural, vista por quem está logado (o leitor). */
-	PostagemProjecao buscarProjecao(PostagemIdentificador identificador, String leitor);
+	/** A postagem como no mural. */
+	PostagemProjecao buscarProjecao(PostagemIdentificador identificador);
 }

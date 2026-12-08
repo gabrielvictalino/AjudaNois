@@ -27,6 +27,16 @@ public interface ITipoPostagemRepositorioJpa extends JpaRepository<TipoPostagemJ
 			""")
 	boolean existePorNome(String nomeNormalizado, @Nullable Long identificadorIgnorado);
 
+	/** A cor de um tipo excluído fica livre (RN003). */
+	@Query("""
+			select count(t) > 0
+			  from TipoPostagemJpa t
+			 where t.cor = :cor
+			   and t.excluido = false
+			   and (:identificadorIgnorado is null or t.identificador <> :identificadorIgnorado)
+			""")
+	boolean existePorCor(String cor, @Nullable Long identificadorIgnorado);
+
 	@Query("""
 			select count(t) > 0
 			  from TipoPostagemJpa t

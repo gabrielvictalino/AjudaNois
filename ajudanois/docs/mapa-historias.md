@@ -64,7 +64,7 @@ flowchart LR
     end
     subgraph A9["9. Certificar"]
         direction TB
-        a91["Configurar assinatura e horas<br/>Coordenação · F08"] ~~~ a92["Dar o aval<br/>Professor, Coordenação · F08"] ~~~ a93["Baixar o certificado<br/>Monitor · F08"] ~~~ a94["Verificar autenticidade<br/>Qualquer pessoa · F08"]
+        a91["Configurar assinatura e horas<br/>Coordenação · F08"] ~~~ a92["Dar o aval<br/>Coordenação · F08"] ~~~ a93["Baixar o certificado<br/>Monitor · F08"] ~~~ a94["Verificar autenticidade<br/>Qualquer pessoa · F08"]
     end
     A1 --> A2 --> A3 --> A4 --> A5 --> A6 --> A7 --> A8 --> A9
 ```
@@ -120,7 +120,7 @@ flowchart LR
 |---|---|---|---|
 | H24 | F06 | Professor, Monitor, Coordenação | Como equipe da sala, quero publicar aulas, comunicados, materiais e outras postagens, para informar a turma |
 | H25 | F06 | Professor, Monitor | Como autor, quero editar, fixar e excluir postagens, para manter o mural em dia |
-| H26 | F06 | Aluno | Como aluno, quero ver e filtrar o mural e marcar comunicados como lidos, para não perder avisos |
+| H26 | F06 | Aluno | Como aluno, quero ver e filtrar o mural, com os comunicados fixados primeiro, para não perder avisos |
 | H27 | F05 | Professor, Monitor | Como equipe da sala, quero publicar atividades com questões, pontos, prazo e regras de atraso, para a turma praticar |
 | H28 | F05 | Aluno | Como aluno, quero entregar a atividade e ver minha nota e os comentários, para saber como fui |
 | H29 | F05 | Professor, Monitor | Como equipe da sala, quero corrigir, revisar e acompanhar as entregas, para dar a nota e ver as dificuldades |
@@ -160,7 +160,7 @@ flowchart LR
 | História | Funcionalidade | Papel | Como…, quero…, para… |
 |---|---|---|---|
 | H45 | F08 | Coordenação | Como coordenação, quero cadastrar a assinatura e configurar as horas, para que os certificados saiam corretos |
-| H46 | F08 | Professor, Coordenação | Como professor, quero aprovar, recusar e reabrir certificados, para confirmar a monitoria concluída |
+| H46 | F08 | Coordenação | Como coordenação, quero aprovar, recusar e reabrir certificados, para confirmar a monitoria concluída |
 | H47 | F08 | Coordenação | Como coordenação, quero reemitir ou cancelar um certificado, para corrigir uma emissão |
 | H48 | F08 | Monitor | Como monitor, quero acompanhar, visualizar e baixar meus certificados, para comprovar as horas |
 | H49 | F08 | Qualquer pessoa | Como qualquer pessoa, quero verificar um certificado pelo código, para saber se é autêntico |

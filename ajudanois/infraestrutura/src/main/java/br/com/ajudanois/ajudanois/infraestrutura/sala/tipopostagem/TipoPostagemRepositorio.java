@@ -102,6 +102,14 @@ public class TipoPostagemRepositorio
 	}
 
 	@Override
+	public boolean existePorCor(Cor cor, Optional<TipoPostagemIdentificador> identificadorIgnorado) {
+		Objects.requireNonNull(cor);
+		Objects.requireNonNull(identificadorIgnorado);
+		var identificadorIgnoradoJpa = identificadorIgnorado.flatMap(TipoPostagemRepositorio::converter).orElse(null);
+		return repositorioJpa.existePorCor(cor.toString(), identificadorIgnoradoJpa);
+	}
+
+	@Override
 	public boolean existePorSistema(TipoPostagemSistema sistema) {
 		Objects.requireNonNull(sistema);
 		return repositorioJpa.existePorSistema(sistema);

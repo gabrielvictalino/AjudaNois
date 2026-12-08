@@ -4,7 +4,7 @@ import { useParams } from 'react-router';
 import { clienteConsultas } from '../../d5';
 import { FormularioAssinatura } from './FormularioAssinatura';
 import { Voltar } from './Voltar';
-import { alterarAssinatura, consultaAssinatura, type Assinatura } from './api';
+import { alterarAssinatura, consultaAssinatura, type DadosAssinatura } from './api';
 import { useSalvarConfiguracao } from './useSalvarConfiguracao';
 
 export const loader = () => clienteConsultas.ensureQueryData(consultaAssinatura);
@@ -14,7 +14,7 @@ export function AlteracaoAssinatura() {
   const { id = '' } = useParams();
   const { data } = useSuspenseQuery(consultaAssinatura);
   const salvar = useSalvarConfiguracao(
-    (assinatura: Assinatura) => alterarAssinatura(id, assinatura),
+    (assinatura: DadosAssinatura) => alterarAssinatura(id, assinatura),
     'Assinatura alterada.',
   );
   return (

@@ -22,8 +22,6 @@ import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
 import br.com.ajudanois.ajudanois.dominio.sala.postagem.Anexo;
 import br.com.ajudanois.ajudanois.dominio.sala.postagem.DadosAula;
-import br.com.ajudanois.ajudanois.dominio.sala.postagem.DadosComunicado;
-import br.com.ajudanois.ajudanois.dominio.sala.postagem.LeituraComunicado;
 import br.com.ajudanois.ajudanois.dominio.sala.postagem.Link;
 import br.com.ajudanois.ajudanois.dominio.sala.postagem.Postagem;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemIdentificador;
@@ -71,25 +69,20 @@ class PostagemRepositorioTest {
 	}
 
 	private Postagem novoComunicado() {
-		var dados = new DadosComunicado(Set.of(ANA), true, true,
-				List.of(new LeituraComunicado(ANA, LocalDateTime.of(2026, 12, 3, 10, 0))));
 		return new Postagem(Optional.empty(), sala, comunicado, TipoPostagemSistema.COMUNICADO, HELENA,
 				"Prova adiada", LocalDateTime.of(2026, 12, 3, 9, 0), Optional.empty(), Optional.of("Dia 15"),
-				Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(dados), Optional.empty());
+				Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(true), Optional.empty());
 	}
 
 	@Test
-	void incluiEBuscaOComunicadoComDestinatariosELeituras() {
+	void incluiEBuscaOComunicadoFixado() {
 		var incluida = repositorio.incluir(novoComunicado());
 		gerenciador.flush();
 		gerenciador.clear();
 
 		var buscada = repositorio.buscarPorIdentificador(incluida.getIdentificador().orElseThrow());
-		var dados = buscada.getComunicado().orElseThrow();
-		assertEquals(Set.of(ANA), dados.destinatarios());
-		assertTrue(dados.urgente());
-		assertTrue(buscada.fixada());
-		assertTrue(buscada.lidoPor(ANA));
+		assertTrue(buscada.ehComunicado());
+		assertTrue(buscada.isFixada());
 		assertEquals(sala, buscada.getSala());
 		assertEquals(comunicado, buscada.getTipo());
 	}

@@ -64,6 +64,9 @@ public class CertificadoJpa implements IAgregadoJpa<Certificado> {
 	@NotNull
 	private SituacaoCertificado situacao;
 
+	@Column(name = "CER_HORAS_INSCRICAO", updatable = false)
+	private @Nullable Integer horasNaInscricao;
+
 	@Column(name = "CER_HORAS")
 	private @Nullable Integer horas;
 
@@ -116,7 +119,8 @@ public class CertificadoJpa implements IAgregadoJpa<Certificado> {
 	}
 
 	public CertificadoJpa(@Nullable Long identificador, @Nullable String codigo, String monitor, Long materia,
-			String semestre, SituacaoCertificado situacao, @Nullable Integer horas, @Nullable LocalDate emitidoEm,
+			String semestre, @Nullable Integer horasNaInscricao, SituacaoCertificado situacao,
+			@Nullable Integer horas, @Nullable LocalDate emitidoEm,
 			@Nullable String assinaturaNome, @Nullable String assinaturaCargo, @Nullable String assinaturaImagemTipo,
 			byte @Nullable [] assinaturaImagem, @Nullable String aprovadoPor, @Nullable String observacao,
 			@Nullable String justificativaRecusa, int versao, List<Long> salas, List<EventoCertificadoJpa> historico) {
@@ -125,6 +129,7 @@ public class CertificadoJpa implements IAgregadoJpa<Certificado> {
 		this.monitor = monitor;
 		this.materia = materia;
 		this.semestre = semestre;
+		this.horasNaInscricao = horasNaInscricao;
 		this.situacao = situacao;
 		this.horas = horas;
 		this.emitidoEm = emitidoEm;
@@ -158,6 +163,10 @@ public class CertificadoJpa implements IAgregadoJpa<Certificado> {
 
 	public String getSemestre() {
 		return semestre;
+	}
+
+	public @Nullable Integer getHorasNaInscricao() {
+		return horasNaInscricao;
 	}
 
 	public SituacaoCertificado getSituacao() {

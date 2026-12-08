@@ -6,7 +6,8 @@ import type { TipoSistema } from '../tipo-postagem/api';
 
 const BASE = '/backend/sala/postagem';
 
-export const caminhoMural = (sala: string) => `/sala/postagem/pesquisa?sala=${encodeURIComponent(sala)}`;
+export const caminhoMural = (sala: string) =>
+  `/sala/postagem/pesquisa?sala=${encodeURIComponent(sala)}`;
 export const caminhoNovaPostagem = (sala: string) =>
   `/sala/postagem/inclusao?sala=${encodeURIComponent(sala)}`;
 export const caminhoPostagem = (id: string, recurso: string) =>
@@ -39,11 +40,7 @@ export interface PostagemResumo {
   aulaHorario: string | null;
   aulaLink: string | null;
   unidade: string | null;
-  urgente: boolean;
   fixado: boolean;
-  destinatarios: number;
-  leituras: number;
-  lidoPorMim: boolean;
 }
 
 export interface AutorizacoesPostagem {
@@ -53,20 +50,11 @@ export interface AutorizacoesPostagem {
   excluir: boolean;
   fixar: boolean;
   desafixar: boolean;
-  marcarComoLido: boolean;
-  verLeituras: boolean;
-}
-
-export interface Pessoa {
-  email: string;
-  nome: string;
 }
 
 export interface PostagemVisualizacao {
   postagem: PostagemResumo;
   autorizacoes: AutorizacoesPostagem;
-  destinatarios: Pessoa[];
-  leitores: Pessoa[];
 }
 
 export interface Anexo {
@@ -90,12 +78,8 @@ export interface Postagem {
   link: string | null;
   anexo: Anexo | null;
   aula: { data: string; horarioInicio: string; linkExterno: string } | null;
-  comunicado: {
-    destinatarios: string[];
-    urgente: boolean;
-    fixado: boolean;
-    leituras: { leitor: string; lidaEm: string }[];
-  } | null;
+  /** Se o comunicado está fixado no topo do mural (RN010). */
+  fixada: boolean;
   unidade: string | null;
 }
 
@@ -144,8 +128,8 @@ export const incluirPostagem = (postagem: Postagem) =>
   chamarApi(`${BASE}/incluir`, { method: 'POST', corpo: postagem });
 export const alterarPostagem = (id: string, postagem: Postagem) => acao(id, 'alterar', postagem);
 export const excluirPostagem = (id: string) => acao(id, 'excluir');
-export const fixarPostagem = (id: string, fixar: boolean) => acao(id, fixar ? 'fixar' : 'desafixar');
-export const marcarComoLido = (id: string) => acao(id, 'marcar-como-lido');
+export const fixarPostagem = (id: string, fixar: boolean) =>
+  acao(id, fixar ? 'fixar' : 'desafixar');
 
 /** Data e hora locais no formato que o backend lê (sem fuso). */
 export function agoraLocal(): string {

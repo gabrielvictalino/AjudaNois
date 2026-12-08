@@ -42,6 +42,7 @@ public final class Certificado implements IAgregado<CertificadoIdentificador> {
 	private final MateriaIdentificador materia;
 	private final Semestre semestre;
 	private final List<SalaIdentificador> salas;
+	private final Optional<Integer> horasNaInscricao;
 	private final SituacaoCertificado situacao;
 	private final Optional<Integer> horas;
 	private final Optional<LocalDate> emitidoEm;
@@ -54,7 +55,7 @@ public final class Certificado implements IAgregado<CertificadoIdentificador> {
 
 	public Certificado(Optional<CertificadoIdentificador> identificador, Optional<CodigoCertificado> codigo,
 			Email monitor, MateriaIdentificador materia, Semestre semestre, List<SalaIdentificador> salas,
-			SituacaoCertificado situacao, Optional<Integer> horas, Optional<LocalDate> emitidoEm,
+			Optional<Integer> horasNaInscricao, SituacaoCertificado situacao, Optional<Integer> horas, Optional<LocalDate> emitidoEm,
 			Optional<CopiaAssinatura> assinatura, Optional<Email> aprovadoPor, Optional<String> observacao,
 			Optional<String> justificativaRecusa, int versao, List<EventoCertificado> historico) {
 		this.identificador = Objects.requireNonNull(identificador);
@@ -64,6 +65,8 @@ public final class Certificado implements IAgregado<CertificadoIdentificador> {
 		this.semestre = Objects.requireNonNull(semestre);
 		this.salas = List.copyOf(salas);
 		Validate.isTrue(!this.salas.isEmpty(), SEM_SALAS);
+		this.horasNaInscricao = Objects.requireNonNull(horasNaInscricao);
+		Validate.isTrue(horasNaInscricao.orElse(0) >= 0, HORAS_INVALIDAS);
 		this.situacao = Objects.requireNonNull(situacao);
 		this.horas = Objects.requireNonNull(horas);
 		Validate.isTrue(horas.orElse(0) >= 0, HORAS_INVALIDAS);
@@ -96,7 +99,8 @@ public final class Certificado implements IAgregado<CertificadoIdentificador> {
 	public static Certificado gerar(Monitoria monitoria, LocalDateTime momento, String responsavel) {
 		Objects.requireNonNull(monitoria);
 		return new Certificado(Optional.empty(), Optional.empty(), monitoria.aluno(), monitoria.materia(),
-				monitoria.semestre(), monitoria.salas(), SituacaoCertificado.AGUARDANDO_AVAL, Optional.empty(),
+				monitoria.semestre(), monitoria.salas(), monitoria.horasNaInscricao(),
+				SituacaoCertificado.AGUARDANDO_AVAL, Optional.empty(),
 				Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), 1,
 				List.of(new EventoCertificado(TipoEventoCertificado.GERACAO, momento, responsavel)));
 	}
@@ -111,7 +115,7 @@ public final class Certificado implements IAgregado<CertificadoIdentificador> {
 	public Certificado aprovar(CodigoCertificado novoCodigo, int novasHoras, CopiaAssinatura copia,
 			Email responsavel, Optional<String> novaObservacao, LocalDateTime momento) {
 		Validate.validState(situacao == SituacaoCertificado.AGUARDANDO_AVAL, NAO_AGUARDA_AVAL);
-		return new Certificado(identificador, Optional.of(novoCodigo), monitor, materia, semestre, salas,
+		return new Certificado(identificador, Optional.of(novoCodigo), monitor, materia, semestre, salas, horasNaInscricao,
 				SituacaoCertificado.DISPONIVEL, Optional.of(novasHoras), Optional.of(momento.toLocalDate()),
 				Optional.of(copia), Optional.of(responsavel), novaObservacao, Optional.empty(), versao,
 				comEvento(TipoEventoCertificado.APROVACAO, momento, responsavel));
@@ -121,7 +125,7 @@ public final class Certificado implements IAgregado<CertificadoIdentificador> {
 	public Certificado recusar(String justificativa, Email responsavel, LocalDateTime momento) {
 		Validate.validState(situacao == SituacaoCertificado.AGUARDANDO_AVAL, NAO_AGUARDA_AVAL);
 		Validate.notBlank(justificativa, JUSTIFICATIVA_EM_BRANCO);
-		return new Certificado(identificador, codigo, monitor, materia, semestre, salas,
+		return new Certificado(identificador, codigo, monitor, materia, semestre, salas, horasNaInscricao,
 				SituacaoCertificado.RECUSADO, horas, emitidoEm, assinatura, aprovadoPor, observacao,
 				Optional.of(justificativa), versao, comEvento(TipoEventoCertificado.RECUSA, momento, responsavel));
 	}
@@ -129,14 +133,14 @@ public final class Certificado implements IAgregado<CertificadoIdentificador> {
 	/** RN009: o recusado volta a aguardar o aval. */
 	public Certificado reabrir(Email responsavel, LocalDateTime momento) {
 		Validate.validState(situacao == SituacaoCertificado.RECUSADO, NAO_RECUSADO);
-		return new Certificado(identificador, codigo, monitor, materia, semestre, salas,
+		return new Certificado(identificador, codigo, monitor, materia, semestre, salas, horasNaInscricao,
 				SituacaoCertificado.AGUARDANDO_AVAL, horas, emitidoEm, assinatura, aprovadoPor, observacao,
 				Optional.empty(), versao, comEvento(TipoEventoCertificado.REABERTURA, momento, responsavel));
 	}
 
 	private Certificado cancelado(TipoEventoCertificado motivo, Email responsavel, LocalDateTime momento) {
 		Validate.validState(situacao == SituacaoCertificado.DISPONIVEL, NAO_DISPONIVEL);
-		return new Certificado(identificador, codigo, monitor, materia, semestre, salas,
+		return new Certificado(identificador, codigo, monitor, materia, semestre, salas, horasNaInscricao,
 				SituacaoCertificado.CANCELADO, horas, emitidoEm, assinatura, aprovadoPor, observacao,
 				justificativaRecusa, versao, comEvento(motivo, momento, responsavel));
 	}
@@ -152,15 +156,14 @@ public final class Certificado implements IAgregado<CertificadoIdentificador> {
 	}
 
 	/**
-	 * RN011: a nova versão, com novo código, a assinatura e as horas atuais. Ela continua na vaga da
-	 * anterior: quem tinha horas recebe as horas atuais; quem não tinha continua sem.
+	 * RN011: a nova versão, com novo código e a assinatura atual. Ela continua na vaga da anterior e com
+	 * as mesmas horas, que vêm da inscrição no processo seletivo (RN004).
 	 */
-	public Certificado reemitida(CodigoCertificado novoCodigo, int horasAtuais, CopiaAssinatura copia,
-			Email responsavel, LocalDateTime momento) {
+	public Certificado reemitida(CodigoCertificado novoCodigo, CopiaAssinatura copia, Email responsavel,
+			LocalDateTime momento) {
 		Validate.validState(situacao == SituacaoCertificado.DISPONIVEL, NAO_DISPONIVEL);
-		var novasHoras = ocupaVagaComHoras() ? horasAtuais : 0;
-		return new Certificado(Optional.empty(), Optional.of(novoCodigo), monitor, materia, semestre, salas,
-				SituacaoCertificado.DISPONIVEL, Optional.of(novasHoras), Optional.of(momento.toLocalDate()),
+		return new Certificado(Optional.empty(), Optional.of(novoCodigo), monitor, materia, semestre, salas, horasNaInscricao,
+				SituacaoCertificado.DISPONIVEL, horas, Optional.of(momento.toLocalDate()),
 				Optional.of(copia), aprovadoPor, observacao, Optional.empty(), versao + 1,
 				comEvento(TipoEventoCertificado.REEMISSAO, momento, responsavel));
 	}
@@ -202,6 +205,11 @@ public final class Certificado implements IAgregado<CertificadoIdentificador> {
 
 	public List<SalaIdentificador> getSalas() {
 		return salas;
+	}
+
+	/** RN004: as horas que a monitoria valia quando o monitor se inscreveu no processo seletivo. */
+	public Optional<Integer> getHorasNaInscricao() {
+		return horasNaInscricao;
 	}
 
 	public SituacaoCertificado getSituacao() {

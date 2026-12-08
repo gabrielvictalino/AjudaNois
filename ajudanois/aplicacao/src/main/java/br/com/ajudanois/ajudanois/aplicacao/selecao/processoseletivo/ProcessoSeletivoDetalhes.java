@@ -17,6 +17,6 @@ public record ProcessoSeletivoDetalhes(ProcessoSeletivoIdentificador identificad
 		MateriaIdentificador materia, String materiaCodigo, String materiaNome, String semestre, int vagas,
 		LocalDate inicio, LocalDate fim, List<SalaDoProcesso> salas, Optional<BigDecimal> notaMinima,
 		Optional<String> descricao, Pessoa responsavel, SituacaoProcesso situacao, int versaoFormulario,
-		List<PerguntaNumerada> perguntas, long candidatos, long aprovados, long aguardando,
+		List<PerguntaNumerada> perguntas, long candidatos, int vagasPreenchidas, long aguardando,
 		Optional<MinhaInscricao> minhaInscricao, ProcessoSeletivoAutorizacoes autorizacoes) {
 }

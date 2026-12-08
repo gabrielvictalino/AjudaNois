@@ -60,22 +60,7 @@ Table PST_POSTAGEM {
   PST_AULA_HORARIO time
   PST_AULA_LINK varchar(500)
   PST_UNIDADE varchar(120)
-  PST_COMUNICADO boolean [not null]
-  PST_URGENTE boolean [not null]
   PST_FIXADO boolean [not null]
-}
-
-// Destinatários escolhidos do comunicado; sem linhas, o comunicado é para a sala toda.
-Table PST_DESTINATARIO {
-  PST_ID bigint [not null, ref: > PST_POSTAGEM.PST_ID]
-  USU_EMAIL varchar(254) [not null]
-}
-
-Table PST_LEITURA {
-  PST_ID bigint [not null, ref: > PST_POSTAGEM.PST_ID]
-  PST_ORDEM int [not null]
-  USU_EMAIL varchar(254) [not null]
-  PST_LIDA_EM timestamp [not null]
 }
 
 // F05 - Gerenciamento de atividades. A sala é guardada pelo identificador (SAL_SALA.SAL_ID), sem chave estrangeira,

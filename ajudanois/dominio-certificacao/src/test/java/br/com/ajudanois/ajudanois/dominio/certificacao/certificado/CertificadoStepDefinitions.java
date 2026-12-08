@@ -139,7 +139,8 @@ public final class CertificadoStepDefinitions {
 	private Certificado guardar(Certificado certificado) {
 		var identificador = new CertificadoIdentificador(String.valueOf(proximoIdentificador++));
 		var guardado = new Certificado(Optional.of(identificador), certificado.getCodigo(), certificado.getMonitor(),
-				certificado.getMateria(), certificado.getSemestre(), certificado.getSalas(), certificado.getSituacao(),
+				certificado.getMateria(), certificado.getSemestre(), certificado.getSalas(),
+				certificado.getHorasNaInscricao(), certificado.getSituacao(),
 				certificado.getHoras(), certificado.getEmitidoEm(), certificado.getAssinatura(),
 				certificado.getAprovadoPor(), certificado.getObservacao(), certificado.getJustificativaRecusa(),
 				certificado.getVersao(), certificado.getHistorico());
@@ -151,9 +152,11 @@ public final class CertificadoStepDefinitions {
 		return materias.get(nome).getIdentificador().orElseThrow();
 	}
 
+	/** O aluno se inscreveu com a configuração de horas que vale neste ponto do cenário. */
 	private Monitoria monitoria(String aluno, String materia, String semestre) {
 		return new Monitoria(new Email(aluno), materia(materia), Semestre.ler(semestre),
-				List.of(new SalaIdentificador(materia(materia) + "0")));
+				List.of(new SalaIdentificador(materia(materia) + "0")),
+				configuracao.map(ConfiguracaoHoras::getHorasPorMonitoria));
 	}
 
 	/** A versão mais recente do certificado do aluno na matéria. */
@@ -204,9 +207,9 @@ public final class CertificadoStepDefinitions {
 				.of(new ConfiguracaoHoras(Optional.empty(), horas, configuracao.orElseThrow().getMonitoriasComHoras()));
 	}
 
-	@Dado("que a assinatura dos certificados é de {string}, {string}")
-	public void assinar(String nome, String cargo) {
-		assinatura = Optional.of(new Assinatura(Optional.empty(), nome, cargo, Optional.empty()));
+	@Dado("que a assinatura dos certificados é de {string}")
+	public void assinar(String nome) {
+		assinatura = Optional.of(new Assinatura(Optional.empty(), nome, Optional.empty()));
 	}
 
 	@Dado("que a assinatura dos certificados foi excluída")
@@ -383,6 +386,16 @@ public final class CertificadoStepDefinitions {
 		assertFalse(autorizacoes.getVerHistorico());
 		assertFalse(autorizacoes.getAprovar());
 		assertFalse(autorizacoes.getReemitir());
+	}
+
+	@Entao("eu vejo o certificado de {string} em {string} e o histórico, sem dar o aval")
+	public void acompanho(String aluno, String materia) {
+		var autorizacoes = servico.criarAutorizacoes(Optional.of(identificador(aluno, materia)));
+		assertTrue(autorizacoes.getBuscar());
+		assertTrue(autorizacoes.getVerHistorico());
+		assertFalse(autorizacoes.getAprovar());
+		assertFalse(autorizacoes.getRecusar());
+		assertFalse(autorizacoes.getReabrir());
 	}
 
 	@Entao("eu não vejo o certificado de {string} em {string}")

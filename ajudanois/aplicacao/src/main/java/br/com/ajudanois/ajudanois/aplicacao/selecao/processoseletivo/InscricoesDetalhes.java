@@ -8,6 +8,6 @@ import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.SituacaoProce
 
 /** Página dos candidatos do processo (RN010, RN014, RN015). */
 public record InscricoesDetalhes(ProcessoSeletivoIdentificador identificador, String titulo,
-		SituacaoProcesso situacao, int vagas, long aprovados, List<CandidatoResumo> candidatos,
+		SituacaoProcesso situacao, int vagas, int vagasPreenchidas, List<CandidatoResumo> candidatos,
 		ProcessoSeletivoAutorizacoes autorizacoes) {
 }

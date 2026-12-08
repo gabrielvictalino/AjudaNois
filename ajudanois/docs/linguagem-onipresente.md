@@ -11,10 +11,10 @@ Glossário do domínio do AjudaNois (monitoria acadêmica). Os mesmos termos val
 | Anexo | Arquivo enviado junto de uma resposta, postagem, mensagem ou relatório, com formato e tamanho limitados | F03, F05, F06, F07, F12 |
 | Aprovação de candidato | Decisão do professor que torna o aluno monitor da matéria no semestre do processo | F02 |
 | Arquivamento | Retirada de uso sem apagar. A matéria arquivada não aceita salas nem processos novos; a sala arquivada fica somente para leitura | F04, F10 |
-| Assinatura | Nome, cargo e imagem opcional da coordenação que aparecem no certificado. Existe uma só | F08 |
+| Assinatura | Nome e imagem opcional de quem assina o certificado, com o cargo fixo "Coordenador". Existe uma só | F08 |
 | Atividade | Postagem com questões, pontos, prazo e entregas dos alunos | F05, F06 |
 | Aula | Postagem de um encontro ao vivo, com data, horário e link externo | F06 |
-| Aval | Decisão do professor da matéria ou da coordenação que aprova ou recusa um certificado | F08 |
+| Aval | Decisão da coordenação que aprova ou recusa um certificado | F08 |
 | Avaliação avulsa | Opinião anônima, só em texto, que o aluno envia sobre o monitor, no máximo uma por mês em cada sala | F13 |
 | Avaliação postada | Postagem do tipo Avaliação, publicada pelo professor uma única vez por sala, que os alunos respondem com estrelas e texto | F13 |
 | Candidato | Aluno inscrito em um processo seletivo | F02, F03 |
@@ -25,7 +25,7 @@ Glossário do domínio do AjudaNois (monitoria acadêmica). Os mesmos termos val
 | Código de convite | Código único da sala, usado também no QR Code, para o aluno entrar | F04 |
 | Código público | Código do certificado que qualquer pessoa usa para verificar a autenticidade | F08 |
 | Comentários da postagem | Conversa ligada a uma postagem, aberta a quem pode vê-la | F07, F06 |
-| Comunicado | Postagem de aviso para a sala toda ou alunos específicos, com leituras, podendo ser urgente ou fixada | F06 |
+| Comunicado | Postagem de aviso para a sala toda, que pode ser fixada no topo do mural | F06 |
 | Configuração de horas | Horas complementares por monitoria e quantas monitorias rendem horas | F08 |
 | Conversa individual | Conversa entre exatamente duas pessoas que participam de uma mesma sala | F07 |
 | Convite de acesso | Link de primeiro acesso enviado ao e-mail do usuário adicionado, para ele criar a senha; não expira | F09 |
@@ -43,9 +43,9 @@ Glossário do domínio do AjudaNois (monitoria acadêmica). Os mesmos termos val
 | Gabarito | Alternativas corretas de uma questão de marcar | F05 |
 | Histórico acadêmico | Disciplinas aprovadas do aluno, extraídas do PDF que ele envia a cada semestre | F03 |
 | Histórico de alterações | Registro do que mudou, quando e quem fez, em usuários e certificados | F09, F08 |
-| Horas complementares | Horas que um certificado vale, definidas pela configuração no momento da aprovação | F08 |
+| Horas complementares | Horas que um certificado vale, definidas pela configuração no momento da inscrição no processo seletivo | F08 |
 | Inscrição | Candidatura do aluno a um processo seletivo, com as respostas do formulário. Só uma ativa por vez | F03 |
-| Leitura | Registro de que alguém leu um comunicado ou uma mensagem | F06, F07 |
+| Leitura | Registro de que alguém leu uma mensagem | F07 |
 | Lista de espera | Candidatos não aprovados de um processo, apenas para consulta | F02 |
 | Matéria | Disciplina oferecida, com código, nome e pelo menos um professor | F10 |
 | Material didático | Postagem com unidade ou assunto e um arquivo ou link de estudo | F06 |
@@ -84,8 +84,8 @@ Glossário do domínio do AjudaNois (monitoria acadêmica). Os mesmos termos val
 | Situação | Estado atual de um item, informado pelo usuário ou calculado pelo sistema | todas |
 | Tipo de pergunta | Forma de responder uma pergunta ou questão: texto curto, texto longo, múltipla escolha, caixas de seleção ou envio de arquivo | F02, F05 |
 | Tipo de postagem | Categoria das postagens do mural, com nome e cor | F01 |
-| Tipo do sistema | Tipo de postagem que já vem cadastrado e não pode ser desativado nem excluído | F01 |
+| Tipo do sistema | Tipo de postagem que já vem cadastrado e não pode ser alterado, desativado nem excluído | F01 |
 | Tipo personalizado | Tipo de postagem criado pela coordenação | F01 |
 | Usuário | Pessoa com e-mail autorizado: convite pendente, ativo ou removido | F09 |
-| Vagas | Número máximo de aprovados num processo seletivo | F02 |
+| Vagas | Número de lugares de monitor nas salas que um processo seletivo pode preencher (o aprovado em duas salas ocupa duas vagas), limitado pelos lugares livres para monitores nas salas escolhidas | F02 |
 | Verificação pública | Consulta, sem login, da validade de um certificado pelo código | F08 |

@@ -2,14 +2,14 @@
 Funcionalidade: Certificados de monitoria
   Para comprovar as monitorias e ganhar horas complementares
   Como monitor
-  Quero receber um certificado de cada monitoria, com o aval do professor ou da coordenação,
+  Quero receber um certificado de cada monitoria, com o aval da coordenação,
   e que qualquer pessoa possa verificar a autenticidade dele
 
   Contexto:
     Dado que a matéria "Algoritmos" é lecionada por "helena@ajudanois.edu"
     E que a matéria "Cálculo" é lecionada por "ricardo@ajudanois.edu"
     E que a configuração dá 10 horas por monitoria a até 2 monitorias
-    E que a assinatura dos certificados é de "Marina Oliveira", "Coordenadora de monitorias"
+    E que a assinatura dos certificados é de "Marina Oliveira"
 
   # RN006
   Cenário: A geração cria o certificado aguardando aval
@@ -45,22 +45,31 @@ Funcionalidade: Certificados de monitoria
     E o último responsável no histórico do certificado de "bruno@aluno.edu" em "Algoritmos" é "Sistema"
 
   # RN007 e RN008
-  Cenário: O professor da matéria vê a prévia e aprova
+  Cenário: A coordenação vê a prévia e aprova
     Dado que "bruno@aluno.edu" tem um certificado aguardando aval em "Algoritmos" no semestre "2025.2"
-    E que sou o professor "helena@ajudanois.edu"
+    E que sou da coordenação
     Então a prévia do aval do certificado de "bruno@aluno.edu" em "Algoritmos" é de 10 horas, com 0 de 2 monitorias usadas
     Quando eu aprovo o certificado de "bruno@aluno.edu" em "Algoritmos" com a observação "Ótimo trabalho"
     Então a ação no certificado é concluída
     E o certificado de "bruno@aluno.edu" em "Algoritmos" está "DISPONIVEL" na versão 1
     E o certificado de "bruno@aluno.edu" em "Algoritmos" tem 10 horas, o código número 1 do ano e a assinatura de "Marina Oliveira"
-    E o certificado de "bruno@aluno.edu" em "Algoritmos" foi aprovado por "helena@ajudanois.edu"
+    E o certificado de "bruno@aluno.edu" em "Algoritmos" foi aprovado por "coordenacao@ajudanois.edu"
     E "bruno@aluno.edu" é avisado por e-mail com o assunto "Certificado de monitoria disponível"
 
-  Cenário: O professor de outra matéria não dá o aval
+  # RN007 e RN016
+  Cenário: O professor da matéria acompanha o certificado, mas não dá o aval
     Dado que "bruno@aluno.edu" tem um certificado aguardando aval em "Algoritmos" no semestre "2025.2"
-    E que sou o professor "ricardo@ajudanois.edu"
+    E que sou o professor "helena@ajudanois.edu"
+    Então eu vejo o certificado de "bruno@aluno.edu" em "Algoritmos" e o histórico, sem dar o aval
+    Quando eu recuso o certificado de "bruno@aluno.edu" em "Algoritmos" com a justificativa "Faltou o relatório"
+    Então a ação no certificado é recusada por falta de autorização
     Quando eu aprovo o certificado de "bruno@aluno.edu" em "Algoritmos" com a observação ""
     Então a ação no certificado é recusada por falta de autorização
+
+  Cenário: O professor de outra matéria não vê o certificado
+    Dado que "bruno@aluno.edu" tem um certificado aguardando aval em "Algoritmos" no semestre "2025.2"
+    E que sou o professor "ricardo@ajudanois.edu"
+    Então eu não vejo o certificado de "bruno@aluno.edu" em "Algoritmos"
 
   Cenário: O monitor não aprova o próprio certificado
     Dado que "bruno@aluno.edu" tem um certificado aguardando aval em "Algoritmos" no semestre "2025.2"
@@ -94,16 +103,24 @@ Funcionalidade: Certificados de monitoria
     E a configuração passa a dar 20 horas por monitoria
     Então o certificado de "bruno@aluno.edu" em "Algoritmos" tem 10 horas
 
+  Cenário: Valem as horas de quando o aluno se inscreveu no processo seletivo
+    Dado que "bruno@aluno.edu" tem um certificado aguardando aval em "Algoritmos" no semestre "2025.2"
+    E que sou da coordenação
+    Quando a configuração passa a dar 20 horas por monitoria
+    Então a prévia do aval do certificado de "bruno@aluno.edu" em "Algoritmos" é de 10 horas, com 0 de 2 monitorias usadas
+    Quando eu aprovo o certificado de "bruno@aluno.edu" em "Algoritmos" com a observação ""
+    Então o certificado de "bruno@aluno.edu" em "Algoritmos" tem 10 horas
+
   # RN009
   Cenário: A recusa exige justificativa
     Dado que "bruno@aluno.edu" tem um certificado aguardando aval em "Algoritmos" no semestre "2025.2"
-    E que sou o professor "helena@ajudanois.edu"
+    E que sou da coordenação
     Quando eu recuso o certificado de "bruno@aluno.edu" em "Algoritmos" com a justificativa " "
     Então a ação no certificado é recusada com a mensagem "Informe a justificativa da recusa"
 
-  Cenário: O professor recusa e depois reabre
+  Cenário: A coordenação recusa e depois reabre
     Dado que "bruno@aluno.edu" tem um certificado aguardando aval em "Algoritmos" no semestre "2025.2"
-    E que sou o professor "helena@ajudanois.edu"
+    E que sou da coordenação
     Quando eu recuso o certificado de "bruno@aluno.edu" em "Algoritmos" com a justificativa "Faltou o relatório final"
     Então o certificado de "bruno@aluno.edu" em "Algoritmos" está "RECUSADO" na versão 1
     E "bruno@aluno.edu" é avisado por e-mail com o assunto "Certificado de monitoria recusado"
@@ -121,7 +138,7 @@ Funcionalidade: Certificados de monitoria
     Então a ação no certificado é concluída
     E a versão 1 do certificado de "bruno@aluno.edu" em "Algoritmos" está "CANCELADO"
     E o certificado de "bruno@aluno.edu" em "Algoritmos" está "DISPONIVEL" na versão 2
-    E o certificado de "bruno@aluno.edu" em "Algoritmos" tem 15 horas, o código número 2 do ano e a assinatura de "Marina Oliveira"
+    E o certificado de "bruno@aluno.edu" em "Algoritmos" tem 10 horas, o código número 2 do ano e a assinatura de "Marina Oliveira"
     E "bruno@aluno.edu" usou 1 monitoria com horas
     E "bruno@aluno.edu" é avisado por e-mail com o assunto "Certificado de monitoria reemitido"
 

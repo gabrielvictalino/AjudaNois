@@ -1,20 +1,24 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate, useParams, type LoaderFunctionArgs } from 'react-router';
 import { clienteConsultas as cliente, mensagemErro, useNotificacoes } from '../../d5';
-import { alterarTipo, chaveTiposPostagem, consultaTipo } from './api';
+import { alterarTipo, chaveTiposPostagem, consultaTipo, consultaTipos } from './api';
 import { FormularioTipo, type DadosTipo } from './FormularioTipo';
 import { CAMINHO_TIPOS, Voltar } from './Voltar';
 
 export const loader = ({ params }: LoaderFunctionArgs) =>
-  cliente.ensureQueryData(consultaTipo(params['id']!));
+  Promise.all([
+    cliente.ensureQueryData(consultaTipo(params['id']!)),
+    cliente.ensureQueryData(consultaTipos()),
+  ]);
 
-/** Edição do nome, da cor e da descrição; vale também para os tipos do sistema (RN005). */
+/** Edição do nome, da cor e da descrição de um tipo personalizado (os do sistema são fixos, RN005). */
 export function AlteracaoTipo() {
   const { id = '' } = useParams();
   const navegar = useNavigate();
   const clienteConsultas = useQueryClient();
   const { publicar } = useNotificacoes();
   const { data: tipo } = useSuspenseQuery(consultaTipo(id));
+  const { data: tipos } = useSuspenseQuery(consultaTipos());
 
   const alterar = useMutation({
     mutationFn: (dados: DadosTipo) =>
@@ -40,6 +44,7 @@ export function AlteracaoTipo() {
         A mudança de nome ou de cor aparece em todas as postagens do tipo, inclusive nas antigas.
       </p>
       <FormularioTipo
+        coresUsadas={tipos.filter((outro) => outro.identificador !== id).map((outro) => outro.cor)}
         inicial={{ nome: tipo.nome, cor: tipo.cor, descricao: tipo.descricao ?? '' }}
         rotuloSalvar="Salvar alterações"
         salvando={alterar.isPending}

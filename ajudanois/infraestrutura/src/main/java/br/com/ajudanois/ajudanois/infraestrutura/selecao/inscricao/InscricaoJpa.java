@@ -58,6 +58,9 @@ public class InscricaoJpa implements IAgregadoJpa<Inscricao> {
 	@NotNull
 	private SituacaoInscricao situacao;
 
+	@Column(name = "INS_HORAS")
+	private @Nullable Integer horasMonitoria;
+
 	@ElementCollection(fetch = FetchType.EAGER)
 	@CollectionTable(name = "INS_RESPOSTA", joinColumns = @JoinColumn(name = "INS_ID"))
 	@OrderColumn(name = "INS_RES_ORDEM")
@@ -73,7 +76,8 @@ public class InscricaoJpa implements IAgregadoJpa<Inscricao> {
 	}
 
 	public InscricaoJpa(@Nullable Long identificador, Long processo, String aluno, int versaoFormulario,
-			LocalDateTime inscritaEm, SituacaoInscricao situacao, List<RespostaJpa> respostas, List<Long> salasAlocadas) {
+			LocalDateTime inscritaEm, SituacaoInscricao situacao, List<RespostaJpa> respostas, List<Long> salasAlocadas,
+			@Nullable Integer horasMonitoria) {
 		this.identificador = identificador;
 		this.processo = processo;
 		this.aluno = aluno;
@@ -82,6 +86,7 @@ public class InscricaoJpa implements IAgregadoJpa<Inscricao> {
 		this.situacao = situacao;
 		this.respostas = new ArrayList<>(respostas);
 		this.salasAlocadas = new ArrayList<>(salasAlocadas);
+		this.horasMonitoria = horasMonitoria;
 	}
 
 	public @Nullable Long getIdentificador() {
@@ -114,5 +119,9 @@ public class InscricaoJpa implements IAgregadoJpa<Inscricao> {
 
 	public List<Long> getSalasAlocadas() {
 		return salasAlocadas;
+	}
+
+	public @Nullable Integer getHorasMonitoria() {
+		return horasMonitoria;
 	}
 }

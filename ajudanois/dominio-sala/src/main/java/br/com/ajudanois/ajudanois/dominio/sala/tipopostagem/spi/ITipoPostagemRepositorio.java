@@ -2,6 +2,7 @@ package br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.spi;
 
 import java.util.Optional;
 
+import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.Cor;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagem;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemIdentificador;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemSistema;
@@ -19,6 +20,9 @@ public interface ITipoPostagemRepositorio extends IAgregadoRepositorio<TipoPosta
 	 * {@link TipoPostagem#normalizarNome(String)}), ignorando o tipo informado.
 	 */
 	boolean existePorNome(String nomeNormalizado, Optional<TipoPostagemIdentificador> identificadorIgnorado);
+
+	/** Se algum tipo não excluído, ativo ou desativado, tem a cor, ignorando o tipo informado (RN003). */
+	boolean existePorCor(Cor cor, Optional<TipoPostagemIdentificador> identificadorIgnorado);
 
 	boolean existePorSistema(TipoPostagemSistema sistema);
 

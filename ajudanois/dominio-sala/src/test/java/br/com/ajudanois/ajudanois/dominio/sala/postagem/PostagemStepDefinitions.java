@@ -70,7 +70,6 @@ public final class PostagemStepDefinitions {
 			tipoRepositorio, publicador);
 
 	private @Nullable RuntimeException excecaoCapturada;
-	private @Nullable Boolean muralDaEquipe;
 
 	public PostagemStepDefinitions() {
 		when(segurancaServico.getUsuario()).thenAnswer(chamada -> usuario);
@@ -103,7 +102,7 @@ public final class PostagemStepDefinitions {
 			var incluida = new Postagem(Optional.of(identificador), postagem.getSala(), postagem.getTipo(),
 					postagem.getModelo(), postagem.getAutor(), postagem.getTitulo(), postagem.getPublicadaEm(),
 					postagem.getEditadaEm(), postagem.getTexto(), postagem.getLink(), postagem.getAnexo(),
-					postagem.getAula(), postagem.getComunicado(), postagem.getUnidade());
+					postagem.getAula(), Optional.of(postagem.isFixada()), postagem.getUnidade());
 			postagens.put(identificador.toString(), incluida);
 			return incluida;
 		});
@@ -122,6 +121,15 @@ public final class PostagemStepDefinitions {
 	private static Set<Email> emails(String lista) {
 		return Arrays.stream(lista.split(",")).map(String::strip).filter(texto -> !texto.isEmpty()).map(Email::new)
 				.collect(Collectors.toSet());
+	}
+
+	/** Datas relativas, para os cenários não vencerem. */
+	private static LocalDate dia(String texto) {
+		return switch (texto) {
+		case "ontem" -> LocalDate.now().minusDays(1);
+		case "amanhã" -> LocalDate.now().plusDays(1);
+		default -> LocalDate.parse(texto);
+		};
 	}
 
 	private void executar(Runnable acao) {
@@ -155,22 +163,15 @@ public final class PostagemStepDefinitions {
 				.map(nome -> new Anexo(nome, "application/pdf", new byte[] { 1, 2, 3 }));
 		Optional<DadosAula> aula = Optional.empty();
 		if (campos.containsKey("data") || campos.containsKey("horário")) {
-			var data = Optional.ofNullable(campos.get("data")).map(LocalDate::parse).orElse(null);
+			var data = Optional.ofNullable(campos.get("data")).map(PostagemStepDefinitions::dia).orElse(null);
 			var horario = Optional.ofNullable(campos.get("horário")).map(LocalTime::parse).orElse(null);
 			aula = Optional.of(new DadosAula(data, horario, link.orElse(null)));
 			link = Optional.empty();
 		}
-		Optional<DadosComunicado> comunicado = Optional.empty();
-		if (campos.containsKey("destinatários")) {
-			var destinatarios = campos.get("destinatários");
-			comunicado = Optional.of(new DadosComunicado(
-					"sala toda".equals(destinatarios) ? Set.of() : emails(destinatarios),
-					"sim".equals(campos.get("urgente")), "sim".equals(campos.get("fixado")), List.of()));
-		}
 		return new Postagem(Optional.empty(), SALA, tipo.getIdentificador().orElseThrow(),
 				tipo.getSistema().orElse(TipoPostagemSistema.EXTRA), new Email(usuario),
 				campos.getOrDefault("título", ""), LocalDateTime.now(), Optional.empty(), texto, link, anexo, aula,
-				comunicado, Optional.ofNullable(campos.get("unidade")));
+				Optional.of("sim".equals(campos.get("fixado"))), Optional.ofNullable(campos.get("unidade")));
 	}
 
 	private void publicar(String pessoa, String tipo, Map<String, String> campos) {
@@ -235,10 +236,9 @@ public final class PostagemStepDefinitions {
 		});
 	}
 
-	@Dado("que {string} publicou o comunicado {string} para {string}")
-	public void que_publicou_o_comunicado(String pessoa, String titulo, String destinatarios) {
-		publicar(pessoa, "Comunicado", Map.of("título", titulo, "texto", "Mensagem do comunicado",
-				"destinatários", destinatarios));
+	@Dado("que {string} publicou o comunicado {string}")
+	public void que_publicou_o_comunicado(String pessoa, String titulo) {
+		publicar(pessoa, "Comunicado", Map.of("título", titulo, "texto", "Mensagem do comunicado"));
 		assertNull(excecaoCapturada);
 	}
 
@@ -248,16 +248,24 @@ public final class PostagemStepDefinitions {
 		assertNull(excecaoCapturada);
 	}
 
-	@Dado("que {string} marcou o comunicado {string} como lido")
-	public void que_marcou_como_lido(String pessoa, String titulo) {
-		marca_como_lido(pessoa, titulo);
-		assertNull(excecaoCapturada);
+	/** A aula foi publicada antes e já aconteceu: entra direto no repositório. */
+	@Dado("que a aula {string} de {string} aconteceu ontem")
+	public void que_a_aula_aconteceu_ontem(String titulo, String pessoa) {
+		usuario = pessoa;
+		repositorio.incluir(montar("Aula", Map.of("título", titulo, "data", "ontem", "horário", "19:00", "link",
+				"https://meet.google.com/abc-def")));
 	}
 
-	@Quando("{string} marca o comunicado {string} como lido")
-	public void marca_como_lido(String pessoa, String titulo) {
+	@Quando("{string} muda o horário da aula {string} para {string}")
+	public void muda_o_horario_da_aula(String pessoa, String titulo, String horario) {
 		usuario = pessoa;
-		executar(() -> servico.marcarComoLido(identificador(titulo)));
+		var atual = postagemPorTitulo(titulo);
+		var aula = atual.getAula().orElseThrow();
+		executar(() -> servico.alterar(new Postagem(atual.getIdentificador(), atual.getSala(), atual.getTipo(),
+				atual.getModelo(), atual.getAutor(), titulo, atual.getPublicadaEm(), atual.getEditadaEm(),
+				atual.getTexto(), atual.getLink(), atual.getAnexo(),
+				Optional.of(new DadosAula(aula.data(), LocalTime.parse(horario), aula.linkExterno())),
+				Optional.of(atual.isFixada()), atual.getUnidade())));
 	}
 
 	@Quando("{string} fixa a postagem {string}")
@@ -275,7 +283,7 @@ public final class PostagemStepDefinitions {
 	private Postagem comTituloETipo(Postagem atual, String titulo, TipoPostagemIdentificador tipo) {
 		return new Postagem(atual.getIdentificador(), atual.getSala(), tipo, atual.getModelo(), atual.getAutor(),
 				titulo, atual.getPublicadaEm(), atual.getEditadaEm(), atual.getTexto(), atual.getLink(),
-				atual.getAnexo(), atual.getAula(), atual.getComunicado(), atual.getUnidade());
+				atual.getAnexo(), atual.getAula(), Optional.of(atual.isFixada()), atual.getUnidade());
 	}
 
 	@Quando("{string} muda o título da postagem {string} para {string}")
@@ -302,8 +310,7 @@ public final class PostagemStepDefinitions {
 	@Quando("{string} abre o mural da sala")
 	public void abre_o_mural(String pessoa) {
 		usuario = pessoa;
-		muralDaEquipe = null;
-		executar(() -> muralDaEquipe = servico.validarLeituraMural(SALA));
+		executar(() -> servico.validarLeituraMural(SALA));
 	}
 
 	@Entao("a postagem {string} está no mural, do tipo {string}, com o autor {string}")
@@ -331,7 +338,7 @@ public final class PostagemStepDefinitions {
 	@Entao("a aula {string} acontece em {string} às {string} pelo link {string}")
 	public void a_aula_acontece(String titulo, String data, String horario, String link) {
 		var aula = postagemPorTitulo(titulo).getAula().orElseThrow();
-		assertEquals(LocalDate.parse(data), aula.data());
+		assertEquals(dia(data), aula.data());
 		assertEquals(LocalTime.parse(horario), aula.horarioInicio());
 		assertEquals(new Link(link), aula.linkExterno());
 	}
@@ -348,28 +355,16 @@ public final class PostagemStepDefinitions {
 		}
 	}
 
-	@Entao("a postagem {string} não é visível para {string}")
-	public void a_postagem_nao_e_visivel(String titulo, String pessoas) {
-		for (var pessoa : emails(pessoas)) {
-			assertFalse(visivel(pessoa.toString(), titulo), pessoa::toString);
-		}
-	}
-
-	@Entao("o comunicado {string} tem {int} leitura(s)")
-	public void o_comunicado_tem_leituras(String titulo, int quantidade) {
-		assertEquals(quantidade, postagemPorTitulo(titulo).getComunicado().orElseThrow().leituras().size());
-	}
-
 	@Entao("a postagem {string} está fixada")
 	public void a_postagem_esta_fixada(String titulo) {
 		assertNull(excecaoCapturada);
-		assertTrue(postagemPorTitulo(titulo).fixada());
+		assertTrue(postagemPorTitulo(titulo).isFixada());
 	}
 
 	@Entao("a postagem {string} não está fixada")
 	public void a_postagem_nao_esta_fixada(String titulo) {
 		assertNull(excecaoCapturada);
-		assertFalse(postagemPorTitulo(titulo).fixada());
+		assertFalse(postagemPorTitulo(titulo).isFixada());
 	}
 
 	@Entao("a postagem {string} está editada")
@@ -390,16 +385,9 @@ public final class PostagemStepDefinitions {
 		assertNotNull(postagemPorTitulo(titulo));
 	}
 
-	@Entao("o mural é mostrado, sem os comunicados de outros")
-	public void o_mural_e_mostrado_sem_comunicados_de_outros() {
+	@Entao("o mural é mostrado")
+	public void o_mural_e_mostrado() {
 		assertNull(excecaoCapturada);
-		assertEquals(Boolean.FALSE, muralDaEquipe);
-	}
-
-	@Entao("o mural é mostrado, com todos os comunicados")
-	public void o_mural_e_mostrado_com_todos() {
-		assertNull(excecaoCapturada);
-		assertEquals(Boolean.TRUE, muralDaEquipe);
 	}
 
 	@Entao("o mural é recusado por falta de permissão")

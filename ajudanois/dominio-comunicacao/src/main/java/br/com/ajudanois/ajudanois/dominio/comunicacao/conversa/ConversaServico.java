@@ -31,7 +31,6 @@ public final class ConversaServico
 	public static final String CONVERSA_EXISTENTE = "Esta conversa já existe";
 	public static final String INCLUSAO_INDEVIDA = "Você só abre conversas de que participa";
 	public static final String POSTAGEM_INEXISTENTE = "A postagem não existe nesta sala";
-	public static final String POSTAGEM_NAO_VISIVEL = "Só comenta quem pode ver a postagem";
 
 	private final IConversaRepositorio repositorio;
 	private final ISalaRepositorio salaRepositorio;
@@ -85,9 +84,9 @@ public final class ConversaServico
 		if (!participa && !coordenador) {
 			return AcessoConversa.NENHUM;
 		}
-		// RN003: nos comentários, só entra quem pode ver a postagem, que precisa continuar na sala.
+		// RN003: nos comentários, a postagem precisa continuar na sala, onde todos os participantes a veem.
 		var postagem = conversa.getPostagem();
-		if (postagem.isPresent() && !postagemVisivel(sala, postagem.get())) {
+		if (postagem.isPresent() && !postagemDaSala(sala, postagem.get())) {
 			return AcessoConversa.NENHUM;
 		}
 		var ativa = sala.getSituacao() == SituacaoSala.ATIVA;
@@ -118,23 +117,14 @@ public final class ConversaServico
 		return sala;
 	}
 
-	/**
-	 * RN003: os comentários são de uma postagem que existe na sala e que quem está logado pode ver. Num
-	 * comunicado para alunos específicos (F06, RN006), comentam só esses alunos e a equipe da sala.
-	 */
+	/** RN003: os comentários são de uma postagem que existe na sala. */
 	private void validarPostagem(Sala sala, PostagemReferencia referencia) {
-		var postagem = postagens.buscar(referencia);
-		Validate.validState(postagem.filter(achada -> achada.sala().equals(sala.getIdentificador().orElseThrow()))
-				.isPresent(), POSTAGEM_INEXISTENTE);
-		Validate.validState(postagemVisivel(sala, referencia), POSTAGEM_NAO_VISIVEL);
+		Validate.validState(postagemDaSala(sala, referencia), POSTAGEM_INEXISTENTE);
 	}
 
-	private boolean postagemVisivel(Sala sala, PostagemReferencia referencia) {
-		var eu = usuario();
+	private boolean postagemDaSala(Sala sala, PostagemReferencia referencia) {
 		return postagens.buscar(referencia)
-				.filter(postagem -> postagem.sala().equals(sala.getIdentificador().orElseThrow()))
-				.filter(postagem -> possui(Autorizacao.COORDENADOR) || !sala.ehAluno(eu) || postagem.visivelPara(eu))
-				.isPresent();
+				.filter(postagem -> postagem.sala().equals(sala.getIdentificador().orElseThrow())).isPresent();
 	}
 
 	/** Toda conversa nova passa por aqui, inclusive a do incluir padrão do D5. */

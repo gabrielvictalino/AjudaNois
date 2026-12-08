@@ -5,7 +5,7 @@ O coordenador cadastra os tipos de postagem que professores e monitores podem us
 
 Existem dois grupos de tipos:
 
-- **Tipos do sistema**: Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação e Extra. Eles já vêm cadastrados. Aula, Atividade, Comunicado, Material didático, Chamada e Avaliação têm comportamento próprio (a aula pode ter uma chamada de presença ligada, a atividade recebe entregas, o comunicado controla leituras, a chamada registra presenças pela F11, a avaliação recebe as avaliações dos alunos sobre o monitor pela F13). O Extra é a postagem genérica, com título, texto e anexos, para o que não se encaixa nos outros tipos.
+- **Tipos do sistema**: Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação e Extra. Eles já vêm cadastrados. Aula, Atividade, Comunicado, Material didático, Chamada e Avaliação têm comportamento próprio (a aula pode ter uma chamada de presença ligada, a atividade recebe entregas, o comunicado pode ser fixado no topo do mural, a chamada registra presenças pela F11, a avaliação recebe as avaliações dos alunos sobre o monitor pela F13). O Extra é a postagem genérica, com título, texto e anexos, para o que não se encaixa nos outros tipos.
 - **Tipos personalizados**: criados pelo coordenador, como "Evento", "Dica da semana", "Vídeo" ou "Enquete". Funcionam como a postagem Extra, com título, texto e anexos, mas com nome e cor próprios.
 
 **Complexidade:** Fácil.
@@ -28,13 +28,13 @@ Somente o coordenador cria, altera, desativa e exclui tipos de postagem. Profess
 O nome é obrigatório, tem no máximo 40 caracteres e não pode se repetir, nem com o nome de um tipo já excluído. A comparação ignora diferenças de maiúsculas e minúsculas, acentos e espaços nas pontas: "Aula" e " aula " são o mesmo nome.
 
 #### RN003 - Cor
-A cor é obrigatória e pode ser escolhida numa paleta ou num seletor livre. Ela é guardada em hexadecimal, no formato `#RRGGBB`. Tipos diferentes podem ter a mesma cor.
+A cor é obrigatória e pode ser escolhida numa paleta ou num seletor livre. Ela é guardada em hexadecimal, no formato `#RRGGBB`. Dois tipos não podem ter a mesma cor: a cor de um tipo desativado continua ocupada, e a de um tipo excluído fica livre.
 
 #### RN004 - Legibilidade
 A cor do texto sobre a etiqueta do tipo (preto ou branco) é escolhida automaticamente pelo contraste com a cor de fundo, para que o nome continue legível.
 
 #### RN005 - Tipos do sistema
-Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação e Extra já vêm cadastrados, cada um com uma cor padrão. O coordenador pode alterar o nome exibido e a cor desses tipos, mas não pode desativá-los nem excluí-los.
+Aula, Atividade, Comunicado, Material didático, Chamada, Avaliação e Extra já vêm cadastrados, cada um com uma cor padrão. Esses tipos são fixos: ninguém pode alterá-los, desativá-los nem excluí-los.
 
 #### RN006 - Exclusão
 O coordenador pode excluir qualquer tipo personalizado, mesmo que ele tenha postagens. A exclusão pede confirmação e informa quantas postagens usam o tipo. As postagens já publicadas continuam na sala, exibindo o último nome e a última cor do tipo, com a indicação "tipo excluído". Depois da exclusão, não é mais possível criar postagens desse tipo, e o nome excluído continua reservado: nenhum tipo novo nem renomeado pode usá-lo.
@@ -43,7 +43,7 @@ O coordenador pode excluir qualquer tipo personalizado, mesmo que ele tenha post
 Um tipo personalizado pode ser desativado e reativado a qualquer momento. Um tipo desativado deixa de aparecer na hora de criar uma postagem, mas continua na lista de tipos. As postagens já publicadas continuam com o tipo, o nome e a cor dele.
 
 #### RN008 - Alteração reflete nas postagens
-Alterar o nome ou a cor de um tipo muda a aparência de todas as postagens daquele tipo, inclusive as antigas. Postagens de tipos excluídos não são afetadas, porque mantêm o nome e a cor do momento da exclusão.
+Alterar o nome ou a cor de um tipo personalizado muda a aparência de todas as postagens daquele tipo, inclusive as antigas. Postagens de tipos excluídos não são afetadas, porque mantêm o nome e a cor do momento da exclusão.
 
 #### RN009 - Uso na publicação
 Toda postagem pertence a exatamente um tipo ativo no momento em que é publicada. Ao criar uma postagem personalizada, o autor escolhe um dos tipos personalizados ativos.
@@ -89,13 +89,13 @@ Depende do cadastro de salas do Classroom (F04).
 Somente professores e coordenadores criam, alteram, cancelam e excluem processos seletivos. O coordenador gerencia qualquer processo. O professor gerencia apenas os processos das matérias que leciona de forma ativa (F09, F10) e só vê esses processos na lista. A matéria de um novo processo é escolhida entre as matérias ativas cadastradas na F10: uma matéria arquivada não aceita novos processos seletivos.
 
 #### RN002 - Datas e vagas
-As inscrições não podem começar antes de hoje. Na alteração, isso só vale para uma nova data de início: a que já estava pode ter ficado para trás. A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas é um número inteiro maior que zero. A nota mínima, quando informada, fica entre 0 e 10.
+As inscrições não podem começar antes de hoje. Na alteração, isso só vale para uma nova data de início: a que já estava pode ter ficado para trás. A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas é um número inteiro maior que zero e não limita os inscritos. Cada vaga é um lugar de monitor em uma sala: um monitor aprovado em duas salas ocupa duas vagas. As vagas não podem passar dos lugares livres para monitores nas salas escolhidas, somados às vagas já preenchidas no processo. A nota mínima, quando informada, fica entre 0 e 10.
 
 #### RN003 - Inscrições abertas e finalizadas
 As inscrições ficam abertas desde a criação do processo, mesmo antes da data de início. Elas terminam de duas formas: quando passa a data de fim, ou quando o professor que gerencia o processo ou a coordenação finaliza as inscrições à mão. Depois disso, o processo fica "Em avaliação" até ser finalizado ou cancelado, e as inscrições não reabrem.
 
 #### RN004 - Alteração
-Enquanto não houver inscritos, todos os campos podem ser alterados. Com inscritos, a matéria não pode mais mudar, e as vagas não podem ficar abaixo da quantidade de aprovados. Um processo finalizado ou cancelado não pode mais ser alterado.
+Enquanto não houver inscritos, todos os campos podem ser alterados. Com inscritos, a matéria não pode mais mudar, e as vagas não podem ficar abaixo das que já foram preenchidas. Um processo finalizado ou cancelado não pode mais ser alterado.
 
 #### RN005 - Exclusão e cancelamento
 Um processo que nunca recebeu inscrições pode ser excluído. Um processo com inscrições, mesmo que todas tenham sido canceladas, só pode ser cancelado, para preservar o histórico dos alunos. Ao cancelar, os candidatos são notificados por e-mail. Um processo finalizado não pode ser excluído nem cancelado, e um processo cancelado não é cancelado de novo.
@@ -113,7 +113,7 @@ Perguntas de múltipla escolha e de caixas de seleção têm pelo menos duas op�
 O formulário não pode ser editado enquanto houver pelo menos um aluno inscrito no processo. Inscrições canceladas não contam: se todos os inscritos cancelarem, o professor volta a poder editar. Cada vez que o formulário é salvo, ele ganha uma nova versão (F03, RN012). O formulário de um processo finalizado ou cancelado não muda mais.
 
 #### RN010 - Avaliação dos candidatos
-O professor só aprova ou reprova candidatos quando o processo está "Em avaliação", e cada candidato é avaliado uma única vez. Ao avaliar, ele vê as respostas do formulário, os arquivos enviados e o histórico do candidato. Somente quem gerencia o processo vê esses dados. O número de aprovados não pode passar do número de vagas.
+O professor só aprova ou reprova candidatos quando o processo está "Em avaliação", e cada candidato é avaliado uma única vez. Ao avaliar, ele vê as respostas do formulário, os arquivos enviados e o histórico do candidato. Somente quem gerencia o processo vê esses dados. Cada sala em que o candidato é aprovado ocupa uma vaga, e as vagas preenchidas não podem passar das vagas do processo.
 
 #### RN011 - Aprovação gera monitor
 Ao ser aprovado, o aluno passa a ser monitor da matéria do processo, no semestre do processo.
@@ -401,7 +401,7 @@ A atividade (F05), a chamada (F11) e a avaliação postada (F13) também aparece
 |---|---|---|---|
 | Aula | título, data, horário de início, link externo (Google Meet ou similar) | conteúdo, chamada ligada (F11) | data, horário, botão "Entrar na aula" e, com chamada aberta, botão "Marcar presença" |
 | Atividade | título, prazo, questões, pontos, gabarito e regras de atraso (publicada pela aba "Atividades", F05) | instruções | prazo, número de questões, total de pontos e regra de atraso |
-| Comunicado | título, mensagem, destinatários (sala toda ou alunos específicos) | urgente, fixar no topo | destinatários, marca de urgente e leituras |
+| Comunicado | título, mensagem | fixar no topo | mensagem e, quando fixado, a marca "Fixado no topo" |
 | Material didático | título, unidade ou assunto, arquivo ou link (pelo menos um) | descrição | unidade, arquivo para baixar e link |
 | Chamada | título e forma de registro (aberta pela página de presença, F11) | aula ligada | título, data, situação e, na chamada pelo link, botão "Estou presente" |
 | Avaliação | título, prazo (só o professor da sala publica, uma vez por sala, pela página de avaliações, F13) | instruções | prazo, situação e, para os alunos, botão "Avaliar monitor" |
@@ -420,13 +420,13 @@ Toda postagem tem exatamente um tipo, escolhido entre os tipos ativos (F01). O t
 A postagem só é publicada quando todos os campos obrigatórios do seu tipo estão preenchidos. O título tem no máximo 120 caracteres, e o texto, no máximo 5.000. Se faltar algum campo, o sistema informa quais. Campos que não pertencem ao tipo não são aceitos.
 
 #### RN004 - Aula
-A aula exige data, horário de início e um link externo válido (http ou https). A aula acontece fora do sistema: só o link é guardado, e o chat ou a gravação do serviço externo não são trazidos para a aplicação. A chamada ligada à aula é aberta pela F11, que guarda a aula a que pertence.
+A aula exige data, horário de início e um link externo (RN009). A data e o horário não podem estar no passado; na edição, isso só é conferido se a data ou o horário mudar. A aula acontece fora do sistema: só o link é guardado, e o chat ou a gravação do serviço externo não são trazidos para a aplicação. A chamada ligada à aula é aberta pela F11, que guarda a aula a que pertence.
 
 #### RN005 - Atividade
 A atividade segue as regras da F05. Ela é publicada no mural com o prazo, o número de questões, o total de pontos e a regra de atraso visíveis para os alunos. Ela não é publicada pela página de nova postagem do mural: vem da aba "Atividades" da sala (F05, RN014).
 
 #### RN006 - Comunicado
-O comunicado é enviado para a sala toda ou para alunos específicos da sala, escolhidos na publicação. Os destinatários escolhidos precisam ser alunos da sala. Alunos que não são destinatários não veem o comunicado; a equipe da sala (professores, monitores e coordenador) vê todos. O comunicado pode ser marcado como urgente. Os alunos destinatários marcam o comunicado como lido, uma vez, e o autor, os professores e o coordenador veem quantas leituras ele teve.
+O comunicado é um aviso para a sala toda: todos os participantes da sala veem. Ele pode ser fixado no topo do mural (RN010).
 
 #### RN007 - Material didático
 O material didático exige a unidade ou o assunto, com até 120 caracteres, e pelo menos um arquivo ou um link. O arquivo pode ser de qualquer formato, com até 10 MB.
@@ -435,13 +435,13 @@ O material didático exige a unidade ou o assunto, com até 120 caracteres, e pe
 O Extra e os tipos personalizados exigem texto. O link e o anexo são opcionais, e o anexo pode ser de qualquer formato, com até 10 MB.
 
 #### RN009 - Links
-Todo link informado numa postagem precisa ser um endereço válido, começando com http ou https, com até 500 caracteres.
+Todo link informado numa postagem precisa começar com http:// ou https:// e ter até 500 caracteres.
 
 #### RN010 - Fixar no topo
 Somente comunicados podem ser fixados no topo do mural, na publicação ou depois. O autor, os professores da sala e o coordenador fixam e desafixam o comunicado. Os comunicados fixados aparecem antes das demais postagens.
 
 #### RN011 - Edição
-Somente o autor edita a própria postagem. O tipo, a sala e o autor da postagem não podem ser alterados, e a edição segue as mesmas validações da publicação. Uma postagem editada mostra a data e a hora da última edição. Editar um comunicado zera as leituras, e os destinatários precisam marcá-lo como lido de novo. Fixar e desafixar não são edição: usam a ação própria (RN010). A edição de atividades segue também a RN009 da F05.
+Somente o autor edita a própria postagem. O tipo, a sala e o autor da postagem não podem ser alterados, e a edição segue as mesmas validações da publicação. Uma postagem editada mostra a data e a hora da última edição. Fixar e desafixar não são edição: usam a ação própria (RN010). A edição de atividades segue também a RN009 da F05.
 
 #### RN012 - Exclusão
 O autor exclui as próprias postagens. Professores da sala e coordenadores excluem qualquer postagem da sala. A exclusão de atividades segue também a RN011 da F05: uma atividade com entregas não pode ser excluída.
@@ -492,7 +492,7 @@ A página "Nova conversa" mostra, para cada sala ativa de que a pessoa participa
 Existe uma única conversa individual para cada par de pessoas, mesmo que elas participem de várias salas em comum. Qualquer participante pode iniciar conversa com qualquer outro, inclusive aluno com aluno, desde que os dois participem de pelo menos uma mesma sala ativa. Ninguém conversa individualmente consigo mesmo.
 
 #### RN003 - Comentários da postagem
-Toda postagem tem a sua conversa de comentários, ligada à sala e à postagem, que aparece no rodapé do cartão no mural. Só comenta e lê os comentários quem pode ver a postagem. Por exemplo, num comunicado para alunos específicos, comentam só esses alunos, os professores e os monitores da sala.
+Toda postagem tem a sua conversa de comentários, ligada à sala e à postagem, que aparece no rodapé do cartão no mural. Só comenta e lê os comentários quem pode ver a postagem.
 
 #### RN004 - Chat geral da sala
 Toda sala tem um único chat geral, de que participam todos os participantes ativos (professores, monitores e alunos). O coordenador, mesmo sem participar da sala, lê o chat para moderá-lo, mas não escreve nele.
@@ -536,7 +536,7 @@ As mensagens aparecem em ordem cronológica, da mais antiga para a mais nova, e 
 ---
 
 ## F08 - Certificados de monitoria
-Ao fim de cada semestre, o sistema gera automaticamente um certificado para cada monitoria concluída. O professor da matéria ou a coordenação dá o aval, e o certificado sai com a assinatura cadastrada e as horas complementares definidas pela coordenação. O monitor acompanha, visualiza e baixa os próprios certificados, e qualquer pessoa pode verificar a autenticidade pelo código público.
+Ao fim de cada semestre, o sistema gera automaticamente um certificado para cada monitoria concluída. A coordenação dá o aval, e o certificado sai com a assinatura cadastrada e as horas complementares definidas pela coordenação. O monitor acompanha, visualiza e baixa os próprios certificados, e qualquer pessoa pode verificar a autenticidade pelo código público.
 
 Esta funcionalidade reúne o cadastro da assinatura, a configuração de horas, a emissão e o gerenciamento dos certificados pelo monitor.
 
@@ -545,7 +545,7 @@ Esta funcionalidade reúne o cadastro da assinatura, a configuração de horas, 
 ### Configuração de horas (coordenação)
 | Campo | Exemplo | Significado |
 |---|---|---|
-| Horas por monitoria | 10 | toda monitoria aprovada vale esse número de horas complementares no certificado |
+| Horas por monitoria | 10 | quanto vale cada monitoria; conta o número que estava aqui quando o aluno se inscreveu no processo seletivo |
 | Monitorias que rendem horas | 2 | o aluno pode fazer quantas monitorias quiser, mas só as primeiras, até esse limite, rendem horas |
 
 Exemplo: com 10 horas e limite 2, um aluno que faz três monitorias ganha 10 horas na primeira, 10 horas na segunda e recebe o certificado da terceira sem horas.
@@ -554,7 +554,7 @@ Exemplo: com 10 horas e limite 2, um aluno que faz três monitorias ganha 10 hor
 | Situação | Quando |
 |---|---|
 | Aguardando aval | gerado automaticamente no fim do semestre |
-| Disponível | aprovado pelo professor ou pela coordenação |
+| Disponível | aprovado pela coordenação |
 | Recusado | recusado com justificativa; pode ser reaberto para nova análise |
 | Cancelado | cancelado pela coordenação ou substituído por uma reemissão |
 
@@ -568,15 +568,15 @@ Exemplo: com 10 horas e limite 2, um aluno que faz três monitorias ganha 10 hor
 | Salas em que atuou | Algoritmos · Turma A |
 | Horas complementares | 10 horas, ou "sem horas complementares" |
 | Data de emissão | 05/01/2027 |
-| Cópia da assinatura | Marina Oliveira · Coordenadora de monitorias |
-| Aprovado por | Helena |
+| Cópia da assinatura | Marina Oliveira · Coordenador |
+| Aprovado por | Marina |
 | Versão | 1 |
 | Histórico | geração, aprovação, recusa, reabertura, reemissão e cancelamento, com data e responsável |
 
 ### Regras de negócio
 
 #### RN001 - Assinatura
-Existe uma única assinatura no sistema, cadastrada pela coordenação, com nome, cargo e imagem opcional em PNG ou JPG de até 500 KB. A coordenação vê uma prévia de como a assinatura aparece no certificado. Sem imagem, o certificado mostra o nome escrito.
+Existe uma única assinatura no sistema, cadastrada pela coordenação, com nome e imagem opcional em PNG ou JPG de até 500 KB. O cargo é sempre "Coordenador" e não é digitado. A coordenação vê uma prévia de como a assinatura aparece no certificado. Sem imagem, o certificado mostra o nome escrito.
 
 #### RN002 - Alteração e exclusão da assinatura
 A coordenação pode alterar a assinatura, remover só a imagem ou excluí-la. Sem assinatura, nenhum certificado pode ser aprovado nem reemitido. Os certificados emitidos guardam uma cópia da assinatura usada e não mudam quando ela é alterada ou excluída.
@@ -585,28 +585,28 @@ A coordenação pode alterar a assinatura, remover só a imagem ou excluí-la. S
 Só a coordenação define as horas por monitoria e o número de monitorias que rendem horas, ambos inteiros maiores que zero, e pode alterá-los a qualquer momento. Ninguém digita horas num certificado. A configuração nasce com 10 horas e limite 2.
 
 #### RN004 - Horas do certificado
-Ao ser aprovado, o certificado copia as horas por monitoria vigentes. Alterar a configuração depois não muda os certificados emitidos.
+O certificado vale as horas por monitoria que estavam na configuração quando o aluno se inscreveu no processo seletivo (F03). Alterar a configuração depois não muda as horas de quem já se inscreveu. Quem cancela e se inscreve de novo fica com as horas da nova inscrição.
 
 #### RN005 - Limite de monitorias com horas
 O limite vale para todo o curso do aluno. As horas vão para as primeiras monitorias, pela ordem de aprovação, até o limite. As monitorias além do limite também recebem certificado, com a indicação "Sem horas complementares: limite de monitorias atingido". Ocupam vaga os certificados disponíveis com horas.
 
 #### RN006 - Geração automática
-No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado "Aguardando aval" para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que foi alocado. Aprovações em mais de um processo da mesma matéria e semestre viram um único certificado, com todas as salas. Para a apresentação do sistema, a coordenação pode adiantar a geração do semestre atual pelo botão "Gerar certificados agora"; quem já tem certificado da matéria no semestre não ganha outro.
+No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado "Aguardando aval" para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que foi alocado. Aprovações em mais de um processo da mesma matéria e semestre viram um único certificado, com todas as salas e as horas da primeira inscrição. Para a apresentação do sistema, a coordenação pode adiantar a geração do semestre atual pelo botão "Gerar certificados agora"; quem já tem certificado da matéria no semestre não ganha outro.
 
 #### RN007 - Quem dá o aval
-A coordenação aprova ou recusa qualquer certificado. O professor aprova ou recusa os certificados das matérias que leciona (F10). Antes de decidir, a pessoa vê quantas horas o certificado vai receber e quantas monitorias com horas o aluno já usou.
+Só a coordenação aprova ou recusa os certificados. O professor apenas acompanha os das matérias que leciona (F10). Antes de decidir, a coordenação vê quantas horas o certificado vai receber e quantas monitorias com horas o aluno já usou.
 
 #### RN008 - Aprovação
 Só o certificado "Aguardando aval" é aprovado. Ele passa para "Disponível" e recebe o código público (AN-ano-número), a data de emissão, as horas (RN004 e RN005), a cópia da assinatura atual e quem aprovou. A observação é opcional.
 
 #### RN009 - Recusa e reabertura
-Só o certificado "Aguardando aval" é recusado, e a justificativa é obrigatória. O monitor vê a justificativa. O professor da matéria ou a coordenação reabre um certificado recusado, que volta para "Aguardando aval".
+Só o certificado "Aguardando aval" é recusado, e a justificativa é obrigatória. O monitor vê a justificativa. Só a coordenação reabre um certificado recusado, que volta para "Aguardando aval".
 
 #### RN010 - Um certificado ativo por vez
 Existe no máximo um certificado "Aguardando aval" ou "Disponível" por monitor, matéria e semestre.
 
 #### RN011 - Reemissão
-A coordenação reemite um certificado disponível. A versão atual é cancelada e uma nova versão é emitida com novo código, a assinatura atual e as horas da configuração atual. A reemissão continua na mesma vaga do limite: se a versão anterior tinha horas, a nova também tem; se não tinha, a nova também não.
+A coordenação reemite um certificado disponível. A versão atual é cancelada e uma nova versão é emitida com novo código e a assinatura atual. A reemissão continua na mesma vaga do limite e com as mesmas horas da versão anterior.
 
 #### RN012 - Cancelamento
 A coordenação cancela um certificado disponível sem reemitir. A versão cancelada continua no histórico, o download fica bloqueado e a vaga no limite de monitorias com horas é liberada.

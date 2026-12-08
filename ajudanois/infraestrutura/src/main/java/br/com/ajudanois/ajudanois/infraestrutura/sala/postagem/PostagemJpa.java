@@ -3,10 +3,6 @@ package br.com.ajudanois.ajudanois.infraestrutura.sala.postagem;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
@@ -20,9 +16,7 @@ import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemSistema;
 import br.com.ajudanois.ajudanois.infraestrutura.administrativo.sala.SalaJpa;
 import br.com.ajudanois.ajudanois.infraestrutura.sala.tipopostagem.TipoPostagemJpa;
 import dev.sauloaraujo.d5.framework.infraestrutura.IAgregadoJpa;
-import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -33,7 +27,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -121,26 +114,8 @@ public class PostagemJpa implements IAgregadoJpa<Postagem> {
 	@Size(max = Postagem.UNIDADE_TAMANHO)
 	private @Nullable String unidade;
 
-	@Column(name = "PST_COMUNICADO")
-	private boolean comunicado;
-
-	@Column(name = "PST_URGENTE")
-	private boolean urgente;
-
 	@Column(name = "PST_FIXADO")
 	private boolean fixado;
-
-	@ElementCollection(fetch = FetchType.EAGER)
-	@CollectionTable(name = "PST_DESTINATARIO", joinColumns = @JoinColumn(name = "PST_ID"))
-	@OnDelete(action = OnDeleteAction.CASCADE)
-	@Column(name = "USU_EMAIL")
-	private Set<String> destinatarios = new HashSet<>();
-
-	@ElementCollection(fetch = FetchType.EAGER)
-	@CollectionTable(name = "PST_LEITURA", joinColumns = @JoinColumn(name = "PST_ID"))
-	@OnDelete(action = OnDeleteAction.CASCADE)
-	@OrderColumn(name = "PST_ORDEM")
-	private List<LeituraComunicadoJpa> leituras = new ArrayList<>();
 
 	protected PostagemJpa() {
 	}
@@ -149,8 +124,7 @@ public class PostagemJpa implements IAgregadoJpa<Postagem> {
 			String autor, String titulo, LocalDateTime publicadaEm, @Nullable LocalDateTime editadaEm,
 			@Nullable String texto, @Nullable String link, @Nullable String anexoNome, @Nullable String anexoTipo,
 			byte @Nullable [] anexoConteudo, @Nullable LocalDate aulaData, @Nullable LocalTime aulaHorario,
-			@Nullable String aulaLink, @Nullable String unidade, boolean comunicado, boolean urgente,
-			boolean fixado, Set<String> destinatarios, List<LeituraComunicadoJpa> leituras) {
+			@Nullable String aulaLink, @Nullable String unidade, boolean fixado) {
 		this.identificador = identificador;
 		this.sala = sala;
 		this.tipo = tipo;
@@ -169,11 +143,7 @@ public class PostagemJpa implements IAgregadoJpa<Postagem> {
 		this.aulaHorario = aulaHorario;
 		this.aulaLink = aulaLink;
 		this.unidade = unidade;
-		this.comunicado = comunicado;
-		this.urgente = urgente;
 		this.fixado = fixado;
-		this.destinatarios = new HashSet<>(destinatarios);
-		this.leituras = new ArrayList<>(leituras);
 	}
 
 	public @Nullable Long getIdentificador() {
@@ -248,23 +218,7 @@ public class PostagemJpa implements IAgregadoJpa<Postagem> {
 		return unidade;
 	}
 
-	public boolean isComunicado() {
-		return comunicado;
-	}
-
-	public boolean isUrgente() {
-		return urgente;
-	}
-
 	public boolean isFixado() {
 		return fixado;
-	}
-
-	public Set<String> getDestinatarios() {
-		return destinatarios;
-	}
-
-	public List<LeituraComunicadoJpa> getLeituras() {
-		return leituras;
 	}
 }

@@ -103,18 +103,22 @@ export function reativarTipo(identificador: string) {
   return chamarApi(`${BASE}/${identificador}/reativar`, { method: 'POST' });
 }
 
-/** Paleta sugerida (RN003); o seletor livre permite qualquer outra cor. */
-export const PALETA = [
-  '#D32F2F',
-  '#1E6FD9',
-  '#E0A800',
-  '#2E9D5B',
-  '#5F5E5A',
+/** Paleta sugerida (RN003), sem as cores dos tipos do sistema; o seletor livre permite outras. */
+const PALETA = [
   '#7B4FD1',
   '#E07A1F',
-  '#D4537E',
-  '#0F8A8A',
+  '#283593',
+  '#8D5A3B',
+  '#7CB342',
+  '#00ACC1',
+  '#880E4F',
+  '#FDD835',
+  '#90A4AE',
+  '#F48FB1',
 ];
+
+/** As cores da paleta que nenhum tipo usa. */
+export const coresLivres = (usadas: string[]) => PALETA.filter((cor) => !usadas.includes(cor));
 
 /**
  * Cor do texto (preto ou branco) sobre a etiqueta, pelo contraste com a cor de fundo (RN004). É a

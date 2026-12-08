@@ -13,7 +13,7 @@ import { ComentariosNoCartao, referenciaComentarios } from '../conversa/Comentar
 
 interface Props {
   postagem: PostagemResumo;
-  /** A equipe vê as leituras dos comunicados (RN006). */
+  /** A equipe da sala abre e acompanha a chamada da aula (F11). */
   equipe: boolean;
   /** Na aula, a chamada ligada a ela (F11, RN003). */
   chamada?: ChamadaNoMural;
@@ -23,7 +23,6 @@ interface Props {
 
 /** Uma postagem no mural, com o link para a página dela. */
 export function CartaoPostagem({ postagem: p, equipe, chamada, abreChamada = false }: Props) {
-  const comunicado = p.modelo === 'COMUNICADO';
   return (
     <Card
       className="shadow-sm mb-3"
@@ -34,15 +33,6 @@ export function CartaoPostagem({ postagem: p, equipe, chamada, abreChamada = fal
         <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
           <EtiquetaPostagem postagem={p} />
           {p.fixado && <Badge bg="dark">Fixado no topo</Badge>}
-          {p.urgente && <Badge bg="danger">Urgente</Badge>}
-          {comunicado && !equipe && (
-            <Badge
-              bg={p.lidoPorMim ? 'success' : 'warning'}
-              text={p.lidoPorMim ? undefined : 'dark'}
-            >
-              {p.lidoPorMim ? 'Lido' : 'Não lido'}
-            </Badge>
-          )}
         </div>
         <Card.Title as="h2" className="h5">
           <Link
@@ -55,9 +45,6 @@ export function CartaoPostagem({ postagem: p, equipe, chamada, abreChamada = fal
         <p className="small text-secondary mb-2">
           {p.autorNome} · {formatarDataHora(p.publicadaEm)}
           {p.editadaEm && ` · editada em ${formatarDataHora(p.editadaEm)}`}
-          {comunicado &&
-            ` · para ${p.destinatarios === 0 ? 'a sala toda' : `${p.destinatarios} aluno(s)`}`}
-          {comunicado && equipe && ` · ${p.leituras} leitura(s)`}
         </p>
         <ConteudoPostagem postagem={p} />
         {p.modelo === 'AULA' && (

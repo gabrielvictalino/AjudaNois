@@ -6,16 +6,12 @@ import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoAutorizacoes;
 public final class PostagemAutorizacoes extends AgregadoAutorizacoes<Postagem> {
 	private final boolean fixar;
 	private final boolean desafixar;
-	private final boolean marcarComoLido;
-	private final boolean verLeituras;
 
 	public PostagemAutorizacoes(boolean incluir, boolean buscar, boolean alterar, boolean excluir, boolean fixar,
-			boolean desafixar, boolean marcarComoLido, boolean verLeituras) {
+			boolean desafixar) {
 		super(incluir, buscar, alterar, excluir);
 		this.fixar = fixar;
 		this.desafixar = desafixar;
-		this.marcarComoLido = marcarComoLido;
-		this.verLeituras = verLeituras;
 	}
 
 	public boolean getFixar() {
@@ -24,14 +20,5 @@ public final class PostagemAutorizacoes extends AgregadoAutorizacoes<Postagem> {
 
 	public boolean getDesafixar() {
 		return desafixar;
-	}
-
-	public boolean getMarcarComoLido() {
-		return marcarComoLido;
-	}
-
-	/** RN006: o autor, os professores da sala e o coordenador veem quantas leituras o comunicado teve. */
-	public boolean getVerLeituras() {
-		return verLeituras;
 	}
 }

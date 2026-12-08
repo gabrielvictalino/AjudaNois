@@ -125,7 +125,7 @@ export function ProcessosSeletivos() {
                       {formatarData(processo.inicio)} a {formatarData(processo.fim)}
                     </td>
                     <td>
-                      {processo.aprovados}/{processo.vagas}
+                      {processo.vagasPreenchidas}/{processo.vagas}
                     </td>
                     <td>{processo.inscritos}</td>
                     <td>

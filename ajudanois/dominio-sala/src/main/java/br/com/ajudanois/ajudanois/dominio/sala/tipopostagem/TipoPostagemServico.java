@@ -17,8 +17,10 @@ public final class TipoPostagemServico
 	public static final String IDENTIFICADOR_INEXISTENTE_MODELO = "Não existe tipo de postagem com o identificador %s";
 	public static final String IDENTIFICADOR_EXISTENTE_MODELO = "Já existe um tipo de postagem com o identificador %s";
 	public static final String NOME_EXISTENTE_MODELO = "Já existe ou já existiu um tipo de postagem com o nome %s";
+	public static final String COR_EXISTENTE_MODELO = "Já existe um tipo de postagem com a cor %s";
 	public static final String SISTEMA_INDEVIDO = "Tipos de postagem do sistema não podem ser criados nem trocados";
 	public static final String DESATIVACAO_INDEVIDA = "Para desativar ou reativar um tipo de postagem, use as ações de desativar e reativar";
+	public static final String SISTEMA_NAO_ALTERA = "Os tipos de postagem do sistema não podem ser alterados";
 	public static final String SISTEMA_NAO_EXCLUI = "Os tipos de postagem do sistema não podem ser excluídos";
 
 	private final ITipoPostagemRepositorio repositorio;
@@ -55,19 +57,24 @@ public final class TipoPostagemServico
 		Validate.isTrue(agregado.isAtivo(), DESATIVACAO_INDEVIDA);
 	}
 
+	/** RN002 e RN003: o nome e a cor não se repetem. */
 	@Override
 	protected void validarInclusaoAlteracao(TipoPostagem agregado) {
 		Objects.requireNonNull(agregado);
 		validarInexistencia(
 				nome -> repositorio.existePorNome(TipoPostagem.normalizarNome(nome), agregado.getIdentificador()),
 				agregado.getNome(), NOME_EXISTENTE_MODELO);
+		validarInexistencia(cor -> repositorio.existePorCor(cor, agregado.getIdentificador()), agregado.getCor(),
+				COR_EXISTENTE_MODELO);
 	}
 
+	/** RN005: só os tipos personalizados mudam. */
 	@Override
 	protected void validarAlteracao(TipoPostagem agregado) {
 		Objects.requireNonNull(agregado);
 		var atual = repositorio.buscarPorIdentificador(agregado.getIdentificador().orElseThrow());
-		Validate.isTrue(agregado.getSistema().equals(atual.getSistema()), SISTEMA_INDEVIDO);
+		Validate.validState(!atual.doSistema(), SISTEMA_NAO_ALTERA);
+		Validate.isTrue(!agregado.doSistema(), SISTEMA_INDEVIDO);
 		Validate.isTrue(agregado.isAtivo() == atual.isAtivo(), DESATIVACAO_INDEVIDA);
 	}
 

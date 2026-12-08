@@ -37,12 +37,14 @@ public final class ConfiguracaoHoras implements IAgregado<ConfiguracaoHorasIdent
 	}
 
 	/**
-	 * RN004 e RN005: as horas de um certificado aprovado agora, sabendo quantas monitorias do aluno já
-	 * têm horas. Zero quando o limite foi atingido.
+	 * RN004 e RN005: as horas de um certificado aprovado agora: as que valiam quando o aluno se inscreveu
+	 * no processo seletivo (as atuais, se a inscrição é antiga e não as guardou). Zero quando o aluno já
+	 * atingiu o limite de monitorias com horas.
 	 */
-	public int horasPara(int monitoriasJaComHoras) {
+	public int horasPara(int monitoriasJaComHoras, Optional<Integer> horasNaInscricao) {
+		Objects.requireNonNull(horasNaInscricao);
 		Validate.isTrue(monitoriasJaComHoras >= 0);
-		return monitoriasJaComHoras < monitoriasComHoras ? horasPorMonitoria : 0;
+		return monitoriasJaComHoras < monitoriasComHoras ? horasNaInscricao.orElse(horasPorMonitoria) : 0;
 	}
 
 	@Override

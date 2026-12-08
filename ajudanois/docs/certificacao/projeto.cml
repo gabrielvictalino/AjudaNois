@@ -26,6 +26,8 @@ BoundedContext certificacao implements certificacao {
     			-MateriaIdentificador materia
     			-Semestre semestre
     			-List<SalaIdentificador> salas
+    			// As horas que a monitoria valia na inscrição no processo seletivo (RN004).
+    			int horasNaInscricao nullable
     			-SituacaoCertificado situacao
     			// Zero: "sem horas complementares: limite de monitorias atingido" (RN005).
     			int horas nullable
@@ -43,7 +45,7 @@ BoundedContext certificacao implements certificacao {
     			def @Certificado cancelar(@Email responsavel, DateTime momento);
     			// RN011: a versão atual é cancelada por ter sido substituída.
     			def @Certificado substituir(@Email responsavel, DateTime momento);
-    			def @Certificado reemitida(@CodigoCertificado codigo, int horasAtuais, @CopiaAssinatura assinatura, @Email responsavel, DateTime momento);
+    			def @Certificado reemitida(@CodigoCertificado codigo, @CopiaAssinatura assinatura, @Email responsavel, DateTime momento);
     			def boolean ocupaVagaComHoras();
     			def boolean valido();
 
@@ -95,6 +97,7 @@ BoundedContext certificacao implements certificacao {
     			-MateriaIdentificador materia
     			-Semestre semestre
     			-List<SalaIdentificador> salas
+    			int horasNaInscricao nullable
     		}
 
     		// RN007.
@@ -193,6 +196,7 @@ BoundedContext certificacao implements certificacao {
 
     			-AssinaturaIdentificador identificador key
     			String nome
+    			// Sempre "Coordenador" (RN001).
     			String cargo
     			-ImagemAssinatura imagem nullable
 
@@ -246,7 +250,7 @@ BoundedContext certificacao implements certificacao {
     			int monitoriasComHoras
 
     			// Zero quando o aluno já usou o limite de monitorias com horas (RN005).
-    			def int horasPara(int monitoriasJaComHoras);
+    			def int horasPara(int monitoriasJaComHoras, int horasNaInscricao);
 
     			Repository ConfiguracaoHorasRepository {
     				@ConfiguracaoHoras incluir(@ConfiguracaoHoras agregado);

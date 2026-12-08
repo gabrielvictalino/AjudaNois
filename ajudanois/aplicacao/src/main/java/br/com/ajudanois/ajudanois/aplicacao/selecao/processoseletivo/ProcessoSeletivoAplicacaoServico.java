@@ -22,7 +22,6 @@ import br.com.ajudanois.ajudanois.dominio.selecao.historico.Semestre;
 import br.com.ajudanois.ajudanois.dominio.selecao.historico.spi.IHistoricoAcademicoRepositorio;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.Inscricao;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.InscricaoIdentificador;
-import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.SituacaoInscricao;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.spi.IInscricaoRepositorio;
 import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.Formulario;
 import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.ProcessoSeletivo;
@@ -134,7 +133,7 @@ public final class ProcessoSeletivoAplicacaoServico extends
 		var processo = servico.buscar(identificador);
 		var materia = materiaRepositorio.buscarPorIdentificador(processo.getMateria());
 		var candidatos = inscricaoRepositorio.candidatosDoProcesso(identificador);
-		var aprovados = candidatos.stream().filter(i -> i.getSituacao() == SituacaoInscricao.APROVADA).count();
+		var vagasPreenchidas = candidatos.stream().mapToInt(Inscricao::getVagasOcupadas).sum();
 		var aguardando = candidatos.stream().filter(Inscricao::isAguardandoAvaliacao).count();
 		var nomes = nomes(List.of(processo.getResponsavel()));
 		return new ProcessoSeletivoDetalhes(identificador, processo.getTitulo(), processo.getMateria(),
@@ -142,8 +141,8 @@ public final class ProcessoSeletivoAplicacaoServico extends
 				processo.getVagas(), processo.getInscricoes().getInicio(), processo.getInscricoes().getFim(),
 				salas(processo), processo.getNotaMinima(), processo.getDescricao(),
 				pessoa(processo.getResponsavel(), nomes), processo.situacao(servico.hoje()),
-				processo.getFormulario().getVersao(), perguntas(processo.getFormulario()), candidatos.size(), aprovados,
-				aguardando, inscricaoAplicacaoServico.minhaInscricao(processo),
+				processo.getFormulario().getVersao(), perguntas(processo.getFormulario()), candidatos.size(),
+				vagasPreenchidas, aguardando, inscricaoAplicacaoServico.minhaInscricao(processo),
 				servico.criarAutorizacoes(Optional.of(identificador)));
 	}
 
@@ -169,9 +168,9 @@ public final class ProcessoSeletivoAplicacaoServico extends
 						inscricao.getInscritaEm(), inscricao.getSituacao(),
 						inscricao.getSalasAlocadas().stream().map(this::nomeSala).toList()))
 				.toList();
-		var aprovados = candidatos.stream().filter(i -> i.getSituacao() == SituacaoInscricao.APROVADA).count();
+		var vagasPreenchidas = candidatos.stream().mapToInt(Inscricao::getVagasOcupadas).sum();
 		return new InscricoesDetalhes(identificador, processo.getTitulo(), processo.situacao(servico.hoje()),
-				processo.getVagas(), aprovados, linhas, servico.criarAutorizacoes(Optional.of(identificador)));
+				processo.getVagas(), vagasPreenchidas, linhas, servico.criarAutorizacoes(Optional.of(identificador)));
 	}
 
 	/** Avaliação do candidato: respostas, histórico e salas do processo (RN010 a RN013). */
@@ -204,11 +203,11 @@ public final class ProcessoSeletivoAplicacaoServico extends
 							disciplina.getCodigo().toString(), disciplina.getNome(), disciplina.getMedia())).toList()));
 		}
 
-		var aprovados = inscricaoRepositorio.candidatosDoProcesso(identificador).stream()
-				.filter(i -> i.getSituacao() == SituacaoInscricao.APROVADA).count();
+		var vagasPreenchidas = inscricaoRepositorio.candidatosDoProcesso(identificador).stream()
+				.mapToInt(Inscricao::getVagasOcupadas).sum();
 		var nomes = nomes(List.of(candidato.getAluno()));
 		return new CandidatoDetalhes(identificador, processo.getTitulo(), processo.situacao(servico.hoje()),
-				processo.getVagas(), aprovados, inscricao, pessoa(candidato.getAluno(), nomes),
+				processo.getVagas(), vagasPreenchidas, inscricao, pessoa(candidato.getAluno(), nomes),
 				historicoRepositorio.buscarMatricula(candidato.getAluno()), candidato.getInscritaEm(),
 				candidato.getSituacao(), candidato.getVersaoFormulario(), respostas, historico, salas(processo),
 				candidato.getSalasAlocadas().stream().map(this::nomeSala).toList(),

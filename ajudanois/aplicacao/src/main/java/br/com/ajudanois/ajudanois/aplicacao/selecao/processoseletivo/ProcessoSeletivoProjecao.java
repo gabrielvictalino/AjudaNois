@@ -20,11 +20,11 @@ public final class ProcessoSeletivoProjecao implements IProjecao<ProcessoSeletiv
 	private final LocalDate fim;
 	private final SituacaoProcesso situacao;
 	private final long inscritos;
-	private final long aprovados;
+	private final long vagasPreenchidas;
 
 	public ProcessoSeletivoProjecao(Long identificador, String titulo, String materiaCodigo, String materiaNome,
 			String semestre, int vagas, LocalDate inicio, LocalDate fim, boolean cancelado, boolean finalizado,
-			boolean inscricoesFinalizadas, long inscritos, long aprovados) {
+			boolean inscricoesFinalizadas, long inscritos, long vagasPreenchidas) {
 		this.identificador = new ProcessoSeletivoIdentificador(Objects.requireNonNull(identificador).toString());
 		this.titulo = Objects.requireNonNull(titulo);
 		this.materiaCodigo = Objects.requireNonNull(materiaCodigo);
@@ -35,7 +35,7 @@ public final class ProcessoSeletivoProjecao implements IProjecao<ProcessoSeletiv
 		this.fim = Objects.requireNonNull(fim);
 		this.situacao = situacao(cancelado, finalizado, inscricoesFinalizadas, fim, LocalDate.now());
 		this.inscritos = inscritos;
-		this.aprovados = aprovados;
+		this.vagasPreenchidas = vagasPreenchidas;
 	}
 
 	/** RN003, a mesma regra de {@link ProcessoSeletivo#situacao(LocalDate)}, a partir das colunas. */
@@ -91,7 +91,7 @@ public final class ProcessoSeletivoProjecao implements IProjecao<ProcessoSeletiv
 		return inscritos;
 	}
 
-	public long getAprovados() {
-		return aprovados;
+	public long getVagasPreenchidas() {
+		return vagasPreenchidas;
 	}
 }

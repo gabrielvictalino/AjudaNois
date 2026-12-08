@@ -23,7 +23,7 @@ public interface IProcessoSeletivoRepositorioJpa extends JpaRepository<ProcessoS
 			       p.identificador, p.titulo, m.codigo, m.nome, p.semestre, p.vagas, p.inicio, p.fim,
 			       p.cancelado, p.finalizado, p.inscricoesFinalizadas,
 			       (select count(i) from InscricaoJpa i where i.processo = p.identificador and i.situacao <> :cancelada),
-			       (select count(i) from InscricaoJpa i where i.processo = p.identificador and i.situacao = :aprovada))
+			       (select count(s) from InscricaoJpa i join i.salasAlocadas s where i.processo = p.identificador and i.situacao = :aprovada))
 			  from ProcessoSeletivoJpa p
 			  join MateriaJpa m on m.identificador = p.materia
 			 where (:termo is null

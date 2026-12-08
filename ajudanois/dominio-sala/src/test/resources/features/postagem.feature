@@ -3,7 +3,7 @@ Funcionalidade: Publicar postagens no mural da sala
   Para manter a turma informada e organizada
   Como coordenador, professor ou monitor da sala
   Quero publicar, editar, fixar e excluir postagens de cada tipo no mural,
-  e os alunos querem ver o mural e marcar os comunicados como lidos
+  e os alunos querem ver o mural
 
   Contexto:
     Dado que a sala "Algoritmos" está ativa, com o professor "helena@ajudanois.edu", o monitor "carlos@aluno.edu" e os alunos "lucas@aluno.edu, ana@aluno.edu, bruno@aluno.edu"
@@ -93,45 +93,35 @@ Funcionalidade: Publicar postagens no mural da sala
   Cenário: Publicar uma aula
     Quando "helena@ajudanois.edu" publica no mural uma postagem do tipo "Aula":
       | título  | Revisão de ponteiros            |
-      | data    | 2026-12-10                      |
+      | data    | amanhã                          |
       | horário | 19:00                           |
       | link    | https://meet.google.com/abc-def |
     Então a postagem "Revisão de ponteiros" está no mural, do tipo "Aula", com o autor "helena@ajudanois.edu"
-    E a aula "Revisão de ponteiros" acontece em "2026-12-10" às "19:00" pelo link "https://meet.google.com/abc-def"
+    E a aula "Revisão de ponteiros" acontece em "amanhã" às "19:00" pelo link "https://meet.google.com/abc-def"
 
-  # RN005
-  Cenário: O comunicado para a sala toda
-    Quando "helena@ajudanois.edu" publica no mural uma postagem do tipo "Comunicado":
-      | título        | Prova adiada                 |
-      | texto         | A prova passou para dia 15.  |
-      | destinatários | sala toda                    |
-      | urgente       | sim                          |
-    Então a postagem "Prova adiada" está no mural, do tipo "Comunicado", com o autor "helena@ajudanois.edu"
+  Cenário: A aula não é marcada no passado
+    Quando "helena@ajudanois.edu" publica no mural uma postagem do tipo "Aula":
+      | título  | Revisão de ponteiros            |
+      | data    | ontem                           |
+      | horário | 19:00                           |
+      | link    | https://meet.google.com/abc-def |
+    Então a publicação no mural é recusada com a mensagem "A data e o horário da aula não podem estar no passado"
 
-  Cenário: O comunicado para alunos específicos só é visto por eles e pela equipe
-    Dado que "helena@ajudanois.edu" publicou o comunicado "Recado" para "ana@aluno.edu"
-    Então a postagem "Recado" é visível para "ana@aluno.edu, carlos@aluno.edu, helena@ajudanois.edu, coordenacao@ajudanois.edu"
-    E a postagem "Recado" não é visível para "lucas@aluno.edu, bruno@aluno.edu"
+  Cenário: A aula que já aconteceu continua editável, sem mudar a data e o horário
+    Dado que a aula "Revisão de ponteiros" de "helena@ajudanois.edu" aconteceu ontem
+    Quando "helena@ajudanois.edu" muda o título da postagem "Revisão de ponteiros" para "Revisão gravada"
+    Então a postagem "Revisão gravada" está editada
 
-  Cenário: Os destinatários precisam ser alunos da sala
-    Quando "helena@ajudanois.edu" publica no mural uma postagem do tipo "Comunicado":
-      | título        | Recado            |
-      | texto         | Olá               |
-      | destinatários | maria@aluno.edu   |
-    Então a publicação no mural é recusada com a mensagem "maria@aluno.edu não é aluno da sala"
+  Cenário: A edição não leva a aula para outro momento no passado
+    Dado que a aula "Revisão de ponteiros" de "helena@ajudanois.edu" aconteceu ontem
+    Quando "helena@ajudanois.edu" muda o horário da aula "Revisão de ponteiros" para "20:00"
+    Então a publicação no mural é recusada com a mensagem "A data e o horário da aula não podem estar no passado"
 
   # RN006
-  Cenário: O aluno destinatário marca o comunicado como lido
-    Dado que "helena@ajudanois.edu" publicou o comunicado "Prova adiada" para "sala toda"
-    Quando "ana@aluno.edu" marca o comunicado "Prova adiada" como lido
-    Então o comunicado "Prova adiada" tem 1 leitura
-
-  Cenário: O comunicado não é lido duas vezes pelo mesmo aluno
-    Dado que "helena@ajudanois.edu" publicou o comunicado "Prova adiada" para "sala toda"
-    E que "ana@aluno.edu" marcou o comunicado "Prova adiada" como lido
-    Quando "ana@aluno.edu" marca o comunicado "Prova adiada" como lido
-    Então a ação no mural é recusada por falta de permissão
-    E o comunicado "Prova adiada" tem 1 leitura
+  Cenário: O comunicado vai para a sala toda
+    Dado que "helena@ajudanois.edu" publicou o comunicado "Prova adiada"
+    Então a postagem "Prova adiada" está no mural, do tipo "Comunicado", com o autor "helena@ajudanois.edu"
+    E a postagem "Prova adiada" é visível para "lucas@aluno.edu, ana@aluno.edu, bruno@aluno.edu, carlos@aluno.edu, coordenacao@ajudanois.edu"
 
   # RN007
   Cenário: Publicar material didático com arquivo
@@ -158,11 +148,18 @@ Funcionalidade: Publicar postagens no mural da sala
       | título | Boas-vindas      |
       | texto  | Olá              |
       | link   | ftp://exemplo.edu |
-    Então a publicação no mural é recusada com a mensagem "Informe um link válido, começando com http:// ou https://"
+    Então a publicação no mural é recusada com a mensagem "O link precisa começar com http:// ou https://"
+
+  Cenário: Basta o link começar com http ou https
+    Quando "helena@ajudanois.edu" publica no mural uma postagem do tipo "Extra":
+      | título | Boas-vindas                        |
+      | texto  | Olá                                |
+      | link   | https://exemplo.edu/minha apostila |
+    Então a postagem "Boas-vindas" está no mural, do tipo "Extra", com o autor "helena@ajudanois.edu"
 
   # RN010
   Cenário: Fixar e desafixar um comunicado
-    Dado que "helena@ajudanois.edu" publicou o comunicado "Prova adiada" para "sala toda"
+    Dado que "helena@ajudanois.edu" publicou o comunicado "Prova adiada"
     Quando "helena@ajudanois.edu" fixa a postagem "Prova adiada"
     Então a postagem "Prova adiada" está fixada
     Quando "helena@ajudanois.edu" desafixa a postagem "Prova adiada"
@@ -174,12 +171,10 @@ Funcionalidade: Publicar postagens no mural da sala
     Então a ação no mural é recusada por falta de permissão
 
   # RN011
-  Cenário: O autor edita a postagem e as leituras do comunicado voltam a zero
-    Dado que "helena@ajudanois.edu" publicou o comunicado "Prova adiada" para "sala toda"
-    E que "ana@aluno.edu" marcou o comunicado "Prova adiada" como lido
+  Cenário: O autor edita a postagem
+    Dado que "helena@ajudanois.edu" publicou o comunicado "Prova adiada"
     Quando "helena@ajudanois.edu" muda o título da postagem "Prova adiada" para "Prova adiada para dia 15"
     Então a postagem "Prova adiada para dia 15" está editada
-    E o comunicado "Prova adiada para dia 15" tem 0 leituras
 
   Cenário: Somente o autor edita
     Dado que "carlos@aluno.edu" publicou a postagem extra "Plantão"
@@ -216,7 +211,7 @@ Funcionalidade: Publicar postagens no mural da sala
 
     Exemplos:
       | pessoa                    | resultado                                  |
-      | lucas@aluno.edu           | é mostrado, sem os comunicados de outros   |
-      | carlos@aluno.edu          | é mostrado, com todos os comunicados       |
-      | coordenacao@ajudanois.edu | é mostrado, com todos os comunicados       |
+      | lucas@aluno.edu           | é mostrado                                 |
+      | carlos@aluno.edu          | é mostrado                                 |
+      | coordenacao@ajudanois.edu | é mostrado                                 |
       | maria@aluno.edu           | é recusado por falta de permissão          |

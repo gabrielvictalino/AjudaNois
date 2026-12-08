@@ -22,7 +22,7 @@ import { useAcaoCertificado } from './useAcaoCertificado';
 export const loader = ({ params }: LoaderFunctionArgs) =>
   clienteConsultas.ensureQueryData(consultaCertificado(params['id']!));
 
-/** O certificado, com as ações de quem dá o aval, da coordenação e do monitor. */
+/** O certificado, com as ações da coordenação e do monitor. */
 export function DetalhesCertificado() {
   const { id = '' } = useParams();
   const { data: certificado } = useSuspenseQuery(consultaCertificado(id));
@@ -101,7 +101,7 @@ export function DetalhesCertificado() {
               disabled={ocupado}
               onClick={() =>
                 confirmar(
-                  'Tem certeza que quer reemitir o certificado? Esta versão será cancelada e uma nova sairá com novo código, a assinatura e as horas atuais.',
+                  'Tem certeza que quer reemitir o certificado? Esta versão será cancelada e uma nova sairá com novo código e a assinatura atual. As horas não mudam.',
                   () => reemitir.mutate(undefined),
                 )
               }
@@ -128,7 +128,7 @@ export function DetalhesCertificado() {
 
       {certificado.situacao === 'AGUARDANDO_AVAL' && doMonitor && (
         <Alert variant="warning">
-          O certificado está em análise: aguarda o aval do professor da matéria ou da coordenação.
+          O certificado está em análise: aguarda o aval da coordenação.
         </Alert>
       )}
       {certificado.situacao === 'RECUSADO' && (

@@ -2,7 +2,6 @@ package br.com.ajudanois.ajudanois.infraestrutura.comunicacao.conversa;
 
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -47,22 +46,22 @@ public class PostagensDoMural implements IPostagensDoMural {
 			if (valor.startsWith(PostagemReferencia.PREFIXO_ATIVIDADE)) {
 				var id = new AtividadeIdentificador(valor.substring(PostagemReferencia.PREFIXO_ATIVIDADE.length()));
 				return achar(atividades.existePorIdentificador(id), () -> atividades.buscarPorIdentificador(id),
-						atividade -> new PostagemDoMural(atividade.getSala(), Set.of()));
+						atividade -> new PostagemDoMural(atividade.getSala()));
 			}
 			if (valor.startsWith(PostagemReferencia.PREFIXO_CHAMADA)) {
 				var id = new ChamadaIdentificador(valor.substring(PostagemReferencia.PREFIXO_CHAMADA.length()));
 				return achar(chamadas.existePorIdentificador(id), () -> chamadas.buscarPorIdentificador(id),
-						chamada -> new PostagemDoMural(chamada.getSala(), Set.of()));
+						chamada -> new PostagemDoMural(chamada.getSala()));
 			}
 			if (valor.startsWith(PostagemReferencia.PREFIXO_AVALIACAO)) {
 				var id = new AvaliacaoPostadaIdentificador(
 						valor.substring(PostagemReferencia.PREFIXO_AVALIACAO.length()));
 				return achar(avaliacoes.existePorIdentificador(id), () -> avaliacoes.buscarPorIdentificador(id),
-						avaliacao -> new PostagemDoMural(avaliacao.getSala(), Set.of()));
+						avaliacao -> new PostagemDoMural(avaliacao.getSala()));
 			}
 			var id = new PostagemIdentificador(valor);
 			return achar(postagens.existePorIdentificador(id), () -> postagens.buscarPorIdentificador(id),
-					postagem -> new PostagemDoMural(postagem.getSala(), postagem.destinatariosEscolhidos()));
+					postagem -> new PostagemDoMural(postagem.getSala()));
 		} catch (AgregadoInexistenteExcecao | IllegalArgumentException referenciaInvalida) {
 			// Identificador que não é de nenhum registro: a referência não aponta para nada.
 			return Optional.empty();

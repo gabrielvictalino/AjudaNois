@@ -23,7 +23,7 @@ export function Inscricoes() {
         <div className="d-flex gap-2 align-items-center">
           <BadgeSituacao situacao={inscricoes.situacao} />
           <span className="text-secondary">
-            {inscricoes.aprovados}/{inscricoes.vagas} vagas preenchidas
+            {inscricoes.vagasPreenchidas}/{inscricoes.vagas} vagas preenchidas
           </span>
         </div>
       </div>

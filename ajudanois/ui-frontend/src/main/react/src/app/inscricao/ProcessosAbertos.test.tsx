@@ -72,7 +72,7 @@ const PROCESSO = {
     { numero: 1, enunciado: 'Por que quer ser monitor?', tipo: 'TEXTO_LONGO', obrigatoria: true, opcoes: [] },
   ],
   candidatos: 0,
-  aprovados: 0,
+  vagasPreenchidas: 0,
   aguardando: 0,
   minhaInscricao: null,
 };

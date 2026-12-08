@@ -1,7 +1,6 @@
 package br.com.ajudanois.ajudanois.infraestrutura.sala.postagem;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDateTime;
@@ -19,8 +18,6 @@ import br.com.ajudanois.ajudanois.aplicacao.sala.postagem.PostagemConsulta;
 import br.com.ajudanois.ajudanois.aplicacao.sala.postagem.PostagemProjecao;
 import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.sala.SalaIdentificador;
-import br.com.ajudanois.ajudanois.dominio.sala.postagem.DadosComunicado;
-import br.com.ajudanois.ajudanois.dominio.sala.postagem.LeituraComunicado;
 import br.com.ajudanois.ajudanois.dominio.sala.postagem.Postagem;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemIdentificador;
 import br.com.ajudanois.ajudanois.dominio.sala.tipopostagem.TipoPostagemSistema;
@@ -67,8 +64,8 @@ class PostagemAplicacaoRepositorioTest {
 				"comunicado", "#E0A800", null, true, TipoPostagemSistema.COMUNICADO)).getIdentificador().toString());
 
 		dominio.incluir(extra("Antiga", 1));
-		dominio.incluir(comunicado("Fixado para a sala", 2, Set.of(), true));
-		dominio.incluir(comunicado("Só para a Ana", 3, Set.of(ANA), false));
+		dominio.incluir(comunicado("Fixado", 2, true));
+		dominio.incluir(comunicado("Comum", 3, false));
 		dominio.incluir(extra("Recente", 4));
 		gerenciador.flush();
 		gerenciador.clear();
@@ -80,18 +77,15 @@ class PostagemAplicacaoRepositorioTest {
 				Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 	}
 
-	private Postagem comunicado(String titulo, int dia, Set<Email> destinatarios, boolean fixado) {
-		var leituras = destinatarios.isEmpty() ? List.of(new LeituraComunicado(LUCAS, LocalDateTime.of(2026, 12, 5, 9, 0)))
-				: List.<LeituraComunicado>of();
+	private Postagem comunicado(String titulo, int dia, boolean fixado) {
 		return new Postagem(Optional.empty(), sala, comunicado, TipoPostagemSistema.COMUNICADO, HELENA, titulo,
 				LocalDateTime.of(2026, 12, dia, 9, 0), Optional.empty(), Optional.of("Mensagem"), Optional.empty(),
-				Optional.empty(), Optional.empty(),
-				Optional.of(new DadosComunicado(destinatarios, false, fixado, leituras)), Optional.empty());
+				Optional.empty(), Optional.empty(), Optional.of(fixado), Optional.empty());
 	}
 
-	private List<PostagemProjecao> mural(Optional<TipoPostagemIdentificador> tipo, Email leitor, boolean equipe) {
+	private List<PostagemProjecao> mural(Optional<TipoPostagemIdentificador> tipo) {
 		var consulta = new PostagemConsulta(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-				Optional.of(sala), tipo, Optional.of(leitor.toString()), Optional.of(equipe));
+				Optional.of(sala), tipo);
 		return repositorio.pesquisar(consulta).getProjecoes();
 	}
 
@@ -100,45 +94,28 @@ class PostagemAplicacaoRepositorioTest {
 	}
 
 	@Test
-	void aEquipeVeTudoComOsFixadosPrimeiroEDepoisOsMaisRecentes() {
-		assertEquals(List.of("Fixado para a sala", "Recente", "Só para a Ana", "Antiga"),
-				titulos(mural(Optional.empty(), HELENA, true)));
-	}
-
-	@Test
-	void oAlunoNaoVeOComunicadoDeOutroAluno() {
-		assertEquals(List.of("Fixado para a sala", "Recente", "Antiga"),
-				titulos(mural(Optional.empty(), LUCAS, false)));
-		assertEquals(List.of("Fixado para a sala", "Recente", "Só para a Ana", "Antiga"),
-				titulos(mural(Optional.empty(), ANA, false)));
+	void mostraOsFixadosPrimeiroEDepoisOsMaisRecentes() {
+		assertEquals(List.of("Fixado", "Recente", "Comum", "Antiga"), titulos(mural(Optional.empty())));
 	}
 
 	@Test
 	void filtraPorTipo() {
-		assertEquals(List.of("Recente", "Antiga"), titulos(mural(Optional.of(extra), HELENA, true)));
+		assertEquals(List.of("Recente", "Antiga"), titulos(mural(Optional.of(extra))));
 	}
 
 	@Test
-	void mostraAsLeiturasEOQueOLeitorJaLeu() {
-		var fixado = mural(Optional.of(comunicado), LUCAS, false).get(0);
-		assertEquals("Fixado para a sala", fixado.getTitulo());
-		assertEquals(1, fixado.getLeituras());
-		assertEquals(0, fixado.getDestinatarios());
-		assertTrue(fixado.isLidoPorMim());
+	void mostraOTipoEOAutorDoComunicado() {
+		var fixado = mural(Optional.of(comunicado)).get(0);
+		assertEquals("Fixado", fixado.getTitulo());
 		assertTrue(fixado.isFixado());
 		assertEquals("Comunicado", fixado.getTipoNome());
 		assertEquals("helena@ajudanois.edu", fixado.getAutorNome());
-
-		var daAna = mural(Optional.of(comunicado), ANA, false).get(1);
-		assertEquals(1, daAna.getDestinatarios());
-		assertFalse(daAna.isLidoPorMim());
 	}
 
 	@Test
 	void buscaAProjecaoDeUmaPostagem() {
-		var primeira = mural(Optional.empty(), HELENA, true).get(0);
-		var projecao = repositorio.buscarProjecao(primeira.getIdentificador(), LUCAS.toString());
-		assertEquals("Fixado para a sala", projecao.getTitulo());
-		assertTrue(projecao.isLidoPorMim());
+		var primeira = mural(Optional.empty()).get(0);
+		var projecao = repositorio.buscarProjecao(primeira.getIdentificador());
+		assertEquals("Fixado", projecao.getTitulo());
 	}
 }

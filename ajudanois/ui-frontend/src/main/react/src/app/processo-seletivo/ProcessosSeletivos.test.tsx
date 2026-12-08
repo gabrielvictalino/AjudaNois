@@ -27,7 +27,7 @@ const EXEMPLO = {
   fim: '2026-11-28',
   situacao: 'EM_AVALIACAO',
   inscritos: 2,
-  aprovados: 0,
+  vagasPreenchidas: 0,
 };
 
 describe('F02 - Processos seletivos', () => {
@@ -44,7 +44,29 @@ describe('F02 - Processos seletivos', () => {
           return Response.json({ resultado: { projecoes: [EXEMPLO], total: 1 } });
         }
         if (caminho.startsWith('/backend/selecao/processo-seletivo/opcoes')) {
-          return Response.json([]);
+          return Response.json([
+            {
+              identificador: '1',
+              codigo: '00004',
+              nome: 'Fundamentos de programação',
+              salas: [
+                {
+                  identificador: '1',
+                  nome: 'Turma A',
+                  monitores: 1,
+                  maximoMonitores: 2,
+                  ativa: true,
+                },
+                {
+                  identificador: '2',
+                  nome: 'Turma B',
+                  monitores: 0,
+                  maximoMonitores: 2,
+                  ativa: true,
+                },
+              ],
+            },
+          ]);
         }
         return Response.json({ usuario: 'helena@ajudanois.edu', autorizacoes: ['PROFESSOR'] });
       }),
@@ -80,5 +102,20 @@ describe('F02 - Processos seletivos', () => {
       await screen.findByRole('heading', { name: 'Novo processo seletivo' }),
     ).toBeInTheDocument();
     expect(roteador.state.location.pathname).toBe('/selecao/processo-seletivo/inclusao');
+  });
+
+  it('não salva mais vagas do que os lugares livres nas salas marcadas', async () => {
+    renderizar('/selecao/processo-seletivo/inclusao');
+    await userEvent.selectOptions(await screen.findByLabelText('Matéria'), '1');
+    await userEvent.click(screen.getByLabelText('Turma A (1/2 monitores)'));
+    await userEvent.click(screen.getByLabelText('Turma B (0/2 monitores)'));
+    expect(screen.getByText('Máximo de vagas com as salas marcadas: 3')).toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText('Vagas'));
+    await userEvent.type(screen.getByLabelText('Vagas'), '5');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    expect(
+      await screen.findByText('No máximo 3, pelos lugares livres nas salas'),
+    ).toBeInTheDocument();
+    expect(chamadas.some((caminho) => caminho.endsWith('/criar'))).toBe(false);
   });
 });

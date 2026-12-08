@@ -26,6 +26,7 @@ public final class Inscricao implements IAgregado<InscricaoIdentificador> {
 	public static final String VERSAO_INVALIDA = "A inscrição responde a um formulário já montado";
 	public static final String SALAS_SO_NA_APROVACAO = "Só a inscrição aprovada tem salas alocadas";
 	public static final String APROVADA_SEM_SALAS = "O aprovado fica em pelo menos uma sala";
+	public static final String HORAS_INVALIDAS = "As horas da monitoria são maiores que zero";
 	public static final String JA_AVALIADA = "O candidato já foi avaliado";
 	public static final String CANCELADA = "A inscrição foi cancelada pelo aluno";
 	public static final String SO_CANCELADA_REABRE = "Só a inscrição cancelada pode ser feita de novo";
@@ -48,10 +49,11 @@ public final class Inscricao implements IAgregado<InscricaoIdentificador> {
 	private final LocalDateTime inscritaEm;
 	private final SituacaoInscricao situacao;
 	private final List<SalaIdentificador> salasAlocadas;
+	private final Optional<Integer> horasMonitoria;
 
 	public Inscricao(Optional<InscricaoIdentificador> identificador, ProcessoSeletivoIdentificador processo,
 			Email aluno, int versaoFormulario, List<RespostaFormulario> respostas, LocalDateTime inscritaEm,
-			SituacaoInscricao situacao, List<SalaIdentificador> salasAlocadas) {
+			SituacaoInscricao situacao, List<SalaIdentificador> salasAlocadas, Optional<Integer> horasMonitoria) {
 		this.identificador = Objects.requireNonNull(identificador);
 		this.processo = Objects.requireNonNull(processo);
 		this.aluno = Objects.requireNonNull(aluno);
@@ -66,31 +68,37 @@ public final class Inscricao implements IAgregado<InscricaoIdentificador> {
 		} else {
 			Validate.isTrue(this.salasAlocadas.isEmpty(), SALAS_SO_NA_APROVACAO);
 		}
+		this.horasMonitoria = Objects.requireNonNull(horasMonitoria);
+		Validate.isTrue(horasMonitoria.orElse(1) > 0, HORAS_INVALIDAS);
 	}
 
 	/**
 	 * F03, RN008 e RN010 a RN012: inscrição nova, que responde à versão atual do formulário. As
-	 * respostas às perguntas de envio de arquivo são os nomes dos PDFs enviados.
+	 * respostas às perguntas de envio de arquivo são os nomes dos PDFs enviados. A inscrição guarda as
+	 * horas que a monitoria vale neste momento, usadas depois no certificado (F08, RN004).
 	 */
 	public static Inscricao nova(ProcessoSeletivoIdentificador processo, Email aluno, Formulario formulario,
-			List<RespostaFormulario> respostas, List<ArquivoResposta> arquivos, LocalDateTime agora) {
+			List<RespostaFormulario> respostas, List<ArquivoResposta> arquivos, LocalDateTime agora,
+			Optional<Integer> horasMonitoria) {
 		return new Inscricao(Optional.empty(), processo, aluno, versaoMontada(formulario),
-				conferirRespostas(formulario, respostas, arquivos), agora, SituacaoInscricao.INSCRITA, List.of());
+				conferirRespostas(formulario, respostas, arquivos), agora, SituacaoInscricao.INSCRITA, List.of(),
+				horasMonitoria);
 	}
 
-	/** F03, RN014: depois de cancelar, o aluno se inscreve de novo no mesmo processo, com respostas novas. */
+	/** F03, RN014: depois de cancelar, o aluno se inscreve de novo no mesmo processo, com respostas novas e as horas de agora. */
 	public Inscricao reabrir(Formulario formulario, List<RespostaFormulario> novasRespostas,
-			List<ArquivoResposta> arquivos, LocalDateTime agora) {
+			List<ArquivoResposta> arquivos, LocalDateTime agora, Optional<Integer> novasHoras) {
 		Validate.validState(situacao == SituacaoInscricao.CANCELADA, SO_CANCELADA_REABRE);
 		return new Inscricao(identificador, processo, aluno, versaoMontada(formulario),
-				conferirRespostas(formulario, novasRespostas, arquivos), agora, SituacaoInscricao.INSCRITA, List.of());
+				conferirRespostas(formulario, novasRespostas, arquivos), agora, SituacaoInscricao.INSCRITA, List.of(),
+				novasHoras);
 	}
 
 	/** F03, RN014: só a inscrição que ainda não foi avaliada é cancelada. */
 	public Inscricao cancelar() {
 		validarAguardando();
 		return new Inscricao(identificador, processo, aluno, versaoFormulario, respostas, inscritaEm,
-				SituacaoInscricao.CANCELADA, List.of());
+				SituacaoInscricao.CANCELADA, List.of(), horasMonitoria);
 	}
 
 	private static int versaoMontada(Formulario formulario) {
@@ -170,14 +178,14 @@ public final class Inscricao implements IAgregado<InscricaoIdentificador> {
 		Validate.isTrue(!salas.isEmpty(), APROVADA_SEM_SALAS);
 		validarAguardando();
 		return new Inscricao(identificador, processo, aluno, versaoFormulario, respostas, inscritaEm,
-				SituacaoInscricao.APROVADA, salas);
+				SituacaoInscricao.APROVADA, salas, horasMonitoria);
 	}
 
 	/** F02, RN010 e RN014: o candidato reprovado vai para a lista de espera. */
 	public Inscricao reprovar() {
 		validarAguardando();
 		return new Inscricao(identificador, processo, aluno, versaoFormulario, respostas, inscritaEm,
-				SituacaoInscricao.REPROVADA, List.of());
+				SituacaoInscricao.REPROVADA, List.of(), horasMonitoria);
 	}
 
 	/** Candidato do processo: toda inscrição que não foi cancelada. */
@@ -228,5 +236,15 @@ public final class Inscricao implements IAgregado<InscricaoIdentificador> {
 
 	public List<SalaIdentificador> getSalasAlocadas() {
 		return salasAlocadas;
+	}
+
+	/** F02, RN010: cada sala em que o monitor aprovado atua ocupa uma vaga do processo. */
+	public int getVagasOcupadas() {
+		return salasAlocadas.size();
+	}
+
+	/** F08, RN004: as horas que a monitoria valia na inscrição; vazio nas inscrições antigas. */
+	public Optional<Integer> getHorasMonitoria() {
+		return horasMonitoria;
 	}
 }

@@ -64,6 +64,11 @@ public final class TipoPostagemStepDefinitions {
 					.anyMatch(tipo -> TipoPostagem.normalizarNome(tipo.getNome()).equals(nomeNormalizado)
 							&& !(ignorado.isPresent() && tipo.getIdentificador().equals(ignorado)));
 		});
+		when(repositorio.existePorCor(any(), any())).thenAnswer(chamada -> {
+			Optional<TipoPostagemIdentificador> ignorado = chamada.getArgument(1);
+			return tipos.values().stream().anyMatch(tipo -> tipo.getCor().equals(chamada.getArgument(0))
+					&& !(ignorado.isPresent() && tipo.getIdentificador().equals(ignorado)));
+		});
 		when(repositorio.existePorSistema(any())).thenAnswer(chamada -> tipos.values().stream()
 				.anyMatch(tipo -> tipo.getSistema().equals(Optional.of(chamada.getArgument(0)))));
 		when(repositorio.contarPostagens(any())).thenReturn(0L);

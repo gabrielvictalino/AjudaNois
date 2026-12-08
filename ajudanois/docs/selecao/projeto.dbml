@@ -96,6 +96,7 @@ Table INS_INSCRICAO {
   INS_FORM_VERSAO int [not null]
   INS_DT timestamp [not null]
   INS_SITUACAO varchar(20) [not null]
+  INS_HORAS int [note: 'horas por monitoria vigentes na inscrição (F08, RN004)']
 
   indexes {
     (PSE_ID, INS_ALUNO) [unique]

@@ -3,7 +3,7 @@ Funcionalidade: Gerenciar tipos de postagem
   Para identificar as postagens do mural das salas por nome e cor
   Como coordenador
   Quero criar, alterar, desativar, reativar e excluir tipos de postagem,
-  respeitando os tipos do sistema e a unicidade dos nomes
+  respeitando os tipos do sistema e a unicidade dos nomes e das cores
 
   Contexto:
     Dado que não existe nenhum tipo de postagem cadastrado
@@ -88,10 +88,43 @@ Funcionalidade: Gerenciar tipos de postagem
     Quando eu crio o tipo de postagem "Evento" com a cor "roxo"
     Então a operação é rejeitada com a mensagem "A cor deve estar no formato #RRGGBB"
 
-  Cenário: Tipos diferentes podem ter a mesma cor
+  Cenário: Dois tipos não têm a mesma cor
     Dado que sou coordenador
     E que existe o tipo de postagem "Evento" com a cor "#7B4FD1"
     Quando eu crio o tipo de postagem "Palestra" com a cor "#7b4fd1"
+    Então a operação é rejeitada com a mensagem "Já existe um tipo de postagem com a cor #7B4FD1"
+
+  Cenário: Um tipo personalizado não usa a cor de um tipo do sistema
+    Dado que os tipos do sistema foram criados
+    E que sou coordenador
+    Quando eu crio o tipo de postagem "Evento" com a cor "#D32F2F"
+    Então a operação é rejeitada com a mensagem "Já existe um tipo de postagem com a cor #D32F2F"
+
+  Cenário: A cor de um tipo desativado continua ocupada
+    Dado que sou coordenador
+    E que existe o tipo de postagem "Evento" com a cor "#7B4FD1"
+    E que o tipo de postagem "Evento" foi desativado
+    Quando eu crio o tipo de postagem "Palestra" com a cor "#7B4FD1"
+    Então a operação é rejeitada com a mensagem "Já existe um tipo de postagem com a cor #7B4FD1"
+
+  Cenário: A cor de um tipo excluído fica livre
+    Dado que sou coordenador
+    E que existe o tipo de postagem "Evento" com a cor "#7B4FD1"
+    E que o tipo de postagem "Evento" foi excluído
+    Quando eu crio o tipo de postagem "Palestra" com a cor "#7B4FD1"
+    Então a operação é concluída com sucesso
+
+  Cenário: Um tipo não muda para a cor de outro
+    Dado que sou coordenador
+    E que existe o tipo de postagem "Evento" com a cor "#7B4FD1"
+    E que existe o tipo de postagem "Vídeo" com a cor "#E07A1F"
+    Quando eu altero o tipo de postagem "Vídeo" para o nome "Vídeo" e a cor "#7B4FD1"
+    Então a operação é rejeitada com a mensagem "Já existe um tipo de postagem com a cor #7B4FD1"
+
+  Cenário: Um tipo personalizado muda de nome e mantém a própria cor
+    Dado que sou coordenador
+    E que existe o tipo de postagem "Evento" com a cor "#7B4FD1"
+    Quando eu altero o tipo de postagem "Evento" para o nome "Palestra" e a cor "#7B4FD1"
     Então a operação é concluída com sucesso
     E o tipo de postagem "Palestra" existe, ativo, com a cor "#7B4FD1"
 
@@ -108,12 +141,12 @@ Funcionalidade: Gerenciar tipos de postagem
       | #000000 | #FFFFFF |
 
   # RN005
-  Cenário: O coordenador altera o nome e a cor de um tipo do sistema
+  Cenário: Tipos do sistema não mudam de nome nem de cor
     Dado que os tipos do sistema foram criados
     E que sou coordenador
     Quando eu altero o tipo de postagem "Aula" para o nome "Aula ao vivo" e a cor "#B71C1C"
-    Então a operação é concluída com sucesso
-    E o tipo de postagem "Aula ao vivo" é do sistema, com a cor "#B71C1C"
+    Então a operação é rejeitada com a mensagem "Os tipos de postagem do sistema não podem ser alterados"
+    E o tipo de postagem "Aula" é do sistema, com a cor "#D32F2F"
 
   Cenário: Tipos do sistema não podem ser desativados
     Dado que os tipos do sistema foram criados

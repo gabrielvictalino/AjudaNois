@@ -71,10 +71,4 @@ public class PostagemControlador extends
 		Objects.requireNonNull(identificador);
 		servico.desafixar(identificador);
 	}
-
-	@PostMapping("{identificador}/marcar-como-lido")
-	public void marcarComoLido(@PathVariable PostagemIdentificador identificador) {
-		Objects.requireNonNull(identificador);
-		servico.marcarComoLido(identificador);
-	}
 }

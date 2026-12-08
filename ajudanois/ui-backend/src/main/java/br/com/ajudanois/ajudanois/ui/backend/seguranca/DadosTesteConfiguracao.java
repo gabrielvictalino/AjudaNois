@@ -40,6 +40,7 @@ import br.com.ajudanois.ajudanois.dominio.selecao.historico.Semestre;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.Inscricao;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.RespostaFormulario;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.SituacaoInscricao;
+import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.spi.IHorasMonitoria;
 import br.com.ajudanois.ajudanois.dominio.selecao.inscricao.spi.IInscricaoRepositorio;
 import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.Formulario;
 import br.com.ajudanois.ajudanois.dominio.selecao.processoseletivo.PeriodoInscricao;
@@ -76,7 +77,7 @@ public class DadosTesteConfiguracao {
 	@Order(Ordered.LOWEST_PRECEDENCE)
 	ApplicationRunner cadastrarDadosTeste(@Value("${AJUDANOIS_DADOS_TESTE:true}") boolean ligado,
 			IUsuarioRepositorio usuarioRepositorio, IMateriaRepositorio materias, UsuarioServico usuarios, SalaServico salas,
-			IProcessoSeletivoRepositorio processos, IInscricaoRepositorio inscricoes,
+			IProcessoSeletivoRepositorio processos, IInscricaoRepositorio inscricoes, IHorasMonitoria horas,
 			ProcessoSeletivoServico processoServico, AtividadeServico atividades, ChamadaServico chamadas,
 			AvaliacaoPostadaServico avaliacoes, CertificadoServico certificados) {
 		return argumentos -> {
@@ -113,7 +114,8 @@ public class DadosTesteConfiguracao {
 						true));
 				inscricoes.incluir(new Inscricao(Optional.empty(), finalizado.getIdentificador().orElseThrow(), MONITOR, 1,
 						List.of(new RespostaFormulario(1, List.of("Gosto de ensinar programação."))),
-						hoje.minusDays(30).atTime(10, 0), SituacaoInscricao.APROVADA, List.of(idFundamentos)));
+						hoje.minusDays(30).atTime(10, 0), SituacaoInscricao.APROVADA, List.of(idFundamentos),
+						horas.vigentes()));
 				salas.alocarMonitor(idFundamentos, MONITOR);
 
 				// F02 e F03: processo com inscrições abertas, para o aluno se inscrever.

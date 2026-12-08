@@ -1,9 +1,11 @@
 package br.com.ajudanois.ajudanois.infraestrutura.certificacao.certificado;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import br.com.ajudanois.ajudanois.dominio.Email;
 import br.com.ajudanois.ajudanois.dominio.administrativo.materia.MateriaIdentificador;
@@ -21,16 +23,21 @@ public class Monitorias implements IMonitorias {
 		this.repositorioJpa = Objects.requireNonNull(repositorioJpa);
 	}
 
-	/** RN006: as alocações do mesmo aluno na mesma matéria viram uma monitoria só, com todas as salas. */
+	/**
+	 * RN006: as alocações do mesmo aluno na mesma matéria viram uma monitoria só, com todas as salas e as
+	 * horas da primeira inscrição (RN004).
+	 */
 	@Override
 	public List<Monitoria> doSemestre(Semestre semestre) {
 		Objects.requireNonNull(semestre);
 		record Chave(String aluno, Long materia) {
 		}
 		var salasPorMonitoria = new LinkedHashMap<Chave, List<Long>>();
+		var horasPorMonitoria = new HashMap<Chave, Optional<Integer>>();
 		for (var linha : repositorioJpa.alocacoesDoSemestre(semestre.toString(), SituacaoInscricao.APROVADA)) {
-			var salas = salasPorMonitoria.computeIfAbsent(new Chave((String) linha[0], (Long) linha[1]),
-					chave -> new ArrayList<>());
+			var monitoria = new Chave((String) linha[0], (Long) linha[1]);
+			horasPorMonitoria.putIfAbsent(monitoria, Optional.ofNullable((Integer) linha[3]));
+			var salas = salasPorMonitoria.computeIfAbsent(monitoria, chave -> new ArrayList<>());
 			var sala = (Long) linha[2];
 			if (!salas.contains(sala)) {
 				salas.add(sala);
@@ -39,7 +46,8 @@ public class Monitorias implements IMonitorias {
 		return salasPorMonitoria.entrySet().stream()
 				.map(entrada -> new Monitoria(new Email(entrada.getKey().aluno()),
 						new MateriaIdentificador(entrada.getKey().materia().toString()), semestre,
-						entrada.getValue().stream().map(sala -> new SalaIdentificador(sala.toString())).toList()))
+						entrada.getValue().stream().map(sala -> new SalaIdentificador(sala.toString())).toList(),
+						Objects.requireNonNull(horasPorMonitoria.get(entrada.getKey()))))
 				.toList();
 	}
 

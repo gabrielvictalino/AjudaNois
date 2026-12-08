@@ -6,7 +6,7 @@ interface Props {
   monitor: string;
 }
 
-/** RN007: antes de decidir, quem dá o aval vê as horas que o certificado vai receber. */
+/** RN007: antes de decidir, a coordenação vê as horas que o certificado vai receber. */
 export function PreviaDoAval({ previa, monitor }: Props) {
   return (
     <Alert variant="info">

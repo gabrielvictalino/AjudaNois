@@ -160,6 +160,15 @@ Funcionalidade: Inscrição no processo seletivo (F03)
     E a inscrição de "lucas@aluno.edu" no processo "Seleção de Algoritmos" tem a resposta "Mudei de ideia" na pergunta 1
     E o processo "Seleção de Algoritmos" tem uma única inscrição de "lucas@aluno.edu"
 
+  Cenário: A inscrição guarda as horas que a monitoria vale no momento dela (F08, RN004)
+    Dado que o usuário logado é "lucas@aluno.edu" com o papel "ALUNO"
+    Quando eu me inscrevo no processo "Seleção de Algoritmos" respondendo "Gosto de ensinar" à primeira pergunta
+    E a coordenação passa a dar 20 horas por monitoria
+    Então a inscrição de "lucas@aluno.edu" no processo "Seleção de Algoritmos" guarda 10 horas por monitoria
+    Quando eu cancelo a minha inscrição no processo "Seleção de Algoritmos"
+    E eu me inscrevo no processo "Seleção de Algoritmos" respondendo "Mudei de ideia" à primeira pergunta
+    Então a inscrição de "lucas@aluno.edu" no processo "Seleção de Algoritmos" guarda 20 horas por monitoria
+
   Cenário: Depois do resultado, não cancela (RN014)
     Dado que existe o processo "Seleção anterior de Algoritmos" da matéria "00008" com inscrições de "2027-01-02" a "2027-02-05"
     E que "lucas@aluno.edu" foi aprovado no processo "Seleção anterior de Algoritmos"

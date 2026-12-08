@@ -50,11 +50,11 @@ export function DetalhesTipo() {
             <dd className="col-sm-8">{quantidade}</dd>
           </dl>
         </Card.Body>
-        <Card.Footer className="bg-white d-flex flex-wrap gap-2">
-          <Link to={`/sala/tipo-postagem/${id}/alteracao`} className="btn btn-primary">
-            Editar
-          </Link>
-          {!doSistema && (
+        {!doSistema && (
+          <Card.Footer className="bg-white d-flex flex-wrap gap-2">
+            <Link to={`/sala/tipo-postagem/${id}/alteracao`} className="btn btn-primary">
+              Editar
+            </Link>
             <Button
               variant={ativo ? 'outline-warning' : 'outline-success'}
               disabled={mudarSituacao.isPending}
@@ -64,13 +64,11 @@ export function DetalhesTipo() {
             >
               {ativo ? 'Desativar' : 'Reativar'}
             </Button>
-          )}
-          {!doSistema && (
             <Link to={`/sala/tipo-postagem/${id}/exclusao`} className="btn btn-outline-danger">
               Excluir
             </Link>
-          )}
-        </Card.Footer>
+          </Card.Footer>
+        )}
       </Card>
     </div>
   );

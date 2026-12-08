@@ -1,9 +1,9 @@
 import { Button, Card, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
-import type { Pessoa } from '../sala/api';
 import type { TipoPostagemResumo, TipoSistema } from '../tipo-postagem/api';
 import {
+  agoraLocal,
   formatarTamanho,
   lerArquivo,
   TAMANHO_MAXIMO_ANEXO,
@@ -20,10 +20,6 @@ export interface DadosPostagem {
   aulaHorario: string;
   aulaLink: string;
   unidade: string;
-  /** `sala` envia para a sala toda; `escolhidos`, só para os alunos marcados (RN005). */
-  alcance: 'sala' | 'escolhidos';
-  destinatarios: string[];
-  urgente: boolean;
   fixado: boolean;
   arquivo: FileList | null;
   removerAnexo: boolean;
@@ -32,7 +28,7 @@ export interface DadosPostagem {
 /** Campos da postagem que dependem do tipo; os demais (sala, autor, datas) vêm de quem chama. */
 export type CamposPostagem = Pick<
   Postagem,
-  'tipo' | 'modelo' | 'titulo' | 'texto' | 'link' | 'anexo' | 'aula' | 'comunicado' | 'unidade'
+  'tipo' | 'modelo' | 'titulo' | 'texto' | 'link' | 'anexo' | 'aula' | 'fixada' | 'unidade'
 >;
 
 interface Props {
@@ -40,7 +36,6 @@ interface Props {
   /** Tipos que podem ser escolhidos; na alteração o tipo é fixo (RN011). */
   tipos: TipoPostagemResumo[];
   tipoFixo: boolean;
-  alunos: Pessoa[];
   /** Anexo já guardado, na alteração. */
   anexoAtual: Anexo | null;
   /** Na alteração, a fixação usa a ação própria (RN010, RN011). */
@@ -62,7 +57,6 @@ export function FormularioPostagem({
   inicial,
   tipos,
   tipoFixo,
-  alunos,
   anexoAtual,
   mostrarFixar,
   rotuloSalvar,
@@ -79,7 +73,6 @@ export function FormularioPostagem({
   } = useForm<DadosPostagem>({ defaultValues: inicial });
   const tipo = tipos.find((opcao) => opcao.identificador === watch('tipo'));
   const modelo = modeloDo(tipo);
-  const alcance = watch('alcance');
   const removerAnexo = watch('removerAnexo');
   const aceitaAnexo = modelo === 'MATERIAL_DIDATICO' || modelo === 'EXTRA';
   const aceitaLink = aceitaAnexo;
@@ -114,15 +107,7 @@ export function FormularioPostagem({
               linkExterno: dados.aulaLink.trim(),
             }
           : null,
-      comunicado:
-        modelo === 'COMUNICADO'
-          ? {
-              destinatarios: dados.alcance === 'sala' ? [] : dados.destinatarios,
-              urgente: dados.urgente,
-              fixado: dados.fixado,
-              leituras: [],
-            }
-          : null,
+      fixada: modelo === 'COMUNICADO' && dados.fixado,
       unidade: modelo === 'MATERIAL_DIDATICO' ? vazio(dados.unidade) : null,
     });
   };
@@ -169,6 +154,7 @@ export function FormularioPostagem({
                   <Form.Label>Data</Form.Label>
                   <Form.Control
                     type="date"
+                    min={tipoFixo ? undefined : agoraLocal().slice(0, 10)}
                     isInvalid={Boolean(errors.aulaData)}
                     {...register('aulaData', obrigatorio('a data'))}
                   />
@@ -197,7 +183,9 @@ export function FormularioPostagem({
                   isInvalid={Boolean(errors.aulaLink)}
                   {...register('aulaLink', obrigatorio('o link da aula'))}
                 />
-                <Form.Text>Google Meet ou outro serviço. A aula acontece fora do sistema.</Form.Text>
+                <Form.Text>
+                  Google Meet ou outro serviço. A aula acontece fora do sistema.
+                </Form.Text>
                 <Form.Control.Feedback type="invalid">
                   {errors.aulaLink?.message}
                 </Form.Control.Feedback>
@@ -213,7 +201,9 @@ export function FormularioPostagem({
                 isInvalid={Boolean(errors.unidade)}
                 {...register('unidade', obrigatorio('a unidade ou o assunto'))}
               />
-              <Form.Control.Feedback type="invalid">{errors.unidade?.message}</Form.Control.Feedback>
+              <Form.Control.Feedback type="invalid">
+                {errors.unidade?.message}
+              </Form.Control.Feedback>
             </Form.Group>
           )}
 
@@ -236,63 +226,27 @@ export function FormularioPostagem({
           </Form.Group>
 
           {modelo === 'COMUNICADO' && (
-            <fieldset className="mb-3">
-              <legend className="form-label fs-6">Destinatários</legend>
-              <Form.Check
-                type="radio"
-                id="postagem-alcance-sala"
-                value="sala"
-                label="A sala toda"
-                {...register('alcance')}
-              />
-              <Form.Check
-                type="radio"
-                id="postagem-alcance-escolhidos"
-                value="escolhidos"
-                label="Alunos específicos"
-                {...register('alcance')}
-              />
-              {alcance === 'escolhidos' && (
-                <div className="border rounded p-2 mt-2">
-                  {alunos.length === 0 ? (
-                    <p className="text-secondary mb-0">A sala ainda não tem alunos.</p>
-                  ) : (
-                    alunos.map((aluno) => (
-                      <Form.Check
-                        key={aluno.email}
-                        id={`postagem-destinatario-${aluno.email}`}
-                        value={aluno.email}
-                        label={`${aluno.nome} (${aluno.email})`}
-                        {...register('destinatarios', {
-                          validate: (valor, dados) =>
-                            dados.alcance === 'sala' ||
-                            valor.length > 0 ||
-                            'Escolha pelo menos um aluno.',
-                        })}
-                      />
-                    ))
-                  )}
-                  {errors.destinatarios && (
-                    <div className="text-danger small">{errors.destinatarios.message}</div>
-                  )}
-                </div>
-              )}
-              <Form.Check
-                className="mt-3"
-                id="postagem-urgente"
-                label="Urgente"
-                {...register('urgente')}
-              />
+            <div className="mb-3">
+              <p className="text-secondary small mb-2">O comunicado vai para a sala toda.</p>
               {mostrarFixar && (
-                <Form.Check id="postagem-fixado" label="Fixar no topo do mural" {...register('fixado')} />
+                <Form.Check
+                  id="postagem-fixado"
+                  label="Fixar no topo do mural"
+                  {...register('fixado')}
+                />
               )}
-            </fieldset>
+            </div>
           )}
 
           {aceitaLink && (
             <Form.Group className="mb-3" controlId="postagem-link">
               <Form.Label>Link {modelo === 'EXTRA' && '(opcional)'}</Form.Label>
-              <Form.Control type="url" maxLength={500} placeholder="https://..." {...register('link')} />
+              <Form.Control
+                type="url"
+                maxLength={500}
+                placeholder="https://..."
+                {...register('link')}
+              />
             </Form.Group>
           )}
 

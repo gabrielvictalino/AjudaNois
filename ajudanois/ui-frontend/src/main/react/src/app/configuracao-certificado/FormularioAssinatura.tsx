@@ -3,16 +3,16 @@ import { Button, Card, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { PreviaAssinatura } from './PreviaAssinatura';
-import { CAMINHO_CONFIGURACOES, type Assinatura, type ImagemAssinatura } from './api';
+import { CAMINHO_CONFIGURACOES, CARGO, type DadosAssinatura, type ImagemAssinatura } from './api';
 
 const TAMANHO_MAXIMO = 500 * 1024;
 const TEXTO_MAXIMO = 100;
 const ERRO_IMAGEM = 'A imagem da assinatura deve ser PNG ou JPG de até 500 KB';
 
 interface Props {
-  inicial: Assinatura;
+  inicial: DadosAssinatura;
   salvando: boolean;
-  aoSalvar: (assinatura: Assinatura) => void;
+  aoSalvar: (assinatura: DadosAssinatura) => void;
 }
 
 /** Lê o arquivo escolhido como base64, sem o prefixo `data:`. */
@@ -31,10 +31,10 @@ function lerImagem(arquivo: File): Promise<ImagemAssinatura> {
   });
 }
 
-/** Formulário da assinatura, com a prévia ao lado (RN001). */
+/** Formulário da assinatura, com a prévia. O cargo é sempre Coordenador (RN001). */
 export function FormularioAssinatura({ inicial, salvando, aoSalvar }: Props) {
   const { register, handleSubmit, watch, formState } = useForm({
-    values: { nome: inicial.nome, cargo: inicial.cargo },
+    values: { nome: inicial.nome },
   });
   const [imagem, setImagem] = useState<ImagemAssinatura | null>(inicial.imagem);
   const [erroImagem, setErroImagem] = useState<string | null>(null);
@@ -52,11 +52,11 @@ export function FormularioAssinatura({ inicial, salvando, aoSalvar }: Props) {
     setImagem(await lerImagem(arquivo));
   };
 
-  const campoTexto = (rotulo: string) => ({
-    required: `Informe o ${rotulo}`,
-    validate: (valor: string) => valor.trim() !== '' || `Informe o ${rotulo}`,
+  const regrasNome = {
+    required: 'Informe o nome',
+    validate: (valor: string) => valor.trim() !== '' || 'Informe o nome',
     maxLength: { value: TEXTO_MAXIMO, message: `Até ${TEXTO_MAXIMO} caracteres` },
-  });
+  };
 
   return (
     <Card className="shadow-sm">
@@ -69,13 +69,12 @@ export function FormularioAssinatura({ inicial, salvando, aoSalvar }: Props) {
         >
           <Form.Group className="mb-3" controlId="nome">
             <Form.Label>Nome</Form.Label>
-            <Form.Control isInvalid={!!erros.nome} {...register('nome', campoTexto('nome'))} />
+            <Form.Control isInvalid={!!erros.nome} {...register('nome', regrasNome)} />
             <Form.Control.Feedback type="invalid">{erros.nome?.message}</Form.Control.Feedback>
           </Form.Group>
           <Form.Group className="mb-3" controlId="cargo">
             <Form.Label>Cargo</Form.Label>
-            <Form.Control isInvalid={!!erros.cargo} {...register('cargo', campoTexto('cargo'))} />
-            <Form.Control.Feedback type="invalid">{erros.cargo?.message}</Form.Control.Feedback>
+            <Form.Control plaintext readOnly value={CARGO} />
           </Form.Group>
           <Form.Group className="mb-3" controlId="imagem">
             <Form.Label>Imagem da assinatura (opcional)</Form.Label>
@@ -102,7 +101,7 @@ export function FormularioAssinatura({ inicial, salvando, aoSalvar }: Props) {
             <PreviaAssinatura
               assinatura={{
                 nome: watch('nome') || 'Nome',
-                cargo: watch('cargo') || 'Cargo',
+                cargo: CARGO,
                 imagem,
               }}
             />

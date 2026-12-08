@@ -24,11 +24,18 @@ export interface ImagemAssinatura {
   conteudo: string;
 }
 
-export interface Assinatura {
+/** RN001: quem assina é sempre o coordenador. */
+export const CARGO = 'Coordenador';
+
+/** O que a coordenação preenche. */
+export interface DadosAssinatura {
   identificador?: string | null;
   nome: string;
-  cargo: string;
   imagem: ImagemAssinatura | null;
+}
+
+export interface Assinatura extends DadosAssinatura {
+  cargo: string;
 }
 
 export interface AutorizacoesAssinatura extends IAgregadoAutorizacoes {
@@ -58,10 +65,10 @@ export const consultaHoras = queryOptions({
   queryFn: () => chamarApi<Atual<ConfiguracaoHoras, IAgregadoAutorizacoes>>(`${HORAS}/atual`),
 });
 
-export const incluirAssinatura = (assinatura: Assinatura) =>
+export const incluirAssinatura = (assinatura: DadosAssinatura) =>
   chamarApi(`${ASSINATURA}/incluir`, { method: 'POST', corpo: assinatura });
 
-export const alterarAssinatura = (identificador: string, assinatura: Assinatura) =>
+export const alterarAssinatura = (identificador: string, assinatura: DadosAssinatura) =>
   chamarApi(`${ASSINATURA}/${encodeURIComponent(identificador)}/alterar`, {
     method: 'POST',
     corpo: { ...assinatura, identificador },

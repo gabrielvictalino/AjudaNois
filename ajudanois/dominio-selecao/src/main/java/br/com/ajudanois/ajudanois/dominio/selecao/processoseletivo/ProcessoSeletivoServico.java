@@ -48,12 +48,14 @@ public final class ProcessoSeletivoServico
 	public static final String INCLUSAO_INDEVIDA = "O processo novo começa sem formulário, nem cancelado nem finalizado, com quem o cria como responsável";
 	public static final String ALTERACAO_INDEVIDA = "Formulário, responsável e situação do processo mudam só pelas ações próprias";
 	public static final String MATERIA_BLOQUEADA = "A matéria não pode mais mudar porque o processo já tem inscritos";
-	public static final String VAGAS_ABAIXO_DOS_APROVADOS_MODELO = "As vagas não podem ficar abaixo dos %d aprovados";
+	public static final String VAGAS_ABAIXO_DAS_PREENCHIDAS_MODELO = "As vagas não podem ficar abaixo das %d já preenchidas";
+	public static final String VAGAS_ACIMA_DAS_SALAS_MODELO = "As vagas não podem passar de %d, que é quantos monitores do processo cabem nas salas escolhidas";
 	public static final String FINALIZADO_NAO_EXCLUI = "O processo finalizado não pode ser excluído";
 	public static final String COM_INSCRICOES = "O processo já recebeu inscrições: ele só pode ser cancelado";
 	public static final String FORMULARIO_BLOQUEADO = "O formulário não pode ser editado enquanto houver alunos inscritos";
 	public static final String INSCRICAO_DE_OUTRO_PROCESSO = "A inscrição não é deste processo seletivo";
 	public static final String VAGAS_PREENCHIDAS = "Todas as vagas do processo já foram preenchidas";
+	public static final String VAGAS_INSUFICIENTES_MODELO = "Cada sala ocupa uma vaga, e o processo só tem mais %d";
 	public static final String CANDIDATOS_SEM_AVALIACAO = "Ainda há candidatos aguardando avaliação";
 	public static final String INICIO_NO_PASSADO = "As inscrições não podem começar antes de hoje";
 
@@ -165,6 +167,19 @@ public final class ProcessoSeletivoServico
 		validarInicio(agregado.getInscricoes());
 		validarMateria(agregado.getMateria());
 		validarSalas(agregado, Set.of());
+		validarVagasNasSalas(agregado, 0);
+	}
+
+	/**
+	 * RN002: as vagas não passam dos lugares livres para monitores nas salas escolhidas. As vagas
+	 * já preenchidas no processo também contam, porque já ocupam os seus lugares.
+	 */
+	private void validarVagasNasSalas(ProcessoSeletivo processo, int preenchidas) {
+		var livres = processo.getSalas().stream().filter(salaRepositorio::existePorIdentificador)
+				.map(salaRepositorio::buscarPorIdentificador).filter(sala -> sala.getSituacao() == SituacaoSala.ATIVA)
+				.mapToLong(sala -> Math.max(0, sala.getMaximoMonitores() - sala.getMonitores().size())).sum();
+		var limite = livres + preenchidas;
+		Validate.validState(processo.getVagas() <= limite, VAGAS_ACIMA_DAS_SALAS_MODELO, limite);
 	}
 
 	/** RN002: as inscrições não começam num dia que já passou. */
@@ -172,9 +187,10 @@ public final class ProcessoSeletivoServico
 		Validate.isTrue(!inscricoes.getInicio().isBefore(hoje()), INICIO_NO_PASSADO);
 	}
 
-	private long aprovados(ProcessoSeletivoIdentificador identificador) {
-		return inscricaoRepositorio.candidatosDoProcesso(identificador).stream()
-				.filter(inscricao -> inscricao.getSituacao() == SituacaoInscricao.APROVADA).count();
+	/** RN010: o monitor aprovado em duas salas preenche duas vagas. */
+	private int vagasPreenchidas(ProcessoSeletivoIdentificador identificador) {
+		return inscricaoRepositorio.candidatosDoProcesso(identificador).stream().mapToInt(Inscricao::getVagasOcupadas)
+				.sum();
 	}
 
 	@Override
@@ -201,9 +217,10 @@ public final class ProcessoSeletivoServico
 			Validate.validState(!inscricaoRepositorio.existeCandidatoDoProcesso(identificador), MATERIA_BLOQUEADA);
 			validarMateria(agregado.getMateria());
 		}
-		var aprovados = aprovados(identificador);
-		Validate.validState(agregado.getVagas() >= aprovados, VAGAS_ABAIXO_DOS_APROVADOS_MODELO, aprovados);
+		var preenchidas = vagasPreenchidas(identificador);
+		Validate.validState(agregado.getVagas() >= preenchidas, VAGAS_ABAIXO_DAS_PREENCHIDAS_MODELO, preenchidas);
 		validarSalas(agregado, mesmaMateria ? atual.getSalas() : List.of());
+		validarVagasNasSalas(agregado, preenchidas);
 	}
 
 	/** RN005 */
@@ -284,9 +301,11 @@ public final class ProcessoSeletivoServico
 		var candidato = inscricaoDoProcesso(identificador, inscricao);
 		processo.validarSalasDoProcesso(salas);
 		processo.validarEmAvaliacao(hoje());
-		Validate.validState(aprovados(identificador) < processo.getVagas(), VAGAS_PREENCHIDAS);
+		var restantes = processo.getVagas() - vagasPreenchidas(identificador);
+		Validate.validState(restantes > 0, VAGAS_PREENCHIDAS);
 
 		var aprovado = candidato.aprovar(salas);
+		Validate.validState(aprovado.getVagasOcupadas() <= restantes, VAGAS_INSUFICIENTES_MODELO, restantes);
 		for (var sala : aprovado.getSalasAlocadas()) {
 			salaServico.alocarMonitor(sala, aprovado.getAluno());
 		}

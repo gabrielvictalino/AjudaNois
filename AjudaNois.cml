@@ -715,11 +715,13 @@ BoundedContext selecao implements selecao {
                 DateTime inscritaEm
                 -SituacaoInscricao situacao
                 -List<SalaIdentificador> salasAlocadas
+                // As horas que a monitoria valia na inscrição (F08, RN004).
+                int horasMonitoria nullable
 
                 // F03, RN008 e RN010 a RN012: confere as respostas com o formulário (Iterator).
-                def @Inscricao nova(@ProcessoSeletivoIdentificador processo, @Email aluno, @Formulario formulario, List<@RespostaFormulario> respostas, List<@ArquivoResposta> arquivos, DateTime agora);
+                def @Inscricao nova(@ProcessoSeletivoIdentificador processo, @Email aluno, @Formulario formulario, List<@RespostaFormulario> respostas, List<@ArquivoResposta> arquivos, DateTime agora, int horasMonitoria);
                 // F03, RN014: a inscrição cancelada volta com respostas novas.
-                def @Inscricao reabrir(@Formulario formulario, List<@RespostaFormulario> respostas, List<@ArquivoResposta> arquivos, DateTime agora);
+                def @Inscricao reabrir(@Formulario formulario, List<@RespostaFormulario> respostas, List<@ArquivoResposta> arquivos, DateTime agora, int horasMonitoria);
                 def @Inscricao cancelar();
                 def @Inscricao aprovar(List<@SalaIdentificador> salas);
                 def @Inscricao reprovar();
@@ -828,6 +830,8 @@ BoundedContext sala implements sala {
                     // Guarda o tipo como excluído, para reservar o nome (RN006).
                     void excluir(@TipoPostagemIdentificador identificador);
                     boolean existePorNome(String nomeNormalizado, @TipoPostagemIdentificador identificadorIgnorado);
+                    // RN003: a cor do tipo excluído fica livre.
+                    boolean existePorCor(String cor, @TipoPostagemIdentificador identificadorIgnorado);
                     boolean existePorSistema(@TipoPostagemSistema sistema);
                     long contarPostagens(@TipoPostagemIdentificador identificador);
                 }
@@ -897,7 +901,8 @@ BoundedContext sala implements sala {
                 -Link link nullable
                 -Anexo anexo nullable
                 -DadosAula aula nullable
-                -DadosComunicado comunicado nullable
+                // Só o comunicado é fixado no topo do mural (RN010).
+                boolean fixada nullable
                 // Unidade ou assunto do material didático (RN007).
                 String unidade nullable
 
@@ -905,9 +910,6 @@ BoundedContext sala implements sala {
                 def @Postagem editada(DateTime momento);
                 def @Postagem fixar();
                 def @Postagem desafixar();
-                def @Postagem marcarComoLido(@Email aluno, DateTime momento);
-                def boolean visivelPara(@Email aluno);
-                def boolean lidoPor(@Email aluno);
                 def boolean ehComunicado();
 
                 Repository PostagemRepository {
@@ -938,26 +940,11 @@ BoundedContext sala implements sala {
                 def long tamanhoEmBytes();
             }
 
-            // RN004.
+            // A data e o horário não podem estar no passado (RN004).
             ValueObject DadosAula {
                 Date data
                 String horarioInicio
                 -Link linkExterno
-            }
-
-            // Sem destinatários escolhidos, o comunicado é para a sala toda (RN006).
-            ValueObject DadosComunicado {
-                -Collection<Email> destinatarios
-                boolean urgente
-                boolean fixado
-                -Collection<LeituraComunicado> leituras
-
-                def boolean paraSalaToda();
-            }
-
-            ValueObject LeituraComunicado {
-                -Email leitor
-                DateTime lidaEm
             }
 
             // A comunicação pode criar a conversa de comentários da postagem (F07).
@@ -976,9 +963,8 @@ BoundedContext sala implements sala {
                 void excluir(@PostagemIdentificador identificador);
                 void fixar(@PostagemIdentificador identificador);
                 void desafixar(@PostagemIdentificador identificador);
-                void marcarComoLido(@PostagemIdentificador identificador);
-                // Quem vê o mural (RN013); responde se vê também os comunicados de outros alunos.
-                boolean validarLeituraMural(@SalaIdentificador sala);
+                // Quem vê o mural (RN013).
+                void validarLeituraMural(@SalaIdentificador sala);
             }
         }
 
@@ -1704,7 +1690,6 @@ BoundedContext comunicacao implements comunicacao {
 
             ValueObject PostagemDoMural {
                 -SalaIdentificador sala
-                -Set<Email> destinatarios
             }
 
             enum TipoConversa {
@@ -1871,6 +1856,8 @@ BoundedContext certificacao implements certificacao {
                 -MateriaIdentificador materia
                 -Semestre semestre
                 -List<SalaIdentificador> salas
+                // As horas que a monitoria valia na inscrição no processo seletivo (RN004).
+                int horasNaInscricao nullable
                 -SituacaoCertificado situacao
                 // Zero: "sem horas complementares: limite de monitorias atingido" (RN005).
                 int horas nullable
@@ -1888,7 +1875,7 @@ BoundedContext certificacao implements certificacao {
                 def @Certificado cancelar(@Email responsavel, DateTime momento);
                 // RN011: a versão atual é cancelada por ter sido substituída.
                 def @Certificado substituir(@Email responsavel, DateTime momento);
-                def @Certificado reemitida(@CodigoCertificado codigo, int horasAtuais, @CopiaAssinatura assinatura, @Email responsavel, DateTime momento);
+                def @Certificado reemitida(@CodigoCertificado codigo, @CopiaAssinatura assinatura, @Email responsavel, DateTime momento);
                 def boolean ocupaVagaComHoras();
                 def boolean valido();
 
@@ -1940,6 +1927,7 @@ BoundedContext certificacao implements certificacao {
                 -MateriaIdentificador materia
                 -Semestre semestre
                 -List<SalaIdentificador> salas
+                int horasNaInscricao nullable
             }
 
             // RN007.
@@ -2038,6 +2026,7 @@ BoundedContext certificacao implements certificacao {
 
                 -AssinaturaIdentificador identificador key
                 String nome
+                // Sempre "Coordenador" (RN001).
                 String cargo
                 -ImagemAssinatura imagem nullable
 
@@ -2091,7 +2080,7 @@ BoundedContext certificacao implements certificacao {
                 int monitoriasComHoras
 
                 // Zero quando o aluno já usou o limite de monitorias com horas (RN005).
-                def int horasPara(int monitoriasJaComHoras);
+                def int horasPara(int monitoriasJaComHoras, int horasNaInscricao);
 
                 Repository ConfiguracaoHorasRepository {
                     @ConfiguracaoHoras incluir(@ConfiguracaoHoras agregado);

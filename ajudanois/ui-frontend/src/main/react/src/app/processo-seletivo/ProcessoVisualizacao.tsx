@@ -64,7 +64,11 @@ export function ProcessoVisualizacao() {
 
   return (
     <div>
-      {gerencia ? <Voltar /> : <Voltar para={CAMINHO_PROCESSOS_ABERTOS} rotulo="Processos abertos" />}
+      {gerencia ? (
+        <Voltar />
+      ) : (
+        <Voltar para={CAMINHO_PROCESSOS_ABERTOS} rotulo="Processos abertos" />
+      )}
       <div className="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
           <h1 className="h3 mb-1">{processo.titulo}</h1>
@@ -82,7 +86,10 @@ export function ProcessoVisualizacao() {
             </Link>
           )}
           {minhaInscricao && (
-            <Link to={caminhoMinhaInscricao(minhaInscricao.identificador)} className="btn btn-outline-primary">
+            <Link
+              to={caminhoMinhaInscricao(minhaInscricao.identificador)}
+              className="btn btn-outline-primary"
+            >
               Ver minha inscrição
             </Link>
           )}
@@ -162,7 +169,7 @@ export function ProcessoVisualizacao() {
                 <dd className="col-sm-8">
                   {processo.vagas}
                   {gerencia &&
-                    ` (${processo.aprovados} aprovados, ${processo.aguardando} aguardando avaliação)`}
+                    ` (${processo.vagasPreenchidas} preenchidas, ${processo.aguardando} candidatos aguardando avaliação)`}
                 </dd>
                 <dt className="col-sm-4">Nota mínima</dt>
                 <dd className="col-sm-8">{processo.notaMinima ?? '—'}</dd>

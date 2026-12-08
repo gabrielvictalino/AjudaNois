@@ -8,7 +8,6 @@ import {
   consultaPostagem,
   fixarPostagem,
   formatarDataHora,
-  marcarComoLido,
 } from './api';
 import { ComentariosPostagem } from '../conversa/ComentariosPostagem';
 import { consultaComentariosPostagem } from '../conversa/api';
@@ -21,14 +20,13 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
   return cliente.ensureQueryData(consultaComentariosPostagem(postagem.sala, params['id']!));
 };
 
-/** Página da postagem, com as ações de quem pode editar, fixar, excluir ou marcar como lido. */
+/** Página da postagem, com as ações de quem pode editar, fixar ou excluir. */
 export function DetalhesPostagem() {
   const { id = '' } = useParams();
   const clienteConsultas = useQueryClient();
   const { publicar } = useNotificacoes();
   const { data } = useSuspenseQuery(consultaPostagem(id));
-  const { postagem: p, autorizacoes, destinatarios, leitores } = data;
-  const comunicado = p.modelo === 'COMUNICADO';
+  const { postagem: p, autorizacoes } = data;
 
   const atualizar = () => clienteConsultas.invalidateQueries({ queryKey: chavePostagens });
   const fixar = useMutation({
@@ -39,14 +37,6 @@ export function DetalhesPostagem() {
     },
     onError: (erro) => publicar('erro', mensagemErro(erro)),
   });
-  const ler = useMutation({
-    mutationFn: () => marcarComoLido(id),
-    onSuccess: async () => {
-      await atualizar();
-      publicar('sucesso', 'Comunicado marcado como lido.', 1);
-    },
-    onError: (erro) => publicar('erro', mensagemErro(erro)),
-  });
 
   return (
     <div>
@@ -54,7 +44,6 @@ export function DetalhesPostagem() {
       <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
         <EtiquetaPostagem postagem={p} />
         {p.fixado && <Badge bg="dark">Fixado no topo</Badge>}
-        {p.urgente && <Badge bg="danger">Urgente</Badge>}
       </div>
       <h1 className="h3 mb-1">{p.titulo}</h1>
       <p className="text-secondary mb-3">
@@ -63,16 +52,6 @@ export function DetalhesPostagem() {
       </p>
 
       <div className="d-flex flex-wrap gap-2 mb-3">
-        {autorizacoes.marcarComoLido && (
-          <Button disabled={ler.isPending} onClick={() => ler.mutate()}>
-            Marcar como lido
-          </Button>
-        )}
-        {comunicado && p.lidoPorMim && (
-          <Badge bg="success" className="align-self-center">
-            Lido
-          </Badge>
-        )}
         {autorizacoes.alterar && (
           <Link to={caminhoPostagem(id, 'alteracao')} className="btn btn-outline-primary">
             Editar
@@ -109,30 +88,6 @@ export function DetalhesPostagem() {
         </Card.Body>
       </Card>
 
-      {comunicado && (
-        <Card className="shadow-sm">
-          <Card.Body>
-            <h2 className="h6">Destinatários</h2>
-            <p>
-              {destinatarios.length === 0
-                ? 'A sala toda.'
-                : destinatarios.map((pessoa) => pessoa.nome).join(', ')}
-            </p>
-            {autorizacoes.verLeituras && (
-              <>
-                <h2 className="h6">{p.leituras === 1 ? '1 leitura' : `${p.leituras} leituras`}</h2>
-                {leitores.length > 0 && (
-                  <ul className="mb-0">
-                    {leitores.map((pessoa) => (
-                      <li key={pessoa.email}>{pessoa.nome}</li>
-                    ))}
-                  </ul>
-                )}
-              </>
-            )}
-          </Card.Body>
-        </Card>
-      )}
       <ComentariosPostagem sala={p.sala} postagem={id} />
     </div>
   );

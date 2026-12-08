@@ -11,7 +11,7 @@ export function InclusaoAssinatura() {
       <Voltar />
       <h1 className="h3 mb-4">Cadastrar assinatura</h1>
       <FormularioAssinatura
-        inicial={{ nome: '', cargo: '', imagem: null }}
+        inicial={{ nome: '', imagem: null }}
         salvando={salvar.isPending}
         aoSalvar={(assinatura) => salvar.mutate(assinatura)}
       />

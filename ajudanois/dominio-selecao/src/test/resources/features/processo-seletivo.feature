@@ -45,6 +45,39 @@ Funcionalidade: Gerenciar processo seletivo (F02)
       | 2     | 2027-02-20 | 2027-02-01 | O fim das inscrições não pode ser anterior ao início             |
       | 2     | 2027-01-09 | 2027-02-20 | As inscrições não podem começar antes de hoje                    |
 
+  Esquema do Cenário: As vagas não passam dos lugares livres nas salas escolhidas (RN002)
+    Dado que entrei como "coordenacao@ajudanois.edu" com o papel "COORDENADOR"
+    Quando eu crio o processo "Seleção 2027.1" da matéria "00008" com <vagas> vagas, inscrições de "2027-02-01" a "2027-02-20" e as salas "<salas>"
+    Então o pedido é recusado com a mensagem "As vagas não podem passar de <limite>, que é quantos monitores do processo cabem nas salas escolhidas"
+
+    Exemplos:
+      | vagas | salas            | limite |
+      | 3     | Turma A          | 2      |
+      | 4     | Turma A, Turma B | 3      |
+
+  Cenário: As vagas podem ocupar todos os lugares livres das salas (RN002)
+    Dado que entrei como "coordenacao@ajudanois.edu" com o papel "COORDENADOR"
+    Quando eu crio o processo "Seleção 2027.1" da matéria "00008" com 3 vagas, inscrições de "2027-02-01" a "2027-02-20" e as salas "Turma A, Turma B"
+    Então o processo "Seleção 2027.1" fica na situação "INSCRICOES_ABERTAS"
+
+  Cenário: O monitor de outro processo já ocupa um lugar da sala (RN002)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    E que o processo "Seleção 2026.2" tem inscrições de "2026-12-01" a "2027-01-05" e as salas "Turma A"
+    E que "lucas@aluno.edu" se inscreveu no processo "Seleção 2026.2"
+    E que eu aprovei "lucas@aluno.edu" no processo "Seleção 2026.2" para as salas "Turma A"
+    Quando eu crio o processo "Seleção 2027.1" da matéria "00008" com 2 vagas, inscrições de "2027-02-01" a "2027-02-20" e as salas "Turma A"
+    Então o pedido é recusado com a mensagem "As vagas não podem passar de 1, que é quantos monitores do processo cabem nas salas escolhidas"
+
+  Cenário: Ao alterar, as vagas preenchidas contam no limite das vagas (RN002, RN004)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    E que o processo "Seleção 2026.2" tem inscrições de "2026-12-01" a "2027-01-05" e as salas "Turma A"
+    E que "lucas@aluno.edu" se inscreveu no processo "Seleção 2026.2"
+    E que eu aprovei "lucas@aluno.edu" no processo "Seleção 2026.2" para as salas "Turma A"
+    Quando eu mudo as vagas do processo "Seleção 2026.2" para 2
+    Então o processo "Seleção 2026.2" fica na situação "EM_AVALIACAO"
+    Quando eu mudo as vagas do processo "Seleção 2026.2" para 3
+    Então o pedido é recusado com a mensagem "As vagas não podem passar de 2, que é quantos monitores do processo cabem nas salas escolhidas"
+
   Cenário: As inscrições podem começar hoje (RN002)
     Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
     Quando eu crio o processo "Seleção 2027.1" da matéria "00008" com 2 vagas, inscrições de "2027-01-10" a "2027-02-20" e as salas "Turma A"
@@ -202,11 +235,11 @@ Funcionalidade: Gerenciar processo seletivo (F02)
 
   Cenário: Sem inscritos, todos os campos podem mudar (RN004)
     Dado que entrei como "coordenacao@ajudanois.edu" com o papel "COORDENADOR"
-    E que o processo "Seleção 2026.2" tem inscrições de "2026-12-01" a "2027-01-20" e as salas "Turma A"
+    E que o processo "Seleção 2026.2" com 1 vagas tem inscrições de "2026-12-01" a "2027-01-20" e as salas "Turma A"
     Quando eu troco a matéria do processo "Seleção 2026.2" para "00030" com as salas "Cálculo A"
     Então o processo "Seleção 2026.2" é da matéria "00030"
 
-  Cenário: As vagas não ficam abaixo dos aprovados (RN004)
+  Cenário: As vagas não ficam abaixo das já preenchidas (RN004)
     Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
     E que o processo "Seleção 2026.2" tem inscrições de "2026-12-01" a "2027-01-05" e as salas "Turma A"
     E que "lucas@aluno.edu" se inscreveu no processo "Seleção 2026.2"
@@ -214,7 +247,7 @@ Funcionalidade: Gerenciar processo seletivo (F02)
     E que eu aprovei "lucas@aluno.edu" no processo "Seleção 2026.2" para as salas "Turma A"
     E que eu aprovei "ana@aluno.edu" no processo "Seleção 2026.2" para as salas "Turma A"
     Quando eu mudo as vagas do processo "Seleção 2026.2" para 1
-    Então o pedido é recusado com a mensagem "As vagas não podem ficar abaixo dos 2 aprovados"
+    Então o pedido é recusado com a mensagem "As vagas não podem ficar abaixo das 2 já preenchidas"
 
   Cenário: Processo sem inscrições é excluído (RN005)
     Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
@@ -276,6 +309,28 @@ Funcionalidade: Gerenciar processo seletivo (F02)
     E que eu aprovei "lucas@aluno.edu" no processo "Seleção 2026.2" para as salas "Turma A"
     Quando eu aprovo "ana@aluno.edu" no processo "Seleção 2026.2" para as salas "Turma A"
     Então o pedido é recusado com a mensagem "Todas as vagas do processo já foram preenchidas"
+
+  Cenário: O aprovado em duas salas ocupa duas vagas (RN010)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    E que o processo "Seleção 2026.2" com 2 vagas tem inscrições de "2026-12-01" a "2027-01-05" e as salas "Turma A, Turma B"
+    E que "lucas@aluno.edu" se inscreveu no processo "Seleção 2026.2"
+    E que "ana@aluno.edu" se inscreveu no processo "Seleção 2026.2"
+    E que eu aprovei "lucas@aluno.edu" no processo "Seleção 2026.2" para as salas "Turma A, Turma B"
+    Quando eu mudo as vagas do processo "Seleção 2026.2" para 1
+    Então o pedido é recusado com a mensagem "As vagas não podem ficar abaixo das 2 já preenchidas"
+    Quando eu aprovo "ana@aluno.edu" no processo "Seleção 2026.2" para as salas "Turma A"
+    Então o pedido é recusado com a mensagem "Todas as vagas do processo já foram preenchidas"
+    Quando eu mudo as vagas do processo "Seleção 2026.2" para 3
+    E eu aprovo "ana@aluno.edu" no processo "Seleção 2026.2" para as salas "Turma A"
+    Então a inscrição de "ana@aluno.edu" no processo "Seleção 2026.2" fica "APROVADA"
+
+  Cenário: Não dá para aprovar em mais salas do que as vagas que restam (RN010)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    E que o processo "Seleção 2026.2" com 1 vagas tem inscrições de "2026-12-01" a "2027-01-05" e as salas "Turma A, Turma B"
+    E que "lucas@aluno.edu" se inscreveu no processo "Seleção 2026.2"
+    Quando eu aprovo "lucas@aluno.edu" no processo "Seleção 2026.2" para as salas "Turma A, Turma B"
+    Então o pedido é recusado com a mensagem "Cada sala ocupa uma vaga, e o processo só tem mais 1"
+    E a inscrição de "lucas@aluno.edu" no processo "Seleção 2026.2" fica "INSCRITA"
 
   Cenário: Sala cheia não recebe monitor (RN013)
     Dado que entrei como "coordenacao@ajudanois.edu" com o papel "COORDENADOR"

@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
 import org.apache.commons.lang3.Validate;
 
@@ -34,11 +33,9 @@ public final class Postagem implements IAgregado<PostagemIdentificador> {
 			+ " caracteres";
 	public static final String MATERIAL_SEM_ARQUIVO_NEM_LINK = "Informe um arquivo ou um link para o material didático";
 	public static final String EDICAO_ANTES_DA_PUBLICACAO = "A edição não pode ser anterior à publicação";
-	public static final String SO_COMUNICADO = "Somente comunicados são fixados e marcados como lidos";
+	public static final String SO_COMUNICADO = "Somente comunicados são fixados no topo do mural";
 	public static final String JA_FIXADA = "O comunicado já está fixado no topo do mural";
 	public static final String NAO_FIXADA = "O comunicado não está fixado no topo do mural";
-	public static final String NAO_DESTINATARIO = "Este comunicado não é para você";
-	public static final String JA_LIDO = "Você já marcou este comunicado como lido";
 
 	private final Optional<PostagemIdentificador> identificador;
 	private final SalaIdentificador sala;
@@ -52,13 +49,13 @@ public final class Postagem implements IAgregado<PostagemIdentificador> {
 	private final Optional<Link> link;
 	private final Optional<Anexo> anexo;
 	private final Optional<DadosAula> aula;
-	private final Optional<DadosComunicado> comunicado;
+	private final boolean fixada;
 	private final Optional<String> unidade;
 
 	public Postagem(Optional<PostagemIdentificador> identificador, SalaIdentificador sala,
 			TipoPostagemIdentificador tipo, TipoPostagemSistema modelo, Email autor, String titulo,
 			LocalDateTime publicadaEm, Optional<LocalDateTime> editadaEm, Optional<String> texto, Optional<Link> link,
-			Optional<Anexo> anexo, Optional<DadosAula> aula, Optional<DadosComunicado> comunicado,
+			Optional<Anexo> anexo, Optional<DadosAula> aula, Optional<Boolean> fixada,
 			Optional<String> unidade) {
 		this.identificador = Objects.requireNonNull(identificador);
 		this.sala = Objects.requireNonNull(sala);
@@ -72,10 +69,11 @@ public final class Postagem implements IAgregado<PostagemIdentificador> {
 		this.link = Objects.requireNonNull(link);
 		this.anexo = Objects.requireNonNull(anexo);
 		this.aula = Objects.requireNonNull(aula);
-		this.comunicado = Objects.requireNonNull(comunicado);
+		this.fixada = Objects.requireNonNull(fixada).orElse(false);
 		this.unidade = semBrancos(unidade);
 
 		validarCampos();
+		Validate.isTrue(!this.fixada || ehComunicado(), SO_COMUNICADO);
 		Validate.isTrue(this.titulo.length() <= TITULO_TAMANHO, TITULO_LONGO);
 		this.texto.ifPresent(valor -> Validate.isTrue(valor.length() <= TEXTO_TAMANHO, TEXTO_LONGO));
 		this.unidade.ifPresent(valor -> Validate.isTrue(valor.length() <= UNIDADE_TAMANHO, UNIDADE_LONGA));
@@ -101,12 +99,10 @@ public final class Postagem implements IAgregado<PostagemIdentificador> {
 			}
 			indevido(indevidos, link.isPresent(), "link");
 			indevido(indevidos, anexo.isPresent(), "anexo");
-			indevido(indevidos, comunicado.isPresent(), "destinatários");
 			indevido(indevidos, unidade.isPresent(), "unidade ou assunto");
 		}
 		case COMUNICADO -> {
 			falta(faltam, texto.isEmpty(), "mensagem");
-			falta(faltam, comunicado.isEmpty(), "destinatários");
 			indevido(indevidos, link.isPresent(), "link");
 			indevido(indevidos, anexo.isPresent(), "anexo");
 			indevido(indevidos, aula.isPresent(), "data e horário da aula");
@@ -115,12 +111,10 @@ public final class Postagem implements IAgregado<PostagemIdentificador> {
 		case MATERIAL_DIDATICO -> {
 			falta(faltam, unidade.isEmpty(), "unidade ou assunto");
 			indevido(indevidos, aula.isPresent(), "data e horário da aula");
-			indevido(indevidos, comunicado.isPresent(), "destinatários");
 		}
 		case EXTRA -> {
 			falta(faltam, texto.isEmpty(), "texto");
 			indevido(indevidos, aula.isPresent(), "data e horário da aula");
-			indevido(indevidos, comunicado.isPresent(), "destinatários");
 			indevido(indevidos, unidade.isPresent(), "unidade ou assunto");
 		}
 		// Atividade, chamada e avaliação têm os dados nos agregados das suas funcionalidades.
@@ -128,7 +122,6 @@ public final class Postagem implements IAgregado<PostagemIdentificador> {
 			indevido(indevidos, link.isPresent(), "link");
 			indevido(indevidos, anexo.isPresent(), "anexo");
 			indevido(indevidos, aula.isPresent(), "data e horário da aula");
-			indevido(indevidos, comunicado.isPresent(), "destinatários");
 			indevido(indevidos, unidade.isPresent(), "unidade ou assunto");
 		}
 		}
@@ -152,74 +145,41 @@ public final class Postagem implements IAgregado<PostagemIdentificador> {
 	}
 
 	private Postagem copiar(Email novoAutor, LocalDateTime novaPublicacao, Optional<LocalDateTime> novaEdicao,
-			Optional<DadosComunicado> novoComunicado) {
+			boolean novaFixada) {
 		return new Postagem(identificador, sala, tipo, modelo, novoAutor, titulo, novaPublicacao, novaEdicao, texto,
-				link, anexo, aula, novoComunicado, unidade);
+				link, anexo, aula, Optional.of(novaFixada), unidade);
 	}
 
-	/** A postagem nova, publicada agora por quem está logado, ainda sem edição nem leituras. */
+	/** A postagem nova, publicada agora por quem está logado, ainda sem edição. */
 	public Postagem publicadaPor(Email novoAutor, LocalDateTime momento) {
 		Objects.requireNonNull(novoAutor);
 		Objects.requireNonNull(momento);
-		return copiar(novoAutor, momento, Optional.empty(), comunicado.map(DadosComunicado::semLeituras));
+		return copiar(novoAutor, momento, Optional.empty(), fixada);
 	}
 
-	/** RN011: a edição mostra a data e a hora e zera as leituras do comunicado. */
+	/** RN011: a postagem editada mostra a data e a hora da edição. */
 	public Postagem editada(LocalDateTime momento) {
 		Objects.requireNonNull(momento);
-		return copiar(autor, publicadaEm, Optional.of(momento), comunicado.map(DadosComunicado::semLeituras));
+		return copiar(autor, publicadaEm, Optional.of(momento), fixada);
 	}
 
 	/** RN010. */
 	public Postagem fixar() {
 		Validate.validState(ehComunicado(), SO_COMUNICADO);
-		Validate.validState(!fixada(), JA_FIXADA);
-		return copiar(autor, publicadaEm, editadaEm, comunicado.map(dados -> dados.comFixado(true)));
+		Validate.validState(!fixada, JA_FIXADA);
+		return copiar(autor, publicadaEm, editadaEm, true);
 	}
 
 	/** RN010. */
 	public Postagem desafixar() {
 		Validate.validState(ehComunicado(), SO_COMUNICADO);
-		Validate.validState(fixada(), NAO_FIXADA);
-		return copiar(autor, publicadaEm, editadaEm, comunicado.map(dados -> dados.comFixado(false)));
-	}
-
-	/** RN006: o aluno destinatário marca o comunicado como lido, uma vez. */
-	public Postagem marcarComoLido(Email aluno, LocalDateTime momento) {
-		Objects.requireNonNull(aluno);
-		Objects.requireNonNull(momento);
-		Validate.validState(ehComunicado(), SO_COMUNICADO);
-		Validate.validState(visivelPara(aluno), NAO_DESTINATARIO);
-		Validate.validState(!lidoPor(aluno), JA_LIDO);
-		return copiar(autor, publicadaEm, editadaEm, comunicado.map(dados -> dados.lidoPor(aluno, momento)));
-	}
-
-	/**
-	 * RN006: se um aluno da sala vê a postagem. Só o comunicado para alunos específicos fica escondido
-	 * dos outros alunos; a equipe da sala vê tudo.
-	 */
-	public boolean visivelPara(Email aluno) {
-		Objects.requireNonNull(aluno);
-		return comunicado.map(dados -> dados.destinadoA(aluno)).orElse(true);
-	}
-
-	public boolean lidoPor(Email aluno) {
-		Objects.requireNonNull(aluno);
-		return comunicado.map(dados -> dados.lidoPor(aluno)).orElse(false);
+		Validate.validState(fixada, NAO_FIXADA);
+		return copiar(autor, publicadaEm, editadaEm, false);
 	}
 
 	/** Não é getter, para não entrar no JSON do agregado. */
 	public boolean ehComunicado() {
-		return modelo == TipoPostagemSistema.COMUNICADO && comunicado.isPresent();
-	}
-
-	public boolean fixada() {
-		return comunicado.map(DadosComunicado::fixado).orElse(false);
-	}
-
-	/** Os destinatários escolhidos; vazio quando o comunicado é para a sala toda ou não é comunicado. */
-	public Set<Email> destinatariosEscolhidos() {
-		return comunicado.map(DadosComunicado::destinatarios).orElse(Set.of());
+		return modelo == TipoPostagemSistema.COMUNICADO;
 	}
 
 	@Override
@@ -271,8 +231,9 @@ public final class Postagem implements IAgregado<PostagemIdentificador> {
 		return aula;
 	}
 
-	public Optional<DadosComunicado> getComunicado() {
-		return comunicado;
+	/** RN010: se o comunicado está fixado no topo do mural. */
+	public boolean isFixada() {
+		return fixada;
 	}
 
 	public Optional<String> getUnidade() {

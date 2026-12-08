@@ -198,22 +198,7 @@ Table PST_POSTAGEM {
   PST_AULA_HORARIO time
   PST_AULA_LINK varchar(500)
   PST_UNIDADE varchar(120)
-  PST_COMUNICADO boolean [not null]
-  PST_URGENTE boolean [not null]
   PST_FIXADO boolean [not null]
-}
-
-// Destinatários escolhidos do comunicado; sem linhas, o comunicado é para a sala toda.
-Table PST_DESTINATARIO {
-  PST_ID bigint [not null, ref: > PST_POSTAGEM.PST_ID]
-  USU_EMAIL varchar(254) [not null]
-}
-
-Table PST_LEITURA {
-  PST_ID bigint [not null, ref: > PST_POSTAGEM.PST_ID]
-  PST_ORDEM int [not null]
-  USU_EMAIL varchar(254) [not null]
-  PST_LIDA_EM timestamp [not null]
 }
 
 // F05 - Gerenciamento de atividades. A sala é guardada pelo identificador (SAL_SALA.SAL_ID), sem chave estrangeira,
@@ -487,6 +472,7 @@ Table INS_INSCRICAO {
   INS_FORM_VERSAO int [not null]
   INS_DT timestamp [not null]
   INS_SITUACAO varchar(20) [not null]
+  INS_HORAS int [note: 'horas por monitoria vigentes na inscrição (F08, RN004)']
 
   indexes {
     (PSE_ID, INS_ALUNO) [unique]
@@ -539,6 +525,7 @@ Table CER_CERTIFICADO {
   MAT_ID bigint [not null]
   CER_SEMESTRE varchar(6) [not null, note: 'ex.: 2026.2']
   CER_SITUACAO varchar(20) [not null]
+  CER_HORAS_INSCRICAO int [note: 'horas por monitoria vigentes na inscrição (RN004)']
   CER_HORAS int [note: '0 = sem horas complementares']
   CER_EMITIDO_EM date
   CER_ASS_NOME varchar(100)
@@ -579,7 +566,7 @@ Table CER_EVENTO {
 Table ASS_ASSINATURA {
   ASS_ID bigint [pk, increment]
   ASS_NOME varchar(100) [not null]
-  ASS_CARGO varchar(100) [not null]
+  ASS_CARGO varchar(100) [not null, note: 'sempre Coordenador (RN001)']
   ASS_IMAGEM_TIPO varchar(20)
   ASS_IMAGEM blob [note: 'PNG ou JPG de até 500 KB']
 }

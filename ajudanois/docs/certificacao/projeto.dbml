@@ -11,6 +11,7 @@ Table CER_CERTIFICADO {
   MAT_ID bigint [not null]
   CER_SEMESTRE varchar(6) [not null, note: 'ex.: 2026.2']
   CER_SITUACAO varchar(20) [not null]
+  CER_HORAS_INSCRICAO int [note: 'horas por monitoria vigentes na inscrição (RN004)']
   CER_HORAS int [note: '0 = sem horas complementares']
   CER_EMITIDO_EM date
   CER_ASS_NOME varchar(100)
@@ -51,7 +52,7 @@ Table CER_EVENTO {
 Table ASS_ASSINATURA {
   ASS_ID bigint [pk, increment]
   ASS_NOME varchar(100) [not null]
-  ASS_CARGO varchar(100) [not null]
+  ASS_CARGO varchar(100) [not null, note: 'sempre Coordenador (RN001)']
   ASS_IMAGEM_TIPO varchar(20)
   ASS_IMAGEM blob [note: 'PNG ou JPG de até 500 KB']
 }
