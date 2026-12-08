@@ -160,7 +160,7 @@ if(a==='apok'){const q=P.find(x=>x.id===S.sel),i=q.insc[+b.dataset.ix],salas=[..
 if(aprov(q)>=q.vagas){aviso(`As ${q.vagas} vaga(s) do processo já estão preenchidas.`,1);return}if(!salas.length){aviso('Escolha pelo menos uma sala para o monitor.',1);return}if(aprov(q)+salas.length>q.vagas){aviso(`Cada sala ocupa uma vaga, e o processo só tem mais ${q.vagas-aprov(q)}.`,1);return}
 i.sit='Aprovado';i.salas=salas;S.aprovando=null;aviso(`Aprovação registrada: ${AL[i.a].nome} vai atuar em ${salas.map(id=>SALAS.find(x=>x.id===id).nome).join(', ')}.`)}
 if(a==='reprovar'){const q=P.find(x=>x.id===S.sel),i=q.insc[+b.dataset.ix];i.sit='Reprovado';i.salas=[];S.aprovando=null;aviso(`${AL[i.a].nome} está agora na lista de espera.`)}
-if(a==='fimInsc'){const q=P.find(x=>x.id===S.sel);if(!confirm('Finalizar as inscrições agora? Ninguém mais poderá se inscrever.'))return;q.ifin=true;aviso('Inscrições finalizadas. O processo passou para a avaliação dos candidatos.')}
+if(a==='fimInsc'){const q=P.find(x=>x.id===S.sel);if(hoje()<q.ini)return alert('As inscrições só podem ser finalizadas a partir da data de início');if(!confirm('Finalizar as inscrições agora? Ninguém mais poderá se inscrever.'))return;q.ifin=true;aviso('Inscrições finalizadas. O processo passou para a avaliação dos candidatos.')}
 if(a==='finalizar'){const q=P.find(x=>x.id===S.sel);if(q.insc.some(i=>i.sit==='Inscrito')){aviso('Avalie todos os candidatos antes de finalizar.',1);return}q.st='fin';aviso(`Processo finalizado. Resultado enviado por e-mail para ${vivos(q).length} candidato(s).`)}
 render()});
 ['perfil','hoje'].forEach(k=>$(k).addEventListener('change',()=>{S={...S,sel:null,form:null,quest:null,err:{},prev:null,aprovando:null,det:null};render()}));

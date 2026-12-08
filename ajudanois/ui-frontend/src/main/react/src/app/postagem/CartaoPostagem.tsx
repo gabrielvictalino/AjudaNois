@@ -6,7 +6,7 @@ import {
   caminhoPresencaPeloLink,
   type ChamadaNoMural,
 } from '../chamada/api';
-import { caminhoPostagem, formatarDataHora, type PostagemResumo } from './api';
+import { aulaComecou, caminhoPostagem, formatarDataHora, type PostagemResumo } from './api';
 import { ConteudoPostagem } from './ConteudoPostagem';
 import { EtiquetaPostagem } from './EtiquetaPostagem';
 import { ComentariosNoCartao, referenciaComentarios } from '../conversa/ComentariosNoCartao';
@@ -65,7 +65,7 @@ export function CartaoPostagem({ postagem: p, equipe, chamada, abreChamada = fal
                 Ver a chamada desta aula
               </Link>
             )}
-            {equipe && !chamada && abreChamada && (
+            {equipe && !chamada && abreChamada && aulaComecou(p) && (
               <Link
                 to={caminhoAbertura(p.sala, p.identificador)}
                 className="btn btn-outline-primary btn-sm"

@@ -122,11 +122,18 @@ Funcionalidade: Gerenciar processo seletivo (F02)
   Cenário: Inscrições finalizadas não abrem de novo (RN003)
     Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
     E que eu criei o processo "Seleção 2027.1" com inscrições de "2027-02-01" a "2027-02-20" e as salas "Turma A"
+    Quando a data de hoje passa a ser "2027-02-01"
     E que eu finalizei as inscrições do processo "Seleção 2027.1"
     Quando eu finalizo as inscrições do processo "Seleção 2027.1"
     Então o pedido é recusado com a mensagem "As inscrições do processo já foram finalizadas"
     Quando a data de hoje passa a ser "2027-02-05"
     Então o processo "Seleção 2027.1" fica na situação "EM_AVALIACAO"
+
+  Cenário: Inscrições não são finalizadas antes da data de início (RN003)
+    Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
+    E que eu criei o processo "Seleção 2027.1" com inscrições de "2027-02-01" a "2027-02-20" e as salas "Turma A"
+    Quando eu finalizo as inscrições do processo "Seleção 2027.1"
+    Então o pedido é recusado com a mensagem "As inscrições só podem ser finalizadas a partir da data de início"
 
   Cenário: Inscrições que terminaram pelo prazo não são finalizadas de novo (RN003)
     Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
@@ -137,6 +144,7 @@ Funcionalidade: Gerenciar processo seletivo (F02)
   Cenário: Coordenador finaliza as inscrições de qualquer processo (RN001, RN003)
     Dado que entrei como "helena@ajudanois.edu" com o papel "PROFESSOR"
     E que eu criei o processo "Seleção 2027.1" com inscrições de "2027-02-01" a "2027-02-20" e as salas "Turma A"
+    Quando a data de hoje passa a ser "2027-02-01"
     E que entrei como "coordenacao@ajudanois.edu" com o papel "COORDENADOR"
     Quando eu finalizo as inscrições do processo "Seleção 2027.1"
     Então o processo "Seleção 2027.1" fica na situação "EM_AVALIACAO"

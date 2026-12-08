@@ -140,6 +140,10 @@ export function agoraLocal(): string {
   )}:${dois(agora.getMinutes())}:${dois(agora.getSeconds())}`;
 }
 
+/** Se a aula já começou: só então a chamada dela pode ser aberta (F11, RN003). */
+export const aulaComecou = (aula: PostagemResumo) =>
+  `${aula.aulaData}T${aula.aulaHorario}` <= agoraLocal();
+
 export function formatarDataHora(valor: string | null): string {
   if (!valor) {
     return '—';

@@ -11,7 +11,7 @@ import {
   consultaAbertura,
   type FormaRegistro,
 } from './api';
-import { consultaMural } from '../postagem/api';
+import { aulaComecou, consultaMural } from '../postagem/api';
 import { Voltar } from './Voltar';
 
 export const loader = ({ request }: LoaderFunctionArgs) => {
@@ -36,7 +36,9 @@ export function AbrirChamada() {
   const sala = parametros.get('sala') ?? '';
   const { data: abertura } = useSuspenseQuery(consultaAbertura(sala));
   const { data: postagens } = useSuspenseQuery(consultaMural(sala));
-  const aulas = postagens.filter((postagem) => postagem.modelo === 'AULA');
+  const aulas = postagens.filter(
+    (postagem) => postagem.modelo === 'AULA' && aulaComecou(postagem),
+  );
   const aulaPedida = parametros.get('aula') ?? '';
   const navegar = useNavigate();
   const consultas = useQueryClient();
@@ -125,7 +127,7 @@ export function AbrirChamada() {
                 </Form.Select>
                 <Form.Text>
                   Ligada a uma aula do mural, a chamada mostra o botão “Marcar presença” no cartão
-                  da aula.
+                  da aula. Só aparecem as aulas que já começaram.
                 </Form.Text>
               </Form.Group>
 

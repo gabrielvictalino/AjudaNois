@@ -21,6 +21,7 @@ import {
   finalizarProcesso,
   formatarData,
 } from './api';
+import { agoraLocal } from '../postagem/api';
 import { BadgeSituacao } from './BadgeSituacao';
 import { useAcao } from './useAcao';
 import { Voltar } from './Voltar';
@@ -52,6 +53,8 @@ export function ProcessoVisualizacao() {
   const { autorizacoes, situacao, minhaInscricao } = processo;
   const encerrado = situacao === 'FINALIZADO' || situacao === 'CANCELADO';
   const gerencia = autorizacoes.avaliar;
+  // F02, RN003: as inscrições só são finalizadas a partir da data de início.
+  const jaComecou = processo.inicio <= agoraLocal().slice(0, 10);
   const podeSeInscrever =
     Boolean(inscricao?.inscrever) &&
     situacao === 'INSCRICOES_ABERTAS' &&
@@ -108,7 +111,7 @@ export function ProcessoVisualizacao() {
               Editar
             </Link>
           )}
-          {autorizacoes.finalizar && situacao === 'INSCRICOES_ABERTAS' && (
+          {autorizacoes.finalizar && situacao === 'INSCRICOES_ABERTAS' && jaComecou && (
             <Button
               variant="outline-success"
               disabled={fecharInscricoes.isPending}

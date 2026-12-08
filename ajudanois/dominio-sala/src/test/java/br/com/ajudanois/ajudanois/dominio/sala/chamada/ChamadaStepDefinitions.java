@@ -41,6 +41,8 @@ import br.com.ajudanois.ajudanois.dominio.administrativo.sala.spi.ISalaRepositor
 import br.com.ajudanois.ajudanois.dominio.sala.EncerramentoNaSalaArquivada;
 import br.com.ajudanois.ajudanois.dominio.sala.avaliacaopostada.spi.IAvaliacaoPostadaRepositorio;
 import br.com.ajudanois.ajudanois.dominio.sala.chamada.spi.IChamadaRepositorio;
+import br.com.ajudanois.ajudanois.dominio.sala.postagem.DadosAula;
+import br.com.ajudanois.ajudanois.dominio.sala.postagem.Link;
 import br.com.ajudanois.ajudanois.dominio.sala.postagem.Postagem;
 import br.com.ajudanois.ajudanois.dominio.sala.postagem.PostagemIdentificador;
 import br.com.ajudanois.ajudanois.dominio.sala.postagem.spi.IPostagemRepositorio;
@@ -74,6 +76,7 @@ public final class ChamadaStepDefinitions {
 	}
 
 	private final Relogio relogio = new Relogio();
+	private LocalDateTime inicioAula = LocalDateTime.of(2026, 1, 5, 14, 0);
 	private final Map<String, Sala> salas = new LinkedHashMap<>();
 	private final Map<String, Chamada> chamadas = new LinkedHashMap<>();
 	private int proximaChamada = 1;
@@ -293,6 +296,11 @@ public final class ChamadaStepDefinitions {
 				Optional.empty()));
 	}
 
+	@Dado("que a aula começa daqui a {int} horas")
+	public void que_a_aula_comeca_daqui_a(int horas) {
+		inicioAula = servico.agora().plusHours(horas);
+	}
+
 	/** Aula publicada no mural da sala dada (F06), simulada só com a sala e o modelo. */
 	private PostagemIdentificador aula(String identificador, String nomeSala) {
 		var postagem = mock(Postagem.class);
@@ -302,6 +310,8 @@ public final class ChamadaStepDefinitions {
 				: new SalaIdentificador("999");
 		when(postagem.getSala()).thenReturn(sala);
 		when(postagem.getModelo()).thenReturn(TipoPostagemSistema.AULA);
+		when(postagem.getAula()).thenReturn(Optional.of(new DadosAula(inicioAula.toLocalDate(), inicioAula.toLocalTime(),
+				new Link("https://meet.google.com/abc"))));
 		var aula = new PostagemIdentificador(identificador);
 		when(postagemRepositorio.existePorIdentificador(aula)).thenReturn(true);
 		when(postagemRepositorio.buscarPorIdentificador(aula)).thenReturn(postagem);

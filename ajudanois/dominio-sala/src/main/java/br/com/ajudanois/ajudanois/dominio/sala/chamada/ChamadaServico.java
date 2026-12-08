@@ -44,6 +44,7 @@ public final class ChamadaServico extends AgregadoServicoAbstrato<ChamadaIdentif
 	public static final String FORA_DA_SALA = "Você não faz parte desta sala";
 	public static final String NAO_E_ALUNO_MODELO = "%s não é aluno da sala";
 	public static final String LINK_INVALIDO = "Link de presença inválido: confira o endereço";
+	public static final String AULA_NAO_COMECOU = "A chamada desta aula só pode ser aberta depois que a aula começar";
 	public static final String AULA_INVALIDA = "Escolha uma aula publicada no mural desta sala";
 
 	private static final int TENTATIVAS_CODIGO = 20;
@@ -203,12 +204,19 @@ public final class ChamadaServico extends AgregadoServicoAbstrato<ChamadaIdentif
 		Objects.requireNonNull(sala);
 		Objects.requireNonNull(forma);
 		Objects.requireNonNull(aula);
-		aula.ifPresent(identificador -> Validate.isTrue(postagemRepositorio.existePorIdentificador(identificador)
-				&& aulaDaSala(postagemRepositorio.buscarPorIdentificador(identificador), sala), AULA_INVALIDA));
+		aula.ifPresent(identificador -> validarAula(identificador, sala));
 		var alunos = salaRepositorio.existePorIdentificador(sala) ? salaRepositorio.buscarPorIdentificador(sala).getAlunos()
 				: Set.<Email>of();
 		return incluir(Chamada.abrir(sala, titulo, forma, limiteHoras, alunos, usuario(), agora(),
 				this::gerarCodigoUnico, aula));
+	}
+
+	/** RN003: a aula ligada é da sala e já começou. */
+	private void validarAula(PostagemIdentificador identificador, SalaIdentificador sala) {
+		Validate.isTrue(postagemRepositorio.existePorIdentificador(identificador)
+				&& aulaDaSala(postagemRepositorio.buscarPorIdentificador(identificador), sala), AULA_INVALIDA);
+		postagemRepositorio.buscarPorIdentificador(identificador).getAula()
+				.ifPresent(dados -> Validate.validState(!agora().isBefore(dados.inicio()), AULA_NAO_COMECOU));
 	}
 
 	private static boolean aulaDaSala(Postagem postagem, SalaIdentificador sala) {

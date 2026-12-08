@@ -25,6 +25,12 @@ Funcionalidade: Registro de presença
     Então a chamada aceita a operação
     E a chamada "Aula 3" está ligada à aula "7"
 
+  Cenário: A chamada não é aberta antes de a aula começar
+    Dado que acesso a presença como professor "helena@ajudanois.edu"
+    E que a aula começa daqui a 3 horas
+    Quando eu abro na sala "Algoritmos" a chamada "Aula 3" pelo link, ligada à aula "7" da sala "Algoritmos"
+    Então a chamada recusa a operação com a mensagem "A chamada desta aula só pode ser aberta depois que a aula começar"
+
   Cenário: A aula ligada é da própria sala
     Dado que acesso a presença como professor "helena@ajudanois.edu"
     Quando eu abro na sala "Algoritmos" a chamada "Aula 3" pelo link, ligada à aula "8" da sala "Cálculo"

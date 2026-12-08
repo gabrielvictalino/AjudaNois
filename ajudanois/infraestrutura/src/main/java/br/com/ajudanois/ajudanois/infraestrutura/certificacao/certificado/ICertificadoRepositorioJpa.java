@@ -46,7 +46,7 @@ public interface ICertificadoRepositorioJpa extends JpaRepository<CertificadoJpa
 
 	/**
 	 * RN006: aluno, matéria, sala e horas na inscrição (RN004) de cada alocação de aprovados em processos
-	 * não cancelados do semestre (F02), da inscrição mais antiga para a mais nova.
+	 * finalizados do semestre (F02), da inscrição mais antiga para a mais nova.
 	 */
 	@Query("""
 			select i.aluno, p.materia, s, i.horasMonitoria
@@ -54,7 +54,7 @@ public interface ICertificadoRepositorioJpa extends JpaRepository<CertificadoJpa
 			  join i.salasAlocadas s, ProcessoSeletivoJpa p
 			 where p.identificador = i.processo
 			   and p.semestre = :semestre
-			   and p.cancelado = false
+			   and p.finalizado = true
 			   and i.situacao = :aprovada
 			 order by i.aluno, p.materia, i.inscritaEm, p.identificador
 			""")

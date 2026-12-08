@@ -34,6 +34,7 @@ public final class ProcessoSeletivo implements IAgregado<ProcessoSeletivoIdentif
 	public static final String NOTA_INVALIDA = "A nota mínima deve ficar entre 0 e 10";
 	public static final String CANCELADO_E_FINALIZADO = "O processo não pode estar cancelado e finalizado ao mesmo tempo";
 	public static final String ENCERRADO = "O processo finalizado ou cancelado não pode mais ser alterado";
+	public static final String INSCRICOES_NAO_INICIADAS = "As inscrições só podem ser finalizadas a partir da data de início";
 	public static final String JA_FINALIZADO = "O processo finalizado não pode ser cancelado";
 	public static final String JA_CANCELADO = "O processo já está cancelado";
 	public static final String FORA_DA_AVALIACAO = "O processo precisa estar em avaliação";
@@ -116,11 +117,12 @@ public final class ProcessoSeletivo implements IAgregado<ProcessoSeletivoIdentif
 				: SituacaoProcesso.INSCRICOES_ABERTAS;
 	}
 
-	/** RN003: quem gerencia o processo finaliza as inscrições antes do prazo, e ele passa à avaliação. */
+	/** RN003: quem gerencia o processo finaliza as inscrições da data de início em diante, e ele passa à avaliação. */
 	public ProcessoSeletivo finalizarInscricoes(LocalDate hoje) {
 		var situacao = situacao(hoje);
 		Validate.validState(!situacao.isEncerrado(), ENCERRADO);
 		Validate.validState(situacao == SituacaoProcesso.INSCRICOES_ABERTAS, INSCRICOES_JA_FINALIZADAS);
+		Validate.validState(!hoje.isBefore(inscricoes.getInicio()), INSCRICOES_NAO_INICIADAS);
 		return new ProcessoSeletivo(identificador, titulo, materia, semestre, vagas, inscricoes, salas, notaMinima,
 				descricao, formulario, responsavel, false, false, true);
 	}

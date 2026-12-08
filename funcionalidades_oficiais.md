@@ -92,7 +92,7 @@ Somente professores e coordenadores criam, alteram, cancelam e excluem processos
 As inscrições não podem começar antes de hoje. Na alteração, isso só vale para uma nova data de início: a que já estava pode ter ficado para trás. A data de fim das inscrições não pode ser anterior à data de início. A quantidade de vagas é um número inteiro maior que zero e não limita os inscritos. Cada vaga é um lugar de monitor em uma sala: um monitor aprovado em duas salas ocupa duas vagas. As vagas não podem passar dos lugares livres para monitores nas salas escolhidas, somados às vagas já preenchidas no processo. A nota mínima, quando informada, fica entre 0 e 10.
 
 #### RN003 - Inscrições abertas e finalizadas
-As inscrições ficam abertas desde a criação do processo, mesmo antes da data de início. Elas terminam de duas formas: quando passa a data de fim, ou quando o professor que gerencia o processo ou a coordenação finaliza as inscrições à mão. Depois disso, o processo fica "Em avaliação" até ser finalizado ou cancelado, e as inscrições não reabrem.
+As inscrições ficam abertas desde a criação do processo, mesmo antes da data de início. Elas terminam de duas formas: quando passa a data de fim, ou quando o professor que gerencia o processo ou a coordenação finaliza as inscrições à mão, o que só é possível a partir da data de início. Depois disso, o processo fica "Em avaliação" até ser finalizado ou cancelado, e as inscrições não reabrem.
 
 #### RN004 - Alteração
 Enquanto não houver inscritos, todos os campos podem ser alterados. Com inscritos, a matéria não pode mais mudar, e as vagas não podem ficar abaixo das que já foram preenchidas. Um processo finalizado ou cancelado não pode mais ser alterado.
@@ -591,7 +591,7 @@ O certificado vale as horas por monitoria que estavam na configuração quando o
 O limite vale para todo o curso do aluno. As horas vão para as primeiras monitorias, pela ordem de aprovação, até o limite. As monitorias além do limite também recebem certificado, com a indicação "Sem horas complementares: limite de monitorias atingido". Ocupam vaga os certificados disponíveis com horas.
 
 #### RN006 - Geração automática
-No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado "Aguardando aval" para cada aluno aprovado num processo seletivo (F02) daquele semestre, com a matéria e as salas em que foi alocado. Aprovações em mais de um processo da mesma matéria e semestre viram um único certificado, com todas as salas e as horas da primeira inscrição. Para a apresentação do sistema, a coordenação pode adiantar a geração do semestre atual pelo botão "Gerar certificados agora"; quem já tem certificado da matéria no semestre não ganha outro.
+No último dia do semestre (31 de julho ou 31 de dezembro), o sistema gera um certificado "Aguardando aval" para cada aluno aprovado num processo seletivo (F02) já finalizado daquele semestre, com a matéria e as salas em que foi alocado. Enquanto o processo não é finalizado, não há certificado. Aprovações em mais de um processo da mesma matéria e semestre viram um único certificado, com todas as salas e as horas da primeira inscrição. Para a apresentação do sistema, a coordenação pode adiantar a geração do semestre atual pelo botão "Gerar certificados agora"; quem já tem certificado da matéria no semestre não ganha outro.
 
 #### RN007 - Quem dá o aval
 Só a coordenação aprova ou recusa os certificados. O professor apenas acompanha os das matérias que leciona (F10). Antes de decidir, a coordenação vê quantas horas o certificado vai receber e quantas monitorias com horas o aluno já usou.
@@ -791,7 +791,7 @@ O monitor alocado na sala, o professor da sala e o coordenador podem abrir, ence
 Cada sala pode ter no máximo uma chamada por dia. Uma chamada cancelada não conta, e outra pode ser aberta no mesmo dia.
 
 #### RN003 - Link de presença
-Cada chamada pelo link tem um link único, gerado ao abrir a chamada. A chamada manual não tem link (RN014). A chamada pode ser ligada a uma aula da sala, mostrando o botão "Marcar presença" no cartão da aula, ou ser avulsa, apenas com o link para copiar e enviar.
+Cada chamada pelo link tem um link único, gerado ao abrir a chamada. A chamada manual não tem link (RN014). A chamada pode ser ligada a uma aula da sala, mostrando o botão "Marcar presença" no cartão da aula, ou ser avulsa, apenas com o link para copiar e enviar. A chamada ligada a uma aula só pode ser aberta depois que a aula começar.
 
 #### RN004 - Presença ligada à conta
 Ao abrir o link, a pessoa precisa estar logada. Se não estiver, ela faz o login e volta para a página da chamada. A página mostra a sala, o título e a data, e o botão "Estou presente". A presença registrada é sempre a da própria conta: ninguém marca presença por outra pessoa pelo link.
