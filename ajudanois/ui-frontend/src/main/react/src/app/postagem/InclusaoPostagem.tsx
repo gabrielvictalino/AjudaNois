@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { useNavigate, useSearchParams, type LoaderFunctionArgs } from 'react-router';
+import { redirect, useNavigate, useSearchParams, type LoaderFunctionArgs } from 'react-router';
 import {
   clienteConsultas as cliente,
   mensagemErro,
@@ -18,12 +18,17 @@ import {
 import { FormularioPostagem, type CamposPostagem } from './FormularioPostagem';
 import { VoltarMural } from './VoltarMural';
 
-export const loader = ({ request }: LoaderFunctionArgs) => {
+/** RN001: o aluno não publica, e nada é publicado em sala arquivada; nesses casos, volta ao mural. */
+export const loader = async ({ request }: LoaderFunctionArgs) => {
   const sala = new URL(request.url).searchParams.get('sala') ?? '';
-  return Promise.all([
+  const [dados] = await Promise.all([
     cliente.ensureQueryData(consultaSala(sala)),
     cliente.ensureQueryData(consultaTipos({ ativo: true })),
   ]);
+  if (dados.papel === 'ALUNO' || dados.situacao !== 'ATIVA') {
+    throw redirect(caminhoMural(sala));
+  }
+  return null;
 };
 
 /** Publicação de uma postagem no mural (F06), com os campos do tipo escolhido. */

@@ -235,6 +235,14 @@ describe('F06 - Mural da sala', () => {
     expect(screen.queryByRole('link', { name: 'Nova postagem' })).not.toBeInTheDocument();
   });
 
+  it('leva de volta ao mural o aluno que abre o endereço da nova postagem (RN001)', async () => {
+    simularBackend('lucas@aluno.edu', 'ALUNO', 'ALUNO');
+    const roteador = renderizar('/sala/postagem/inclusao?sala=1');
+
+    expect(await screen.findAllByTestId('postagem')).not.toHaveLength(0);
+    expect(roteador.state.location.pathname).toBe('/sala/postagem/pesquisa');
+  });
+
   it('mostra ao aluno a chamada com a etiqueta do tipo e o botão de presença na aula (F11)', async () => {
     simularBackend('lucas@aluno.edu', 'ALUNO', 'ALUNO');
     renderizar('/sala/postagem/pesquisa?sala=1');
