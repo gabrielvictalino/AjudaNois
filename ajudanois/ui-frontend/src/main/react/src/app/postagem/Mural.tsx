@@ -2,16 +2,16 @@ import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { Card, Form } from 'react-bootstrap';
 import { Link, useSearchParams, type LoaderFunctionArgs } from 'react-router';
 import { clienteConsultas } from '../../d5';
-import { AtividadesNoMural } from '../atividade/AtividadesNoMural';
+import { CartaoAtividade } from '../atividade/CartaoAtividade';
 import { consultaAtividadesDaSala } from '../atividade/api';
 import { AvaliacaoNoMural } from '../avaliacao/AvaliacaoNoMural';
 import { consultaAvaliacaoNoMural } from '../avaliacao/api';
-import { ChamadasNoMural } from '../chamada/ChamadasNoMural';
+import { CartaoChamada } from '../chamada/CartaoChamada';
 import { consultaChamadasNoMural } from '../chamada/api';
 import { CabecalhoSala } from '../sala/CabecalhoSala';
 import { consultaSala } from '../sala/api';
 import { consultaTipos, type TipoSistema } from '../tipo-postagem/api';
-import { caminhoNovaPostagem, consultaMural } from './api';
+import { caminhoNovaPostagem, consultaMural, type PostagemResumo } from './api';
 import { CartaoPostagem } from './CartaoPostagem';
 
 export const loader = ({ request }: LoaderFunctionArgs) => {
@@ -39,8 +39,8 @@ export const loader = ({ request }: LoaderFunctionArgs) => {
 const leAvaliacao = (papel: string) => papel !== 'MONITOR';
 
 /**
- * Aba "Mural" da sala (F06): as postagens com os comunicados fixados primeiro e, depois, as mais
- * recentes. O filtro por tipo fica no início, guardado na URL, e vale para todos os cartões (RN013).
+ * Aba "Mural" da sala (F06): os comunicados fixados primeiro (RN010) e, depois, tudo da postagem
+ * mais recente para a mais antiga, inclusive as chamadas, a avaliação e as atividades. O filtro por tipo fica no início, guardado na URL, e vale para todos os cartões (RN013).
  * A equipe da sala publica pela página de nova postagem.
  */
 export function Mural() {
@@ -59,11 +59,6 @@ export function Mural() {
   const sistema = tipos.find((opcao) => opcao.identificador === tipo)?.sistema;
   /** O filtro vale também para os cartões de chamada, avaliação e atividade. */
   const mostra = (doCartao: TipoSistema) => !tipo || sistema === doCartao;
-  /** Sem filtro, o convite para postar a avaliação, que ainda não existe, não conta como postagem. */
-  const temCartao =
-    (mostra('CHAMADA') && chamadas.length > 0) ||
-    (mostra('AVALIACAO') && !!avaliacao && (!!tipo || !!avaliacao.identificador)) ||
-    (mostra('ATIVIDADE') && atividades.atividades.length > 0);
   /** A chamada mais recente ligada a cada aula (F11, RN003); a lista já vem da mais nova. */
   const chamadaDaAula = (aula: string) =>
     chamadas.find((chamada) => chamada.aula === aula && chamada.situacao !== 'CANCELADA');
@@ -83,6 +78,54 @@ export function Mural() {
       {(dados) => {
         const equipe = dados.papel !== 'ALUNO';
         const publica = equipe && dados.situacao === 'ATIVA';
+        const cartao = (postagem: PostagemResumo) => (
+          <CartaoPostagem
+            key={postagem.identificador}
+            postagem={postagem}
+            equipe={equipe}
+            chamada={chamadaDaAula(postagem.identificador)}
+            abreChamada={publica}
+          />
+        );
+        const fixados = postagens.filter((postagem) => postagem.fixado);
+        /** O convite ao professor para postar a avaliação, que ainda não é uma postagem. */
+        const convite = mostra('AVALIACAO') && !!avaliacao && !avaliacao.identificador;
+        /** O que não está fixado, do mais recente para o mais antigo, pelo momento da publicação. */
+        const itens = [
+          ...postagens
+            .filter((postagem) => !postagem.fixado)
+            .map((postagem) => ({ momento: postagem.publicadaEm, cartao: cartao(postagem) })),
+          ...(mostra('CHAMADA') ? chamadas : []).map((chamada) => ({
+            momento: chamada.abertaEm,
+            cartao: (
+              <CartaoChamada
+                key={`chamada-${chamada.identificador}`}
+                sala={sala}
+                aluno={!equipe}
+                chamada={chamada}
+              />
+            ),
+          })),
+          ...(mostra('AVALIACAO') && avaliacao?.identificador
+            ? [
+                {
+                  momento: avaliacao.postadaEm,
+                  cartao: <AvaliacaoNoMural key="avaliacao" sala={sala} aluno={!equipe} />,
+                },
+              ]
+            : []),
+          ...(mostra('ATIVIDADE') ? atividades.atividades : []).map((atividade) => ({
+            momento: atividade.publicadaEm,
+            cartao: (
+              <CartaoAtividade
+                key={`atividade-${atividade.identificador}`}
+                sala={sala}
+                dados={atividades}
+                atividade={atividade}
+              />
+            ),
+          })),
+        ].sort((a, b) => (a.momento === b.momento ? 0 : a.momento < b.momento ? 1 : -1));
         return (
           <div>
             <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
@@ -117,27 +160,15 @@ export function Mural() {
                 </Form.Group>
               </Card.Body>
             </Card>
-            {mostra('CHAMADA') && <ChamadasNoMural sala={sala} aluno={!equipe} />}
-            {mostra('AVALIACAO') && leAvaliacao(dados.papel) && (
-              <AvaliacaoNoMural sala={sala} aluno={!equipe} />
-            )}
-            {mostra('ATIVIDADE') && <AtividadesNoMural sala={sala} />}
-            {postagens.length === 0 && !temCartao ? (
+            {fixados.map(cartao)}
+            {convite && <AvaliacaoNoMural sala={sala} aluno={!equipe} />}
+            {itens.map((item) => item.cartao)}
+            {fixados.length + itens.length === 0 && !(tipo && convite) && (
               <p className="text-secondary">
                 {tipo
                   ? 'Nenhuma postagem deste tipo no mural.'
                   : 'Nenhuma postagem no mural ainda.'}
               </p>
-            ) : (
-              postagens.map((postagem) => (
-                <CartaoPostagem
-                  key={postagem.identificador}
-                  postagem={postagem}
-                  equipe={equipe}
-                  chamada={chamadaDaAula(postagem.identificador)}
-                  abreChamada={publica}
-                />
-              ))
             )}
           </div>
         );

@@ -128,6 +128,7 @@ const ATIVIDADE_ABERTA = {
   identificador: '4',
   titulo: 'Lista 1 · Recursão',
   prazo: '2026-12-10T23:59:00',
+  publicadaEm: '2026-12-01T12:00:00',
   quantidadeQuestoes: 3,
   totalPontos: 10,
   atraso: {
@@ -148,7 +149,7 @@ function simularBackend(
   usuario: string,
   papel: string,
   papelNaSala: string,
-  { postagens = [COMUNICADO, AULA], comChamada = true } = {},
+  { postagens = [COMUNICADO, AULA] as (typeof COMUNICADO | typeof AULA)[], comChamada = true } = {},
 ) {
   const fetchFalso = vi.fn(async (caminho: string) => {
     if (caminho.startsWith('/backend/sala/postagem/pesquisa')) {
@@ -169,6 +170,7 @@ function simularBackend(
           identificador: '9',
           titulo: 'Aula 3',
           dia: '2026-11-12',
+          abertaEm: '2026-11-12T19:00:00',
           forma: 'PELO_LINK',
           situacao: 'ABERTA',
           aula: '1',
@@ -198,6 +200,14 @@ function simularBackend(
   });
   vi.stubGlobal('fetch', fetchFalso);
   return fetchFalso;
+}
+
+/** Os títulos dos cartões do mural, de cima para baixo. */
+function titulosNaOrdem() {
+  const titulos = ['Prova adiada', 'Revisão de ponteiros', 'Lista 1 · Recursão', 'Aula 3'];
+  return screen
+    .getAllByText((texto) => titulos.includes(texto))
+    .map((elemento) => elemento.textContent);
 }
 
 describe('F06 - Mural da sala', () => {
@@ -322,6 +332,35 @@ describe('F06 - Mural da sala', () => {
     ]) {
       expect(filtro.compareDocumentPosition(cartao)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     }
+  });
+
+  it('põe o fixado no topo e o resto pelo momento da publicação (RN010, RN013)', async () => {
+    simularBackend('ana@aluno.edu', 'ALUNO', 'ALUNO');
+    renderizar('/sala/postagem/pesquisa?sala=1');
+
+    // O comunicado é mais antigo que a aula (02/12) e a atividade (01/12 às 12h), mas está fixado.
+    await screen.findAllByTestId('postagem');
+    expect(titulosNaOrdem()).toEqual([
+      'Prova adiada',
+      'Revisão de ponteiros',
+      'Lista 1 · Recursão',
+      'Aula 3',
+    ]);
+  });
+
+  it('devolve o comunicado desafixado ao lugar dele pela data (RN010, RN013)', async () => {
+    simularBackend('ana@aluno.edu', 'ALUNO', 'ALUNO', {
+      postagens: [AULA, { ...COMUNICADO, fixado: false }],
+    });
+    renderizar('/sala/postagem/pesquisa?sala=1');
+
+    await screen.findAllByTestId('postagem');
+    expect(titulosNaOrdem()).toEqual([
+      'Revisão de ponteiros',
+      'Lista 1 · Recursão',
+      'Prova adiada',
+      'Aula 3',
+    ]);
   });
 
   it('aplica o filtro aos cartões de chamada, avaliação e atividade (RN013)', async () => {

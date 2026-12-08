@@ -204,7 +204,8 @@ public final class AvaliacaoPostadaServico extends
 				.sorted(Comparator.comparing(RespostaAvaliacao::getEnviadaEm).reversed())
 				.<IAvaliacao>map(AvaliacaoAnonima::new).toList();
 		return new AcompanhamentoAvaliacao(identificador, avaliacao.getSala(), avaliacao.getTitulo(),
-				avaliacao.getPrazo(), avaliacao.getInstrucoes(), avaliacao.situacao(LocalDate.now(), ativa(sala)),
+				avaliacao.getPostadaEm(), avaliacao.getPrazo(), avaliacao.getInstrucoes(),
+				avaliacao.situacao(LocalDate.now(), ativa(sala)),
 				avaliacao.quantidadeRespondentes(), sala.getAlunos().size(), medias, respostas);
 	}
 

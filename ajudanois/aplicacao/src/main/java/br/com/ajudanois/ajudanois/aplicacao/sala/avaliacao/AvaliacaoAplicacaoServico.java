@@ -101,8 +101,8 @@ public final class AvaliacaoAplicacaoServico {
 						media.respostas()))
 				.toList();
 		return new PostadaResumo(acompanhamento.identificador().toString(), acompanhamento.sala().toString(),
-				sala.getNome(), acompanhamento.titulo(), acompanhamento.prazo(), acompanhamento.situacao(),
-				acompanhamento.respondentes(), acompanhamento.alunosAtivos(), medias);
+				sala.getNome(), acompanhamento.titulo(), acompanhamento.postadaEm(), acompanhamento.prazo(),
+				acompanhamento.situacao(), acompanhamento.respondentes(), acompanhamento.alunosAtivos(), medias);
 	}
 
 	private Map<String, String> nomesDe(List<IAvaliacao> avaliacoes, Sala sala) {
@@ -169,7 +169,8 @@ public final class AvaliacaoAplicacaoServico {
 		var eu = eu();
 		var respondida = avaliacao.getRespostas().stream().anyMatch(resposta -> resposta.getAutor().equals(eu));
 		return new PostadaParaAluno(avaliacao.getIdentificador().orElseThrow().toString(), avaliacao.getTitulo(),
-				avaliacao.getPrazo(), avaliacao.getInstrucoes(), postadaServico.situacao(avaliacao), respondida);
+				avaliacao.getPostadaEm(), avaliacao.getPrazo(), avaliacao.getInstrucoes(),
+				postadaServico.situacao(avaliacao), respondida);
 	}
 
 	/** Aba "Avaliar" da sala (RN002, RN003 e RN005), só para os alunos da sala. */

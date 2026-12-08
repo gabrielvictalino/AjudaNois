@@ -249,6 +249,7 @@ export interface ChamadaNoMural {
   identificador: string;
   titulo: string;
   dia: string;
+  abertaEm: string;
   forma: FormaRegistro;
   situacao: SituacaoChamada;
   aula: string | null;

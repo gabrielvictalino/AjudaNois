@@ -28,6 +28,7 @@ const TODAS: AvaliacoesLidas = {
       sala: '1',
       salaNome: 'Algoritmos - Turma A',
       titulo: 'Avaliação do monitor',
+      postadaEm: '2026-12-01T10:00:00',
       prazo: '2026-12-20',
       situacao: 'ABERTA',
       respondentes: 1,

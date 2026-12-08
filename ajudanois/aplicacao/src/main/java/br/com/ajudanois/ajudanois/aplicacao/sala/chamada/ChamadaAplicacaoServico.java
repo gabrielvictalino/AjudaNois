@@ -217,7 +217,8 @@ public final class ChamadaAplicacaoServico extends AgregadoAplicacaoServicoAbstr
 					var podeMarcar = !gerencia && situacao == SituacaoChamada.ABERTA && !presente
 							&& chamada.getAlunos().contains(eu);
 					return new ChamadaNoMural(chamada.getIdentificador().orElseThrow(), chamada.getTitulo(),
-							chamada.getDia(), chamada.getForma(), situacao, chamada.getAula(), presente,
+							chamada.getDia(), chamada.getAbertaEm(), chamada.getForma(), situacao, chamada.getAula(),
+							presente,
 							chamada.getCodigo().filter(codigo -> podeMarcar).map(CodigoPresenca::toString));
 				})
 				.filter(chamada -> gerencia || chamada.situacao() != SituacaoChamada.CANCELADA)

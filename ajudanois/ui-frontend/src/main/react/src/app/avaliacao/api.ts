@@ -58,6 +58,7 @@ export interface PostadaResumo {
   sala: string;
   salaNome: string;
   titulo: string;
+  postadaEm: string;
   prazo: string;
   situacao: SituacaoPostada;
   respondentes: number;
@@ -98,6 +99,7 @@ export interface MinhaAvaliacao {
 export interface PostadaParaAluno {
   identificador: string;
   titulo: string;
+  postadaEm: string;
   prazo: string;
   instrucoes: string | null;
   situacao: SituacaoPostada;
@@ -273,6 +275,7 @@ export function formatarMedia(media: number | null): string {
 export interface AvaliacaoNoMural {
   identificador: string | null;
   titulo: string;
+  postadaEm: string;
   prazo: string;
   situacao: SituacaoPostada;
   respondida: boolean;
@@ -297,6 +300,7 @@ export const consultaAvaliacaoNoMural = (sala: string, aluno: boolean) => {
           ? {
               identificador: null,
               titulo: '',
+              postadaEm: '',
               prazo: '',
               situacao: 'ABERTA',
               respondida: false,
