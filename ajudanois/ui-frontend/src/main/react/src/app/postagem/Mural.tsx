@@ -59,10 +59,11 @@ export function Mural() {
   const sistema = tipos.find((opcao) => opcao.identificador === tipo)?.sistema;
   /** O filtro vale também para os cartões de chamada, avaliação e atividade. */
   const mostra = (doCartao: TipoSistema) => !tipo || sistema === doCartao;
-  const temCartaoDoTipo =
-    (sistema === 'CHAMADA' && chamadas.length > 0) ||
-    (sistema === 'AVALIACAO' && !!avaliacao) ||
-    (sistema === 'ATIVIDADE' && atividades.atividades.length > 0);
+  /** Sem filtro, o convite para postar a avaliação, que ainda não existe, não conta como postagem. */
+  const temCartao =
+    (mostra('CHAMADA') && chamadas.length > 0) ||
+    (mostra('AVALIACAO') && !!avaliacao && (!!tipo || !!avaliacao.identificador)) ||
+    (mostra('ATIVIDADE') && atividades.atividades.length > 0);
   /** A chamada mais recente ligada a cada aula (F11, RN003); a lista já vem da mais nova. */
   const chamadaDaAula = (aula: string) =>
     chamadas.find((chamada) => chamada.aula === aula && chamada.situacao !== 'CANCELADA');
@@ -121,7 +122,7 @@ export function Mural() {
               <AvaliacaoNoMural sala={sala} aluno={!equipe} />
             )}
             {mostra('ATIVIDADE') && <AtividadesNoMural sala={sala} />}
-            {postagens.length === 0 && !temCartaoDoTipo ? (
+            {postagens.length === 0 && !temCartao ? (
               <p className="text-secondary">
                 {tipo
                   ? 'Nenhuma postagem deste tipo no mural.'

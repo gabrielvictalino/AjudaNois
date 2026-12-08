@@ -144,17 +144,25 @@ const ATIVIDADE_ABERTA = {
   minhaEntrega: null,
 };
 
-function simularBackend(usuario: string, papel: string, papelNaSala: string) {
+function simularBackend(
+  usuario: string,
+  papel: string,
+  papelNaSala: string,
+  { postagens = [COMUNICADO, AULA], comChamada = true } = {},
+) {
   const fetchFalso = vi.fn(async (caminho: string) => {
     if (caminho.startsWith('/backend/sala/postagem/pesquisa')) {
       const tipo = new URL(caminho, 'http://localhost').searchParams.get('tipo');
-      const projecoes = [COMUNICADO, AULA].filter((item) => !tipo || item.tipo === tipo);
+      const projecoes = postagens.filter((item) => !tipo || item.tipo === tipo);
       return Response.json({ resultado: { projecoes, total: projecoes.length } });
     }
     if (caminho.startsWith('/backend/administrativo/sala/1/visualizacao')) {
       return Response.json(sala(papelNaSala));
     }
     if (caminho.startsWith('/backend/sala/chamada/mural')) {
+      if (!comChamada) {
+        return Response.json([]);
+      }
       // A chamada pelo link está ligada à aula (F11, RN003); o código vem só para o aluno.
       return Response.json([
         {
@@ -344,6 +352,25 @@ describe('F06 - Mural da sala', () => {
     await vi.waitFor(() => expect(screen.getAllByTestId('postagem')).toHaveLength(2));
     expect(chamada()).toBeInTheDocument();
     expect(atividade()).toBeInTheDocument();
+  });
+
+  it('não diz que o mural está vazio quando só há chamada ou atividade (RN013)', async () => {
+    simularBackend('ana@aluno.edu', 'ALUNO', 'ALUNO', { postagens: [] });
+    renderizar('/sala/postagem/pesquisa?sala=1');
+
+    expect(await screen.findByTestId('chamada-no-mural')).toBeInTheDocument();
+    expect(screen.queryByText('Nenhuma postagem no mural ainda.')).not.toBeInTheDocument();
+  });
+
+  it('diz que o mural está vazio quando não há nenhum cartão (RN013)', async () => {
+    simularBackend('helena@ajudanois.edu', 'PROFESSOR', 'PROFESSOR', {
+      postagens: [],
+      comChamada: false,
+    });
+    renderizar('/sala/postagem/pesquisa?sala=1');
+
+    expect(await screen.findByText('Nenhuma postagem no mural ainda.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Postar avaliação' })).toBeInTheDocument();
   });
 
   it('mostra a quem posta só o cartão da avaliação ao filtrar por "Avaliação" (RN013)', async () => {
