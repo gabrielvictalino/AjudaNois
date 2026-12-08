@@ -109,6 +109,18 @@ const TIPOS = [
     sistema: 'COMUNICADO',
     doSistema: true,
   },
+  ...[
+    { identificador: '2', nome: 'Atividade', sistema: 'ATIVIDADE' },
+    { identificador: '5', nome: 'Chamada', sistema: 'CHAMADA' },
+    { identificador: '6', nome: 'Avaliação', sistema: 'AVALIACAO' },
+  ].map((tipo) => ({
+    ...tipo,
+    cor: '#1565C0',
+    corTexto: '#FFFFFF',
+    descricao: null,
+    ativo: true,
+    doSistema: true,
+  })),
 ];
 
 /** Atividade aberta da F05, mostrada no mural ao aluno. */
@@ -135,7 +147,8 @@ const ATIVIDADE_ABERTA = {
 function simularBackend(usuario: string, papel: string, papelNaSala: string) {
   const fetchFalso = vi.fn(async (caminho: string) => {
     if (caminho.startsWith('/backend/sala/postagem/pesquisa')) {
-      const projecoes = caminho.includes('tipo=1') ? [AULA] : [COMUNICADO, AULA];
+      const tipo = new URL(caminho, 'http://localhost').searchParams.get('tipo');
+      const projecoes = [COMUNICADO, AULA].filter((item) => !tipo || item.tipo === tipo);
       return Response.json({ resultado: { projecoes, total: projecoes.length } });
     }
     if (caminho.startsWith('/backend/administrativo/sala/1/visualizacao')) {
@@ -287,5 +300,58 @@ describe('F06 - Mural da sala', () => {
       expect(fetchFalso).toHaveBeenCalledWith(expect.stringContaining('tipo=1'), expect.anything()),
     );
     await vi.waitFor(() => expect(screen.getAllByTestId('postagem')).toHaveLength(1));
+  });
+
+  it('põe o filtro antes de todos os cartões do mural (RN013)', async () => {
+    simularBackend('ana@aluno.edu', 'ALUNO', 'ALUNO');
+    renderizar('/sala/postagem/pesquisa?sala=1');
+
+    const filtro = await screen.findByLabelText('Filtrar por tipo');
+    for (const cartao of [
+      screen.getByTestId('chamada-no-mural'),
+      screen.getByRole('link', { name: 'Lista 1 · Recursão' }),
+      screen.getAllByTestId('postagem')[0]!,
+    ]) {
+      expect(filtro.compareDocumentPosition(cartao)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+  });
+
+  it('aplica o filtro aos cartões de chamada, avaliação e atividade (RN013)', async () => {
+    simularBackend('ana@aluno.edu', 'ALUNO', 'ALUNO');
+    renderizar('/sala/postagem/pesquisa?sala=1');
+    const filtro = await screen.findByLabelText('Filtrar por tipo');
+    const atividade = () => screen.queryByRole('link', { name: 'Lista 1 · Recursão' });
+    const chamada = () => screen.queryByTestId('chamada-no-mural');
+    const vazio = () => screen.queryByText('Nenhuma postagem deste tipo no mural.');
+
+    await userEvent.selectOptions(filtro, 'Chamada');
+    await vi.waitFor(() => expect(atividade()).not.toBeInTheDocument());
+    expect(chamada()).toBeInTheDocument();
+    expect(screen.queryByTestId('postagem')).not.toBeInTheDocument();
+    expect(vazio()).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(filtro, 'Atividade');
+    await vi.waitFor(() => expect(atividade()).toBeInTheDocument());
+    expect(chamada()).not.toBeInTheDocument();
+    expect(vazio()).not.toBeInTheDocument();
+
+    // A sala não tem avaliação postada: sem cartão, a mensagem aparece.
+    await userEvent.selectOptions(filtro, 'Avaliação');
+    await vi.waitFor(() => expect(vazio()).toBeInTheDocument());
+    expect(atividade()).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(filtro, 'Todos os tipos');
+    await vi.waitFor(() => expect(screen.getAllByTestId('postagem')).toHaveLength(2));
+    expect(chamada()).toBeInTheDocument();
+    expect(atividade()).toBeInTheDocument();
+  });
+
+  it('mostra a quem posta só o cartão da avaliação ao filtrar por "Avaliação" (RN013)', async () => {
+    simularBackend('helena@ajudanois.edu', 'PROFESSOR', 'PROFESSOR');
+    renderizar('/sala/postagem/pesquisa?sala=1&tipo=6');
+
+    expect(await screen.findByRole('link', { name: 'Postar avaliação' })).toBeInTheDocument();
+    expect(screen.queryByTestId('chamada-no-mural')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nenhuma postagem deste tipo no mural.')).not.toBeInTheDocument();
   });
 });

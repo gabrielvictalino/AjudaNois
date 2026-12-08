@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { Card, Form } from 'react-bootstrap';
 import { Link, useSearchParams, type LoaderFunctionArgs } from 'react-router';
 import { clienteConsultas } from '../../d5';
@@ -10,7 +10,7 @@ import { ChamadasNoMural } from '../chamada/ChamadasNoMural';
 import { consultaChamadasNoMural } from '../chamada/api';
 import { CabecalhoSala } from '../sala/CabecalhoSala';
 import { consultaSala } from '../sala/api';
-import { consultaTipos } from '../tipo-postagem/api';
+import { consultaTipos, type TipoSistema } from '../tipo-postagem/api';
 import { caminhoNovaPostagem, consultaMural } from './api';
 import { CartaoPostagem } from './CartaoPostagem';
 
@@ -40,8 +40,8 @@ const leAvaliacao = (papel: string) => papel !== 'MONITOR';
 
 /**
  * Aba "Mural" da sala (F06): as postagens com os comunicados fixados primeiro e, depois, as mais
- * recentes, com o filtro por tipo guardado na URL (RN013). A equipe da sala publica pela página de
- * nova postagem.
+ * recentes. O filtro por tipo fica no início, guardado na URL, e vale para todos os cartões (RN013).
+ * A equipe da sala publica pela página de nova postagem.
  */
 export function Mural() {
   const [parametros, setParametros] = useSearchParams();
@@ -50,6 +50,19 @@ export function Mural() {
   const { data: postagens } = useSuspenseQuery(consultaMural(sala, tipo || undefined));
   const { data: tipos } = useSuspenseQuery(consultaTipos());
   const { data: chamadas } = useSuspenseQuery(consultaChamadasNoMural(sala));
+  const { data: atividades } = useSuspenseQuery(consultaAtividadesDaSala(sala));
+  const { data: dadosSala } = useSuspenseQuery(consultaSala(sala));
+  const { data: avaliacao } = useQuery({
+    ...consultaAvaliacaoNoMural(sala, dadosSala.papel === 'ALUNO'),
+    enabled: leAvaliacao(dadosSala.papel),
+  });
+  const sistema = tipos.find((opcao) => opcao.identificador === tipo)?.sistema;
+  /** O filtro vale também para os cartões de chamada, avaliação e atividade. */
+  const mostra = (doCartao: TipoSistema) => !tipo || sistema === doCartao;
+  const temCartaoDoTipo =
+    (sistema === 'CHAMADA' && chamadas.length > 0) ||
+    (sistema === 'AVALIACAO' && !!avaliacao) ||
+    (sistema === 'ATIVIDADE' && atividades.atividades.length > 0);
   /** A chamada mais recente ligada a cada aula (F11, RN003); a lista já vem da mais nova. */
   const chamadaDaAula = (aula: string) =>
     chamadas.find((chamada) => chamada.aula === aula && chamada.situacao !== 'CANCELADA');
@@ -84,9 +97,6 @@ export function Mural() {
                 </Link>
               )}
             </div>
-            <ChamadasNoMural sala={sala} aluno={!equipe} />
-            {leAvaliacao(dados.papel) && <AvaliacaoNoMural sala={sala} aluno={!equipe} />}
-            <AtividadesNoMural sala={sala} />
             <Card className="shadow-sm mb-3">
               <Card.Body className="py-2">
                 <Form.Group controlId="mural-tipo" className="d-flex align-items-center gap-2">
@@ -106,7 +116,12 @@ export function Mural() {
                 </Form.Group>
               </Card.Body>
             </Card>
-            {postagens.length === 0 ? (
+            {mostra('CHAMADA') && <ChamadasNoMural sala={sala} aluno={!equipe} />}
+            {mostra('AVALIACAO') && leAvaliacao(dados.papel) && (
+              <AvaliacaoNoMural sala={sala} aluno={!equipe} />
+            )}
+            {mostra('ATIVIDADE') && <AtividadesNoMural sala={sala} />}
+            {postagens.length === 0 && !temCartaoDoTipo ? (
               <p className="text-secondary">
                 {tipo
                   ? 'Nenhuma postagem deste tipo no mural.'
