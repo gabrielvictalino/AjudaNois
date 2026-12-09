@@ -3,6 +3,18 @@ Sistema de monitoria acadêmica, feito com DDD (Domain-Driven Design) sobre o fr
 
 O código fica na pasta `ajudanois/`. A documentação completa (arquitetura, padrões e onde cada exigência do trabalho está no código) está no [DOCUMENTACAO.md](DOCUMENTACAO.md).
 
+## Site oficial
+O AjudaNois está no ar em [ajudanois.onrender.com](https://ajudanois.onrender.com). O primeiro acesso pode demorar cerca de um minuto, enquanto o servidor acorda.
+
+Usuários de teste (a senha de todos é `senha`):
+
+| Papel | E-mail |
+|---|---|
+| Coordenação | coord@email.com |
+| Professor | prof@email.com |
+| Aluno | aluno@email.com |
+| Monitor | monitor@email.com |
+
 ## Divisão das funcionalidades
 Este projeto tem a seguinte divisão de funcionalidades:
 

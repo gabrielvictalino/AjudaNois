@@ -263,3 +263,5 @@ O sistema abre em http://localhost:4200. O coordenador inicial entra com coord@e
 ## 10. Uso de IA
 
 O grupo usou IA no desenvolvimento. Cada commit tem uma linha no [REGISTRO_IA.md](REGISTRO_IA.md) com o que a IA fez, as decisões do integrante e os arquivos afetados. Esse registro é a entrega das interações pedida pelo professor.
+
+Mais interações com IA: [conversa no ChatGPT](https://chatgpt.com/share/6b195e7b-31a4-83e9-a37b-d1d5dd006edd).
