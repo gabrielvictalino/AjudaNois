@@ -188,8 +188,14 @@ public final class ChamadaAplicacaoServico extends AgregadoAplicacaoServicoAbstr
 			List<Chamada> chamadas, Email aluno) {
 		var frequencia = servico.calcularFrequencia(identificador, aluno);
 		var doAluno = chamadas.stream().filter(chamada -> chamada.getAlunos().contains(aluno))
-				.map(chamada -> new ChamadaDoAluno(chamada.getIdentificador().orElseThrow(), chamada.getDia(),
-						chamada.getTitulo(), servico.situacao(chamada), chamada.presente(aluno)))
+				.map(chamada -> {
+					var situacao = servico.situacao(chamada);
+					var presente = chamada.presente(aluno);
+					var podeMarcar = naSala && situacao == SituacaoChamada.ABERTA && !presente;
+					return new ChamadaDoAluno(chamada.getIdentificador().orElseThrow(), chamada.getDia(),
+							chamada.getTitulo(), situacao, presente,
+							chamada.getCodigo().filter(codigo -> podeMarcar).map(CodigoPresenca::toString));
+				})
 				// RN008: a chamada cancelada não aparece no painel.
 				.filter(chamada -> chamada.situacao() != SituacaoChamada.CANCELADA)
 				.sorted(Comparator.comparing(ChamadaDoAluno::dia).reversed()).toList();

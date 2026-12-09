@@ -1,6 +1,7 @@
 import { Badge, Card, ProgressBar, Table } from 'react-bootstrap';
+import { Link } from 'react-router';
 import { BadgeSituacaoChamada } from './BadgeSituacaoChamada';
-import { formatarData, type PresencaNaSala } from './api';
+import { caminhoPresencaPeloLink, formatarData, type PresencaNaSala } from './api';
 
 interface Props {
   presenca: PresencaNaSala;
@@ -63,7 +64,17 @@ export function CartaoPresenca({ presenca, comNomeSala = false }: Props) {
                   {chamada.presente ? (
                     <Badge bg="success">Presente</Badge>
                   ) : chamada.situacao === 'ABERTA' ? (
-                    <BadgeSituacaoChamada situacao="ABERTA" />
+                    <span className="d-inline-flex align-items-center gap-2">
+                      <BadgeSituacaoChamada situacao="ABERTA" />
+                      {chamada.codigo && (
+                        <Link
+                          to={caminhoPresencaPeloLink(chamada.codigo)}
+                          className="btn btn-primary btn-sm"
+                        >
+                          Estou presente
+                        </Link>
+                      )}
+                    </span>
                   ) : (
                     <Badge bg="warning" text="dark">
                       Ausente
