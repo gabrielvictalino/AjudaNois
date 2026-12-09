@@ -118,6 +118,8 @@ export interface ChamadaDoAluno {
   titulo: string;
   situacao: SituacaoChamada;
   presente: boolean;
+  /** Só quando o aluno ainda pode marcar presença pelo link. */
+  codigo?: string | null;
 }
 
 export interface PresencaNaSala {
