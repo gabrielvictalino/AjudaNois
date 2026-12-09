@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { chamarApi } from '../../d5';
+import { comAba, chamarApi } from '../../d5';
 import type { TipoSistema } from '../tipo-postagem/api';
 
 /** F06 - Publicação de postagens: chamadas ao backend do mural da sala. */
@@ -12,7 +12,7 @@ export const caminhoNovaPostagem = (sala: string) =>
   `/sala/postagem/inclusao?sala=${encodeURIComponent(sala)}`;
 export const caminhoPostagem = (id: string, recurso: string) =>
   `/sala/postagem/${encodeURIComponent(id)}/${recurso}`;
-export const urlAnexo = (id: string) => `${BASE}/${encodeURIComponent(id)}/anexo`;
+export const urlAnexo = (id: string) => comAba(`${BASE}/${encodeURIComponent(id)}/anexo`);
 
 /** Tipos que o mural não publica: vêm das páginas de atividades, presença e avaliações. */
 export const MODELOS_RESERVADOS: TipoSistema[] = ['ATIVIDADE', 'CHAMADA', 'AVALIACAO'];

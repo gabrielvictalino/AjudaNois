@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { chamarApi, type IAgregadoAutorizacoes } from '../../d5';
+import { comAba, chamarApi, type IAgregadoAutorizacoes } from '../../d5';
 
 /** F08 - Certificados de monitoria: chamadas ao backend. */
 
@@ -101,7 +101,7 @@ export function caminhoCertificado(
 
 /** O PDF do certificado, aberto pelo navegador (RN014). */
 export function caminhoPdf(identificador: string) {
-  return `${BASE}/${encodeURIComponent(identificador)}/pdf`;
+  return comAba(`${BASE}/${encodeURIComponent(identificador)}/pdf`);
 }
 
 export function consultaCertificados(pesquisa: Pesquisa = {}) {

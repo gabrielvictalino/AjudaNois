@@ -1,3 +1,4 @@
+export * from './aba';
 export * from './api';
 export * from './autenticacao';
 export * from './cliente-consultas';

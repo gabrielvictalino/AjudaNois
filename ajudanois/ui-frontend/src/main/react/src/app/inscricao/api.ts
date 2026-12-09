@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { chamarApi } from '../../d5';
+import { comAba, chamarApi } from '../../d5';
 import type { PerguntaNumerada, SituacaoProcesso, TipoPergunta } from '../processo-seletivo/api';
 
 /** F03 - Inscrição do aluno nos processos seletivos: chamadas ao backend. */
@@ -13,7 +13,7 @@ export const caminhoMinhaInscricao = (id: string) =>
   `/selecao/inscricao/${encodeURIComponent(id)}/visualizacao`;
 /** O PDF de uma resposta, aberto direto pelo navegador (a sessão vai no cookie). */
 export const caminhoArquivo = (inscricao: string, pergunta: number) =>
-  `${BASE}/${encodeURIComponent(inscricao)}/arquivo?pergunta=${pergunta}`;
+  comAba(`${BASE}/${encodeURIComponent(inscricao)}/arquivo?pergunta=${pergunta}`);
 
 export type SituacaoParaAluno =
   'INSCRITO' | 'AGUARDANDO_RESULTADO' | 'APROVADO' | 'REPROVADO' | 'CANCELADO';

@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { chamarApi, type IAgregadoAutorizacoes } from '../../d5';
+import { comAba, chamarApi, type IAgregadoAutorizacoes } from '../../d5';
 
 /** F12 - Relatório de monitoria: chamadas ao backend. */
 
@@ -159,7 +159,7 @@ export function consultaExclusao(identificador: string) {
 
 /** Abre o anexo do relatório pela posição. */
 export const urlAnexo = (identificador: string, indice: number) =>
-  `${BASE}/${encodeURIComponent(identificador)}/anexo/${indice}`;
+  comAba(`${BASE}/${encodeURIComponent(identificador)}/anexo/${indice}`);
 
 export const incluirRelatorio = (relatorio: Relatorio) =>
   chamarApi(`${BASE}/incluir`, { method: 'POST', corpo: relatorio });

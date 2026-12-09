@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { chamarApi } from '../../d5';
+import { comAba, chamarApi } from '../../d5';
 
 /** F05 - Gerenciamento de atividades: chamadas ao backend. */
 
@@ -21,7 +21,7 @@ export const caminhoEntrega = (id: string) =>
   `/sala/entrega/${encodeURIComponent(id)}/visualizacao`;
 export const caminhoCorrecao = (id: string) => `/sala/entrega/${encodeURIComponent(id)}/correcao`;
 export const caminhoArquivo = (entrega: string, questao: number) =>
-  `${BASE_ENTREGA}/${encodeURIComponent(entrega)}/arquivo?questao=${questao}`;
+  comAba(`${BASE_ENTREGA}/${encodeURIComponent(entrega)}/arquivo?questao=${questao}`);
 
 export type TipoQuestao =
   | 'MULTIPLA_ESCOLHA'

@@ -1,3 +1,4 @@
+import { cabecalhosAba, fixarAba } from './aba';
 import { chaveAutenticacao, clienteConsultas } from './cliente-consultas';
 
 const PREFIXO_BACKEND = '/backend/';
@@ -69,7 +70,11 @@ function lerCookie(nome: string): string | null {
  */
 async function enviar<T>(caminho: string, opcoes: OpcoesApi): Promise<T> {
   const ehBackend = caminho.startsWith(PREFIXO_BACKEND);
-  const headers: Record<string, string> = { Accept: 'application/json', ...opcoes.headers };
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    ...(ehBackend && !opcoes.headers?.['X-Aba'] ? cabecalhosAba() : {}),
+    ...opcoes.headers,
+  };
   let body: string | undefined;
 
   if (opcoes.corpo !== undefined) {
@@ -77,6 +82,10 @@ async function enviar<T>(caminho: string, opcoes: OpcoesApi): Promise<T> {
     body = JSON.stringify(opcoes.corpo);
   }
 
+  // Entrar ou sair em outra aba apaga o token, que é de todas; um GET o grava de novo.
+  if (ehBackend && (opcoes.method ?? 'GET') !== 'GET' && !lerCookie(NOME_COOKIE_CSRF)) {
+    await enviar('/backend/autenticacao', {}).catch(() => undefined);
+  }
   const tokenCsrf = ehBackend ? lerCookie(NOME_COOKIE_CSRF) : null;
   if (tokenCsrf) {
     headers[NOME_HEADER_CSRF] = tokenCsrf;
@@ -89,6 +98,11 @@ async function enviar<T>(caminho: string, opcoes: OpcoesApi): Promise<T> {
     signal: opcoes.signal,
     credentials: ehBackend ? 'include' : 'same-origin',
   });
+
+  // Com o servidor fora do ar (5xx), a aba nova ainda não recebeu o login do navegador.
+  if (ehBackend && resposta.status < 500 && headers['X-Aba-Nova']) {
+    fixarAba();
+  }
 
   const texto = await resposta.text();
   let conteudo: unknown;
@@ -130,6 +144,16 @@ export async function chamarApi<T = void>(caminho: string, opcoes: OpcoesApi = {
       erro.status !== 401
     ) {
       throw erro;
+    }
+
+    // Um login em outra aba troca o cookie da sessão; a chamada que já estava a caminho com o
+    // antigo só precisa ser repetida.
+    try {
+      return await enviar<T>(caminho, opcoes);
+    } catch (segundoErro) {
+      if (!(segundoErro instanceof ErroHttp) || segundoErro.status !== 401) {
+        throw segundoErro;
+      }
     }
 
     try {

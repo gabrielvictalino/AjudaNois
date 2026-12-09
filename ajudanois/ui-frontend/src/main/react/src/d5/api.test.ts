@@ -1,4 +1,5 @@
 import { chamarApi, ErroHttp, mensagemErro, registrarReautenticador } from './api';
+import { entrar } from './autenticacao';
 import { chaveAutenticacao, clienteConsultas } from './cliente-consultas';
 
 function resposta(status: number, corpo?: unknown) {
@@ -61,6 +62,7 @@ describe('chamarApi', () => {
     });
     fetchSimulado
       .mockResolvedValueOnce(resposta(401))
+      .mockResolvedValueOnce(resposta(401))
       .mockResolvedValueOnce(resposta(200, { usuario: 'maria' }))
       .mockResolvedValueOnce(resposta(200, { ok: true }));
 
@@ -69,11 +71,53 @@ describe('chamarApi', () => {
     expect(retorno).toEqual({ ok: true });
     expect(fetchSimulado.mock.calls.map(([caminho]) => caminho)).toEqual([
       '/backend/pais',
+      '/backend/pais',
       '/backend/autenticacao',
       '/backend/pais',
     ]);
-    expect(fetchSimulado.mock.calls[2]![1].headers['X-XSRF-TOKEN']).toBe('token-2');
+    expect(fetchSimulado.mock.calls[3]![1].headers['X-XSRF-TOKEN']).toBe('token-2');
     desfazer();
+  });
+
+  it('só repete a chamada quando outra aba trocou o cookie da sessão', async () => {
+    clienteConsultas.setQueryData(chaveAutenticacao, { usuario: 'maria' });
+    const reautenticador = vi.fn();
+    const desfazer = registrarReautenticador(reautenticador);
+    fetchSimulado
+      .mockResolvedValueOnce(resposta(401))
+      .mockResolvedValueOnce(resposta(200, { ok: true }));
+
+    await expect(chamarApi('/backend/pais')).resolves.toEqual({ ok: true });
+    expect(reautenticador).not.toHaveBeenCalled();
+    desfazer();
+  });
+
+  it('busca o token CSRF antes de enviar quando outra aba o apagou', async () => {
+    document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    fetchSimulado.mockImplementation(async () => {
+      document.cookie = 'XSRF-TOKEN=token-3';
+      return resposta(200, {});
+    });
+
+    await chamarApi('/backend/pais', { method: 'POST', corpo: {} });
+
+    expect(fetchSimulado.mock.calls.map(([caminho]) => caminho)).toEqual([
+      '/backend/autenticacao',
+      '/backend/pais',
+    ]);
+    expect(fetchSimulado.mock.calls[1]![1].headers['X-XSRF-TOKEN']).toBe('token-3');
+  });
+
+  it('cada login usa um código de aba novo, que vale nas chamadas seguintes', async () => {
+    fetchSimulado.mockImplementation(async () => resposta(200, { usuario: 'maria' }));
+    const abaDaChamada = (n: number) => fetchSimulado.mock.calls[n]![1].headers['X-Aba'];
+
+    await chamarApi('/backend/pais');
+    await entrar('maria', 'senha');
+    await chamarApi('/backend/pais');
+
+    expect(abaDaChamada(1)).not.toBe(abaDaChamada(0));
+    expect(abaDaChamada(2)).toBe(abaDaChamada(1));
   });
 
   it('encerra a sessão quando o usuário desiste de reautenticar', async () => {

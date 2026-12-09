@@ -2,6 +2,7 @@ package br.com.ajudanois.ajudanois.ui.backend.seguranca;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.core.userdetails.User;
@@ -34,6 +35,18 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 		autorizacao.requestMatchers("/" + Backend.PREFIXO + CertificadoControlador.CAMINHO + "/"
 				+ CertificadoControlador.VERIFICACAO).permitAll();
 		autorizacao.requestMatchers(BACKEND).authenticated();
+	}
+
+	/**
+	 * Cada aba do navegador tem o seu login. Por isso, sair não derruba a sessão inteira, que também
+	 * guarda os logins das outras abas.
+	 */
+	@Bean
+	Customizer<HttpSecurity> loginPorAba() {
+		var repositorio = new LoginPorAbaRepositorio();
+		return http -> http.securityContext(contexto -> contexto.securityContextRepository(repositorio))
+				.httpBasic(basico -> basico.securityContextRepository(repositorio))
+				.logout(logout -> logout.invalidateHttpSession(false));
 	}
 
 	/**

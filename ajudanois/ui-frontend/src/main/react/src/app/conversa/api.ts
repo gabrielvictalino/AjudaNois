@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { chamarApi } from '../../d5';
+import { comAba, chamarApi } from '../../d5';
 
 /** F07 - Canal de comunicação: chamadas ao backend. */
 
@@ -19,7 +19,7 @@ export const caminhoEdicao = (id: string) =>
 export const caminhoChatSala = (sala: string) =>
   `/comunicacao/chat-sala/visualizacao?sala=${encodeURIComponent(sala)}`;
 export const caminhoAnexo = (mensagem: string) =>
-  `${BASE_MENSAGEM}/${encodeURIComponent(mensagem)}/anexo`;
+  comAba(`${BASE_MENSAGEM}/${encodeURIComponent(mensagem)}/anexo`);
 
 export type TipoConversa = 'INDIVIDUAL' | 'COMENTARIOS' | 'CHAT_DA_SALA';
 export type SituacaoMensagem = 'VISIVEL' | 'APAGADA' | 'OCULTADA';

@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { redirect, type LoaderFunctionArgs } from 'react-router';
+import { fixarAba, gerarAba } from './aba';
 import { chamarApi, ErroHttp } from './api';
 import { chaveAutenticacao, clienteConsultas } from './cliente-consultas';
 
@@ -53,17 +54,23 @@ export const consultaAutenticacao = queryOptions({
 /**
  * Autentica sem alterar o estado da aplicação. Quem precisa decidir antes de aceitar o usuário
  * (como o modal de reautenticação) usa esta função; os demais, `entrar`.
+ * Com `aba`, o login é feito para esse código de aba, e não para o atual.
  */
-export function autenticar(usuario: string, senha: string): Promise<Usuario> {
+export function autenticar(usuario: string, senha: string, aba?: string): Promise<Usuario> {
   return chamarApi<Usuario>('/backend/autenticacao', {
-    headers: { Authorization: cabecalhoBasic(usuario, senha) },
+    headers: {
+      Authorization: cabecalhoBasic(usuario, senha),
+      ...(aba ? { 'X-Aba': aba } : {}),
+    },
   });
 }
 
 export async function entrar(usuario: string, senha: string): Promise<Usuario> {
-  // Uma sessão que ficou aberta (de outra aba ou de outra conta) não pode continuar valendo.
-  await encerrarSessao();
-  const autenticado = await autenticar(usuario, senha);
+  // Cada login usa um código de aba novo: a aba duplicada começa com o código da original, e
+  // entrar com outra conta nela não pode trocar o usuário da original.
+  const aba = gerarAba();
+  const autenticado = await autenticar(usuario, senha, aba);
+  fixarAba(aba);
   // Dados guardados de outra conta não podem aparecer para quem acabou de entrar.
   limparDadosDaConta();
   clienteConsultas.setQueryData(chaveAutenticacao, autenticado);
@@ -80,7 +87,7 @@ function limparDadosDaConta(): void {
   });
 }
 
-/** Encerra a sessão no backend, sem mexer no estado da aplicação. Falhas são ignoradas. */
+/** Encerra o login desta aba no backend, sem mexer no estado da aplicação. Falhas são ignoradas. */
 export async function encerrarSessao(): Promise<void> {
   await chamarApi('/backend/sair', { method: 'POST' }).catch(() => undefined);
 }
