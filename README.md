@@ -1,7 +1,7 @@
 # AjudaNois
 Sistema de monitoria acadêmica, feito com DDD (Domain-Driven Design) sobre o framework [D5](https://d5.sauloaraujo.dev).
 
-O código fica na pasta `ajudanois/`. A documentação completa (arquitetura, padrões e onde cada exigência do trabalho está no código) está no [DOCUMENTACAO.md](DOCUMENTACAO.md).
+O código fica na pasta `ajudanois/`. A documentação completa (arquitetura, padrões e onde cada exigência do trabalho está no código) está no [DOCUMENTACAO.md](DOCUMENTACAO.md). O mapa da história de usuários está neste link: [Mapa de histórias do usuário]( https://excalidraw.com/#json=CxLz1Il55N4W2Kx40HrP9,cXw1l72t1FPGKaSrOKSWCw )
 
 ## Site oficial
 O AjudaNois está no ar em [ajudanois.onrender.com](https://ajudanois.onrender.com). O primeiro acesso pode demorar cerca de um minuto, enquanto o servidor acorda.
